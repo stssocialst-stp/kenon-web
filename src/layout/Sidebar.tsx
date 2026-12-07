@@ -7,6 +7,7 @@ import { cn } from '../ui/cn'
 import { Icon } from '../ui/icons'
 import { FlagStripe } from '../ui/layout'
 import logo from '../assets/kenon-logo.png'
+import { useOpenTasks } from '../features/tasks/useOpenTasks'
 
 const SECTIONS = ['beneficiaries', 'programmes', 'payments', 'analysis'] as const
 
@@ -18,7 +19,8 @@ const linkClass = (active: boolean, sub = false) =>
     active && !sub && 'shadow-[inset_3px_0_0_var(--color-primary)]',
   )
 
-export function Sidebar({ taskCount = 0 }: { taskCount?: number }) {
+export function Sidebar() {
+  const taskCount = useOpenTasks(1).count
   const { t } = useTranslation()
   const { can } = useAuth()
   const { pathname } = useLocation()
@@ -39,7 +41,7 @@ export function Sidebar({ taskCount = 0 }: { taskCount?: number }) {
         <NavLink to={i.path} end={i.path === '/'} className={({ isActive }) => linkClass(isActive || inPep)}>
           <Icon name={i.icon} className="shrink-0" />
           {t(i.label)}
-          {i.key === 'tasks' && <span className="ml-auto rounded-full bg-warn-soft px-[7px] py-px text-[11px] font-bold text-warn">{taskCount}</span>}
+          {i.key === 'tasks' && taskCount != null && taskCount > 0 && <span className="ml-auto rounded-full bg-warn-soft px-[7px] py-px text-[11px] font-bold text-warn">{taskCount}</span>}
         </NavLink>
         {open && i.children!.map((c) => (
           <NavLink key={c.key} to={c.path} className={({ isActive }) => linkClass(isActive, true)}>{t(c.label)}</NavLink>

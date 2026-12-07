@@ -272,6 +272,51 @@ function ticketInput(input: Args): Partial<Ticket> {
   return out
 }
 
+// ---------------------------------------------------------------- payments and tasks
+type Payroll = (typeof db.payrolls)[number]
+const cycleNode = (c: (typeof db.paymentCycles)[number] | undefined) => (c ? { ...c, id: c.uuid, isDeleted: false, version: 1, jsonExt: '{}', dateUpdated: c.dateCreated } : null)
+function payrollSummary(pr: Payroll) {
+  const list = db.benefits.filter((b) => b.payrollId === pr.uuid)
+  const n = (st: string[]) => list.filter((b) => st.includes(b.status)).length
+  return { total: list.length, reconciled: n(['RECONCILED']), rejected: n(['REJECTED']), pending: n(['ACCEPTED', 'APPROVE_FOR_PAYMENT', 'CREATED']), skippedNib: n(['DUPLICATE']), sendFailed: 0 }
+}
+function payrollNode(pr: Payroll) {
+  const plan = db.benefitPlans.find((p) => p.uuid === pr.planId)!
+  return {
+    ...pr,
+    id: pr.uuid,
+    jsonExt: '{}',
+    dateUpdated: pr.dateCreated,
+    dateValidFrom: pr.dateCreated,
+    dateValidTo: null,
+    userCreated: userNode(pr.userCreated),
+    benefitPlanNameCode: `${plan.code} - ${plan.name}`,
+    paymentCycle: cycleNode(db.paymentCycles.find((c) => c.uuid === pr.cycleId)),
+    paymentPlan: { id: `pp-${plan.uuid}`, code: plan.code, name: plan.name },
+    paymentPoint: pr.paymentPoint ? { id: `pt-${pr.paymentPoint}`, name: pr.paymentPoint, location: locationNode(db.locations.find((l) => l.type === 'D') ?? null) } : null,
+    bistpSummary: () => payrollSummary(pr),
+  }
+}
+function benefitNode(b: (typeof db.benefits)[number]) {
+  return { ...b, id: b.uuid, individual: () => individualNode(db.individuals.find((i) => i.uuid === b.individualId)!) }
+}
+function taskNode(tk: (typeof db.tasks)[number]) {
+  return { ...tk, id: tk.uuid, isDeleted: false, version: 1, businessStatus: JSON.stringify(tk.businessStatus), businessData: JSON.stringify(tk.businessData), data: '{}', userCreated: userNode(tk.userCreated), taskGroup: { id: 'tg-1', uuid: 'tg-1', code: 'Aprovadores' } }
+}
+function setPayrollStatus(ids: unknown, from: string[], to: Payroll['status']) {
+  for (const id of (Array.isArray(ids) ? ids : []) as string[]) {
+    const pr = db.payrolls.find((p) => p.uuid === id)
+    if (!pr) throw new Error(`Folha ${id} não encontrada.`)
+    if (!from.includes(pr.status)) throw new Error(`A folha “${pr.name}” não está no estado certo para esta ação.`)
+    pr.status = to
+    for (const b of db.benefits.filter((x) => x.payrollId === pr.uuid)) {
+      if (to === 'REJECTED') b.status = 'REJECTED'
+      if (to === 'APPROVE_FOR_PAYMENT' && b.status === 'ACCEPTED') b.status = 'APPROVE_FOR_PAYMENT'
+      if (to === 'RECONCILED' && b.status === 'APPROVE_FOR_PAYMENT') { b.status = 'RECONCILED'; b.paymentDate = new Date().toISOString().slice(0, 10) }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- async mutations
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
@@ -356,7 +401,7 @@ export const rootValue = {
       individualsCount: db.individuals.filter((i) => !i.isDeleted).length,
       householdsCount: db.groups.filter((g) => !g.isDeleted).length,
       openTicketsCount: db.tickets.filter((t) => ['RECEIVED', 'OPEN', 'IN_PROGRESS'].includes(t.status)).length,
-      pendingPayrollsCount: 44,
+      pendingPayrollsCount: db.payrolls.filter((p) => p.status === 'PENDING_APPROVAL').length,
       monthlyPayments: db.months,
     }
   },
@@ -485,6 +530,60 @@ export const rootValue = {
     if (!String(input.comment ?? '').trim()) throw new Error('O comentário está vazio.')
     db.comments.push({ uuid: crypto.randomUUID(), ticketId: String(input.ticketId), comment: String(input.comment), isResolution: false, dateCreated: new Date().toISOString(), user: currentUser()!.username })
   }),
+  paymentCycle: (args: Args) => {
+    requireRight(200001)
+    let list = [...db.paymentCycles]
+    if (args.id) list = list.filter((c) => c.uuid === args.id)
+    if (args.status) list = list.filter((c) => c.status === args.status)
+    if (args.code_Icontains) list = list.filter((c) => c.code.includes(String(args.code_Icontains)))
+    return connection(sortBy(list, args.orderBy, (c, f) => (c as unknown as Record<string, unknown>)[f]), args, cycleNode)
+  },
+  payroll: (args: Args) => {
+    requireRight(202001)
+    let list = db.payrolls.filter((p) => !p.isDeleted)
+    if (args.id) list = list.filter((p) => p.uuid === args.id)
+    if (Array.isArray(args.status_In)) list = list.filter((p) => (args.status_In as string[]).includes(p.status))
+    if (args.name_Icontains) { const q = norm(String(args.name_Icontains)); list = list.filter((p) => norm(p.name).includes(q)) }
+    if (args.paymentCycle_Id) list = list.filter((p) => p.cycleId === args.paymentCycle_Id)
+    if (args.paymentMethod) list = list.filter((p) => p.paymentMethod === args.paymentMethod)
+    return connection(sortBy(list, args.orderBy ?? ['-dateCreated'], (p, f) => (p as unknown as Record<string, unknown>)[f]), args, payrollNode)
+  },
+  benefitsSummary: ({ payrollId }: Args) => {
+    requireRight(202001)
+    const list = db.benefits.filter((b) => b.payrollId === payrollId && b.status !== 'REJECTED' && b.status !== 'DUPLICATE')
+    const due = list.reduce((s, b) => s + Number(b.amount), 0)
+    const received = list.filter((b) => b.status === 'RECONCILED').reduce((s, b) => s + Number(b.amount), 0)
+    return { totalAmountDue: due.toFixed(2), totalAmountReceived: received.toFixed(2) }
+  },
+  benefitConsumptionByPayroll: (args: Args) => {
+    requireRight(202001)
+    let list = db.benefits.filter((b) => b.payrollId === args.payrollUuid)
+    if (Array.isArray(args.status_In)) list = list.filter((b) => (args.status_In as string[]).includes(b.status))
+    if (args.individual_LastName_Icontains) { const q = norm(String(args.individual_LastName_Icontains)); list = list.filter((b) => norm(db.individuals.find((i) => i.uuid === b.individualId)?.lastName ?? '').includes(q)) }
+    return connection(list, args, benefitNode)
+  },
+  task: (args: Args) => {
+    requireRight(190001)
+    let list = [...db.tasks]
+    if (args.status) list = list.filter((t) => t.status === args.status)
+    if (args.source) list = list.filter((t) => t.source === args.source)
+    if (Array.isArray(args.entityIds)) list = list.filter((t) => (args.entityIds as string[]).includes(t.entityId))
+    if (args.entityString_Icontains) { const q = norm(String(args.entityString_Icontains)); list = list.filter((t) => norm(t.entityString).includes(q)) }
+    return connection(sortBy(list, args.orderBy ?? ['-dateCreated'], (t, f) => (t as unknown as Record<string, unknown>)[f]), args, taskNode)
+  },
+  resolveTask: ({ input }: { input: Args }) => startMutation(input, () => {
+    const tk = db.tasks.find((t) => t.uuid === input.id)
+    if (!tk) throw new Error('Tarefa não encontrada.')
+    if (tk.status === 'COMPLETED' || tk.status === 'FAILED') throw new Error('Esta tarefa já foi resolvida.')
+    const decision = JSON.parse(String(input.businessStatus)) as Record<string, string>
+    const value = Object.values(decision)[0]
+    if (value !== 'APPROVED' && value !== 'FAILED') throw new Error('businessStatus inválido.')
+    tk.businessStatus = { ...tk.businessStatus, ...decision }
+    tk.status = value === 'APPROVED' ? 'COMPLETED' : 'FAILED'
+    if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
+  }),
+  rejectPayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'REJECTED')),
+  closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
   globalSearch: ({ term, first }: Args) => {
     requireRight()
     const q = norm(String(term))

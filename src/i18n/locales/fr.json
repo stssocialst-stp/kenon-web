@@ -504,5 +504,138 @@
       "submit": "Enregistrer la plainte"
     },
     "openedToday": "ouverte aujourd’hui"
+  },
+  "payrolls": {
+    "subtitle": "Du calcul au rapprochement : chaque liste passe par En attente, Approuvée et Rapprochée.",
+    "phase": {
+      "pending": "1 · En attente d’approbation",
+      "approved": "2 · Approuvées pour paiement",
+      "reconciled": "3 · Rapprochées",
+      "rejected": "Rejetées"
+    },
+    "status": {
+      "PENDING_APPROVAL": "En attente",
+      "APPROVE_FOR_PAYMENT": "Approuvée",
+      "REJECTED": "Rejetée",
+      "RECONCILED": "Rapprochée"
+    },
+    "searchPlaceholder": "Nom de la liste",
+    "cycle": "Cycle de paiement",
+    "method": "Mode de paiement",
+    "plan": "Plan de prestations",
+    "methods": {
+      "bank": "Virement bancaire",
+      "cash": "Espèces"
+    },
+    "payroll": "Liste de paie",
+    "beneficiaries": "Bénéficiaires",
+    "amount": "Montant (STN)",
+    "createdOn": "Créée le {{date}}",
+    "countLabel_one": "liste",
+    "countLabel_other": "listes",
+    "selected_one": "{{count}} sélectionnée",
+    "selected_other": "{{count}} sélectionnées",
+    "selectedTotals": "{{n}} bénéficiaires",
+    "selectAll": "Tout sélectionner",
+    "selectOne": "Sélectionner {{name}}",
+    "approveSelected": "Approuver la sélection",
+    "reject": "Rejeter",
+    "approve": "Approuver la liste",
+    "close": "Marquer comme rapprochée",
+    "approveTitle_one": "Approuver {{count}} liste ?",
+    "approveTitle_other": "Approuver {{count}} listes ?",
+    "approveMessage": "Une fois approuvées, les listes partent au paiement. Total : {{n}} bénéficiaires.",
+    "rejectTitle_one": "Rejeter {{count}} liste ?",
+    "rejectTitle_other": "Rejeter {{count}} listes ?",
+    "rejectMessage": "Les listes rejetées ne sont pas payées. Action irréversible.",
+    "closeTitle": "Marquer la liste comme rapprochée ?",
+    "closeMessage": "Confirmez que les paiements ont été vérifiés avec la banque.",
+    "approveLabel": "Approuver la liste {{name}}",
+    "rejectLabel": "Rejeter la liste {{name}}",
+    "closeLabel": "Rapprocher la liste {{name}}",
+    "approved": "Approbation enregistrée.",
+    "rejected": "Rejet enregistré.",
+    "closed": "Liste rapprochée.",
+    "noTask": "Aucune tâche d’approbation ouverte pour « {{name}} ». Voir Mes tâches.",
+    "notFound": "Liste introuvable",
+    "backToList": "Retour aux listes",
+    "steps": {
+      "created": "Créée",
+      "approved": "Approuvée",
+      "paid": "Payée",
+      "reconciled": "Rapprochée",
+      "waiting": "en attente"
+    },
+    "stage": "Étape",
+    "total": "Montant total",
+    "received": "Montant payé",
+    "excluded": "Exclus",
+    "tabs": {
+      "included": "Bénéficiaires",
+      "excluded": "Exclus"
+    },
+    "benefitStatus": {
+      "ACCEPTED": "Inclus",
+      "CREATED": "Créé",
+      "APPROVE_FOR_PAYMENT": "Approuvé",
+      "REJECTED": "Rejeté",
+      "DUPLICATE": "Sans RIB / doublon",
+      "RECONCILED": "Payé",
+      "PENDING_DELETION": "À supprimer"
+    },
+    "receipt": "Reçu",
+    "paymentPoint": "Point de paiement",
+    "createdBy": "Créée par",
+    "paymentDate": "Date de paiement",
+    "pendingHint": "Vérifiez les totaux et les exclus avant d’approuver. Une fois approuvée, la liste part à la banque.",
+    "pendingHintTitle": "En attente d’approbation",
+    "searchBeneficiary": "Nom du bénéficiaire"
+  },
+  "paymentCycles": {
+    "subtitle": "Périodes de paiement utilisées pour générer les listes.",
+    "status": {
+      "PENDING": "En attente",
+      "ACTIVE": "Actif",
+      "SUSPENDED": "Suspendu"
+    },
+    "code": "Cycle",
+    "period": "Période",
+    "countLabel_one": "cycle",
+    "countLabel_other": "cycles",
+    "searchPlaceholder": "Code du cycle",
+    "payrolls": "Listes"
+  },
+  "tasks": {
+    "subtitle": "Demandes en attente de votre décision.",
+    "tab": {
+      "open": "À traiter",
+      "done": "Traitées"
+    },
+    "status": {
+      "RECEIVED": "Reçue",
+      "ACCEPTED": "Acceptée",
+      "COMPLETED": "Terminée",
+      "FAILED": "Refusée"
+    },
+    "source": {
+      "payroll": "Liste de paie",
+      "individual": "Individu",
+      "group": "Ménage",
+      "benefit_plan": "Plan de prestations"
+    },
+    "what": "Demande",
+    "type": "Type",
+    "requestedBy": "Demandée par",
+    "when": "Date",
+    "approve": "Approuver",
+    "decline": "Refuser",
+    "open": "Ouvrir",
+    "countLabel_one": "tâche",
+    "countLabel_other": "tâches",
+    "approveLabel": "Approuver : {{name}}",
+    "declineLabel": "Refuser : {{name}}",
+    "resolved": "Décision enregistrée.",
+    "emptyTitle": "Rien en attente",
+    "emptyBody": "Les listes ou modifications à approuver apparaîtront ici."
   }
 }

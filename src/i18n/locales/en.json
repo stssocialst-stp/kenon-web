@@ -504,5 +504,138 @@
       "submit": "Register grievance"
     },
     "openedToday": "opened today"
+  },
+  "payrolls": {
+    "subtitle": "From calculation to reconciliation: each payroll goes through Pending, Approved and Reconciled.",
+    "phase": {
+      "pending": "1 · Pending approval",
+      "approved": "2 · Approved for payment",
+      "reconciled": "3 · Reconciled",
+      "rejected": "Rejected"
+    },
+    "status": {
+      "PENDING_APPROVAL": "Pending",
+      "APPROVE_FOR_PAYMENT": "Approved",
+      "REJECTED": "Rejected",
+      "RECONCILED": "Reconciled"
+    },
+    "searchPlaceholder": "Payroll name",
+    "cycle": "Payment cycle",
+    "method": "Payment method",
+    "plan": "Benefit plan",
+    "methods": {
+      "bank": "Bank transfer",
+      "cash": "Cash"
+    },
+    "payroll": "Payroll",
+    "beneficiaries": "Beneficiaries",
+    "amount": "Amount (STN)",
+    "createdOn": "Created {{date}}",
+    "countLabel_one": "payroll",
+    "countLabel_other": "payrolls",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "selectedTotals": "{{n}} beneficiaries",
+    "selectAll": "Select all",
+    "selectOne": "Select {{name}}",
+    "approveSelected": "Approve selected",
+    "reject": "Reject",
+    "approve": "Approve payroll",
+    "close": "Mark as reconciled",
+    "approveTitle_one": "Approve {{count}} payroll?",
+    "approveTitle_other": "Approve {{count}} payrolls?",
+    "approveMessage": "Once approved, payrolls go to payment. Total: {{n}} beneficiaries.",
+    "rejectTitle_one": "Reject {{count}} payroll?",
+    "rejectTitle_other": "Reject {{count}} payrolls?",
+    "rejectMessage": "Rejected payrolls are not paid. This cannot be undone.",
+    "closeTitle": "Mark the payroll as reconciled?",
+    "closeMessage": "Confirm the payments were checked against the bank.",
+    "approveLabel": "Approve payroll {{name}}",
+    "rejectLabel": "Reject payroll {{name}}",
+    "closeLabel": "Reconcile payroll {{name}}",
+    "approved": "Approval recorded.",
+    "rejected": "Rejection recorded.",
+    "closed": "Payroll reconciled.",
+    "noTask": "There is no open approval task for “{{name}}”. Check My tasks.",
+    "notFound": "Payroll not found",
+    "backToList": "Back to payrolls",
+    "steps": {
+      "created": "Created",
+      "approved": "Approved",
+      "paid": "Paid",
+      "reconciled": "Reconciled",
+      "waiting": "waiting"
+    },
+    "stage": "Stage",
+    "total": "Total amount",
+    "received": "Amount paid",
+    "excluded": "Excluded",
+    "tabs": {
+      "included": "Beneficiaries",
+      "excluded": "Excluded"
+    },
+    "benefitStatus": {
+      "ACCEPTED": "Included",
+      "CREATED": "Created",
+      "APPROVE_FOR_PAYMENT": "Approved",
+      "REJECTED": "Rejected",
+      "DUPLICATE": "No NIB / duplicate",
+      "RECONCILED": "Paid",
+      "PENDING_DELETION": "Pending deletion"
+    },
+    "receipt": "Receipt",
+    "paymentPoint": "Payment point",
+    "createdBy": "Created by",
+    "paymentDate": "Payment date",
+    "pendingHint": "Check the totals and the excluded before approving. Once approved, the payroll goes to the bank.",
+    "pendingHintTitle": "Waiting for approval",
+    "searchBeneficiary": "Beneficiary last name"
+  },
+  "paymentCycles": {
+    "subtitle": "Payment periods used to generate payrolls.",
+    "status": {
+      "PENDING": "Pending",
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended"
+    },
+    "code": "Cycle",
+    "period": "Period",
+    "countLabel_one": "cycle",
+    "countLabel_other": "cycles",
+    "searchPlaceholder": "Cycle code",
+    "payrolls": "Payrolls"
+  },
+  "tasks": {
+    "subtitle": "Requests waiting for your decision.",
+    "tab": {
+      "open": "To do",
+      "done": "Done"
+    },
+    "status": {
+      "RECEIVED": "Received",
+      "ACCEPTED": "Accepted",
+      "COMPLETED": "Completed",
+      "FAILED": "Declined"
+    },
+    "source": {
+      "payroll": "Payroll",
+      "individual": "Individual",
+      "group": "Household",
+      "benefit_plan": "Benefit plan"
+    },
+    "what": "Request",
+    "type": "Type",
+    "requestedBy": "Requested by",
+    "when": "Date",
+    "approve": "Approve",
+    "decline": "Decline",
+    "open": "Open",
+    "countLabel_one": "task",
+    "countLabel_other": "tasks",
+    "approveLabel": "Approve: {{name}}",
+    "declineLabel": "Decline: {{name}}",
+    "resolved": "Decision recorded.",
+    "emptyTitle": "Nothing waiting for you",
+    "emptyBody": "Payrolls or changes to approve will show up here."
   }
 }

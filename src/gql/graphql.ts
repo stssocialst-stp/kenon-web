@@ -10,6 +10,15 @@ export type BeneficiaryStatus =
   | 'POTENTIAL'
   | 'SUSPENDED';
 
+export type BenefitConsumptionStatus =
+  | 'ACCEPTED'
+  | 'APPROVE_FOR_PAYMENT'
+  | 'CREATED'
+  | 'DUPLICATE'
+  | 'PENDING_DELETION'
+  | 'RECONCILED'
+  | 'REJECTED';
+
 export type BenefitPlanType =
   | 'GROUP'
   | 'INDIVIDUAL';
@@ -19,6 +28,14 @@ export type ChangePasswordMutationInput = {
   newPassword: string;
   oldPassword?: string | null | undefined;
   username?: string | null | undefined;
+};
+
+export type ClosePayrollMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids: Array<unknown>;
+  mutationExtensions?: string | null | undefined;
 };
 
 export type CreateCommentMutationInput = {
@@ -112,9 +129,38 @@ export type GroupIndividualRole =
   | 'SON'
   | 'SPOUSE';
 
+export type PaymentCycleStatus =
+  | 'ACTIVE'
+  | 'PENDING'
+  | 'SUSPENDED';
+
+export type PayrollStatus =
+  | 'APPROVE_FOR_PAYMENT'
+  | 'PENDING_APPROVAL'
+  | 'RECONCILED'
+  | 'REJECTED';
+
+export type RejectPayrollMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids: Array<unknown>;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type ResetPasswordMutationInput = {
   clientMutationId?: string | null | undefined;
   username: string;
+};
+
+export type ResolveTaskMutationInput = {
+  additionalData?: string | null | undefined;
+  businessStatus: string;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
 };
 
 export type SetPasswordMutationInput = {
@@ -123,6 +169,12 @@ export type SetPasswordMutationInput = {
   token: string;
   username: string;
 };
+
+export type TaskStatus =
+  | 'ACCEPTED'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'RECEIVED';
 
 export type TicketAttachmentInputType = {
   date?: string | null | undefined;
@@ -511,12 +563,104 @@ export type DuplicateCandidatesQueryVariables = Exact<{
 
 export type DuplicateCandidatesQuery = { individual: { edges: Array<{ node: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, location: { name: string | null } | null } | null } | null> } | null };
 
+export type PayrollListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  orderBy?: Array<string | null | undefined> | string | null | undefined;
+  search?: string | null | undefined;
+  statusIn?: Array<PayrollStatus | null | undefined> | PayrollStatus | null | undefined;
+  cycle?: string | number | null | undefined;
+  plan?: string | number | null | undefined;
+  method?: string | null | undefined;
+}>;
+
+
+export type PayrollListQuery = { payroll: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, name: string, status: PayrollStatus, paymentMethod: string | null, paymentDate: string | null, dateCreated: string | null, benefitPlanNameCode: string | null, paymentCycle: { id: string, code: string } | null, paymentPlan: { id: string, name: string | null } | null, bistpSummary: { total: number | null, reconciled: number | null, rejected: number | null, pending: number | null, skippedNib: number | null, sendFailed: number | null } | null } | null } | null> } | null };
+
+export type PayrollCountsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PayrollCountsQuery = { pending: { totalCount: number | null } | null, approved: { totalCount: number | null } | null, reconciled: { totalCount: number | null } | null, rejected: { totalCount: number | null } | null };
+
+export type PayrollFilterOptionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PayrollFilterOptionsQuery = { paymentCycle: { edges: Array<{ node: { id: string, uuid: string | null, code: string, startDate: string, endDate: string } | null } | null> } | null };
+
+export type PayrollDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type PayrollDetailQuery = { payroll: { edges: Array<{ node: { id: string, uuid: string | null, name: string, status: PayrollStatus, paymentMethod: string | null, paymentDate: string | null, dateCreated: string | null, dateUpdated: string | null, dateValidFrom: string, dateValidTo: string | null, benefitPlanNameCode: string | null, userCreated: { username: string }, paymentCycle: { id: string, code: string, startDate: string, endDate: string } | null, paymentPlan: { id: string, name: string | null, code: string | null } | null, paymentPoint: { id: string, name: string, location: { id: string, name: string | null } } | null, bistpSummary: { total: number | null, reconciled: number | null, rejected: number | null, pending: number | null, skippedNib: number | null, sendFailed: number | null } | null } | null } | null> } | null };
+
+export type PayrollSummaryQueryVariables = Exact<{
+  payrollId: string;
+}>;
+
+
+export type PayrollSummaryQuery = { benefitsSummary: { totalAmountDue: string | null, totalAmountReceived: string | null } | null };
+
+export type PayrollBenefitsQueryVariables = Exact<{
+  payroll: string;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  statusIn?: Array<BenefitConsumptionStatus | null | undefined> | BenefitConsumptionStatus | null | undefined;
+  lastName?: string | null | undefined;
+}>;
+
+
+export type PayrollBenefitsQuery = { benefitConsumptionByPayroll: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, amount: string | null, status: BenefitConsumptionStatus, receipt: string | null, paymentDate: string | null, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, distrito: string | null, numDocId: string | null, nib: string | null, jsonExt: string } } | null } | null> } | null };
+
+export type RejectPayrollMutationVariables = Exact<{
+  input: RejectPayrollMutationInput;
+}>;
+
+
+export type RejectPayrollMutation = { rejectPayroll: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type ClosePayrollMutationVariables = Exact<{
+  input: ClosePayrollMutationInput;
+}>;
+
+
+export type ClosePayrollMutation = { closePayroll: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type PaymentCycleListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  status?: PaymentCycleStatus | null | undefined;
+}>;
+
+
+export type PaymentCycleListQuery = { paymentCycle: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, code: string, startDate: string, endDate: string, status: PaymentCycleStatus, dateCreated: string | null } | null } | null> } | null };
+
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
 }>;
 
 
 export type ChangeMyPasswordMutation = { changePassword: { clientMutationId: string | null } | null };
+
+export type TaskListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  status?: TaskStatus | null | undefined;
+  source?: string | null | undefined;
+  entityIds?: Array<string | null | undefined> | string | null | undefined;
+  search?: string | null | undefined;
+}>;
+
+
+export type TaskListQuery = { task: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, source: string | null, entityId: string | null, entityString: string | null, status: TaskStatus, businessEvent: string | null, businessStatus: string, businessData: string | null, dateCreated: string | null, userCreated: { username: string }, taskGroup: { id: string, uuid: string | null, code: string } | null } | null } | null> } | null };
+
+export type ResolveTaskMutationVariables = Exact<{
+  input: ResolveTaskMutationInput;
+}>;
+
+
+export type ResolveTaskMutation = { resolveTask: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type GlobalSearchQueryVariables = Exact<{
   term: string;
@@ -1425,6 +1569,217 @@ export const DuplicateCandidatesDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DuplicateCandidatesQuery, DuplicateCandidatesQueryVariables>;
+export const PayrollListDocument = new TypedDocumentString(`
+    query PayrollList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [PayrollStatus], $cycle: ID, $plan: ID, $method: String) {
+  payroll(
+    first: $first
+    offset: $offset
+    orderBy: $orderBy
+    name_Icontains: $search
+    status_In: $statusIn
+    paymentCycle_Id: $cycle
+    paymentPlan_Id: $plan
+    paymentMethod: $method
+    isDeleted: false
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        name
+        status
+        paymentMethod
+        paymentDate
+        dateCreated
+        benefitPlanNameCode
+        paymentCycle {
+          id
+          code
+        }
+        paymentPlan {
+          id
+          name
+        }
+        bistpSummary {
+          total
+          reconciled
+          rejected
+          pending
+          skippedNib
+          sendFailed
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PayrollListQuery, PayrollListQueryVariables>;
+export const PayrollCountsDocument = new TypedDocumentString(`
+    query PayrollCounts {
+  pending: payroll(status_In: [PENDING_APPROVAL], isDeleted: false, first: 1) {
+    totalCount
+  }
+  approved: payroll(status_In: [APPROVE_FOR_PAYMENT], isDeleted: false, first: 1) {
+    totalCount
+  }
+  reconciled: payroll(status_In: [RECONCILED], isDeleted: false, first: 1) {
+    totalCount
+  }
+  rejected: payroll(status_In: [REJECTED], isDeleted: false, first: 1) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<PayrollCountsQuery, PayrollCountsQueryVariables>;
+export const PayrollFilterOptionsDocument = new TypedDocumentString(`
+    query PayrollFilterOptions {
+  paymentCycle(first: 100, orderBy: ["-startDate"], isDeleted: false) {
+    edges {
+      node {
+        id
+        uuid
+        code
+        startDate
+        endDate
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PayrollFilterOptionsQuery, PayrollFilterOptionsQueryVariables>;
+export const PayrollDetailDocument = new TypedDocumentString(`
+    query PayrollDetail($id: ID!) {
+  payroll(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        name
+        status
+        paymentMethod
+        paymentDate
+        dateCreated
+        dateUpdated
+        dateValidFrom
+        dateValidTo
+        benefitPlanNameCode
+        userCreated {
+          username
+        }
+        paymentCycle {
+          id
+          code
+          startDate
+          endDate
+        }
+        paymentPlan {
+          id
+          name
+          code
+        }
+        paymentPoint {
+          id
+          name
+          location {
+            id
+            name
+          }
+        }
+        bistpSummary {
+          total
+          reconciled
+          rejected
+          pending
+          skippedNib
+          sendFailed
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PayrollDetailQuery, PayrollDetailQueryVariables>;
+export const PayrollSummaryDocument = new TypedDocumentString(`
+    query PayrollSummary($payrollId: String!) {
+  benefitsSummary(payrollId: $payrollId) {
+    totalAmountDue
+    totalAmountReceived
+  }
+}
+    `) as unknown as TypedDocumentString<PayrollSummaryQuery, PayrollSummaryQueryVariables>;
+export const PayrollBenefitsDocument = new TypedDocumentString(`
+    query PayrollBenefits($payroll: UUID!, $first: Int, $offset: Int, $statusIn: [BenefitConsumptionStatus], $lastName: String) {
+  benefitConsumptionByPayroll(
+    payrollUuid: $payroll
+    first: $first
+    offset: $offset
+    status_In: $statusIn
+    individual_LastName_Icontains: $lastName
+    isDeleted: false
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        code
+        amount
+        status
+        receipt
+        paymentDate
+        individual {
+          id
+          uuid
+          firstName
+          lastName
+          dob
+          distrito
+          numDocId
+          nib
+          jsonExt
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PayrollBenefitsQuery, PayrollBenefitsQueryVariables>;
+export const RejectPayrollDocument = new TypedDocumentString(`
+    mutation RejectPayroll($input: RejectPayrollMutationInput!) {
+  rejectPayroll(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<RejectPayrollMutation, RejectPayrollMutationVariables>;
+export const ClosePayrollDocument = new TypedDocumentString(`
+    mutation ClosePayroll($input: ClosePayrollMutationInput!) {
+  closePayroll(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<ClosePayrollMutation, ClosePayrollMutationVariables>;
+export const PaymentCycleListDocument = new TypedDocumentString(`
+    query PaymentCycleList($first: Int, $offset: Int, $search: String, $status: PaymentCycleStatus) {
+  paymentCycle(
+    first: $first
+    offset: $offset
+    code_Icontains: $search
+    status: $status
+    isDeleted: false
+    orderBy: ["-startDate"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        code
+        startDate
+        endDate
+        status
+        dateCreated
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PaymentCycleListQuery, PaymentCycleListQueryVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {
@@ -1432,6 +1787,52 @@ export const ChangeMyPasswordDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ChangeMyPasswordMutation, ChangeMyPasswordMutationVariables>;
+export const TaskListDocument = new TypedDocumentString(`
+    query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
+  task(
+    first: $first
+    offset: $offset
+    status: $status
+    source: $source
+    entityIds: $entityIds
+    entityString_Icontains: $search
+    isDeleted: false
+    orderBy: ["-dateCreated"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        source
+        entityId
+        entityString
+        status
+        businessEvent
+        businessStatus
+        businessData
+        dateCreated
+        userCreated {
+          username
+        }
+        taskGroup {
+          id
+          uuid
+          code
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TaskListQuery, TaskListQueryVariables>;
+export const ResolveTaskDocument = new TypedDocumentString(`
+    mutation ResolveTask($input: ResolveTaskMutationInput!) {
+  resolveTask(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<ResolveTaskMutation, ResolveTaskMutationVariables>;
 export const GlobalSearchDocument = new TypedDocumentString(`
     query GlobalSearch($term: String!, $first: Int) {
   globalSearch(term: $term, first: $first) {

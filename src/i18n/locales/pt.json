@@ -504,5 +504,138 @@
       "submit": "Registar queixa"
     },
     "openedToday": "aberta hoje"
+  },
+  "payrolls": {
+    "subtitle": "Do cálculo à reconciliação: cada folha passa por Pendente, Aprovada e Reconciliada.",
+    "phase": {
+      "pending": "1 · Pendentes de aprovação",
+      "approved": "2 · Aprovadas para pagamento",
+      "reconciled": "3 · Reconciliadas",
+      "rejected": "Rejeitadas"
+    },
+    "status": {
+      "PENDING_APPROVAL": "Pendente",
+      "APPROVE_FOR_PAYMENT": "Aprovada",
+      "REJECTED": "Rejeitada",
+      "RECONCILED": "Reconciliada"
+    },
+    "searchPlaceholder": "Nome da folha",
+    "cycle": "Ciclo de pagamento",
+    "method": "Modo de pagamento",
+    "plan": "Plano de benefícios",
+    "methods": {
+      "bank": "Transferência bancária",
+      "cash": "Numerário"
+    },
+    "payroll": "Folha",
+    "beneficiaries": "Beneficiários",
+    "amount": "Montante (STN)",
+    "createdOn": "Criada {{date}}",
+    "countLabel_one": "folha",
+    "countLabel_other": "folhas",
+    "selected_one": "{{count}} selecionada",
+    "selected_other": "{{count}} selecionadas",
+    "selectedTotals": "{{n}} beneficiários",
+    "selectAll": "Selecionar todas",
+    "selectOne": "Selecionar {{name}}",
+    "approveSelected": "Aprovar selecionadas",
+    "reject": "Rejeitar",
+    "approve": "Aprovar folha",
+    "close": "Marcar como reconciliada",
+    "approveTitle_one": "Aprovar {{count}} folha?",
+    "approveTitle_other": "Aprovar {{count}} folhas?",
+    "approveMessage": "Depois de aprovadas, as folhas seguem para pagamento. Total: {{n}} beneficiários.",
+    "rejectTitle_one": "Rejeitar {{count}} folha?",
+    "rejectTitle_other": "Rejeitar {{count}} folhas?",
+    "rejectMessage": "As folhas rejeitadas não são pagas. Esta ação não se pode desfazer.",
+    "closeTitle": "Marcar a folha como reconciliada?",
+    "closeMessage": "Confirme que os pagamentos foram conferidos com o banco.",
+    "approveLabel": "Aprovar folha {{name}}",
+    "rejectLabel": "Rejeitar folha {{name}}",
+    "closeLabel": "Reconciliar folha {{name}}",
+    "approved": "Aprovação registada.",
+    "rejected": "Rejeição registada.",
+    "closed": "Folha reconciliada.",
+    "noTask": "Não há tarefa de aprovação aberta para “{{name}}”. Veja em As minhas tarefas.",
+    "notFound": "Folha não encontrada",
+    "backToList": "Voltar às folhas",
+    "steps": {
+      "created": "Criada",
+      "approved": "Aprovada",
+      "paid": "Paga",
+      "reconciled": "Reconciliada",
+      "waiting": "à espera"
+    },
+    "stage": "Fase",
+    "total": "Montante total",
+    "received": "Montante pago",
+    "excluded": "Excluídos",
+    "tabs": {
+      "included": "Beneficiários",
+      "excluded": "Excluídos"
+    },
+    "benefitStatus": {
+      "ACCEPTED": "Incluído",
+      "CREATED": "Criado",
+      "APPROVE_FOR_PAYMENT": "Aprovado",
+      "REJECTED": "Rejeitado",
+      "DUPLICATE": "Sem NIB / duplicado",
+      "RECONCILED": "Pago",
+      "PENDING_DELETION": "A eliminar"
+    },
+    "receipt": "Recibo",
+    "paymentPoint": "Ponto de pagamento",
+    "createdBy": "Criada por",
+    "paymentDate": "Data de pagamento",
+    "pendingHint": "Reveja os totais e os excluídos antes de aprovar. Depois de aprovada, a folha segue para o banco.",
+    "pendingHintTitle": "À espera de aprovação",
+    "searchBeneficiary": "Apelido do beneficiário"
+  },
+  "paymentCycles": {
+    "subtitle": "Períodos de pagamento usados para gerar as folhas.",
+    "status": {
+      "PENDING": "Pendente",
+      "ACTIVE": "Ativo",
+      "SUSPENDED": "Suspenso"
+    },
+    "code": "Ciclo",
+    "period": "Período",
+    "countLabel_one": "ciclo",
+    "countLabel_other": "ciclos",
+    "searchPlaceholder": "Código do ciclo",
+    "payrolls": "Folhas"
+  },
+  "tasks": {
+    "subtitle": "Pedidos à espera da sua decisão.",
+    "tab": {
+      "open": "Por resolver",
+      "done": "Resolvidas"
+    },
+    "status": {
+      "RECEIVED": "Recebida",
+      "ACCEPTED": "Aceite",
+      "COMPLETED": "Concluída",
+      "FAILED": "Recusada"
+    },
+    "source": {
+      "payroll": "Folha de pagamento",
+      "individual": "Indivíduo",
+      "group": "Agregado",
+      "benefit_plan": "Plano de benefícios"
+    },
+    "what": "Pedido",
+    "type": "Tipo",
+    "requestedBy": "Pedido por",
+    "when": "Data",
+    "approve": "Aprovar",
+    "decline": "Recusar",
+    "open": "Abrir",
+    "countLabel_one": "tarefa",
+    "countLabel_other": "tarefas",
+    "approveLabel": "Aprovar: {{name}}",
+    "declineLabel": "Recusar: {{name}}",
+    "resolved": "Decisão registada.",
+    "emptyTitle": "Nada à sua espera",
+    "emptyBody": "Quando houver folhas ou alterações para aprovar, aparecem aqui."
   }
 }

@@ -28,6 +28,17 @@ export interface MockTicket {
   dateCreated: string; dateUpdated: string; userCreated: string; isDeleted: boolean; version: number; clientMutationId?: string
 }
 export interface MockComment { uuid: string; ticketId: string; comment: string; isResolution: boolean; dateCreated: string; user: string }
+export interface MockPaymentCycle { uuid: string; code: string; startDate: string; endDate: string; status: 'PENDING' | 'ACTIVE' | 'SUSPENDED'; dateCreated: string }
+export type PayrollStatus = 'PENDING_APPROVAL' | 'APPROVE_FOR_PAYMENT' | 'REJECTED' | 'RECONCILED'
+export interface MockPayroll {
+  uuid: string; name: string; planId: string; cycleId: string; status: PayrollStatus; paymentMethod: string; paymentPoint: string | null
+  paymentDate: string | null; dateCreated: string; userCreated: string; isDeleted: boolean
+}
+export interface MockBenefit { uuid: string; payrollId: string; individualId: string; code: string; amount: string; status: string; receipt: string | null; paymentDate: string | null }
+export interface MockTask {
+  uuid: string; source: string; entityId: string; entityString: string; status: 'RECEIVED' | 'ACCEPTED' | 'COMPLETED' | 'FAILED'
+  businessEvent: string; businessStatus: Record<string, string>; businessData: Record<string, unknown>; dateCreated: string; userCreated: string
+}
 export interface MockMembership { uuid: string; groupId: string; individualId: string; role: string; recipientType: 'PRIMARY' | 'SECONDARY' | null; jsonExt: Record<string, unknown>; isDeleted: boolean }
 
 function mulberry32(seed: number) {
@@ -212,6 +223,57 @@ export function createSeed(seed = 20261207) {
     return l?.name ?? null
   }
 
+  // ---- Payment cycles, payrolls and approval tasks
+  const monthNames = ['julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+  const paymentCycles: MockPaymentCycle[] = monthNames.map((_, i) => {
+    const mm = String(7 + i).padStart(2, '0')
+    const last = new Date(Date.UTC(2026, 7 + i, 0)).getUTCDate()
+    return { uuid: uuid(), code: `2026-${mm}`, startDate: `2026-${mm}-01`, endDate: `2026-${mm}-${last}`, status: i < 4 ? 'ACTIVE' : i === 4 ? 'ACTIVE' : 'PENDING', dateCreated: `2026-${mm}-01T08:00:00` }
+  })
+  const payrolls: MockPayroll[] = []
+  const benefits: MockBenefit[] = []
+  const tasks: MockTask[] = []
+  const headOfGroup = (gid: string) => memberships.find((m) => m.groupId === gid && m.role === 'HEAD')?.individualId
+  const payrollDefs: [string, number, PayrollStatus, string][] = [
+    ['PFV', 1, 'RECONCILED', 'Transferência bancária'],
+    ['PFV', 2, 'RECONCILED', 'Transferência bancária'],
+    ['PFV', 3, 'APPROVE_FOR_PAYMENT', 'Transferência bancária'],
+    ['PAGO', 3, 'APPROVE_FOR_PAYMENT', 'Transferência bancária'],
+    ['PFV', 4, 'PENDING_APPROVAL', 'Transferência bancária'],
+    ['EXP_2026', 4, 'PENDING_APPROVAL', 'Transferência bancária'],
+    ['PFV_OUT', 4, 'PENDING_APPROVAL', 'Numerário'],
+    ['PAGO', 4, 'PENDING_APPROVAL', 'Transferência bancária'],
+    ['PFV_AGO', 4, 'PENDING_APPROVAL', 'Numerário'],
+    ['PFV_AGO', 2, 'REJECTED', 'Numerário'],
+  ]
+  payrollDefs.forEach(([code, ci, status, method], n) => {
+    const p = byCode(code)
+    const c = paymentCycles[ci]
+    const created = `${c.startDate}T10:${String(10 + n).padStart(2, '0')}:00`
+    const pr: MockPayroll = {
+      uuid: uuid(), name: `${p.name} — ${monthNames[ci]} 2026`, planId: p.uuid, cycleId: c.uuid, status, paymentMethod: method,
+      paymentPoint: method === 'Numerário' ? 'Balcão de Água Grande' : 'BISTP', paymentDate: status === 'RECONCILED' ? c.endDate : null,
+      dateCreated: created, userCreated: 'admin', isDeleted: false,
+    }
+    payrolls.push(pr)
+    const subjects = beneficiaries.filter((b) => b.planId === p.uuid && b.status === 'ACTIVE')
+    subjects.forEach((b, k) => {
+      const individualId = p.type === 'GROUP' ? headOfGroup(b.subjectId) : b.subjectId
+      if (!individualId) return
+      const ind = individuals.find((i) => i.uuid === individualId)!
+      const noNib = !ind.nib && method !== 'Numerário'
+      benefits.push({
+        uuid: uuid(), payrollId: pr.uuid, individualId, code: `BC-${String(n + 1).padStart(2, '0')}${String(k + 1).padStart(4, '0')}`,
+        amount: p.type === 'GROUP' ? '1500.00' : '800.00',
+        status: status === 'RECONCILED' ? (noNib ? 'REJECTED' : 'RECONCILED') : status === 'APPROVE_FOR_PAYMENT' ? 'APPROVE_FOR_PAYMENT' : status === 'REJECTED' ? 'REJECTED' : noNib ? 'DUPLICATE' : 'ACCEPTED',
+        receipt: status === 'RECONCILED' && !noNib ? `RC${digits(8)}` : null, paymentDate: status === 'RECONCILED' && !noNib ? c.endDate : null,
+      })
+    })
+    if (status === 'PENDING_APPROVAL') {
+      tasks.push({ uuid: uuid(), source: 'payroll', entityId: pr.uuid, entityString: pr.name, status: 'RECEIVED', businessEvent: 'payroll_approval', businessStatus: {}, businessData: { name: pr.name }, dateCreated: created, userCreated: 'admin' })
+    }
+  })
+
   // ---- Grievances (MRR)
   const lookup = (rows: [string, string][]): MockLookup[] => rows.map(([codigo, nome], i) => ({ uuid: uuid(), codigo, nome, ordem: i + 1 }))
   const ticketPriorities = lookup([['ALTA', 'Alta'], ['MEDIA', 'Média'], ['BAIXA', 'Baixa']])
@@ -271,5 +333,5 @@ export function createSeed(seed = 20261207) {
     }
   }
 
-  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments }
+  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks }
 }

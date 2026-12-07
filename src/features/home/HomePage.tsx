@@ -10,6 +10,8 @@ import { EmptyState, ErrorState } from '../../ui/states'
 import { cn } from '../../ui/cn'
 import { Card, Columns, Page, PageHeader } from '../../ui/layout'
 import { formatDateTime, formatNumber } from '../../ui/format'
+import { taskEntityPath } from '../tasks/TasksPage'
+import { useOpenTasks } from '../tasks/useOpenTasks'
 
 const HomeSummaryQuery = graphql(`
   query HomeSummary {
@@ -60,6 +62,7 @@ function monthLabel(month: string, lang: string) {
 export function HomePage() {
   const { t, i18n } = useTranslation()
   const { user, can } = useAuth()
+  const tasks = useOpenTasks(5)
   useBreadcrumbs([])
   const summary = useQuery({ queryKey: ['dashboardSummary'], queryFn: () => gqlRequest(HomeSummaryQuery) })
   const recent = useQuery({ queryKey: ['recentActivity'], queryFn: () => gqlRequest(RecentActivityQuery, { first: 5 }) })
@@ -131,7 +134,23 @@ export function HomePage() {
         side={
           <>
             <Card title={t('home.myTasks')}>
-              <EmptyState icon="check" title={t('home.allDone')}>{t('home.allDoneHint')}</EmptyState>
+              {tasks.rows.length === 0 ? (
+                <EmptyState icon="check" title={t('home.allDone')}>{t('home.allDoneHint')}</EmptyState>
+              ) : (
+                <ol className="m-0 flex list-none flex-col gap-3 p-0 text-[13px] leading-[18px]">
+                  {tasks.rows.map((task) => {
+                    const path = taskEntityPath(task.source, task.entityId)
+                    return (
+                      <li key={task.id}>
+                        {path ? <Link to={path} className="font-semibold text-primary">{task.entityString ?? task.businessEvent}</Link> : <b>{task.entityString ?? task.businessEvent}</b>}
+                        <br />
+                        <span className="text-muted-2">{t(`tasks.source.${task.source}`, { defaultValue: task.source ?? '' })} · {formatDateTime(task.dateCreated, lang)}</span>
+                      </li>
+                    )
+                  })}
+                  {(tasks.count ?? 0) > tasks.rows.length && <li><Link to="/tasks">{t('home.viewList')}</Link></li>}
+                </ol>
+              )}
             </Card>
             <Card title={t('home.recent')}>
               {recent.isError && <p className="text-[13px] text-muted">{t('errors.loadFailed')}</p>}
