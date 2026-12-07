@@ -11,6 +11,7 @@ import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { ErrorState, Spinner } from '../../ui/states'
 import { toast } from '../../ui/toast'
 import { decodeId, useLocations } from '../common/locations'
+import { toUuid } from '../common/relayId'
 import { RoleListQuery } from './queries'
 import { CreateUserMutation, UpdateUserMutation, UserDetailQuery } from './userQueries'
 
@@ -20,7 +21,8 @@ const EMPTY: Form = { otherNames: '', lastName: '', username: '', email: '', pho
 
 export function UserFormPage() {
   const { t } = useTranslation()
-  const { id } = useParams()
+  const { id: rawId } = useParams()
+  const id = rawId ? toUuid(rawId) : undefined
   const mode = id ? 'edit' : 'new'
   const navigate = useNavigate()
   const { can } = useAuth()
