@@ -637,5 +637,32 @@
     "resolved": "Decisão registada.",
     "emptyTitle": "Nada à sua espera",
     "emptyBody": "Quando houver folhas ou alterações para aprovar, aparecem aqui."
+  },
+  "transfers": {
+    "subtitle": "Transferências enviadas aos pontos de pagamento e faturas de fornecedores.",
+    "tab": {
+      "bills": "Transferências",
+      "invoices": "Faturas"
+    },
+    "searchPlaceholder": "Código",
+    "code": "Código",
+    "subject": "Referente a",
+    "thirdparty": "Destinatário",
+    "date": "Data",
+    "due": "Vencimento",
+    "total": "Montante",
+    "reference": "Referência",
+    "status": {
+      "0": "Rascunho",
+      "1": "Validada",
+      "2": "Paga",
+      "3": "Cancelada",
+      "4": "Eliminada",
+      "5": "Suspensa",
+      "6": "Por pagar",
+      "7": "Reconciliada"
+    },
+    "countLabel_one": "registo",
+    "countLabel_other": "registos"
   }
 }

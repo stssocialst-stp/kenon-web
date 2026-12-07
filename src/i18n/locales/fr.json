@@ -637,5 +637,32 @@
     "resolved": "Décision enregistrée.",
     "emptyTitle": "Rien en attente",
     "emptyBody": "Les listes ou modifications à approuver apparaîtront ici."
+  },
+  "transfers": {
+    "subtitle": "Virements envoyés aux points de paiement et factures des fournisseurs.",
+    "tab": {
+      "bills": "Virements",
+      "invoices": "Factures"
+    },
+    "searchPlaceholder": "Code",
+    "code": "Code",
+    "subject": "Objet",
+    "thirdparty": "Destinataire",
+    "date": "Date",
+    "due": "Échéance",
+    "total": "Montant",
+    "reference": "Référence",
+    "status": {
+      "0": "Brouillon",
+      "1": "Validée",
+      "2": "Payée",
+      "3": "Annulée",
+      "4": "Supprimée",
+      "5": "Suspendue",
+      "6": "Impayée",
+      "7": "Rapprochée"
+    },
+    "countLabel_one": "enregistrement",
+    "countLabel_other": "enregistrements"
   }
 }

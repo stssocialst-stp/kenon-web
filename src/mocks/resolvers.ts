@@ -317,6 +317,18 @@ function setPayrollStatus(ids: unknown, from: string[], to: Payroll['status']) {
   }
 }
 
+// ---------------------------------------------------------------- invoices and bills
+function invoiceConnection(kind: 'invoice' | 'bill', args: Args) {
+  let list = db.invoices.filter((i) => i.kind === kind)
+  if (args.code_Icontains) { const q = norm(String(args.code_Icontains)); list = list.filter((i) => norm(i.code).includes(q)) }
+  if (args.status) list = list.filter((i) => `A_${i.status}` === args.status)
+  list = [...list].sort((a, b) => b.date.localeCompare(a.date))
+  return connection(list, args, (i) => ({
+    ...i, id: i.uuid, codeExt: null, currencyCode: 'STN', status: `A_${i.status}`,
+    dateInvoice: i.date, dateBill: i.date, subject: JSON.stringify(i.subject), thirdparty: JSON.stringify(i.thirdparty),
+  }))
+}
+
 // ---------------------------------------------------------------- async mutations
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
@@ -584,6 +596,8 @@ export const rootValue = {
   }),
   rejectPayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'REJECTED')),
   closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
+  invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },
+  bill: (args: Args) => { requireRight(155101); return invoiceConnection('bill', args) },
   globalSearch: ({ term, first }: Args) => {
     requireRight()
     const q = norm(String(term))

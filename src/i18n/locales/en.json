@@ -637,5 +637,32 @@
     "resolved": "Decision recorded.",
     "emptyTitle": "Nothing waiting for you",
     "emptyBody": "Payrolls or changes to approve will show up here."
+  },
+  "transfers": {
+    "subtitle": "Transfers sent to payment points and supplier invoices.",
+    "tab": {
+      "bills": "Transfers",
+      "invoices": "Invoices"
+    },
+    "searchPlaceholder": "Code",
+    "code": "Code",
+    "subject": "For",
+    "thirdparty": "Recipient",
+    "date": "Date",
+    "due": "Due",
+    "total": "Amount",
+    "reference": "Reference",
+    "status": {
+      "0": "Draft",
+      "1": "Validated",
+      "2": "Paid",
+      "3": "Cancelled",
+      "4": "Deleted",
+      "5": "Suspended",
+      "6": "Unpaid",
+      "7": "Reconciled"
+    },
+    "countLabel_one": "record",
+    "countLabel_other": "records"
   }
 }

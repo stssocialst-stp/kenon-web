@@ -23,6 +23,7 @@ import { PayrollDetailPage } from '../features/payrolls/PayrollDetailPage'
 import { PayrollsListPage } from '../features/payrolls/PayrollsListPage'
 import { PaymentCyclesPage } from '../features/payrolls/PaymentCyclesPage'
 import { TasksPage } from '../features/tasks/TasksPage'
+import { TransfersPage } from '../features/transfers/TransfersPage'
 import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
 import { NAV } from './nav'
 
@@ -39,7 +40,7 @@ function Guard({ right, children }: { right: RightName; children: ReactNode }) {
   return can(right) ? <>{children}</> : <ForbiddenPage />
 }
 
-const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans', 'grievances', 'payrolls', 'paymentCycles', 'tasks'])
+const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans', 'grievances', 'payrolls', 'paymentCycles', 'tasks', 'transfers'])
 const placeholders = NAV.filter((n) => !BUILT.has(n.key)).flatMap((n) => [
   { path: n.path, element: n.right ? <Guard right={n.right}><ComingSoonPage title={n.label} section={n.section && `nav.section.${n.section}`} /></Guard> : <ComingSoonPage title={n.label} /> },
   ...(n.children ?? []).filter((c) => c.path !== n.path).map((c) => ({
@@ -72,6 +73,7 @@ export const routes = [
           { path: '/payrolls', element: <Guard right="payrollSearch"><PayrollsListPage /></Guard> },
           { path: '/payrolls/:id', element: <Guard right="payrollSearch"><PayrollDetailPage /></Guard> },
           { path: '/payment-cycles', element: <Guard right="paymentCycleSearch"><PaymentCyclesPage /></Guard> },
+          { path: '/transfers', element: <Guard right="invoiceSearch"><TransfersPage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
           { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },
           { path: '/profile', element: <ProfilePage /> },

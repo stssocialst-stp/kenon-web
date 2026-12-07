@@ -23,6 +23,16 @@ export type BenefitPlanType =
   | 'GROUP'
   | 'INDIVIDUAL';
 
+export type BillStatus =
+  | 'A_0'
+  | 'A_1'
+  | 'A_2'
+  | 'A_3'
+  | 'A_4'
+  | 'A_5'
+  | 'A_6'
+  | 'A_7';
+
 export type ChangePasswordMutationInput = {
   clientMutationId?: string | null | undefined;
   newPassword: string;
@@ -128,6 +138,16 @@ export type GroupIndividualRole =
   | 'SISTER'
   | 'SON'
   | 'SPOUSE';
+
+export type InvoiceStatus =
+  | 'A_0'
+  | 'A_1'
+  | 'A_2'
+  | 'A_3'
+  | 'A_4'
+  | 'A_5'
+  | 'A_6'
+  | 'A_7';
 
 export type PaymentCycleStatus =
   | 'ACTIVE'
@@ -661,6 +681,26 @@ export type ResolveTaskMutationVariables = Exact<{
 
 
 export type ResolveTaskMutation = { resolveTask: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type InvoiceListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  code?: string | null | undefined;
+  status?: InvoiceStatus | null | undefined;
+}>;
+
+
+export type InvoiceListQuery = { invoice: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, codeExt: string | null, dateInvoice: string | null, dateDue: string | null, datePayed: string | null, amountTotal: string, currencyCode: string, status: InvoiceStatus, subjectTypeName: string | null, subject: string | null, thirdpartyTypeName: string | null, thirdparty: string | null, paymentReference: string | null } | null } | null> } | null };
+
+export type BillListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  code?: string | null | undefined;
+  status?: BillStatus | null | undefined;
+}>;
+
+
+export type BillListQuery = { bill: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, codeExt: string | null, dateBill: string | null, dateDue: string | null, datePayed: string | null, amountTotal: string, currencyCode: string, status: BillStatus, subjectTypeName: string | null, subject: string | null, thirdpartyTypeName: string | null, thirdparty: string | null, paymentReference: string | null } | null } | null> } | null };
 
 export type GlobalSearchQueryVariables = Exact<{
   term: string;
@@ -1833,6 +1873,70 @@ export const ResolveTaskDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ResolveTaskMutation, ResolveTaskMutationVariables>;
+export const InvoiceListDocument = new TypedDocumentString(`
+    query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {
+  invoice(
+    first: $first
+    offset: $offset
+    code_Icontains: $code
+    status: $status
+    isDeleted: false
+    orderBy: ["-dateInvoice"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        code
+        codeExt
+        dateInvoice
+        dateDue
+        datePayed
+        amountTotal
+        currencyCode
+        status
+        subjectTypeName
+        subject
+        thirdpartyTypeName
+        thirdparty
+        paymentReference
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InvoiceListQuery, InvoiceListQueryVariables>;
+export const BillListDocument = new TypedDocumentString(`
+    query BillList($first: Int, $offset: Int, $code: String, $status: BillStatus) {
+  bill(
+    first: $first
+    offset: $offset
+    code_Icontains: $code
+    status: $status
+    isDeleted: false
+    orderBy: ["-dateBill"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        code
+        codeExt
+        dateBill
+        dateDue
+        datePayed
+        amountTotal
+        currencyCode
+        status
+        subjectTypeName
+        subject
+        thirdpartyTypeName
+        thirdparty
+        paymentReference
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BillListQuery, BillListQueryVariables>;
 export const GlobalSearchDocument = new TypedDocumentString(`
     query GlobalSearch($term: String!, $first: Int) {
   globalSearch(term: $term, first: $first) {

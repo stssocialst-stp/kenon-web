@@ -39,6 +39,10 @@ export interface MockTask {
   uuid: string; source: string; entityId: string; entityString: string; status: 'RECEIVED' | 'ACCEPTED' | 'COMPLETED' | 'FAILED'
   businessEvent: string; businessStatus: Record<string, string>; businessData: Record<string, unknown>; dateCreated: string; userCreated: string
 }
+export interface MockInvoice {
+  kind: 'invoice' | 'bill'; uuid: string; code: string; date: string; dateDue: string; datePayed: string | null; amountTotal: string
+  status: number; subjectTypeName: string; subject: Record<string, unknown>; thirdpartyTypeName: string; thirdparty: Record<string, unknown>; paymentReference: string | null
+}
 export interface MockMembership { uuid: string; groupId: string; individualId: string; role: string; recipientType: 'PRIMARY' | 'SECONDARY' | null; jsonExt: Record<string, unknown>; isDeleted: boolean }
 
 function mulberry32(seed: number) {
@@ -274,6 +278,26 @@ export function createSeed(seed = 20261207) {
     }
   })
 
+  // ---- Transfers (bills to the paying bank) and invoices
+  const invoices: MockInvoice[] = []
+  payrolls.filter((pr) => pr.status === 'APPROVE_FOR_PAYMENT' || pr.status === 'RECONCILED').forEach((pr, n) => {
+    const total = benefits.filter((b) => b.payrollId === pr.uuid && b.status !== 'REJECTED').reduce((acc, b) => acc + Number(b.amount), 0)
+    const day = pr.dateCreated.slice(0, 10)
+    invoices.push({
+      kind: 'bill', uuid: uuid(), code: `TRF-2026-${String(n + 1).padStart(4, '0')}`, date: day, dateDue: day.slice(0, 8) + '28',
+      datePayed: pr.status === 'RECONCILED' ? pr.paymentDate : null, amountTotal: total.toFixed(2), status: pr.status === 'RECONCILED' ? 2 : 1,
+      subjectTypeName: 'payroll', subject: { id: pr.uuid, name: pr.name }, thirdpartyTypeName: 'paymentpoint', thirdparty: { name: pr.paymentPoint ?? 'BISTP' },
+      paymentReference: pr.status === 'RECONCILED' ? `BISTP-${digits(6)}` : null,
+    })
+  })
+  ;[['Serviço de pagamento BISTP — outubro', 2, '45000.00'], ['Serviço de pagamento BISTP — novembro', 1, '47250.00'], ['Impressão de cartões', 0, '12800.00']].forEach(([label, status, amount], n) => {
+    invoices.push({
+      kind: 'invoice', uuid: uuid(), code: `FAT-2026-${String(n + 1).padStart(4, '0')}`, date: `2026-${String(10 + n).padStart(2, '0')}-05`, dateDue: `2026-${String(10 + n).padStart(2, '0')}-30`,
+      datePayed: status === 2 ? '2026-10-29' : null, amountTotal: String(amount), status: Number(status), subjectTypeName: 'service', subject: { name: label },
+      thirdpartyTypeName: 'supplier', thirdparty: { name: n < 2 ? 'BISTP' : 'Gráfica Nacional' }, paymentReference: null,
+    })
+  })
+
   // ---- Grievances (MRR)
   const lookup = (rows: [string, string][]): MockLookup[] => rows.map(([codigo, nome], i) => ({ uuid: uuid(), codigo, nome, ordem: i + 1 }))
   const ticketPriorities = lookup([['ALTA', 'Alta'], ['MEDIA', 'Média'], ['BAIXA', 'Baixa']])
@@ -333,5 +357,5 @@ export function createSeed(seed = 20261207) {
     }
   }
 
-  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks }
+  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks, invoices }
 }
