@@ -18,11 +18,14 @@ import { EXCLUDED_BENEFIT_STATUSES, formatAmount, INCLUDED_BENEFIT_STATUSES, PAY
 import { PayrollBenefitsQuery, PayrollDetailQuery, PayrollSummaryQuery } from './queries'
 import { usePayrollActions, type PayrollAction } from './usePayrollActions'
 
+import { toUuid } from '../common/relayId'
+
 type Tab = 'included' | 'excluded'
 const PAGE_SIZE = 20
 
 export function PayrollDetailPage() {
-  const { id = '' } = useParams()
+  const { id: rawId = '' } = useParams()
+  const id = toUuid(rawId)
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const { can } = useAuth()

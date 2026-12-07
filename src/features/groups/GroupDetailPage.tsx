@@ -10,9 +10,11 @@ import { DetailHeader } from '../common/DetailParts'
 import { MembersTable } from './MembersTable'
 import { pfvBadge, readGroup } from './mapping'
 import { GroupDetailQuery } from './queries'
+import { toUuid } from '../common/relayId'
 
 export function GroupDetailPage() {
-  const { id = '' } = useParams()
+  const { id: rawId = '' } = useParams()
+  const id = toUuid(rawId)
   const { t, i18n } = useTranslation()
   const q = useQuery({ queryKey: ['group', id], queryFn: () => gqlRequest(GroupDetailQuery, { id }) })
   const g = q.data?.group?.edges[0]?.node

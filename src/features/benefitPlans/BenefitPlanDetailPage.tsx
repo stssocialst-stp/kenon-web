@@ -11,6 +11,7 @@ import { BackLink, Card, Page } from '../../ui/layout'
 import { cn } from '../../ui/cn'
 import { DetailHeader, Tabs } from '../common/DetailParts'
 import { LOCATION_LEVEL, useLocations } from '../common/locations'
+import { toUuid } from '../common/relayId'
 import { readIndividual } from '../individuals/mapping'
 import { isTestPlan, nowIso, planState, STATE_BADGE } from './mapping'
 import {
@@ -28,7 +29,8 @@ type Status = (typeof STATUSES)[number]
 const PAGE_SIZE = 20
 
 export function BenefitPlanDetailPage() {
-  const { id = '' } = useParams()
+  const { id: rawId = '' } = useParams()
+  const id = toUuid(rawId)
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const [tab, setTab] = useState<Tab>('beneficiaries')

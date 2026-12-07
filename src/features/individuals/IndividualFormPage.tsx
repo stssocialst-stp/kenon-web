@@ -14,9 +14,11 @@ import { toast } from '../../ui/toast'
 import { decodeId, useLocations } from '../common/locations'
 import { buildJsonExt, emptyForm, readIndividual, validate, type FormErrors, type IndividualForm } from './mapping'
 import { CreateIndividualMutation, DuplicateCandidatesQuery, IndividualByMutationQuery, IndividualDetailQuery, UpdateIndividualMutation } from './queries'
+import { toUuid } from '../common/relayId'
 
 export function IndividualFormPage() {
-  const { id } = useParams()
+  const { id: rawId } = useParams()
+  const id = rawId ? toUuid(rawId) : undefined
   const isEdit = !!id
   const { t } = useTranslation()
   const existing = useQuery({ queryKey: ['individual', id], queryFn: () => gqlRequest(IndividualDetailQuery, { id: id! }), enabled: isEdit })

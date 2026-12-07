@@ -14,10 +14,13 @@ import { IndividualDetailQuery, IndividualHistoryQuery } from './queries'
 import { BackLink, Card, Columns, Page } from '../../ui/layout'
 import { Avatar, DetailHeader, Tabs } from '../common/DetailParts'
 
+import { toUuid } from '../common/relayId'
+
 type Tab = 'summary' | 'household' | 'history'
 
 export function IndividualDetailPage() {
-  const { id = '' } = useParams()
+  const { id: rawId = '' } = useParams()
+  const id = toUuid(rawId)
   const { t, i18n } = useTranslation()
   const { can } = useAuth()
   const [tab, setTab] = useState<Tab>('summary')

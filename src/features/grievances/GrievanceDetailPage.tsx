@@ -14,9 +14,11 @@ import type { TicketStatus } from '../../gql/graphql'
 import { daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE } from './mapping'
 import { TicketCommentsQuery, TicketDetailQuery } from './queries'
 import { useTicketChange } from './useTicketChange'
+import { toUuid } from '../common/relayId'
 
 export function GrievanceDetailPage() {
-  const { id = '' } = useParams()
+  const { id: rawId = '' } = useParams()
+  const id = toUuid(rawId)
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const { can } = useAuth()
