@@ -30,7 +30,13 @@ export const NAV: NavItem[] = [
       { key: 'pepReports', label: 'nav.pepReports', path: '/pep/reports' },
     ],
   },
-  { key: 'school', label: 'nav.school', path: '/school-attendance', icon: 'school', right: 'schoolAttendanceSearch', section: 'programmes' },
+  {
+    key: 'school', label: 'nav.school', path: '/school-attendance', icon: 'school', right: 'schoolAttendanceSearch', section: 'programmes',
+    children: [
+      { key: 'schoolAttendance', label: 'nav.schoolAttendance', path: '/school-attendance' },
+      { key: 'schoolStudents', label: 'nav.schoolStudents', path: '/school/students' },
+    ],
+  },
   { key: 'grievances', label: 'nav.grievances', path: '/grievances', icon: 'chat', right: 'ticketSearch', section: 'programmes' },
   { key: 'payrolls', label: 'nav.payrolls', path: '/payrolls', icon: 'card', right: 'payrollSearch', section: 'payments' },
   { key: 'paymentCycles', label: 'nav.paymentCycles', path: '/payment-cycles', icon: 'cycle', right: 'paymentCycleSearch', section: 'payments' },

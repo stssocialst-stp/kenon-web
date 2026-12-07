@@ -1,0 +1,148 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { gqlRequest } from '../../api/client'
+import { MutationFailedError, runAsyncMutation } from '../../api/asyncMutation'
+import { useAuth } from '../../auth/AuthContext'
+import { useBreadcrumbs } from '../../layout/breadcrumbs'
+import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
+import { ErrorState, Spinner } from '../../ui/states'
+import { toast } from '../../ui/toast'
+import { useLocations } from '../common/locations'
+import { ESCOLARIDADES, Field, SEXOS, useDeleteSchoolRecord } from './parts'
+import { AlunoDetailQuery, CreateAlunoMutation, SchoolFormLookupsQuery, UpdateAlunoMutation } from './queries'
+
+type Form = {
+  firstName: string; lastName: string; dob: string; sexo: string; idMembroCrianca: string; idDaCrianca: string; nomeEncarregado: string
+  distrito: string; localidade: string; pontoReferencia: string; meioResidencia: string; escolaId: string; escolaridadeActual: string
+  classeId: string; classeQueFrequentaId: string; dadosEscolaresCorrectos: boolean; ativo: boolean
+}
+const EMPTY: Form = {
+  firstName: '', lastName: '', dob: '', sexo: '', idMembroCrianca: '', idDaCrianca: '', nomeEncarregado: '', distrito: '', localidade: '',
+  pontoReferencia: '', meioResidencia: '', escolaId: '', escolaridadeActual: '', classeId: '', classeQueFrequentaId: '', dadosEscolaresCorrectos: false, ativo: true,
+}
+const orNull = (v: string) => v.trim() || null
+
+export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
+  const { t } = useTranslation()
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { can } = useAuth()
+  const queryClient = useQueryClient()
+  const readOnly = mode === 'view'
+  const detail = useQuery({ queryKey: ['aluno', id], queryFn: () => gqlRequest(AlunoDetailQuery, { id: id! }), enabled: mode !== 'new' && !!id })
+  const lookups = useQuery({ queryKey: ['schoolFormLookups'], queryFn: () => gqlRequest(SchoolFormLookupsQuery), staleTime: 300_000 })
+  const [f, setF] = useState<Form>(EMPTY)
+  const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({})
+  const a = detail.data?.aluno
+  useEffect(() => {
+    if (!a) return
+    setF({
+      firstName: a.firstName ?? '', lastName: a.lastName ?? '', dob: a.dob ?? '', sexo: a.sexo ?? '', idMembroCrianca: a.idMembroCrianca ?? '', idDaCrianca: a.idDaCrianca ?? '',
+      nomeEncarregado: a.nomeEncarregado ?? '', distrito: a.distrito?.uuid ?? '', localidade: a.localidade?.id ?? '', pontoReferencia: a.pontoReferencia ?? '',
+      meioResidencia: a.meioResidencia ?? '', escolaId: a.escola?.id ?? '', escolaridadeActual: a.escolaridadeActual ?? '', classeId: a.classe?.id ?? '',
+      classeQueFrequentaId: a.classeQueFrequenta?.id ?? '', dadosEscolaresCorrectos: !!a.dadosEscolaresCorrectos, ativo: !!a.ativo,
+    })
+  }, [a])
+  const name = a ? `${a.firstName ?? ''} ${a.lastName ?? ''}`.trim() : ''
+  const title = mode === 'new' ? t('school.students.new') : name || t('school.student')
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.schoolStudents'), to: '/school/students' }, { label: title }])
+  const districts = useLocations('D')
+  const localities = useLocations('W', f.distrito || null, !!f.distrito)
+  const district = districts.data?.find((d) => d.uuid === f.distrito)
+  const schools = (lookups.data?.escolas?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const classes = (lookups.data?.classes?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => { setF((p) => ({ ...p, [k]: v })); setErrors((p) => ({ ...p, [k]: undefined })) }
+  const del = useDeleteSchoolRecord('aluno', () => navigate('/school/students'))
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const common = {
+        sexo: orNull(f.sexo), idMembroCrianca: orNull(f.idMembroCrianca), nomeEncarregado: orNull(f.nomeEncarregado), distritoId: district?.id ?? null,
+        localidadeId: orNull(f.localidade), pontoReferencia: orNull(f.pontoReferencia), meioResidencia: orNull(f.meioResidencia), escolaId: orNull(f.escolaId),
+        escolaridadeActual: orNull(f.escolaridadeActual), classeId: orNull(f.classeId), classeQueFrequentaId: orNull(f.classeQueFrequentaId),
+        dadosEscolaresCorrectos: f.dadosEscolaresCorrectos, ativo: f.ativo,
+      }
+      if (mode === 'new') {
+        const label = t('school.students.createLabel', { name: `${f.firstName} ${f.lastName}`.trim() })
+        return runAsyncMutation(CreateAlunoMutation, { ...common, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob }, label)
+      }
+      return runAsyncMutation(UpdateAlunoMutation, { ...common, id: a!.uuid, idDaCrianca: orNull(f.idDaCrianca) }, t('school.students.updateLabel', { name }))
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['alunos'] })
+      await queryClient.invalidateQueries({ queryKey: ['aluno'] })
+      toast(t(mode === 'new' ? 'school.students.created' : 'school.students.updated'), 'ok')
+      navigate(mode === 'new' ? '/school/students' : `/school/students/${id}`)
+    },
+    onError: (e) => toast(e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message, 'error'),
+  })
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    const err: typeof errors = {}
+    if (mode === 'new') {
+      if (!f.firstName.trim()) err.firstName = 'validation.required'
+      if (!f.lastName.trim()) err.lastName = 'validation.required'
+      if (!f.dob) err.dob = 'validation.required'
+    }
+    setErrors(err)
+    if (Object.keys(err).length === 0) save.mutate()
+  }
+
+  if (mode !== 'new' && detail.isLoading) return <Page><Spinner /></Page>
+  if (detail.isError) return <Page><ErrorState error={detail.error} onRetry={() => void detail.refetch()} /></Page>
+  if (mode !== 'new' && !a) return <Page><Alert kind="warn">{t('school.notFound')}</Alert></Page>
+
+  return (
+    <Page>
+      <BackLink to="/school/students">{t('nav.schoolStudents')}</BackLink>
+      <PageHeader title={title} subtitle={a?.idDaCrianca ?? undefined}
+        actions={readOnly && <div className="flex gap-2">
+          {can('schoolManage') && <Link to={`/school/students/${id}/edit`} className="btn">{t('school.editBtn')}</Link>}
+          {can('schoolDelete') && <button type="button" className="btn btn-danger" onClick={() => del.ask(a!.uuid, name)}>{t('school.deleteBtn')}</button>}
+        </div>} />
+      <form onSubmit={submit} noValidate>
+        <fieldset disabled={readOnly || save.isPending} className="grid gap-5">
+          <Card title={t('school.students.identity')}>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label={t('fields.firstName')} required={mode === 'new'} error={errors.firstName}><input value={f.firstName} disabled={mode !== 'new'} onChange={(e) => set('firstName', e.target.value)} /></Field>
+              <Field label={t('fields.lastName')} required={mode === 'new'} error={errors.lastName}><input value={f.lastName} disabled={mode !== 'new'} onChange={(e) => set('lastName', e.target.value)} /></Field>
+              <Field label={t('school.students.dob')} required={mode === 'new'} error={errors.dob}><input type="date" value={f.dob} disabled={mode !== 'new'} onChange={(e) => set('dob', e.target.value)} /></Field>
+              <Field label={t('fields.sex')}><select value={f.sexo} onChange={(e) => set('sexo', e.target.value)}><option value="">—</option>{SEXOS.map((s) => <option key={s} value={s}>{t(`school.sexo.${s}`)}</option>)}</select></Field>
+              <Field label={t('school.students.idMembro')}><input value={f.idMembroCrianca} onChange={(e) => set('idMembroCrianca', e.target.value)} /></Field>
+              {mode !== 'new' && <Field label={t('school.students.idCrianca')}><input value={f.idDaCrianca} onChange={(e) => set('idDaCrianca', e.target.value)} /></Field>}
+              <Field label={t('school.students.guardian')}><input value={f.nomeEncarregado} onChange={(e) => set('nomeEncarregado', e.target.value)} /></Field>
+            </div>
+            {mode !== 'new' && <p className="mt-3 text-sm text-ink-3">{t('school.students.nameFromIndividual')}</p>}
+          </Card>
+          <Card title={t('school.students.residence')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t('fields.district')}><select value={f.distrito} onChange={(e) => { set('distrito', e.target.value); set('localidade', '') }}><option value="">—</option>{districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}</select></Field>
+              <Field label={t('school.students.locality')}><select value={f.localidade} onChange={(e) => set('localidade', e.target.value)} disabled={!f.distrito}><option value="">—</option>{localities.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}{f.localidade && !localities.data?.some((l) => l.id === f.localidade) && <option value={f.localidade}>{a?.localidade?.name}</option>}</select></Field>
+              <Field label={t('school.students.reference')}><input value={f.pontoReferencia} onChange={(e) => set('pontoReferencia', e.target.value)} /></Field>
+              <Field label={t('school.students.medium')}><input value={f.meioResidencia} onChange={(e) => set('meioResidencia', e.target.value)} /></Field>
+            </div>
+          </Card>
+          <Card title={t('school.students.schooling')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={t('school.school')}><select value={f.escolaId} onChange={(e) => set('escolaId', e.target.value)}><option value="">—</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select></Field>
+              <Field label={t('school.level')}><select value={f.escolaridadeActual} onChange={(e) => set('escolaridadeActual', e.target.value)}><option value="">—</option>{ESCOLARIDADES.map((l) => <option key={l} value={l}>{t(`school.levels.${l}`)}</option>)}</select></Field>
+              <Field label={t('school.class')}><select value={f.classeId} onChange={(e) => set('classeId', e.target.value)}><option value="">—</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Field>
+              <Field label={t('school.classAttending')}><select value={f.classeQueFrequentaId} onChange={(e) => set('classeQueFrequentaId', e.target.value)}><option value="">—</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Field>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-6">
+              <label className="check"><input type="checkbox" checked={f.dadosEscolaresCorrectos} onChange={(e) => set('dadosEscolaresCorrectos', e.target.checked)} />{t('school.dataCorrect')}</label>
+              <label className="check"><input type="checkbox" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} />{t('pep.groups.active')}</label>
+            </div>
+          </Card>
+          {!readOnly && <div className="flex justify-end gap-2">
+            <Link to={mode === 'new' ? '/school/students' : `/school/students/${id}`} className="btn">{t('school.cancelBtn')}</Link>
+            <button type="submit" className="btn btn-primary">{save.isPending ? t('school.saving') : t('school.saveBtn')}</button>
+          </div>}
+        </fieldset>
+      </form>
+      {del.dialog}
+    </Page>
+  )
+}

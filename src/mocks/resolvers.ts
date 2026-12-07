@@ -353,6 +353,55 @@ function sessaoNode(x: (typeof db.sessoesPep)[number]): Record<string, unknown> 
   }
 }
 
+
+// ---------------------------------------------------------------- school (alunos / módulos educacionais)
+type Aluno = (typeof db.alunos)[number]
+type ModuloEd = (typeof db.modulosEducacionais)[number]
+const alunoName = (a: Aluno) => {
+  const ind = db.individuals.find((i) => i.uuid === a.individualId)
+  return ind ? `${ind.firstName} ${ind.lastName}` : `${a.firstName ?? ''} ${a.lastName ?? ''}`.trim()
+}
+const disciplinaNode = (d: (typeof db.disciplinas)[number]) => ({ ...pepBase, ...d, id: d.uuid, ativo: true, faixaFaltasAceitaveis: null })
+const classeNode = (c: (typeof db.classes)[number]) => ({
+  ...pepBase, ...c, id: c.uuid, ativo: true,
+  disciplinasAssociadas: (args: Args) => connection(c.disciplinas.map((id) => db.disciplinas.find((d) => d.uuid === id)!), args, (d) => ({ id: `${c.uuid}-${d.uuid}`, disciplina: disciplinaNode(d), quantidadeFaltasAceitaveis: d.quantidadeFaltasAceitaveis, limiteFaltas: d.quantidadeFaltasAceitaveis })),
+})
+const escolaNode = (id: string | null) => { const e = db.escolas.find((x) => x.uuid === id); return e ? { ...pepBase, ...e, id: e.uuid, ativo: true, nivel: null, distrito: locNodeById(e.distritoId), localidade: null } : null }
+const classeById = (id: string | null) => { const c = db.classes.find((x) => x.uuid === id); return c ? classeNode(c) : null }
+function alunoNode(a: Aluno) {
+  const ind = db.individuals.find((i) => i.uuid === a.individualId)
+  return {
+    ...pepBase, ...a, id: a.uuid, firstName: ind?.firstName ?? a.firstName, lastName: ind?.lastName ?? a.lastName, dob: ind?.dob ?? a.dob,
+    individual: ind ? individualNode(ind) : null, distrito: locNodeById(a.distritoId), localidade: a.localidade ? { id: a.localidade, name: a.localidade } : null,
+    escola: escolaNode(a.escolaId), classe: classeById(a.classeId), classeQueFrequenta: classeById(a.classeQueFrequentaId),
+    escolaridadeActual: a.escolaridadeActual || null,
+  }
+}
+function readFaltas(input: Args) {
+  const all = [...((input.disciplinasBasicas as Args[]) ?? []), ...((input.disciplinasAvancadas as Args[]) ?? [])]
+  const seen = new Set<string>()
+  return all.map((d) => {
+    const key = `${String(d.disciplinaId)}-${String(d.trimestre)}`
+    if (seen.has(key)) throw new Error('Disciplina repetida no mesmo trimestre.')
+    seen.add(key)
+    if (![1, 2, 3].includes(Number(d.trimestre)) || Number(d.numeroDeFaltas) < 0) throw new Error('Faltas inválidas.')
+    return { disciplinaId: String(d.disciplinaId), trimestre: Number(d.trimestre), numeroDeFaltas: Number(d.numeroDeFaltas) }
+  })
+}
+const faixaFor = (f: { numeroDeFaltas: number }[]) => { const n = f.reduce((a, x) => a + x.numeroDeFaltas, 0); return n <= 5 ? 'LOW' : n <= 15 ? 'MEDIUM' : 'HIGH' }
+function moduloEducacionalNode(m: ModuloEd) {
+  const escola = escolaNode(m.escolaId)
+  const a = db.alunos.find((x) => x.uuid === m.alunoId)
+  const classe = db.classes.find((c) => c.nome === m.classe)
+  return {
+    ...pepBase, ...m, id: m.uuid, aproveitamentoPrimeiroTrimestre: m.aproveitamento, escolaridadeActual: a?.escolaridadeActual || 'EP2', escola, escolaActual: escola,
+    classe: classe ? classeNode(classe) : { id: m.classe, nome: m.classe }, classeQueFrequenta: classe ? classeNode(classe) : { id: m.classe, nome: m.classe }, informacoesLocalizacao: '{}',
+    idMembroCrianca: a?.idMembroCrianca ?? null, idDaCrianca: a?.idDaCrianca ?? null, dataNascimento: a ? alunoNode(a).dob : null,
+    aluno: a ? alunoNode(a) : { id: `al-${m.uuid}`, individual: individualNode(db.individuals.find((i) => i.uuid === m.individualId)!), distrito: locNodeById(m.distritoId) },
+    disciplinas: m.faltas.map((f) => { const d = db.disciplinas.find((x) => x.uuid === f.disciplinaId)!; return { id: `${m.uuid}-${f.disciplinaId}-${f.trimestre}`, disciplina: disciplinaNode(d), tipo: d.nivel, trimestre: f.trimestre, numeroDeFaltas: f.numeroDeFaltas } }),
+  }
+}
+
 // ---------------------------------------------------------------- async mutations
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
@@ -755,25 +804,104 @@ export const rootValue = {
     const list = db.relatoriosSupervisao.filter((r) => !args.ano || r.ano === args.ano)
     return connection(list, args, (r) => ({ ...pepBase, ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
   },
-  escolas: (args: Args) => { requireRight(159001); return connection(db.escolas, args, (e) => ({ ...pepBase, ...e, id: e.uuid, ativo: true, nivel: null, distrito: locNodeById(e.distritoId), localidade: null })) },
+  escolas: (args: Args) => { requireRight(159001); return connection(db.escolas, args, (e) => escolaNode(e.uuid)!) },
+  classes: (args: Args) => { requireRight(159001); return connection(db.classes, args, classeNode) },
+  disciplinas: (args: Args) => {
+    requireRight(159001)
+    return connection(db.disciplinas.filter((d) => !args.nivel || d.nivel === args.nivel), args, disciplinaNode)
+  },
+  alunos: (args: Args) => {
+    requireRight(159001)
+    let list = db.alunos.filter((a) => !a.isDeleted)
+    if (args.search) { const q = norm(String(args.search)); list = list.filter((a) => norm(alunoName(a)).includes(q) || norm(a.idDaCrianca ?? '').includes(q)) }
+    if (args.sexo) list = list.filter((a) => a.sexo === args.sexo)
+    if (args.distritoId) list = list.filter((a) => a.distritoId === decodeLocationId(args.distritoId))
+    if (args.escolaId) list = list.filter((a) => a.escolaId === args.escolaId)
+    if (args.escolaridadeActual) list = list.filter((a) => a.escolaridadeActual === args.escolaridadeActual)
+    if (args.ativo != null) list = list.filter((a) => a.ativo === args.ativo)
+    list.sort((a, b) => alunoName(a).localeCompare(alunoName(b), 'pt'))
+    return connection(list, args, alunoNode)
+  },
+  aluno: ({ id }: Args) => { requireRight(159001); const a = db.alunos.find((x) => x.uuid === id && !x.isDeleted); return a ? alunoNode(a) : null },
+  createAluno: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159061)) throw new Error('Sem permissão para gerir alunos.')
+    let individualId = input.individualId ? String(input.individualId) : null
+    if (!individualId && (!input.firstName || !input.lastName || !input.dob)) throw new Error('Nome, Apelido e Data de Nascimento são obrigatórios quando não se fornece um Individual existente.')
+    if (individualId && !db.individuals.some((i) => i.uuid === individualId)) throw new Error('Indivíduo não encontrado.')
+    if (individualId && db.alunos.some((a) => a.individualId === individualId && !a.isDeleted)) throw new Error('Este indivíduo já está registado como aluno.')
+    if (!individualId) {
+      // the backend creates the Individual when none is given
+      const tpl = db.individuals[0]
+      individualId = crypto.randomUUID()
+      db.individuals.unshift({ ...tpl, uuid: individualId, firstName: String(input.firstName), lastName: String(input.lastName), dob: String(input.dob) })
+    }
+    const nextCr = Math.max(0, ...db.alunos.map((a) => Number((a.idDaCrianca ?? '').replace(/\D/g, '')) || 0)) + 1
+    db.alunos.unshift({
+      uuid: crypto.randomUUID(), individualId, idMembroCrianca: (input.idMembroCrianca as string) ?? null, idDaCrianca: `CR-${String(nextCr).padStart(5, '0')}`,
+      nomeEncarregado: (input.nomeEncarregado as string) ?? null, sexo: ((input.sexo as string) ?? 'I') as 'M' | 'F' | 'I', distritoId: decodeLocationId(input.distritoId) ?? 0, localidade: null,
+      pontoReferencia: (input.pontoReferencia as string) ?? null, meioResidencia: (input.meioResidencia as string) ?? null, escolaId: String(input.escolaId ?? ''),
+      escolaridadeActual: String(input.escolaridadeActual ?? ''), classeId: (input.classeId as string) ?? null, classeQueFrequentaId: (input.classeQueFrequentaId as string) ?? null,
+      dadosEscolaresCorrectos: input.dadosEscolaresCorrectos !== false, anoLectivo: '2026/2027', ativo: input.ativo !== false, isDeleted: false,
+      firstName: (input.firstName as string) ?? null, lastName: (input.lastName as string) ?? null, dob: (input.dob as string) ?? null,
+    })
+  }),
+  updateAluno: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159061)) throw new Error('Sem permissão para gerir alunos.')
+    const a = db.alunos.find((x) => x.uuid === input.id && !x.isDeleted)
+    if (!a) throw new Error('Aluno não encontrado.')
+    const map: Record<string, string> = { idMembroCrianca: 'idMembroCrianca', idDaCrianca: 'idDaCrianca', nomeEncarregado: 'nomeEncarregado', sexo: 'sexo', pontoReferencia: 'pontoReferencia', meioResidencia: 'meioResidencia', escolaId: 'escolaId', escolaridadeActual: 'escolaridadeActual', classeId: 'classeId', classeQueFrequentaId: 'classeQueFrequentaId', dadosEscolaresCorrectos: 'dadosEscolaresCorrectos', ativo: 'ativo' }
+    for (const [k, f] of Object.entries(map)) if (k in input) (a as unknown as Record<string, unknown>)[f] = input[k]
+    if ('distritoId' in input) a.distritoId = decodeLocationId(input.distritoId) ?? a.distritoId
+  }),
+  deleteAluno: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159062)) throw new Error('Sem permissão para eliminar alunos.')
+    const a = db.alunos.find((x) => x.uuid === input.id && !x.isDeleted)
+    if (!a) throw new Error('Aluno não encontrado.')
+    if (db.modulosEducacionais.some((m) => m.alunoId === a.uuid && !m.isDeleted)) throw new Error('Este aluno tem registos de assiduidade. Elimine-os primeiro ou desative o aluno.')
+    a.isDeleted = true
+  }),
   modulosEducacionais: (args: Args) => {
     requireRight(159001)
-    let list = [...db.modulosEducacionais]
+    let list = db.modulosEducacionais.filter((m) => !m.isDeleted)
     if (args.search) { const q = norm(String(args.search)); list = list.filter((m) => norm(m.nome).includes(q)) }
     if (args.escolaId) list = list.filter((m) => m.escolaId === args.escolaId)
     if (args.distritoId) list = list.filter((m) => m.distritoId === decodeLocationId(args.distritoId))
     if (args.faixaDeFaltas) list = list.filter((m) => m.faixaDeFaltas === args.faixaDeFaltas)
     list.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
-    return connection(list, args, (m) => {
-      const escola = db.escolas.find((e) => e.uuid === m.escolaId)!
-      const en = { ...pepBase, ...escola, id: escola.uuid, ativo: true }
-      return {
-        ...pepBase, ...m, id: m.uuid, aproveitamentoPrimeiroTrimestre: m.aproveitamento, escolaridadeActual: 'EP2', escola: en, escolaActual: en,
-        classeQueFrequenta: { id: m.classe, nome: m.classe }, informacoesLocalizacao: '{}',
-        aluno: { id: `al-${m.uuid}`, individual: individualNode(db.individuals.find((i) => i.uuid === m.individualId)!), distrito: locNodeById(m.distritoId) },
-      }
-    })
+    return connection(list, args, moduloEducacionalNode)
   },
+  moduloEducacional: ({ id }: Args) => { requireRight(159001); const m = db.modulosEducacionais.find((x) => x.uuid === id && !x.isDeleted); return m ? moduloEducacionalNode(m) : null },
+  createModuloEducacional: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159061)) throw new Error('Sem permissão para registar assiduidade.')
+    const a = db.alunos.find((x) => x.uuid === input.alunoId && !x.isDeleted)
+    if (!a) throw new Error('Escolha um aluno.')
+    const ano = Number(input.anoRegisto ?? new Date().getFullYear())
+    if (db.modulosEducacionais.some((m) => m.alunoId === a.uuid && m.anoRegisto === ano && !m.isDeleted)) throw new Error(`Este aluno já tem registo de assiduidade em ${ano}.`)
+    const faltas = readFaltas(input)
+    db.modulosEducacionais.unshift({
+      uuid: crypto.randomUUID(), individualId: a.individualId, nome: String(input.nome), idade: (input.idade as number) ?? 0, sexo: a.sexo, anoRegisto: ano,
+      nomeEncarregado: (input.nomeEncarregado as string) ?? null, faixaDeFaltas: faixaFor(faltas), aproveitamento: 'A_5', dadosEscolaresCorrectos: input.dadosEscolaresCorrectos !== false,
+      escolaId: String(input.escolaActualId ?? input.escolaId ?? a.escolaId), distritoId: a.distritoId, classe: db.classes.find((c) => c.uuid === (input.classeQueFrequentaId ?? a.classeQueFrequentaId))?.nome ?? '—',
+      alunoId: a.uuid, observacoes: (input.observacoes as string) ?? null, faltas, isDeleted: false,
+    })
+  }),
+  updateModuloEducacional: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159061)) throw new Error('Sem permissão para registar assiduidade.')
+    const m = db.modulosEducacionais.find((x) => x.uuid === input.id && !x.isDeleted)
+    if (!m) throw new Error('Registo não encontrado.')
+    if (input.nome != null && !String(input.nome).trim()) throw new Error('O nome é obrigatório.')
+    if (input.nome) m.nome = String(input.nome)
+    if ('observacoes' in input) m.observacoes = (input.observacoes as string) ?? null
+    if (input.anoRegisto) m.anoRegisto = Number(input.anoRegisto)
+    if ('dadosEscolaresCorrectos' in input) m.dadosEscolaresCorrectos = !!input.dadosEscolaresCorrectos
+    if (input.disciplinasBasicas || input.disciplinasAvancadas) { m.faltas = readFaltas(input); m.faixaDeFaltas = faixaFor(m.faltas) }
+  }),
+  deleteModuloEducacional: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159062)) throw new Error('Sem permissão para eliminar registos.')
+    const m = db.modulosEducacionais.find((x) => x.uuid === input.id && !x.isDeleted)
+    if (!m) throw new Error('Registo não encontrado.')
+    m.isDeleted = true
+  }),
   globalSearch: ({ term, first }: Args) => {
     requireRight()
     const q = norm(String(term))

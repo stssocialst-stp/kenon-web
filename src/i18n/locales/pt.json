@@ -33,7 +33,9 @@
       "programmes": "Programas",
       "payments": "Pagamentos",
       "analysis": "Análise"
-    }
+    },
+    "schoolAttendance": "Assiduidade escolar",
+    "schoolStudents": "Alunos"
   },
   "common": {
     "search": "Pesquisar",
@@ -1060,7 +1062,96 @@
     "correct": "Corretos",
     "toCheck": "A verificar",
     "countLabel_one": "aluno",
-    "countLabel_other": "alunos"
+    "countLabel_other": "alunos",
+    "editBtn": "Modificar",
+    "deleteBtn": "Eliminar",
+    "saveBtn": "Guardar",
+    "cancelBtn": "Cancelar",
+    "saving": "A guardar…",
+    "notFound": "Registo não encontrado.",
+    "invalidNumber": "Indique um número inteiro.",
+    "class": "Classe",
+    "classAttending": "Classe que frequenta",
+    "dataCorrect": "Dados escolares corretos",
+    "level": "Escolaridade",
+    "levels": {
+      "EP1": "EP1",
+      "EP2": "EP2",
+      "ESG1": "ESG1",
+      "ESG2": "ESG2",
+      "ENSINO_SUPERIOR": "Ensino superior",
+      "OUTRO": "Outro"
+    },
+    "sexo": {
+      "M": "Masculino",
+      "F": "Feminino",
+      "I": "Indefinido"
+    },
+    "pickHint": "Escreva pelo menos 2 letras para procurar.",
+    "edit": "Modificar {{name}}",
+    "remove": "Eliminar {{name}}",
+    "delete": {
+      "confirm": "Eliminar",
+      "label": {
+        "aluno": "Eliminar aluno {{name}}",
+        "modulo": "Eliminar assiduidade de {{name}}"
+      },
+      "done": {
+        "aluno": "Aluno eliminado.",
+        "modulo": "Registo eliminado."
+      },
+      "title": {
+        "aluno": "Eliminar aluno?",
+        "modulo": "Eliminar registo de assiduidade?"
+      },
+      "message": {
+        "aluno": "{{name}} deixa de aparecer na lista de alunos. Um aluno com registos de assiduidade não pode ser eliminado.",
+        "modulo": "O registo de assiduidade de {{name}} será eliminado."
+      }
+    },
+    "students": {
+      "subtitle": "Crianças dos agregados beneficiários e os seus dados escolares.",
+      "searchPlaceholder": "Nome ou ID da criança",
+      "new": "Novo aluno",
+      "includeInactive": "Incluir inativos",
+      "countLabel_one": "aluno",
+      "countLabel_other": "alunos",
+      "dob": "Data de nascimento",
+      "idMembro": "ID do membro",
+      "idCrianca": "ID da criança",
+      "guardian": "Encarregado de educação",
+      "identity": "Identificação",
+      "residence": "Residência",
+      "schooling": "Dados escolares",
+      "locality": "Localidade",
+      "reference": "Ponto de referência",
+      "medium": "Meio de residência",
+      "nameFromIndividual": "O nome e a data de nascimento vêm do registo do indivíduo e não se alteram aqui.",
+      "createLabel": "Criar aluno {{name}}",
+      "updateLabel": "Atualizar aluno {{name}}",
+      "created": "Aluno criado.",
+      "updated": "Aluno atualizado."
+    },
+    "modules": {
+      "new": "Novo registo",
+      "name": "Nome",
+      "year": "Ano de registo",
+      "absences": "Faltas por disciplina",
+      "subject": "Disciplina",
+      "level": "Nível",
+      "limit": "Total / limite",
+      "term": "{{n}}.º trim.",
+      "levels": {
+        "BASICA": "Básica",
+        "AVANCADA": "Avançada"
+      },
+      "notes": "Observações",
+      "pickFirst": "Escolha um aluno para ver as disciplinas da classe.",
+      "createLabel": "Registar assiduidade de {{name}}",
+      "updateLabel": "Atualizar assiduidade de {{name}}",
+      "created": "Registo criado.",
+      "updated": "Registo atualizado."
+    }
   },
   "reports": {
     "subtitle": "Indicadores por programa, distrito e estado.",

@@ -33,7 +33,9 @@
       "programmes": "Programmes",
       "payments": "Payments",
       "analysis": "Analysis"
-    }
+    },
+    "schoolAttendance": "School attendance",
+    "schoolStudents": "Students"
   },
   "common": {
     "search": "Search",
@@ -1060,7 +1062,96 @@
     "correct": "Correct",
     "toCheck": "To check",
     "countLabel_one": "student",
-    "countLabel_other": "students"
+    "countLabel_other": "students",
+    "editBtn": "Edit",
+    "deleteBtn": "Delete",
+    "saveBtn": "Save",
+    "cancelBtn": "Cancel",
+    "saving": "Saving…",
+    "notFound": "Record not found.",
+    "invalidNumber": "Enter a whole number.",
+    "class": "Grade",
+    "classAttending": "Grade attending",
+    "dataCorrect": "School data correct",
+    "level": "Schooling",
+    "levels": {
+      "EP1": "EP1",
+      "EP2": "EP2",
+      "ESG1": "ESG1",
+      "ESG2": "ESG2",
+      "ENSINO_SUPERIOR": "Higher education",
+      "OUTRO": "Other"
+    },
+    "sexo": {
+      "M": "Male",
+      "F": "Female",
+      "I": "Undefined"
+    },
+    "pickHint": "Type at least 2 letters to search.",
+    "edit": "Edit {{name}}",
+    "remove": "Delete {{name}}",
+    "delete": {
+      "confirm": "Delete",
+      "label": {
+        "aluno": "Delete student {{name}}",
+        "modulo": "Delete attendance for {{name}}"
+      },
+      "done": {
+        "aluno": "Student deleted.",
+        "modulo": "Record deleted."
+      },
+      "title": {
+        "aluno": "Delete student?",
+        "modulo": "Delete attendance record?"
+      },
+      "message": {
+        "aluno": "{{name}} will no longer appear in the student list. A student with attendance records cannot be deleted.",
+        "modulo": "The attendance record for {{name}} will be deleted."
+      }
+    },
+    "students": {
+      "subtitle": "Children from beneficiary households and their school data.",
+      "searchPlaceholder": "Name or child ID",
+      "new": "New student",
+      "includeInactive": "Include inactive",
+      "countLabel_one": "student",
+      "countLabel_other": "students",
+      "dob": "Date of birth",
+      "idMembro": "Member ID",
+      "idCrianca": "Child ID",
+      "guardian": "Guardian",
+      "identity": "Identity",
+      "residence": "Residence",
+      "schooling": "School data",
+      "locality": "Locality",
+      "reference": "Landmark",
+      "medium": "Residence setting",
+      "nameFromIndividual": "Name and date of birth come from the individual record and cannot be changed here.",
+      "createLabel": "Create student {{name}}",
+      "updateLabel": "Update student {{name}}",
+      "created": "Student created.",
+      "updated": "Student updated."
+    },
+    "modules": {
+      "new": "New record",
+      "name": "Name",
+      "year": "Registration year",
+      "absences": "Absences by subject",
+      "subject": "Subject",
+      "level": "Level",
+      "limit": "Total / limit",
+      "term": "Term {{n}}",
+      "levels": {
+        "BASICA": "Basic",
+        "AVANCADA": "Advanced"
+      },
+      "notes": "Notes",
+      "pickFirst": "Pick a student to see the grade's subjects.",
+      "createLabel": "Record attendance for {{name}}",
+      "updateLabel": "Update attendance for {{name}}",
+      "created": "Record created.",
+      "updated": "Record updated."
+    }
   },
   "reports": {
     "subtitle": "Indicators by programme, district and status.",

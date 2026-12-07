@@ -35,6 +35,9 @@ import { FamilyGroupsPage } from '../features/pep/FamilyGroupsPage'
 import { ReferralsPage } from '../features/pep/ReferralsPage'
 import { ReportsPage as PepReportsPage } from '../features/pep/ReportsPage'
 import { SchoolAttendancePage } from '../features/school/SchoolAttendancePage'
+import { AttendanceFormPage } from '../features/school/AttendanceFormPage'
+import { StudentsPage } from '../features/school/StudentsPage'
+import { StudentFormPage } from '../features/school/StudentFormPage'
 import { ReportsPage } from '../features/reports/ReportsPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { SettingsListPage } from '../features/settings/SettingsListPage'
@@ -99,6 +102,13 @@ export const routes = [
           { path: '/pep/referrals', element: <Guard right="pepSearch"><ReferralsPage /></Guard> },
           { path: '/pep/reports', element: <Guard right="pepSearch"><PepReportsPage /></Guard> },
           { path: '/school-attendance', element: <Guard right="schoolAttendanceSearch"><SchoolAttendancePage /></Guard> },
+          { path: '/school-attendance/new', element: <Guard right="schoolManage"><AttendanceFormPage key="new" mode="new" /></Guard> },
+          { path: '/school-attendance/:id', element: <Guard right="schoolAttendanceSearch"><AttendanceFormPage key="view" mode="view" /></Guard> },
+          { path: '/school-attendance/:id/edit', element: <Guard right="schoolManage"><AttendanceFormPage key="edit" mode="edit" /></Guard> },
+          { path: '/school/students', element: <Guard right="schoolAttendanceSearch"><StudentsPage /></Guard> },
+          { path: '/school/students/new', element: <Guard right="schoolManage"><StudentFormPage key="new" mode="new" /></Guard> },
+          { path: '/school/students/:id', element: <Guard right="schoolAttendanceSearch"><StudentFormPage key="view" mode="view" /></Guard> },
+          { path: '/school/students/:id/edit', element: <Guard right="schoolManage"><StudentFormPage key="edit" mode="edit" /></Guard> },
           { path: '/reports', element: <Guard right="reportsSearch"><ReportsPage /></Guard> },
           { path: '/settings', element: <Guard right="settings"><SettingsPage /></Guard> },
           { path: '/settings/:kind', element: <Guard right="settings"><SettingsListPage /></Guard> },

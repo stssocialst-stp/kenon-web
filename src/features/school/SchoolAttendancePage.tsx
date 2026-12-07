@@ -4,13 +4,16 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
+import { useAuth } from '../../auth/AuthContext'
 import { Pagination } from '../../ui/Pagination'
+import { Icon } from '../../ui/icons'
 import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
 import { Page, PageHeader } from '../../ui/layout'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useLocations } from '../common/locations'
 import { useListParams } from '../common/useListParams'
 import type { ModuloEducacionalFaixaDeFaltas } from '../../gql/graphql'
+import { useDeleteSchoolRecord } from './parts'
 import { ModulosEducacionaisQuery, SchoolLookupsQuery } from './queries'
 
 const FILTERS = ['q', 'school', 'district', 'faixa'] as const
@@ -19,7 +22,9 @@ const FAIXA_BADGE: Record<ModuloEducacionalFaixaDeFaltas, string> = { LOW: 'badg
 
 export function SchoolAttendancePage() {
   const { t } = useTranslation()
-  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.school') }])
+  const { can } = useAuth()
+  const del = useDeleteSchoolRecord('modulo')
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.school') }, { label: t('nav.schoolAttendance') }])
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: 'nome' })
   const [search, setSearch] = useState(filters.q)
   const districts = useLocations('D')
@@ -45,7 +50,8 @@ export function SchoolAttendancePage() {
 
   return (
     <Page>
-      <PageHeader title={t('nav.school')} subtitle={t('school.subtitle')} />
+      <PageHeader title={t('nav.schoolAttendance')} subtitle={t('school.subtitle')}
+        actions={can('schoolManage') && <Link to="/school-attendance/new" className="btn btn-primary">+ {t('school.modules.new')}</Link>} />
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, school: null, district: null, faixa: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('school.searchPlaceholder')} />
         <label className="field w-40">
@@ -77,15 +83,14 @@ export function SchoolAttendancePage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('school.student')}</th><th className="text-right">{t('school.age')}</th><th>{t('school.school')}</th><th>{t('school.grade')}</th><th>{t('school.absences')}</th><th className="hidden 2xl:table-cell">{t('school.performance')}</th><th>{t('school.dataOk')}</th></tr></thead>
+          <thead><tr><th>{t('school.student')}</th><th className="text-right">{t('school.age')}</th><th>{t('school.school')}</th><th>{t('school.grade')}</th><th>{t('school.absences')}</th><th className="hidden 2xl:table-cell">{t('school.performance')}</th><th>{t('school.dataOk')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={7} />}
+            {list.isLoading && <SkeletonRows cols={8} />}
             {rows.map((m) => {
-              const ind = m.aluno?.individual
               return (
                 <tr key={m.id}>
                   <td>
-                    {ind ? <Link to={`/individuals/${ind.uuid}`} className="font-semibold text-ink no-underline hover:underline">{m.nome}</Link> : <span className="font-semibold">{m.nome}</span>}
+                    <Link to={`/school-attendance/${m.id}`} className="font-semibold text-ink no-underline hover:underline">{m.nome}</Link>
                     <div className="text-[12px] text-ink-3">{m.aluno?.distrito?.name ?? ''}{m.nomeEncarregado ? ` · ${m.nomeEncarregado}` : ''}</div>
                   </td>
                   <td className="num">{m.idade ?? '—'}</td>
@@ -94,12 +99,19 @@ export function SchoolAttendancePage() {
                   <td>{m.faixaDeFaltas ? <span className={`badge whitespace-nowrap ${FAIXA_BADGE[m.faixaDeFaltas]}`}>{t(`school.faixa.${m.faixaDeFaltas}`)}</span> : '—'}</td>
                   <td className="hidden text-ink-2 2xl:table-cell">{m.aproveitamentoPrimeiroTrimestre || '—'}</td>
                   <td><span className={`badge whitespace-nowrap ${m.dadosEscolaresCorrectos ? 'badge-ok' : 'badge-warn'}`}>{m.dadosEscolaresCorrectos ? t('school.correct') : t('school.toCheck')}</span></td>
+                  <td>
+                    <div className="flex justify-end gap-1">
+                      {can('schoolManage') && <Link to={`/school-attendance/${m.id}/edit`} className="btn btn-sm" aria-label={t('school.edit', { name: m.nome })} title={t('school.edit', { name: m.nome })}><Icon name="pencil" size={16} /></Link>}
+                      {can('schoolDelete') && <button type="button" className="btn btn-sm" aria-label={t('school.remove', { name: m.nome })} title={t('school.remove', { name: m.nome })} onClick={() => del.ask(m.uuid, m.nome)}><Icon name="trash" size={16} /></button>}
+                    </div>
+                  </td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </ResultsCard>
+      {del.dialog}
     </Page>
   )
 }

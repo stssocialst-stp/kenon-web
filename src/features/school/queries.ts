@@ -34,3 +34,72 @@ export const ModulosEducacionaisQuery = graphql(`
     }
   }
 `)
+
+
+export const SchoolFormLookupsQuery = graphql(`
+  query SchoolFormLookups {
+    escolas(ativo: true, orderBy: ["nome"], first: 500) { edges { node { id uuid nome distrito { id name } } } }
+    classes(ativo: true, orderBy: ["ordem"], first: 50) {
+      edges { node { id codigo nome nivel ordem disciplinasAssociadas(first: 50) { edges { node { id quantidadeFaltasAceitaveis limiteFaltas disciplina { id nome nivel quantidadeFaltasAceitaveis } } } } } }
+    }
+    disciplinas(ativo: true, orderBy: ["nome"], first: 100) { edges { node { id nome nivel quantidadeFaltasAceitaveis } } }
+  }
+`)
+
+export const AlunoListQuery = graphql(`
+  query AlunoList($first: Int, $offset: Int, $search: String, $sexo: AlunoSexo, $distritoId: ID, $escolaId: ID, $escolaridadeActual: AlunoEscolaridadeActual, $ativo: Boolean) {
+    alunos(first: $first, offset: $offset, search: $search, sexo: $sexo, distritoId: $distritoId, escolaId: $escolaId, escolaridadeActual: $escolaridadeActual, ativo: $ativo, orderBy: ["individual__last_name"]) {
+      totalCount
+      edges { node {
+        id uuid firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
+        escolaridadeActual dadosEscolaresCorrectos anoLectivo ativo
+        distrito { id uuid name } localidade { id name }
+        escola { id nome } classe { id nome } classeQueFrequenta { id nome }
+        individual { id uuid }
+      } }
+    }
+  }
+`)
+
+export const AlunoDetailQuery = graphql(`
+  query AlunoDetail($id: ID!) {
+    aluno(id: $id) {
+      id uuid firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
+      escolaridadeActual dadosEscolaresCorrectos anoLectivo ativo
+      distrito { id uuid name } localidade { id name }
+      escola { id nome } classe { id nome } classeQueFrequenta { id nome }
+      individual { id uuid }
+    }
+  }
+`)
+
+export const ModuloEducacionalDetailQuery = graphql(`
+  query ModuloEducacionalDetail($id: ID!) {
+    moduloEducacional(id: $id) {
+      id uuid nome idade sexo anoRegisto nomeEncarregado idMembroCrianca idDaCrianca dataNascimento escolaridadeActual
+      dadosEscolaresCorrectos informacoesLocalizacao observacoes
+      aluno { id firstName lastName }
+      escola { id nome } escolaActual { id nome } classe { id nome } classeQueFrequenta { id nome }
+      disciplinas { disciplina { id nome nivel } tipo numeroDeFaltas trimestre }
+    }
+  }
+`)
+
+export const CreateAlunoMutation = graphql(`
+  mutation CreateAluno($input: CreateAlunoMutationInput!) { createAluno(input: $input) { clientMutationId internalId } }
+`)
+export const UpdateAlunoMutation = graphql(`
+  mutation UpdateAluno($input: UpdateAlunoMutationInput!) { updateAluno(input: $input) { clientMutationId internalId } }
+`)
+export const DeleteAlunoMutation = graphql(`
+  mutation DeleteAluno($input: DeleteAlunoMutationInput!) { deleteAluno(input: $input) { clientMutationId internalId } }
+`)
+export const CreateModuloEducacionalMutation = graphql(`
+  mutation CreateModuloEducacional($input: CreateModuloEducacionalMutationInput!) { createModuloEducacional(input: $input) { clientMutationId internalId } }
+`)
+export const UpdateModuloEducacionalMutation = graphql(`
+  mutation UpdateModuloEducacional($input: UpdateModuloEducacionalMutationInput!) { updateModuloEducacional(input: $input) { clientMutationId internalId } }
+`)
+export const DeleteModuloEducacionalMutation = graphql(`
+  mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }
+`)

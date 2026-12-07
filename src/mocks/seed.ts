@@ -343,6 +343,12 @@ export function createSeed(seed = 20261207) {
   const roteiros = [{ uuid: uuid(), dataReuniao: '2026-10-28', horario: '10:00:00', principaisDesafios: 'Atrasos no registo de presenças em Lembá.', dataProximaReuniao: '2026-12-16', coordenador: 'admin' }]
   const relatoriosSupervisao = districtLocs.slice(0, 3).map((d, i) => ({ uuid: uuid(), distritoId: d.legacyId, periodo: 'SET_OUT', ano: 2026, numeroSessoes: 4 + i, numeroTecnicosFormadores: 2, observacoes: null as string | null }))
   const escolas = districtLocs.slice(0, 5).map((d, i) => ({ uuid: uuid(), nome: `Escola Básica de ${d.name}`, codigo: `EB${String(i + 1).padStart(3, '0')}`, distritoId: d.legacyId }))
+  const disciplinas = ([['Português', 'BASICA', 6], ['Matemática', 'BASICA', 6], ['Ciências Naturais', 'BASICA', 8], ['Inglês', 'AVANCADA', 8], ['Física', 'AVANCADA', 10]] as const)
+    .map(([nome, nivel, q]) => ({ uuid: uuid(), nome, nivel: nivel as 'BASICA' | 'AVANCADA', quantidadeFaltasAceitaveis: q }))
+  const classes = Array.from({ length: 12 }, (_, i) => ({
+    uuid: uuid(), codigo: `C${i + 1}`, nome: `${i + 1}.ª classe`, ordem: i + 1, nivel: (i < 4 ? 'EP1' : i < 6 ? 'EP2' : i < 9 ? 'ESG1' : 'ESG2') as string,
+    disciplinas: disciplinas.filter((d) => i >= 6 || d.nivel === 'BASICA').map((d) => d.uuid),
+  }))
   const children = individuals.filter((i) => { const a = now.getUTCFullYear() - Number(i.dob.slice(0, 4)); return a >= 6 && a <= 17 })
   const modulosEducacionais = children.slice(0, 40).map((c, k) => {
     const e = escolas[k % escolas.length]
@@ -351,7 +357,21 @@ export function createSeed(seed = 20261207) {
       uuid: uuid(), individualId: c.uuid, nome: `${c.firstName} ${c.lastName}`, idade: now.getUTCFullYear() - Number(c.dob.slice(0, 4)), sexo: (c.jsonExt as Record<string, unknown>).sexo as string,
       anoRegisto: 2026, nomeEncarregado: null as string | null, faixaDeFaltas: r < 0.6 ? 'LOW' : r < 0.85 ? 'MEDIUM' : 'HIGH', aproveitamento: `A_${int(4, 9)}`,
       dadosEscolaresCorrectos: rnd() > 0.15, escolaId: e.uuid, distritoId: e.distritoId, classe: `${int(1, 9)}.ª classe`,
+      alunoId: '' as string, observacoes: null as string | null, faltas: [] as { disciplinaId: string; trimestre: number; numeroDeFaltas: number }[], isDeleted: false,
     }
+  })
+  const escolaridadeFor = (cl: string) => { const n = Number(cl.split('.')[0]); return n <= 4 ? 'EP1' : n <= 6 ? 'EP2' : n <= 9 ? 'ESG1' : 'ESG2' }
+  const alunos = modulosEducacionais.map((m, k) => {
+    const c = individuals.find((i) => i.uuid === m.individualId)!
+    const a = {
+      uuid: uuid(), individualId: c.uuid, idMembroCrianca: `M${digits(6)}`, idDaCrianca: `CR-${String(k + 1).padStart(5, '0')}`, nomeEncarregado: null as string | null,
+      sexo: (m.sexo === 'F' ? 'F' : 'M') as 'M' | 'F' | 'I', distritoId: m.distritoId, localidade: null as string | null, pontoReferencia: null as string | null, meioResidencia: k % 3 ? 'Urbano' : 'Rural',
+      escolaId: m.escolaId, escolaridadeActual: escolaridadeFor(m.classe), classeId: classes.find((x) => x.nome === m.classe)?.uuid ?? null, classeQueFrequentaId: classes.find((x) => x.nome === m.classe)?.uuid ?? null,
+      dadosEscolaresCorrectos: m.dadosEscolaresCorrectos, anoLectivo: '2026/2027', ativo: true, isDeleted: false,
+      firstName: null as string | null, lastName: null as string | null, dob: null as string | null,
+    }
+    m.alunoId = a.uuid
+    return a
   })
 
   // ---- Grievances (MRR)
@@ -413,5 +433,5 @@ export function createSeed(seed = 20261207) {
     }
   }
 
-  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks, invoices, modulosPep, gruposFamiliares, sessoesPep, presencas, encaminhamentos, relatoriosDistritais, roteiros, relatoriosSupervisao, escolas, modulosEducacionais }
+  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks, invoices, modulosPep, gruposFamiliares, sessoesPep, presencas, encaminhamentos, relatoriosDistritais, roteiros, relatoriosSupervisao, escolas, modulosEducacionais, alunos, classes, disciplinas }
 }

@@ -34,7 +34,7 @@ export function Sidebar() {
   }, [filter, can, t])
 
   const link = (i: NavItem) => {
-    const inPep = !!i.children && pathname.startsWith('/pep')
+    const inPep = !!i.children && (pathname.startsWith(i.path) || i.children.some((c) => pathname.startsWith(c.path)))
     const open = inPep || (!!i.children && !!filter)
     return (
       <div key={i.key} className="flex flex-col gap-0.5">

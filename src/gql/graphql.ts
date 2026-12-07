@@ -4,6 +4,19 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type AlunoEscolaridadeActual =
+  | 'ENSINO_SUPERIOR'
+  | 'EP1'
+  | 'EP2'
+  | 'ESG1'
+  | 'ESG2'
+  | 'OUTRO';
+
+export type AlunoSexo =
+  | 'F'
+  | 'I'
+  | 'M';
+
 export type BeneficiaryStatus =
   | 'ACTIVE'
   | 'GRADUATED'
@@ -44,12 +57,43 @@ export type ChangePasswordMutationInput = {
   username?: string | null | undefined;
 };
 
+export type ClasseNivel =
+  | 'EP1'
+  | 'EP2'
+  | 'ESG1'
+  | 'ESG2'
+  | 'OUTRO';
+
 export type ClosePayrollMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
   clientMutationLabel?: string | null | undefined;
   ids: Array<unknown>;
   mutationExtensions?: string | null | undefined;
+};
+
+export type CreateAlunoMutationInput = {
+  ativo?: boolean | null | undefined;
+  classeId?: string | null | undefined;
+  classeQueFrequentaId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dadosEscolaresCorrectos?: boolean | null | undefined;
+  distritoId?: string | null | undefined;
+  dob?: string | null | undefined;
+  escolaId?: string | null | undefined;
+  escolaridadeActual?: string | null | undefined;
+  firstName?: string | null | undefined;
+  idMembroCrianca?: string | null | undefined;
+  individualId?: string | null | undefined;
+  lastName?: string | null | undefined;
+  localidadeId?: string | null | undefined;
+  meioResidencia?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nomeEncarregado?: string | null | undefined;
+  pontoReferencia?: string | null | undefined;
+  sexo?: string | null | undefined;
 };
 
 export type CreateBenefitPlanMutationInput = {
@@ -113,6 +157,34 @@ export type CreateIndividualMutationInput = {
   locationId?: number | null | undefined;
   mutationExtensions?: string | null | undefined;
   nib?: string | null | undefined;
+};
+
+export type CreateModuloEducacionalMutationInput = {
+  alunoId?: string | null | undefined;
+  anoRegisto?: number | null | undefined;
+  classeId?: string | null | undefined;
+  classeQueFrequentaId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dadosEscolarCorrectos?: boolean | null | undefined;
+  dadosEscolaresCorrectos?: boolean | null | undefined;
+  dataNascimento?: string | null | undefined;
+  disciplinasAvancadas?: Array<DisciplinaFaltasInput | null | undefined> | null | undefined;
+  disciplinasBasicas?: Array<DisciplinaFaltasInput | null | undefined> | null | undefined;
+  disciplinasIds?: Array<string | null | undefined> | null | undefined;
+  escolaActualId?: string | null | undefined;
+  escolaId?: string | null | undefined;
+  escolaridadeActual?: string | null | undefined;
+  idDaCrianca?: string | null | undefined;
+  idMembroCrianca?: string | null | undefined;
+  idade?: number | null | undefined;
+  informacoesLocalizacao?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+  nomeEncarregado?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  sexo?: string | null | undefined;
 };
 
 export type CreatePayrollMutationInput = {
@@ -234,6 +306,14 @@ export type CreateTicketMutationInput = {
   title?: string | null | undefined;
 };
 
+export type DeleteAlunoMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -241,6 +321,24 @@ export type DeleteIndividualMutationInput = {
   ids?: Array<string | null | undefined> | null | undefined;
   mutationExtensions?: string | null | undefined;
 };
+
+export type DeleteModuloEducacionalMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DisciplinaFaltasInput = {
+  disciplinaId: string | number;
+  numeroDeFaltas?: number | null | undefined;
+  trimestre?: number | null | undefined;
+};
+
+export type DisciplinaNivel =
+  | 'AVANCADA'
+  | 'BASICA';
 
 export type EncaminhamentoSessaoStatus =
   | 'CANC'
@@ -303,6 +401,10 @@ export type ModuloEducacionalAproveitamentoPrimeiroTrimestre =
   | 'A_9'
   | 'A_10'
   | '_10';
+
+export type ModuloEducacionalDisciplinaTipo =
+  | 'AVANCADA'
+  | 'BASICA';
 
 export type ModuloEducacionalEscolaridadeActual =
   | 'ENSINO_SUPERIOR'
@@ -446,6 +548,28 @@ export type TicketStatusEnum =
   | 'REJECTED'
   | 'RESOLVED';
 
+export type UpdateAlunoMutationInput = {
+  ativo?: boolean | null | undefined;
+  classeId?: string | null | undefined;
+  classeQueFrequentaId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dadosEscolaresCorrectos?: boolean | null | undefined;
+  distritoId?: string | null | undefined;
+  escolaId?: string | null | undefined;
+  escolaridadeActual?: string | null | undefined;
+  id: string;
+  idDaCrianca?: string | null | undefined;
+  idMembroCrianca?: string | null | undefined;
+  localidadeId?: string | null | undefined;
+  meioResidencia?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nomeEncarregado?: string | null | undefined;
+  pontoReferencia?: string | null | undefined;
+  sexo?: string | null | undefined;
+};
+
 export type UpdateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -458,6 +582,35 @@ export type UpdateIndividualMutationInput = {
   locationId?: number | null | undefined;
   mutationExtensions?: string | null | undefined;
   nib?: string | null | undefined;
+};
+
+export type UpdateModuloEducacionalMutationInput = {
+  alunoId?: string | null | undefined;
+  anoRegisto?: number | null | undefined;
+  classeId?: string | null | undefined;
+  classeQueFrequentaId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dadosEscolarCorrectos?: boolean | null | undefined;
+  dadosEscolaresCorrectos?: boolean | null | undefined;
+  dataNascimento?: string | null | undefined;
+  disciplinasAvancadas?: Array<DisciplinaFaltasInput | null | undefined> | null | undefined;
+  disciplinasBasicas?: Array<DisciplinaFaltasInput | null | undefined> | null | undefined;
+  disciplinasIds?: Array<string | null | undefined> | null | undefined;
+  escolaActualId?: string | null | undefined;
+  escolaId?: string | null | undefined;
+  escolaridadeActual?: string | null | undefined;
+  id: string;
+  idDaCrianca?: string | null | undefined;
+  idMembroCrianca?: string | null | undefined;
+  idade?: number | null | undefined;
+  informacoesLocalizacao?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome?: string | null | undefined;
+  nomeEncarregado?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  sexo?: string | null | undefined;
 };
 
 export type UpdateTicketMutationInput = {
@@ -1052,6 +1205,81 @@ export type ModulosEducacionaisQueryVariables = Exact<{
 
 
 export type ModulosEducacionaisQuery = { modulosEducacionais: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, nome: string, idade: number | null, sexo: ModuloEducacionalSexo | null, anoRegisto: number | null, nomeEncarregado: string | null, faixaDeFaltas: ModuloEducacionalFaixaDeFaltas | null, aproveitamentoPrimeiroTrimestre: ModuloEducacionalAproveitamentoPrimeiroTrimestre | null, dadosEscolaresCorrectos: boolean | null, escolaridadeActual: ModuloEducacionalEscolaridadeActual | null, escola: { id: string, nome: string } | null, escolaActual: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, aluno: { id: string, individual: { id: string, uuid: string | null }, distrito: { id: string, name: string | null } | null } | null } | null } | null> } | null };
+
+export type SchoolFormLookupsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SchoolFormLookupsQuery = { escolas: { edges: Array<{ node: { id: string, uuid: string, nome: string, distrito: { id: string, name: string | null } | null } | null } | null> } | null, classes: { edges: Array<{ node: { id: string, codigo: string, nome: string, nivel: ClasseNivel | null, ordem: number | null, disciplinasAssociadas: { edges: Array<{ node: { id: string, quantidadeFaltasAceitaveis: number | null, limiteFaltas: number | null, disciplina: { id: string, nome: string, nivel: DisciplinaNivel, quantidadeFaltasAceitaveis: number | null } | null } | null } | null> } } | null } | null> } | null, disciplinas: { edges: Array<{ node: { id: string, nome: string, nivel: DisciplinaNivel, quantidadeFaltasAceitaveis: number | null } | null } | null> } | null };
+
+export type AlunoListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  sexo?: AlunoSexo | null | undefined;
+  distritoId?: string | number | null | undefined;
+  escolaId?: string | number | null | undefined;
+  escolaridadeActual?: AlunoEscolaridadeActual | null | undefined;
+  ativo?: boolean | null | undefined;
+}>;
+
+
+export type AlunoListQuery = { alunos: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null } | null> } | null };
+
+export type AlunoDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type AlunoDetailQuery = { aluno: { id: string, uuid: string, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null };
+
+export type ModuloEducacionalDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ModuloEducacionalDetailQuery = { moduloEducacional: { id: string, uuid: string, nome: string, idade: number | null, sexo: ModuloEducacionalSexo | null, anoRegisto: number | null, nomeEncarregado: string | null, idMembroCrianca: string | null, idDaCrianca: string | null, dataNascimento: string | null, escolaridadeActual: ModuloEducacionalEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, informacoesLocalizacao: string, observacoes: string | null, aluno: { id: string, firstName: string | null, lastName: string | null } | null, escola: { id: string, nome: string } | null, escolaActual: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, disciplinas: Array<{ tipo: ModuloEducacionalDisciplinaTipo, numeroDeFaltas: number | null, trimestre: number | null, disciplina: { id: string, nome: string, nivel: DisciplinaNivel } | null } | null> | null } | null };
+
+export type CreateAlunoMutationVariables = Exact<{
+  input: CreateAlunoMutationInput;
+}>;
+
+
+export type CreateAlunoMutation = { createAluno: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateAlunoMutationVariables = Exact<{
+  input: UpdateAlunoMutationInput;
+}>;
+
+
+export type UpdateAlunoMutation = { updateAluno: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteAlunoMutationVariables = Exact<{
+  input: DeleteAlunoMutationInput;
+}>;
+
+
+export type DeleteAlunoMutation = { deleteAluno: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateModuloEducacionalMutationVariables = Exact<{
+  input: CreateModuloEducacionalMutationInput;
+}>;
+
+
+export type CreateModuloEducacionalMutation = { createModuloEducacional: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateModuloEducacionalMutationVariables = Exact<{
+  input: UpdateModuloEducacionalMutationInput;
+}>;
+
+
+export type UpdateModuloEducacionalMutation = { updateModuloEducacional: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteModuloEducacionalMutationVariables = Exact<{
+  input: DeleteModuloEducacionalMutationInput;
+}>;
+
+
+export type DeleteModuloEducacionalMutation = { deleteModuloEducacional: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type TaskListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2824,6 +3052,265 @@ export const ModulosEducacionaisDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ModulosEducacionaisQuery, ModulosEducacionaisQueryVariables>;
+export const SchoolFormLookupsDocument = new TypedDocumentString(`
+    query SchoolFormLookups {
+  escolas(ativo: true, orderBy: ["nome"], first: 500) {
+    edges {
+      node {
+        id
+        uuid
+        nome
+        distrito {
+          id
+          name
+        }
+      }
+    }
+  }
+  classes(ativo: true, orderBy: ["ordem"], first: 50) {
+    edges {
+      node {
+        id
+        codigo
+        nome
+        nivel
+        ordem
+        disciplinasAssociadas(first: 50) {
+          edges {
+            node {
+              id
+              quantidadeFaltasAceitaveis
+              limiteFaltas
+              disciplina {
+                id
+                nome
+                nivel
+                quantidadeFaltasAceitaveis
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  disciplinas(ativo: true, orderBy: ["nome"], first: 100) {
+    edges {
+      node {
+        id
+        nome
+        nivel
+        quantidadeFaltasAceitaveis
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SchoolFormLookupsQuery, SchoolFormLookupsQueryVariables>;
+export const AlunoListDocument = new TypedDocumentString(`
+    query AlunoList($first: Int, $offset: Int, $search: String, $sexo: AlunoSexo, $distritoId: ID, $escolaId: ID, $escolaridadeActual: AlunoEscolaridadeActual, $ativo: Boolean) {
+  alunos(
+    first: $first
+    offset: $offset
+    search: $search
+    sexo: $sexo
+    distritoId: $distritoId
+    escolaId: $escolaId
+    escolaridadeActual: $escolaridadeActual
+    ativo: $ativo
+    orderBy: ["individual__last_name"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        firstName
+        lastName
+        dob
+        sexo
+        idMembroCrianca
+        idDaCrianca
+        nomeEncarregado
+        pontoReferencia
+        meioResidencia
+        escolaridadeActual
+        dadosEscolaresCorrectos
+        anoLectivo
+        ativo
+        distrito {
+          id
+          uuid
+          name
+        }
+        localidade {
+          id
+          name
+        }
+        escola {
+          id
+          nome
+        }
+        classe {
+          id
+          nome
+        }
+        classeQueFrequenta {
+          id
+          nome
+        }
+        individual {
+          id
+          uuid
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AlunoListQuery, AlunoListQueryVariables>;
+export const AlunoDetailDocument = new TypedDocumentString(`
+    query AlunoDetail($id: ID!) {
+  aluno(id: $id) {
+    id
+    uuid
+    firstName
+    lastName
+    dob
+    sexo
+    idMembroCrianca
+    idDaCrianca
+    nomeEncarregado
+    pontoReferencia
+    meioResidencia
+    escolaridadeActual
+    dadosEscolaresCorrectos
+    anoLectivo
+    ativo
+    distrito {
+      id
+      uuid
+      name
+    }
+    localidade {
+      id
+      name
+    }
+    escola {
+      id
+      nome
+    }
+    classe {
+      id
+      nome
+    }
+    classeQueFrequenta {
+      id
+      nome
+    }
+    individual {
+      id
+      uuid
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AlunoDetailQuery, AlunoDetailQueryVariables>;
+export const ModuloEducacionalDetailDocument = new TypedDocumentString(`
+    query ModuloEducacionalDetail($id: ID!) {
+  moduloEducacional(id: $id) {
+    id
+    uuid
+    nome
+    idade
+    sexo
+    anoRegisto
+    nomeEncarregado
+    idMembroCrianca
+    idDaCrianca
+    dataNascimento
+    escolaridadeActual
+    dadosEscolaresCorrectos
+    informacoesLocalizacao
+    observacoes
+    aluno {
+      id
+      firstName
+      lastName
+    }
+    escola {
+      id
+      nome
+    }
+    escolaActual {
+      id
+      nome
+    }
+    classe {
+      id
+      nome
+    }
+    classeQueFrequenta {
+      id
+      nome
+    }
+    disciplinas {
+      disciplina {
+        id
+        nome
+        nivel
+      }
+      tipo
+      numeroDeFaltas
+      trimestre
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ModuloEducacionalDetailQuery, ModuloEducacionalDetailQueryVariables>;
+export const CreateAlunoDocument = new TypedDocumentString(`
+    mutation CreateAluno($input: CreateAlunoMutationInput!) {
+  createAluno(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateAlunoMutation, CreateAlunoMutationVariables>;
+export const UpdateAlunoDocument = new TypedDocumentString(`
+    mutation UpdateAluno($input: UpdateAlunoMutationInput!) {
+  updateAluno(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateAlunoMutation, UpdateAlunoMutationVariables>;
+export const DeleteAlunoDocument = new TypedDocumentString(`
+    mutation DeleteAluno($input: DeleteAlunoMutationInput!) {
+  deleteAluno(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteAlunoMutation, DeleteAlunoMutationVariables>;
+export const CreateModuloEducacionalDocument = new TypedDocumentString(`
+    mutation CreateModuloEducacional($input: CreateModuloEducacionalMutationInput!) {
+  createModuloEducacional(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateModuloEducacionalMutation, CreateModuloEducacionalMutationVariables>;
+export const UpdateModuloEducacionalDocument = new TypedDocumentString(`
+    mutation UpdateModuloEducacional($input: UpdateModuloEducacionalMutationInput!) {
+  updateModuloEducacional(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateModuloEducacionalMutation, UpdateModuloEducacionalMutationVariables>;
+export const DeleteModuloEducacionalDocument = new TypedDocumentString(`
+    mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) {
+  deleteModuloEducacional(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteModuloEducacionalMutation, DeleteModuloEducacionalMutationVariables>;
 export const TaskListDocument = new TypedDocumentString(`
     query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
   task(

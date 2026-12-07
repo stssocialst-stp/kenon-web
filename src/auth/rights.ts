@@ -27,6 +27,8 @@ export const RIGHTS = {
   pepFamilyGroup: 159071,
   pepDistrictReport: 159081,
   schoolAttendanceSearch: 159001,
+  schoolManage: 159061,
+  schoolDelete: 159062,
   schoolAbsences: 159063,
   ticketSearch: 127000,
   ticketCreate: 127001,

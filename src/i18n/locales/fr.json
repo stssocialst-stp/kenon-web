@@ -33,7 +33,9 @@
       "programmes": "Programmes",
       "payments": "Paiements",
       "analysis": "Analyse"
-    }
+    },
+    "schoolAttendance": "Assiduité scolaire",
+    "schoolStudents": "Élèves"
   },
   "common": {
     "search": "Rechercher",
@@ -1060,7 +1062,96 @@
     "correct": "Correctes",
     "toCheck": "À vérifier",
     "countLabel_one": "élève",
-    "countLabel_other": "élèves"
+    "countLabel_other": "élèves",
+    "editBtn": "Modifier",
+    "deleteBtn": "Supprimer",
+    "saveBtn": "Enregistrer",
+    "cancelBtn": "Annuler",
+    "saving": "Enregistrement…",
+    "notFound": "Enregistrement introuvable.",
+    "invalidNumber": "Saisissez un nombre entier.",
+    "class": "Classe",
+    "classAttending": "Classe fréquentée",
+    "dataCorrect": "Données scolaires correctes",
+    "level": "Scolarité",
+    "levels": {
+      "EP1": "EP1",
+      "EP2": "EP2",
+      "ESG1": "ESG1",
+      "ESG2": "ESG2",
+      "ENSINO_SUPERIOR": "Enseignement supérieur",
+      "OUTRO": "Autre"
+    },
+    "sexo": {
+      "M": "Masculin",
+      "F": "Féminin",
+      "I": "Indéfini"
+    },
+    "pickHint": "Tapez au moins 2 lettres pour chercher.",
+    "edit": "Modifier {{name}}",
+    "remove": "Supprimer {{name}}",
+    "delete": {
+      "confirm": "Supprimer",
+      "label": {
+        "aluno": "Supprimer l'élève {{name}}",
+        "modulo": "Supprimer l'assiduité de {{name}}"
+      },
+      "done": {
+        "aluno": "Élève supprimé.",
+        "modulo": "Enregistrement supprimé."
+      },
+      "title": {
+        "aluno": "Supprimer l'élève ?",
+        "modulo": "Supprimer l'enregistrement d'assiduité ?"
+      },
+      "message": {
+        "aluno": "{{name}} n'apparaîtra plus dans la liste. Un élève avec des enregistrements d'assiduité ne peut pas être supprimé.",
+        "modulo": "L'enregistrement d'assiduité de {{name}} sera supprimé."
+      }
+    },
+    "students": {
+      "subtitle": "Enfants des ménages bénéficiaires et leurs données scolaires.",
+      "searchPlaceholder": "Nom ou ID de l'enfant",
+      "new": "Nouvel élève",
+      "includeInactive": "Inclure les inactifs",
+      "countLabel_one": "élève",
+      "countLabel_other": "élèves",
+      "dob": "Date de naissance",
+      "idMembro": "ID du membre",
+      "idCrianca": "ID de l'enfant",
+      "guardian": "Responsable",
+      "identity": "Identification",
+      "residence": "Résidence",
+      "schooling": "Données scolaires",
+      "locality": "Localité",
+      "reference": "Point de repère",
+      "medium": "Milieu de résidence",
+      "nameFromIndividual": "Le nom et la date de naissance viennent de la fiche de l'individu et ne se modifient pas ici.",
+      "createLabel": "Créer l'élève {{name}}",
+      "updateLabel": "Mettre à jour l'élève {{name}}",
+      "created": "Élève créé.",
+      "updated": "Élève mis à jour."
+    },
+    "modules": {
+      "new": "Nouvel enregistrement",
+      "name": "Nom",
+      "year": "Année d'enregistrement",
+      "absences": "Absences par matière",
+      "subject": "Matière",
+      "level": "Niveau",
+      "limit": "Total / limite",
+      "term": "{{n}}e trim.",
+      "levels": {
+        "BASICA": "Base",
+        "AVANCADA": "Avancée"
+      },
+      "notes": "Observations",
+      "pickFirst": "Choisissez un élève pour voir les matières de sa classe.",
+      "createLabel": "Enregistrer l'assiduité de {{name}}",
+      "updateLabel": "Mettre à jour l'assiduité de {{name}}",
+      "created": "Enregistrement créé.",
+      "updated": "Enregistrement mis à jour."
+    }
   },
   "reports": {
     "subtitle": "Indicateurs par programme, district et statut.",
