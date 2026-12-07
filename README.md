@@ -101,6 +101,10 @@ Ainda por fazer: formulários de planear sessão PEP+, registar presenças, cria
 
 ### A confirmar com o backend
 
-- Aprovação de folhas: feita por `resolveTask` com `businessStatus = {"<id do utilizador>": "APPROVED" | "FAILED"}`, como no `openimis-fe-individual_js`.
-- PEP+: `sessoesPep(distritoId)` recebe o id inteiro legado do distrito; `gruposFamiliares(distritoId)` recebe o id Relay. Se um dos dois mudar, ajustar `src/features/pep/`.
-- Relatórios "Atualização de dados" e "Analytics" ainda não têm fonte no servidor.
+- Relatório "Atualização de dados": ainda não tem fonte no servidor.
+
+### Confirmado
+
+- Aprovação de folhas: `resolveTask` com `businessStatus = {"<id do utilizador>": "APPROVED" | "FAILED"}`, como no `openimis-fe-individual_js`.
+- PEP+: `sessoesPep(distritoId)` recebe o id inteiro legado do distrito (filtro do django-filter); `gruposFamiliares(distritoId)` recebe o id Relay (`decode_id`).
+- Analytics: abre o Superset em `VITE_SUPERSET_URL` (por omissão `/superset`, servido pelo nginx no mesmo domínio; em dev, `https://dev-protecaosocial.gov.st/superset`).

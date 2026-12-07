@@ -879,9 +879,10 @@
       "tickets": "Plaintes"
     },
     "soon": {
-      "dataUpdate": "Le rapport de mise à jour n'a pas encore de source côté serveur. En attendant, les demandes apparaissent dans",
-      "analytics": "Les tableaux de bord Analytics seront intégrés ici dès que le service sera disponible."
-    }
+      "dataUpdate": "Le rapport de mise à jour n'a pas encore de source côté serveur. En attendant, les demandes apparaissent dans"
+    },
+    "analyticsHint": "Tableaux de bord Superset. S’ils ne s’affichent pas ici, ouvrez-les dans un nouvel onglet.",
+    "openAnalytics": "Ouvrir dans un nouvel onglet"
   },
   "settings": {
     "subtitle": "Tout ce qui était dans Administration et Paramétrages, en un seul endroit, réservé aux administrateurs.",

@@ -879,9 +879,10 @@
       "tickets": "Queixas"
     },
     "soon": {
-      "dataUpdate": "O relatório de atualização de dados ainda não tem fonte no servidor. Entretanto, os pedidos de atualização aparecem em",
-      "analytics": "Os painéis de Analytics vão ser integrados aqui quando o serviço estiver disponível."
-    }
+      "dataUpdate": "O relatório de atualização de dados ainda não tem fonte no servidor. Entretanto, os pedidos de atualização aparecem em"
+    },
+    "analyticsHint": "Painéis do Superset. Se não aparecerem aqui, abra-os numa nova aba.",
+    "openAnalytics": "Abrir em nova aba"
   },
   "settings": {
     "subtitle": "Tudo o que estava em Administração e Parametrizações, num só sítio e só para quem administra.",

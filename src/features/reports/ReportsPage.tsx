@@ -21,6 +21,8 @@ import { InvoiceCountsQuery, RegistryIndicatorsQuery } from './queries'
 const TABS = ['individuals', 'groups', 'beneficiaries', 'payments', 'invoices', 'grievances', 'dataUpdate', 'analytics'] as const
 type Tab = (typeof TABS)[number]
 const FILTERS = ['tab', 'district'] as const
+/** Superset lives behind the same nginx in every environment; override with VITE_SUPERSET_URL. */
+export const SUPERSET_URL: string = import.meta.env.VITE_SUPERSET_URL || '/superset'
 
 type Table = { head: string[]; rows: (string | number)[][]; total?: (string | number)[]; numeric: number[] }
 
@@ -132,7 +134,16 @@ export function ReportsPage() {
           </label>
         </FilterBar>
       )}
-      {(tab === 'dataUpdate' || tab === 'analytics') && (
+      {tab === 'analytics' && (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted">{t('reports.analyticsHint')}</p>
+            <a className="btn" href={SUPERSET_URL} target="_blank" rel="noopener noreferrer">{t('reports.openAnalytics')}</a>
+          </div>
+          <iframe title={t('reports.tab.analytics')} src={SUPERSET_URL} className="h-[75vh] w-full rounded-md border border-line bg-white" />
+        </div>
+      )}
+      {tab === 'dataUpdate' && (
         <Alert kind="info">
           {t(`reports.soon.${tab}`)}{' '}
           {tab === 'dataUpdate' && <Link to="/tasks">{t('nav.tasks')}</Link>}

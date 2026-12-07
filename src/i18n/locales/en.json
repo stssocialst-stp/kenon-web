@@ -879,9 +879,10 @@
       "tickets": "Grievances"
     },
     "soon": {
-      "dataUpdate": "The data update report has no server source yet. Meanwhile, update requests appear in",
-      "analytics": "Analytics dashboards will be embedded here once the service is available."
-    }
+      "dataUpdate": "The data update report has no server source yet. Meanwhile, update requests appear in"
+    },
+    "analyticsHint": "Superset dashboards. If they do not show here, open them in a new tab.",
+    "openAnalytics": "Open in new tab"
   },
   "settings": {
     "subtitle": "Everything from Administration and Parameters, in one place, for administrators only.",
