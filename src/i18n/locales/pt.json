@@ -664,5 +664,187 @@
     },
     "countLabel_one": "registo",
     "countLabel_other": "registos"
+  },
+  "pep": {
+    "sessions": {
+      "title": "Sessões PEP+",
+      "subtitle": "Planeamento, presença, execução e supervisão no mesmo registo.",
+      "searchPlaceholder": "Código da sessão",
+      "module": "Módulo PEP+",
+      "phase": "Fase",
+      "session": "Sessão",
+      "date": "Data",
+      "trainers": "Formadores",
+      "progress": "Progresso",
+      "group": "Grupo de famílias",
+      "trainers_one": "{{count}} formador",
+      "trainers_other": "{{count}} formadores",
+      "countLabel_one": "sessão",
+      "countLabel_other": "sessões",
+      "cycle": "Ciclo de uma sessão",
+      "steps": {
+        "planned": "Planeada",
+        "attendance": "Presenças",
+        "executed": "Executada",
+        "supervised": "Supervisionada"
+      },
+      "stepHints": {
+        "planned": "módulo, data, formador",
+        "attendance": "registo por agregado",
+        "executed": "relatório da sessão",
+        "supervised": "validação do coordenador"
+      },
+      "status": {
+        "PLAN": "Planeada",
+        "EXEC": "Executada",
+        "CANC": "Cancelada"
+      },
+      "next": {
+        "attendance": "Registar presenças",
+        "execution": "Registar execução",
+        "supervision": "Supervisionar",
+        "done": "Concluída",
+        "cancelled": "Cancelada"
+      },
+      "nextHint": {
+        "attendanceLate": "data já passou sem presenças",
+        "waitingSupervision": "falta supervisão",
+        "noSupervision": "sem supervisão prevista"
+      },
+      "notFound": "Sessão não encontrada",
+      "backToList": "Voltar às sessões",
+      "tabs": {
+        "summary": "Resumo",
+        "attendance": "Presenças",
+        "execution": "Execução",
+        "supervision": "Supervisão"
+      },
+      "details": "Detalhes da sessão",
+      "planningDate": "Data do planeamento",
+      "time": "Hora",
+      "weekday": "Dia da semana",
+      "zone": "Zona",
+      "families": "N.º de famílias",
+      "travel": "Tempo de deslocação",
+      "minutes": "{{n}} min",
+      "supervised": "Será supervisionada",
+      "coordinator": "Coordenador distrital",
+      "socialWorker": "Técnico social",
+      "previousModule": "Mês do módulo anterior",
+      "documentation": "Feedback da documentação",
+      "notes": "Observações",
+      "family": "Família",
+      "state": "Estado",
+      "referralCode": "Código de encaminhamento",
+      "attendanceEmpty": "Ainda não há presenças registadas.",
+      "attendanceSummary": "{{present}} presentes de {{total}} famílias",
+      "estado": {
+        "PRES": "Presente",
+        "FALT": "Faltou",
+        "ENCA": "Encaminhado",
+        "MIGR": "Migrou"
+      },
+      "executionEmpty": "A sessão ainda não foi executada.",
+      "executedOn": "Executada em",
+      "needsReferral": "Precisa de encaminhamento",
+      "trainer": "Formador",
+      "locality": "Localidade",
+      "supervisionEmpty": "Sem supervisões registadas.",
+      "supervisor": "Supervisor",
+      "strengths": "Pontos fortes",
+      "challenges": "Desafios",
+      "commitment": "Compromisso do formador",
+      "formsSoon": "Os formulários de planeamento, presenças, execução e supervisão chegam na próxima entrega. Por agora, registe-os no ecrã atual do KÉ NON."
+    },
+    "groups": {
+      "title": "Grupos de famílias",
+      "subtitle": "Grupos que participam nas sessões PEP+.",
+      "searchPlaceholder": "Código ou nome",
+      "code": "Código",
+      "name": "Grupo",
+      "locality": "Localidade",
+      "families": "Famílias",
+      "sessions": "Sessões",
+      "active": "Ativo",
+      "inactive": "Inativo",
+      "onlyActive": "Só ativos",
+      "countLabel_one": "grupo",
+      "countLabel_other": "grupos"
+    },
+    "referrals": {
+      "title": "Encaminhamentos",
+      "subtitle": "Famílias encaminhadas a partir das sessões PEP+.",
+      "searchPlaceholder": "Família ou código",
+      "code": "Código",
+      "family": "Família",
+      "type": "Tipo",
+      "reason": "Motivo",
+      "responsible": "Responsável",
+      "date": "Data",
+      "session": "Sessão",
+      "status": {
+        "PEND": "Pendente",
+        "PROC": "Em processo",
+        "CONC": "Concluído",
+        "CANC": "Cancelado"
+      },
+      "countLabel_one": "encaminhamento",
+      "countLabel_other": "encaminhamentos"
+    },
+    "reports": {
+      "title": "Relatórios PEP+",
+      "subtitle": "Relatórios bimensais de execução, supervisão e roteiros das reuniões.",
+      "year": "Ano",
+      "tab": {
+        "district": "Execução distrital",
+        "supervision": "Supervisão",
+        "meetings": "Roteiros das reuniões"
+      },
+      "period": "Período",
+      "sessions": "Sessões",
+      "families": "Famílias",
+      "coordinator": "Coordenador",
+      "trainers": "Formadores",
+      "meetingDate": "Data da reunião",
+      "time": "Hora",
+      "challenges": "Principais desafios",
+      "nextMeeting": "Próxima reunião",
+      "periods": {
+        "BIM1": "jan–fev",
+        "BIM2": "mar–abr",
+        "BIM3": "mai–jun",
+        "BIM4": "jul–ago",
+        "BIM5": "set–out",
+        "BIM6": "nov–dez",
+        "JAN_FEV": "jan–fev",
+        "MAR_ABR": "mar–abr",
+        "MAI_JUN": "mai–jun",
+        "JUL_AGO": "jul–ago",
+        "SET_OUT": "set–out",
+        "NOV_DEZ": "nov–dez"
+      },
+      "countLabel_one": "registo",
+      "countLabel_other": "registos"
+    }
+  },
+  "school": {
+    "subtitle": "Alunos de agregados beneficiários: escola, classe, faltas e aproveitamento.",
+    "searchPlaceholder": "Nome do aluno",
+    "student": "Aluno",
+    "age": "Idade",
+    "school": "Escola",
+    "grade": "Classe",
+    "absences": "Faltas",
+    "performance": "Aproveitamento (1.º trimestre)",
+    "dataOk": "Dados escolares",
+    "faixa": {
+      "LOW": "Poucas",
+      "MEDIUM": "Moderadas",
+      "HIGH": "Muitas"
+    },
+    "correct": "Corretos",
+    "toCheck": "A verificar",
+    "countLabel_one": "aluno",
+    "countLabel_other": "alunos"
   }
 }

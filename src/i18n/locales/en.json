@@ -664,5 +664,187 @@
     },
     "countLabel_one": "record",
     "countLabel_other": "records"
+  },
+  "pep": {
+    "sessions": {
+      "title": "PEP+ sessions",
+      "subtitle": "Planning, attendance, execution and supervision in one record.",
+      "searchPlaceholder": "Session code",
+      "module": "PEP+ module",
+      "phase": "Stage",
+      "session": "Session",
+      "date": "Date",
+      "trainers": "Trainers",
+      "progress": "Progress",
+      "group": "Family group",
+      "trainers_one": "{{count}} trainer",
+      "trainers_other": "{{count}} trainers",
+      "countLabel_one": "session",
+      "countLabel_other": "sessions",
+      "cycle": "Life of a session",
+      "steps": {
+        "planned": "Planned",
+        "attendance": "Attendance",
+        "executed": "Executed",
+        "supervised": "Supervised"
+      },
+      "stepHints": {
+        "planned": "module, date, trainer",
+        "attendance": "per household",
+        "executed": "session report",
+        "supervised": "coordinator check"
+      },
+      "status": {
+        "PLAN": "Planned",
+        "EXEC": "Executed",
+        "CANC": "Cancelled"
+      },
+      "next": {
+        "attendance": "Record attendance",
+        "execution": "Record execution",
+        "supervision": "Supervise",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "nextHint": {
+        "attendanceLate": "date passed with no attendance",
+        "waitingSupervision": "supervision missing",
+        "noSupervision": "no supervision planned"
+      },
+      "notFound": "Session not found",
+      "backToList": "Back to sessions",
+      "tabs": {
+        "summary": "Summary",
+        "attendance": "Attendance",
+        "execution": "Execution",
+        "supervision": "Supervision"
+      },
+      "details": "Session details",
+      "planningDate": "Planning date",
+      "time": "Time",
+      "weekday": "Weekday",
+      "zone": "Zone",
+      "families": "Families",
+      "travel": "Travel time",
+      "minutes": "{{n}} min",
+      "supervised": "Will be supervised",
+      "coordinator": "District coordinator",
+      "socialWorker": "Social worker",
+      "previousModule": "Previous module month",
+      "documentation": "Documentation feedback",
+      "notes": "Notes",
+      "family": "Family",
+      "state": "State",
+      "referralCode": "Referral code",
+      "attendanceEmpty": "No attendance recorded yet.",
+      "attendanceSummary": "{{present}} present out of {{total}} families",
+      "estado": {
+        "PRES": "Present",
+        "FALT": "Absent",
+        "ENCA": "Referred",
+        "MIGR": "Moved"
+      },
+      "executionEmpty": "The session has not been executed yet.",
+      "executedOn": "Executed on",
+      "needsReferral": "Needs referral",
+      "trainer": "Trainer",
+      "locality": "Locality",
+      "supervisionEmpty": "No supervision recorded.",
+      "supervisor": "Supervisor",
+      "strengths": "Strengths",
+      "challenges": "Challenges",
+      "commitment": "Trainer commitment",
+      "formsSoon": "The planning, attendance, execution and supervision forms come in the next delivery. For now, record them in the current KÉ NON screen."
+    },
+    "groups": {
+      "title": "Family groups",
+      "subtitle": "Groups taking part in PEP+ sessions.",
+      "searchPlaceholder": "Code or name",
+      "code": "Code",
+      "name": "Group",
+      "locality": "Locality",
+      "families": "Families",
+      "sessions": "Sessions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "onlyActive": "Active only",
+      "countLabel_one": "group",
+      "countLabel_other": "groups"
+    },
+    "referrals": {
+      "title": "Referrals",
+      "subtitle": "Families referred from PEP+ sessions.",
+      "searchPlaceholder": "Family or code",
+      "code": "Code",
+      "family": "Family",
+      "type": "Type",
+      "reason": "Reason",
+      "responsible": "Owner",
+      "date": "Date",
+      "session": "Session",
+      "status": {
+        "PEND": "Pending",
+        "PROC": "In progress",
+        "CONC": "Completed",
+        "CANC": "Cancelled"
+      },
+      "countLabel_one": "referral",
+      "countLabel_other": "referrals"
+    },
+    "reports": {
+      "title": "PEP+ reports",
+      "subtitle": "Bimonthly execution and supervision reports and meeting notes.",
+      "year": "Year",
+      "tab": {
+        "district": "District execution",
+        "supervision": "Supervision",
+        "meetings": "Meeting notes"
+      },
+      "period": "Period",
+      "sessions": "Sessions",
+      "families": "Families",
+      "coordinator": "Coordinator",
+      "trainers": "Trainers",
+      "meetingDate": "Meeting date",
+      "time": "Time",
+      "challenges": "Main challenges",
+      "nextMeeting": "Next meeting",
+      "periods": {
+        "BIM1": "Jan–Feb",
+        "BIM2": "Mar–Apr",
+        "BIM3": "May–Jun",
+        "BIM4": "Jul–Aug",
+        "BIM5": "Sep–Oct",
+        "BIM6": "Nov–Dec",
+        "JAN_FEV": "Jan–Feb",
+        "MAR_ABR": "Mar–Apr",
+        "MAI_JUN": "May–Jun",
+        "JUL_AGO": "Jul–Aug",
+        "SET_OUT": "Sep–Oct",
+        "NOV_DEZ": "Nov–Dec"
+      },
+      "countLabel_one": "record",
+      "countLabel_other": "records"
+    }
+  },
+  "school": {
+    "subtitle": "Students from beneficiary households: school, grade, absences and results.",
+    "searchPlaceholder": "Student name",
+    "student": "Student",
+    "age": "Age",
+    "school": "School",
+    "grade": "Grade",
+    "absences": "Absences",
+    "performance": "Results (1st term)",
+    "dataOk": "School data",
+    "faixa": {
+      "LOW": "Few",
+      "MEDIUM": "Moderate",
+      "HIGH": "Many"
+    },
+    "correct": "Correct",
+    "toCheck": "To check",
+    "countLabel_one": "student",
+    "countLabel_other": "students"
   }
 }

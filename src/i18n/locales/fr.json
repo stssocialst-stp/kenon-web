@@ -664,5 +664,187 @@
     },
     "countLabel_one": "enregistrement",
     "countLabel_other": "enregistrements"
+  },
+  "pep": {
+    "sessions": {
+      "title": "Séances PEP+",
+      "subtitle": "Planification, présence, exécution et supervision dans un même dossier.",
+      "searchPlaceholder": "Code de la séance",
+      "module": "Module PEP+",
+      "phase": "Étape",
+      "session": "Séance",
+      "date": "Date",
+      "trainers": "Formateurs",
+      "progress": "Avancement",
+      "group": "Groupe de familles",
+      "trainers_one": "{{count}} formateur",
+      "trainers_other": "{{count}} formateurs",
+      "countLabel_one": "séance",
+      "countLabel_other": "séances",
+      "cycle": "Cycle d’une séance",
+      "steps": {
+        "planned": "Planifiée",
+        "attendance": "Présences",
+        "executed": "Exécutée",
+        "supervised": "Supervisée"
+      },
+      "stepHints": {
+        "planned": "module, date, formateur",
+        "attendance": "par ménage",
+        "executed": "rapport de séance",
+        "supervised": "validation du coordinateur"
+      },
+      "status": {
+        "PLAN": "Planifiée",
+        "EXEC": "Exécutée",
+        "CANC": "Annulée"
+      },
+      "next": {
+        "attendance": "Saisir les présences",
+        "execution": "Saisir l’exécution",
+        "supervision": "Superviser",
+        "done": "Terminée",
+        "cancelled": "Annulée"
+      },
+      "nextHint": {
+        "attendanceLate": "date passée sans présences",
+        "waitingSupervision": "supervision manquante",
+        "noSupervision": "pas de supervision prévue"
+      },
+      "notFound": "Séance introuvable",
+      "backToList": "Retour aux séances",
+      "tabs": {
+        "summary": "Résumé",
+        "attendance": "Présences",
+        "execution": "Exécution",
+        "supervision": "Supervision"
+      },
+      "details": "Détails de la séance",
+      "planningDate": "Date de planification",
+      "time": "Heure",
+      "weekday": "Jour",
+      "zone": "Zone",
+      "families": "Familles",
+      "travel": "Temps de trajet",
+      "minutes": "{{n}} min",
+      "supervised": "Sera supervisée",
+      "coordinator": "Coordinateur de district",
+      "socialWorker": "Travailleur social",
+      "previousModule": "Mois du module précédent",
+      "documentation": "Retour sur la documentation",
+      "notes": "Observations",
+      "family": "Famille",
+      "state": "État",
+      "referralCode": "Code d’orientation",
+      "attendanceEmpty": "Aucune présence saisie.",
+      "attendanceSummary": "{{present}} présentes sur {{total}} familles",
+      "estado": {
+        "PRES": "Présente",
+        "FALT": "Absente",
+        "ENCA": "Orientée",
+        "MIGR": "Partie"
+      },
+      "executionEmpty": "La séance n’a pas encore été exécutée.",
+      "executedOn": "Exécutée le",
+      "needsReferral": "Orientation nécessaire",
+      "trainer": "Formateur",
+      "locality": "Localité",
+      "supervisionEmpty": "Aucune supervision saisie.",
+      "supervisor": "Superviseur",
+      "strengths": "Points forts",
+      "challenges": "Difficultés",
+      "commitment": "Engagement du formateur",
+      "formsSoon": "Les formulaires de planification, présences, exécution et supervision arrivent dans la prochaine livraison. En attendant, utilisez l’écran actuel de KÉ NON."
+    },
+    "groups": {
+      "title": "Groupes de familles",
+      "subtitle": "Groupes qui participent aux séances PEP+.",
+      "searchPlaceholder": "Code ou nom",
+      "code": "Code",
+      "name": "Groupe",
+      "locality": "Localité",
+      "families": "Familles",
+      "sessions": "Séances",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "onlyActive": "Actifs seulement",
+      "countLabel_one": "groupe",
+      "countLabel_other": "groupes"
+    },
+    "referrals": {
+      "title": "Orientations",
+      "subtitle": "Familles orientées à partir des séances PEP+.",
+      "searchPlaceholder": "Famille ou code",
+      "code": "Code",
+      "family": "Famille",
+      "type": "Type",
+      "reason": "Motif",
+      "responsible": "Responsable",
+      "date": "Date",
+      "session": "Séance",
+      "status": {
+        "PEND": "En attente",
+        "PROC": "En cours",
+        "CONC": "Terminée",
+        "CANC": "Annulée"
+      },
+      "countLabel_one": "orientation",
+      "countLabel_other": "orientations"
+    },
+    "reports": {
+      "title": "Rapports PEP+",
+      "subtitle": "Rapports bimestriels d’exécution et de supervision, et comptes rendus de réunion.",
+      "year": "Année",
+      "tab": {
+        "district": "Exécution par district",
+        "supervision": "Supervision",
+        "meetings": "Comptes rendus"
+      },
+      "period": "Période",
+      "sessions": "Séances",
+      "families": "Familles",
+      "coordinator": "Coordinateur",
+      "trainers": "Formateurs",
+      "meetingDate": "Date de réunion",
+      "time": "Heure",
+      "challenges": "Principales difficultés",
+      "nextMeeting": "Prochaine réunion",
+      "periods": {
+        "BIM1": "janv.–févr.",
+        "BIM2": "mars–avr.",
+        "BIM3": "mai–juin",
+        "BIM4": "juil.–août",
+        "BIM5": "sept.–oct.",
+        "BIM6": "nov.–déc.",
+        "JAN_FEV": "janv.–févr.",
+        "MAR_ABR": "mars–avr.",
+        "MAI_JUN": "mai–juin",
+        "JUL_AGO": "juil.–août",
+        "SET_OUT": "sept.–oct.",
+        "NOV_DEZ": "nov.–déc."
+      },
+      "countLabel_one": "enregistrement",
+      "countLabel_other": "enregistrements"
+    }
+  },
+  "school": {
+    "subtitle": "Élèves des ménages bénéficiaires : école, classe, absences et résultats.",
+    "searchPlaceholder": "Nom de l’élève",
+    "student": "Élève",
+    "age": "Âge",
+    "school": "École",
+    "grade": "Classe",
+    "absences": "Absences",
+    "performance": "Résultats (1er trimestre)",
+    "dataOk": "Données scolaires",
+    "faixa": {
+      "LOW": "Peu",
+      "MEDIUM": "Modérées",
+      "HIGH": "Nombreuses"
+    },
+    "correct": "Correctes",
+    "toCheck": "À vérifier",
+    "countLabel_one": "élève",
+    "countLabel_other": "élèves"
   }
 }

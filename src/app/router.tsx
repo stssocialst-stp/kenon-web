@@ -24,6 +24,12 @@ import { PayrollsListPage } from '../features/payrolls/PayrollsListPage'
 import { PaymentCyclesPage } from '../features/payrolls/PaymentCyclesPage'
 import { TasksPage } from '../features/tasks/TasksPage'
 import { TransfersPage } from '../features/transfers/TransfersPage'
+import { SessionsPage } from '../features/pep/SessionsPage'
+import { SessionDetailPage } from '../features/pep/SessionDetailPage'
+import { FamilyGroupsPage } from '../features/pep/FamilyGroupsPage'
+import { ReferralsPage } from '../features/pep/ReferralsPage'
+import { ReportsPage as PepReportsPage } from '../features/pep/ReportsPage'
+import { SchoolAttendancePage } from '../features/school/SchoolAttendancePage'
 import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
 import { NAV } from './nav'
 
@@ -40,7 +46,7 @@ function Guard({ right, children }: { right: RightName; children: ReactNode }) {
   return can(right) ? <>{children}</> : <ForbiddenPage />
 }
 
-const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans', 'grievances', 'payrolls', 'paymentCycles', 'tasks', 'transfers'])
+const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans', 'grievances', 'payrolls', 'paymentCycles', 'tasks', 'transfers', 'pep', 'school'])
 const placeholders = NAV.filter((n) => !BUILT.has(n.key)).flatMap((n) => [
   { path: n.path, element: n.right ? <Guard right={n.right}><ComingSoonPage title={n.label} section={n.section && `nav.section.${n.section}`} /></Guard> : <ComingSoonPage title={n.label} /> },
   ...(n.children ?? []).filter((c) => c.path !== n.path).map((c) => ({
@@ -74,6 +80,12 @@ export const routes = [
           { path: '/payrolls/:id', element: <Guard right="payrollSearch"><PayrollDetailPage /></Guard> },
           { path: '/payment-cycles', element: <Guard right="paymentCycleSearch"><PaymentCyclesPage /></Guard> },
           { path: '/transfers', element: <Guard right="invoiceSearch"><TransfersPage /></Guard> },
+          { path: '/pep/sessions', element: <Guard right="pepSearch"><SessionsPage /></Guard> },
+          { path: '/pep/sessions/:id', element: <Guard right="pepSearch"><SessionDetailPage /></Guard> },
+          { path: '/pep/family-groups', element: <Guard right="pepSearch"><FamilyGroupsPage /></Guard> },
+          { path: '/pep/referrals', element: <Guard right="pepSearch"><ReferralsPage /></Guard> },
+          { path: '/pep/reports', element: <Guard right="pepSearch"><PepReportsPage /></Guard> },
+          { path: '/school-attendance', element: <Guard right="schoolAttendanceSearch"><SchoolAttendancePage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
           { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },
           { path: '/profile', element: <ProfilePage /> },

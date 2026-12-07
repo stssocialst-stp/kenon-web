@@ -329,6 +329,26 @@ function invoiceConnection(kind: 'invoice' | 'bill', args: Args) {
   }))
 }
 
+// ---------------------------------------------------------------- PEP+ and school attendance
+const pepBase = { validityFrom: '2026-01-01T00:00:00', validityTo: null, legacyId: null }
+const locNodeById = (id: number | null) => locationNode(locById(id))
+function moduloNode(m: (typeof db.modulosPep)[number] | undefined) { return m ? { ...pepBase, ...m, id: m.uuid, ativo: true, descricao: null, duracaoSemanas: 2 } : null }
+function grupoNode(g: (typeof db.gruposFamiliares)[number] | undefined) {
+  if (!g) return null
+  return { ...pepBase, ...g, id: g.uuid, distrito: locNodeById(g.distritoId), localidade: locNodeById(g.localidadeId), sessaopepSet: (args: Args) => connection(db.sessoesPep.filter((x) => x.grupoId === g.uuid), args, sessaoNode) }
+}
+function sessaoNode(x: (typeof db.sessoesPep)[number]): Record<string, unknown> {
+  const pres = db.presencas.filter((p) => p.sessaoId === x.uuid)
+  return {
+    ...pepBase, ...x, id: x.uuid,
+    distrito: locNodeById(x.distritoId), modulo: moduloNode(db.modulosPep.find((m) => m.uuid === x.moduloId)), grupoFamilia: () => grupoNode(db.gruposFamiliares.find((g) => g.uuid === x.grupoId)),
+    coordenadorDistrital: userNode('admin'), tecnicoSocial: userNode('operador'), tecnicosFormadores: x.formadores.map(userNode),
+    presencas: (args: Args) => connection(pres, args, (p) => ({ ...pepBase, ...p, id: p.uuid, grupoId: x.grupoId, observacoes: null, tipoEncaminhamento: p.estado === 'ENCA' ? { id: 'te-1', nome: 'Saúde' } : null })),
+    execucao: x.status === 'EXEC' ? { ...pepBase, id: `ex-${x.uuid}`, uuid: `ex-${x.uuid}`, dataExecucao: `${x.dataSessao}T${x.horaSessao}`, numeroCuidadores: 'A_1', necessitaEncaminhamento: pres.some((p) => p.estado === 'ENCA'), observacoes: 'Sessão decorreu como planeado.', formador: userNode('admin'), localidade: grupoNode(db.gruposFamiliares.find((g) => g.uuid === x.grupoId))?.localidade } : null,
+    supervisoes: (args: Args) => connection(x.hasSupervisao ? [x] : [], args, () => ({ ...pepBase, id: `sv-${x.uuid}`, uuid: `sv-${x.uuid}`, dataSupervisao: x.dataSessao, numeroParticipantes: 'A_2', necessitaEncaminhamento: false, feedbackPontosFortes: 'Boa condução do grupo.', feedbackDesafios: 'Gerir melhor o tempo.', compromissoFormador: 'Preparar materiais com antecedência.', supervisor: userNode('admin') })),
+  }
+}
+
 // ---------------------------------------------------------------- async mutations
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
@@ -598,6 +618,65 @@ export const rootValue = {
   closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
   invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },
   bill: (args: Args) => { requireRight(155101); return invoiceConnection('bill', args) },
+  modulosPep: (args: Args) => { requireRight(159001); return connection(db.modulosPep, args, moduloNode) },
+  sessoesPep: (args: Args) => {
+    requireRight(159001)
+    let list = [...db.sessoesPep]
+    if (args.codigoSessao_Icontains) { const q = norm(String(args.codigoSessao_Icontains)); list = list.filter((x) => norm(x.codigoSessao).includes(q)) }
+    if (args.distritoId) list = list.filter((x) => String(x.distritoId) === String(args.distritoId))
+    if (args.moduloId) list = list.filter((x) => x.moduloId === args.moduloId)
+    if (args.status) list = list.filter((x) => x.status === args.status)
+    return connection(sortBy(list, args.orderBy, (x, f) => (x as unknown as Record<string, unknown>)[f]), args, sessaoNode)
+  },
+  sessaoPep: ({ id }: Args) => { requireRight(159001); const x = db.sessoesPep.find((s) => s.uuid === id); return x ? sessaoNode(x) : null },
+  gruposFamiliares: (args: Args) => {
+    requireRight(159001)
+    let list = [...db.gruposFamiliares]
+    if (args.nome_Icontains) { const q = norm(String(args.nome_Icontains)); list = list.filter((g) => norm(g.nome).includes(q) || norm(g.codigo).includes(q)) }
+    if (args.distritoId) list = list.filter((g) => g.distritoId === decodeLocationId(args.distritoId))
+    if (args.ativo != null) list = list.filter((g) => g.ativo === args.ativo)
+    return connection(list, args, grupoNode)
+  },
+  encaminhamentosSessao: (args: Args) => {
+    requireRight(159001)
+    let list = [...db.encaminhamentos]
+    if (args.nomeFamilia_Icontains) { const q = norm(String(args.nomeFamilia_Icontains)); list = list.filter((e) => norm(e.nomeFamilia).includes(q) || norm(e.codigoEncaminhamento).includes(q)) }
+    if (args.status) list = list.filter((e) => e.status === args.status)
+    return connection(sortBy(list, args.orderBy, (e, f) => (e as unknown as Record<string, unknown>)[f]), args, (e) => ({
+      ...pepBase, ...e, id: e.uuid, observacoes: null, tipoEncaminhamento: { id: e.tipo, nome: e.tipo }, tecnicoResponsavel: userNode(e.tecnico),
+      sessao: () => sessaoNode(db.sessoesPep.find((x) => x.uuid === e.sessaoId)!),
+    }))
+  },
+  relatoriosDistritais: (args: Args) => {
+    requireRight(159001)
+    const list = db.relatoriosDistritais.filter((r) => !args.ano || r.ano === args.ano)
+    return connection(list, args, (r) => ({ ...pepBase, ...r, id: r.uuid, distrito: locNodeById(r.distritoId), coordenadorDistrital: userNode(r.coordenador), percentualSessoes: ((r.numeroSessoesConduzidas / r.numeroSessoesEsperadas) * 100).toFixed(1), percentualFamilias: ((r.numeroFamiliasPresentes / r.numeroFamiliasEsperadas) * 100).toFixed(1) }))
+  },
+  roteirosReuniaoBimestral: (args: Args) => { requireRight(159001); return connection(db.roteiros, args, (r) => ({ ...pepBase, ...r, id: r.uuid, coordenadorNacional: userNode(r.coordenador) })) },
+  relatoriosSupervisaoBimestral: (args: Args) => {
+    requireRight(159001)
+    const list = db.relatoriosSupervisao.filter((r) => !args.ano || r.ano === args.ano)
+    return connection(list, args, (r) => ({ ...pepBase, ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
+  },
+  escolas: (args: Args) => { requireRight(159001); return connection(db.escolas, args, (e) => ({ ...pepBase, ...e, id: e.uuid, ativo: true, nivel: null, distrito: locNodeById(e.distritoId), localidade: null })) },
+  modulosEducacionais: (args: Args) => {
+    requireRight(159001)
+    let list = [...db.modulosEducacionais]
+    if (args.search) { const q = norm(String(args.search)); list = list.filter((m) => norm(m.nome).includes(q)) }
+    if (args.escolaId) list = list.filter((m) => m.escolaId === args.escolaId)
+    if (args.distritoId) list = list.filter((m) => m.distritoId === decodeLocationId(args.distritoId))
+    if (args.faixaDeFaltas) list = list.filter((m) => m.faixaDeFaltas === args.faixaDeFaltas)
+    list.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
+    return connection(list, args, (m) => {
+      const escola = db.escolas.find((e) => e.uuid === m.escolaId)!
+      const en = { ...pepBase, ...escola, id: escola.uuid, ativo: true }
+      return {
+        ...pepBase, ...m, id: m.uuid, aproveitamentoPrimeiroTrimestre: m.aproveitamento, escolaridadeActual: 'EP2', escola: en, escolaActual: en,
+        classeQueFrequenta: { id: m.classe, nome: m.classe }, informacoesLocalizacao: '{}',
+        aluno: { id: `al-${m.uuid}`, individual: individualNode(db.individuals.find((i) => i.uuid === m.individualId)!), distrito: locNodeById(m.distritoId) },
+      }
+    })
+  },
   globalSearch: ({ term, first }: Args) => {
     requireRight()
     const q = norm(String(term))

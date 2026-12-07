@@ -1,0 +1,105 @@
+import { useState, type FormEvent } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { gqlRequest } from '../../api/client'
+import { useBreadcrumbs } from '../../layout/breadcrumbs'
+import { Pagination } from '../../ui/Pagination'
+import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
+import { Page, PageHeader } from '../../ui/layout'
+import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
+import { useLocations } from '../common/locations'
+import { useListParams } from '../common/useListParams'
+import type { ModuloEducacionalFaixaDeFaltas } from '../../gql/graphql'
+import { ModulosEducacionaisQuery, SchoolLookupsQuery } from './queries'
+
+const FILTERS = ['q', 'school', 'district', 'faixa'] as const
+const FAIXAS: ModuloEducacionalFaixaDeFaltas[] = ['LOW', 'MEDIUM', 'HIGH']
+const FAIXA_BADGE: Record<ModuloEducacionalFaixaDeFaltas, string> = { LOW: 'badge-ok', MEDIUM: 'badge-warn', HIGH: 'badge-danger' }
+
+export function SchoolAttendancePage() {
+  const { t } = useTranslation()
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.school') }])
+  const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: 'nome' })
+  const [search, setSearch] = useState(filters.q)
+  const districts = useLocations('D')
+  const lookups = useQuery({ queryKey: ['schoolLookups'], queryFn: () => gqlRequest(SchoolLookupsQuery), staleTime: 5 * 60_000 })
+  const schools = (lookups.data?.escolas?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const district = districts.data?.find((d) => d.uuid === filters.district)
+  const school = schools.find((s) => s.uuid === filters.school)
+  const vars = {
+    first: pageSize, offset, search: filters.q || undefined, escolaId: school?.id, distritoId: district?.id,
+    faixa: (filters.faixa || undefined) as ModuloEducacionalFaixaDeFaltas | undefined,
+  }
+  const list = useQuery({ queryKey: ['schoolModules', vars], queryFn: () => gqlRequest(ModulosEducacionaisQuery, vars), placeholderData: keepPreviousData })
+  const rows = (list.data?.modulosEducacionais?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const total = list.data?.modulosEducacionais?.totalCount ?? 0
+  const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
+  const chips = [
+    filters.q && { key: 'q', label: `${t('common.search')}: ${filters.q}`, onRemove: () => { setSearch(''); update({ q: null }) } },
+    filters.district && { key: 'district', label: `${t('fields.district')}: ${district?.name ?? '…'}`, onRemove: () => update({ district: null }) },
+    filters.school && { key: 'school', label: `${t('school.school')}: ${school?.nome ?? '…'}`, onRemove: () => update({ school: null }) },
+    filters.faixa && { key: 'faixa', label: `${t('school.absences')}: ${t(`school.faixa.${filters.faixa}`)}`, onRemove: () => update({ faixa: null }) },
+  ].filter((c) => !!c)
+  const visibleSchools = district ? schools.filter((s) => s.distrito?.id === district.id) : schools
+
+  return (
+    <Page>
+      <PageHeader title={t('nav.school')} subtitle={t('school.subtitle')} />
+      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, school: null, district: null, faixa: null }) }}>
+        <SearchField value={search} onChange={setSearch} placeholder={t('school.searchPlaceholder')} />
+        <label className="field w-40">
+          {t('fields.district')}
+          <select value={filters.district} onChange={(e) => update({ district: e.target.value, school: null })}>
+            <option value="">{t('common.all')}</option>
+            {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
+          </select>
+        </label>
+        <label className="field w-52">
+          {t('school.school')}
+          <select value={filters.school} onChange={(e) => update({ school: e.target.value })}>
+            <option value="">{t('common.all')}</option>
+            {visibleSchools.map((s) => <option key={s.uuid} value={s.uuid}>{s.nome}</option>)}
+          </select>
+        </label>
+        <label className="field w-36">
+          {t('school.absences')}
+          <select value={filters.faixa} onChange={(e) => update({ faixa: e.target.value })}>
+            <option value="">{t('common.all')}</option>
+            {FAIXAS.map((f) => <option key={f} value={f}>{t(`school.faixa.${f}`)}</option>)}
+          </select>
+        </label>
+      </FilterBar>
+      {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
+      <ResultsCard total={total} label={t('school.countLabel', { count: total })} fetching={list.isFetching && !list.isLoading}
+        footer={<>
+          {!list.isLoading && rows.length === 0 && !list.isError && <EmptyState icon="school" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}
+          {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
+        </>}>
+        <table className="table">
+          <thead><tr><th>{t('school.student')}</th><th className="text-right">{t('school.age')}</th><th>{t('school.school')}</th><th>{t('school.grade')}</th><th>{t('school.absences')}</th><th className="hidden 2xl:table-cell">{t('school.performance')}</th><th>{t('school.dataOk')}</th></tr></thead>
+          <tbody>
+            {list.isLoading && <SkeletonRows cols={7} />}
+            {rows.map((m) => {
+              const ind = m.aluno?.individual
+              return (
+                <tr key={m.id}>
+                  <td>
+                    {ind ? <Link to={`/individuals/${ind.uuid}`} className="font-semibold text-ink no-underline hover:underline">{m.nome}</Link> : <span className="font-semibold">{m.nome}</span>}
+                    <div className="text-[12px] text-ink-3">{m.aluno?.distrito?.name ?? ''}{m.nomeEncarregado ? ` · ${m.nomeEncarregado}` : ''}</div>
+                  </td>
+                  <td className="num">{m.idade ?? '—'}</td>
+                  <td>{(m.escolaActual ?? m.escola)?.nome ?? '—'}</td>
+                  <td>{m.classeQueFrequenta?.nome ?? '—'}</td>
+                  <td>{m.faixaDeFaltas ? <span className={`badge whitespace-nowrap ${FAIXA_BADGE[m.faixaDeFaltas]}`}>{t(`school.faixa.${m.faixaDeFaltas}`)}</span> : '—'}</td>
+                  <td className="hidden text-ink-2 2xl:table-cell">{m.aproveitamentoPrimeiroTrimestre || '—'}</td>
+                  <td><span className={`badge whitespace-nowrap ${m.dadosEscolaresCorrectos ? 'badge-ok' : 'badge-warn'}`}>{m.dadosEscolaresCorrectos ? t('school.correct') : t('school.toCheck')}</span></td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </ResultsCard>
+    </Page>
+  )
+}

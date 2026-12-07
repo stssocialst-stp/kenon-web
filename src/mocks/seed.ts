@@ -298,6 +298,62 @@ export function createSeed(seed = 20261207) {
     })
   })
 
+  // ---- PEP+ (family sessions) and school attendance
+  const modulosPep = [['MO01', 'Props 101 · Cuidar com afeto'], ['MO02', 'Props 201 · Rotinas e disciplina positiva'], ['MO03', 'Props 301 · Escola e futuro'], ['MO04', 'Props 401 · Saúde e higiene']]
+    .map(([codigo, nome], i) => ({ uuid: uuid(), codigo, nome, ordem: i + 1 }))
+  const districtLocs = locations.filter((l) => l.type === 'D')
+  const gruposFamiliares = Array.from({ length: 8 }, (_, i) => {
+    const d = districtLocs[i % districtLocs.length]
+    const loc = locations.find((l) => l.parentId === d.legacyId) ?? d
+    return { uuid: uuid(), codigo: `${d.code}-G${String.fromCharCode(65 + Math.floor(i / districtLocs.length))}`, nome: `Grupo ${String.fromCharCode(65 + i)} · ${loc.name}`, distritoId: d.legacyId, localidadeId: loc.legacyId, numeroFamilias: int(8, 14), ativo: i !== 7 }
+  })
+  const monthCode = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
+  const sessoesPep = Array.from({ length: 14 }, (_, i) => {
+    const g = gruposFamiliares[i % gruposFamiliares.length]
+    const m = modulosPep[i % modulosPep.length]
+    const d = districtLocs.find((x) => x.legacyId === g.distritoId)!
+    const date = new Date(now.getTime() + (i - 9) * 4 * 86400000)
+    const iso = date.toISOString().slice(0, 10)
+    const past = i < 9
+    const executed = past && i % 3 !== 1
+    return {
+      uuid: uuid(), codigoSessao: `${d.code}-${m.codigo}-${monthCode[date.getUTCMonth()]}-${date.getUTCFullYear()}${i > 3 ? `-${i}` : ''}`,
+      dataPlanejamento: isoDaysAgo(40 - i).slice(0, 10), dataSessao: iso, horaSessao: i % 2 ? '14:30:00' : '09:00:00', diaSemana: ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'][date.getUTCDay()],
+      zona: String.fromCharCode(65 + (i % 3)), numeroFamilias: g.numeroFamilias, tempoDeslocamento: 30, temSupervisao: i % 2 === 0, status: executed ? 'EXEC' : i === 12 ? 'CANC' : 'PLAN',
+      feedbackDocumentacao: 'Materiais preparados.', observacoes: null, mesModuloAnterior: monthCode[(date.getUTCMonth() + 11) % 12],
+      distritoId: d.legacyId, moduloId: m.uuid, grupoId: g.uuid, formadores: ['admin'], hasPresencas: past && i % 3 !== 2, hasSupervisao: executed && i % 4 === 0,
+    }
+  })
+  const presencas = sessoesPep.filter((x) => x.hasPresencas).flatMap((x) =>
+    Array.from({ length: x.numeroFamilias }, (_, k) => {
+      const head = individuals[(k * 5 + x.numeroFamilias) % individuals.length]
+      const r = rnd()
+      const estado = r < 0.78 ? 'PRES' : r < 0.9 ? 'FALT' : r < 0.97 ? 'ENCA' : 'MIGR'
+      return { uuid: uuid(), sessaoId: x.uuid, familiaId: head.uuid, nomeFamilia: `Família ${head.lastName}`, estado, codigoEncaminhamento: estado === 'ENCA' ? `ENC-${digits(4)}` : null }
+    }))
+  const encaminhamentos = presencas.filter((pr) => pr.estado === 'ENCA').map((pr, n) => ({
+    uuid: uuid(), sessaoId: pr.sessaoId, familiaId: pr.familiaId, nomeFamilia: pr.nomeFamilia, codigoEncaminhamento: pr.codigoEncaminhamento!,
+    descricao: ['Acompanhamento psicossocial', 'Registo de nascimento em falta', 'Consulta de saúde infantil'][n % 3], tipo: ['Saúde', 'Registo civil', 'Apoio psicossocial'][n % 3],
+    status: (['PEND', 'PROC', 'CONC'] as const)[n % 3], tecnico: 'admin', dataEncaminhamento: sessoesPep.find((x) => x.uuid === pr.sessaoId)!.dataSessao, dataConclusao: n % 3 === 2 ? isoDaysAgo(2).slice(0, 10) : null,
+  }))
+  const relatoriosDistritais = districtLocs.slice(0, 4).map((d, i) => ({
+    uuid: uuid(), distritoId: d.legacyId, periodo: 'BIM5', ano: 2026, periodoInicio: '2026-09-01', periodoFim: '2026-10-31',
+    numeroSessoesConduzidas: 6 + i, numeroSessoesEsperadas: 8, numeroFamiliasPresentes: 60 + i * 7, numeroFamiliasEsperadas: 80, coordenador: 'admin',
+  }))
+  const roteiros = [{ uuid: uuid(), dataReuniao: '2026-10-28', horario: '10:00:00', principaisDesafios: 'Atrasos no registo de presenças em Lembá.', dataProximaReuniao: '2026-12-16', coordenador: 'admin' }]
+  const relatoriosSupervisao = districtLocs.slice(0, 3).map((d, i) => ({ uuid: uuid(), distritoId: d.legacyId, periodo: 'SET_OUT', ano: 2026, numeroSessoes: 4 + i, numeroTecnicosFormadores: 2, observacoes: null as string | null }))
+  const escolas = districtLocs.slice(0, 5).map((d, i) => ({ uuid: uuid(), nome: `Escola Básica de ${d.name}`, codigo: `EB${String(i + 1).padStart(3, '0')}`, distritoId: d.legacyId }))
+  const children = individuals.filter((i) => { const a = now.getUTCFullYear() - Number(i.dob.slice(0, 4)); return a >= 6 && a <= 17 })
+  const modulosEducacionais = children.slice(0, 40).map((c, k) => {
+    const e = escolas[k % escolas.length]
+    const r = rnd()
+    return {
+      uuid: uuid(), individualId: c.uuid, nome: `${c.firstName} ${c.lastName}`, idade: now.getUTCFullYear() - Number(c.dob.slice(0, 4)), sexo: (c.jsonExt as Record<string, unknown>).sexo as string,
+      anoRegisto: 2026, nomeEncarregado: null as string | null, faixaDeFaltas: r < 0.6 ? 'LOW' : r < 0.85 ? 'MEDIUM' : 'HIGH', aproveitamento: `A_${int(4, 9)}`,
+      dadosEscolaresCorrectos: rnd() > 0.15, escolaId: e.uuid, distritoId: e.distritoId, classe: `${int(1, 9)}.ª classe`,
+    }
+  })
+
   // ---- Grievances (MRR)
   const lookup = (rows: [string, string][]): MockLookup[] => rows.map(([codigo, nome], i) => ({ uuid: uuid(), codigo, nome, ordem: i + 1 }))
   const ticketPriorities = lookup([['ALTA', 'Alta'], ['MEDIA', 'Média'], ['BAIXA', 'Baixa']])
@@ -357,5 +413,5 @@ export function createSeed(seed = 20261207) {
     }
   }
 
-  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks, invoices }
+  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks, invoices, modulosPep, gruposFamiliares, sessoesPep, presencas, encaminhamentos, relatoriosDistritais, roteiros, relatoriosSupervisao, escolas, modulosEducacionais }
 }

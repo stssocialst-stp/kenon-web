@@ -1,0 +1,75 @@
+import { useState, type FormEvent } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { gqlRequest } from '../../api/client'
+import { useBreadcrumbs } from '../../layout/breadcrumbs'
+import { Pagination } from '../../ui/Pagination'
+import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
+import { formatDate } from '../../ui/format'
+import { Page, PageHeader } from '../../ui/layout'
+import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
+import { useListParams } from '../common/useListParams'
+import type { EncaminhamentoSessaoStatus } from '../../gql/graphql'
+import { EncaminhamentoListQuery } from './queries'
+
+const FILTERS = ['q', 'status'] as const
+const STATUSES: EncaminhamentoSessaoStatus[] = ['PEND', 'PROC', 'CONC', 'CANC']
+const BADGE: Record<EncaminhamentoSessaoStatus, string> = { PEND: 'badge-warn', PROC: 'badge-info', CONC: 'badge-ok', CANC: 'badge-neutral' }
+
+export function ReferralsPage() {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.pep') }, { label: t('nav.pepReferrals') }])
+  const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: '-dataEncaminhamento' })
+  const [search, setSearch] = useState(filters.q)
+  const vars = { first: pageSize, offset, search: filters.q || undefined, status: (filters.status || undefined) as EncaminhamentoSessaoStatus | undefined }
+  const list = useQuery({ queryKey: ['pepReferrals', vars], queryFn: () => gqlRequest(EncaminhamentoListQuery, vars), placeholderData: keepPreviousData })
+  const rows = (list.data?.encaminhamentosSessao?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const total = list.data?.encaminhamentosSessao?.totalCount ?? 0
+  const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
+  const chips = [
+    filters.q && { key: 'q', label: `${t('common.search')}: ${filters.q}`, onRemove: () => { setSearch(''); update({ q: null }) } },
+    filters.status && { key: 'status', label: `${t('fields.status')}: ${t(`pep.referrals.status.${filters.status}`)}`, onRemove: () => update({ status: null }) },
+  ].filter((c) => !!c)
+
+  return (
+    <Page>
+      <PageHeader title={t('pep.referrals.title')} subtitle={t('pep.referrals.subtitle')} />
+      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, status: null }) }}>
+        <SearchField value={search} onChange={setSearch} placeholder={t('pep.referrals.searchPlaceholder')} />
+        <label className="field w-44">
+          {t('fields.status')}
+          <select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
+            <option value="">{t('common.all')}</option>
+            {STATUSES.map((s) => <option key={s} value={s}>{t(`pep.referrals.status.${s}`)}</option>)}
+          </select>
+        </label>
+      </FilterBar>
+      {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
+      <ResultsCard total={total} label={t('pep.referrals.countLabel', { count: total })} fetching={list.isFetching && !list.isLoading}
+        footer={<>
+          {!list.isLoading && rows.length === 0 && !list.isError && <EmptyState icon="transfer" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}
+          {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
+        </>}>
+        <table className="table">
+          <thead><tr><th>{t('pep.referrals.code')}</th><th>{t('pep.referrals.family')}</th><th>{t('pep.referrals.type')}</th><th>{t('pep.referrals.reason')}</th><th>{t('pep.referrals.session')}</th><th>{t('pep.referrals.date')}</th><th>{t('fields.status')}</th></tr></thead>
+          <tbody>
+            {list.isLoading && <SkeletonRows cols={7} />}
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="font-mono text-[13px]">{r.codigoEncaminhamento}</td>
+                <td><Link to={`/individuals/${r.familiaId}`} className="font-semibold text-ink no-underline hover:underline">{r.nomeFamilia}</Link></td>
+                <td>{r.tipoEncaminhamento?.nome ?? '—'}</td>
+                <td className="text-ink-2">{r.descricao}</td>
+                <td>{r.sessao ? <Link to={`/pep/sessions/${r.sessao.id}`} className="font-mono text-[13px] text-primary">{r.sessao.codigoSessao}</Link> : '—'}</td>
+                <td className="whitespace-nowrap tabular-nums">{formatDate(r.dataEncaminhamento, lang)}</td>
+                <td><span className={`badge ${BADGE[r.status]}`}>{t(`pep.referrals.status.${r.status}`)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ResultsCard>
+    </Page>
+  )
+}

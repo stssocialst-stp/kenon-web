@@ -113,6 +113,18 @@ export type DeleteIndividualMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type EncaminhamentoSessaoStatus =
+  | 'CANC'
+  | 'CONC'
+  | 'PEND'
+  | 'PROC';
+
+export type ExecucaoSessaoNumeroCuidadores =
+  | 'A_0'
+  | 'A_1_5'
+  | 'A_6_10'
+  | 'A_15_';
+
 export type GroupBeneficiaryStatus =
   | 'ACTIVE'
   | 'GRADUATED'
@@ -149,6 +161,38 @@ export type InvoiceStatus =
   | 'A_6'
   | 'A_7';
 
+export type ModuloEducacionalAproveitamentoPrimeiroTrimestre =
+  | 'A_0'
+  | 'A_1'
+  | 'A_2'
+  | 'A_3'
+  | 'A_4'
+  | 'A_5'
+  | 'A_6'
+  | 'A_7'
+  | 'A_8'
+  | 'A_9'
+  | 'A_10'
+  | '_10';
+
+export type ModuloEducacionalEscolaridadeActual =
+  | 'ENSINO_SUPERIOR'
+  | 'EP1'
+  | 'EP2'
+  | 'ESG1'
+  | 'ESG2'
+  | 'OUTRO';
+
+export type ModuloEducacionalFaixaDeFaltas =
+  | 'HIGH'
+  | 'LOW'
+  | 'MEDIUM';
+
+export type ModuloEducacionalSexo =
+  | 'F'
+  | 'I'
+  | 'M';
+
 export type PaymentCycleStatus =
   | 'ACTIVE'
   | 'PENDING'
@@ -160,6 +204,12 @@ export type PayrollStatus =
   | 'RECONCILED'
   | 'REJECTED';
 
+export type PresencaSessaoEstado =
+  | 'ENCA'
+  | 'FALT'
+  | 'MIGR'
+  | 'PRES';
+
 export type RejectPayrollMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -167,6 +217,22 @@ export type RejectPayrollMutationInput = {
   ids: Array<unknown>;
   mutationExtensions?: string | null | undefined;
 };
+
+export type RelatorioDistritalBimestralPeriodo =
+  | 'BIM1'
+  | 'BIM2'
+  | 'BIM3'
+  | 'BIM4'
+  | 'BIM5'
+  | 'BIM6';
+
+export type RelatorioSupervisaoBimestralPeriodo =
+  | 'JAN_FEV'
+  | 'JUL_AGO'
+  | 'MAI_JUN'
+  | 'MAR_ABR'
+  | 'NOV_DEZ'
+  | 'SET_OUT';
 
 export type ResetPasswordMutationInput = {
   clientMutationId?: string | null | undefined;
@@ -183,12 +249,32 @@ export type ResolveTaskMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type SessaoPepDiaSemana =
+  | 'DOM'
+  | 'QUA'
+  | 'QUI'
+  | 'SAB'
+  | 'SEG'
+  | 'SEX'
+  | 'TER';
+
+export type SessaoPepStatus =
+  | 'CANC'
+  | 'EXEC'
+  | 'PLAN';
+
 export type SetPasswordMutationInput = {
   clientMutationId?: string | null | undefined;
   newPassword: string;
   token: string;
   username: string;
 };
+
+export type SupervisaoSessaoNumeroParticipantes =
+  | 'A_0'
+  | 'A_1_5'
+  | 'A_6_10'
+  | 'A_15_';
 
 export type TaskStatus =
   | 'ACCEPTED'
@@ -656,12 +742,100 @@ export type PaymentCycleListQueryVariables = Exact<{
 
 export type PaymentCycleListQuery = { paymentCycle: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, code: string, startDate: string, endDate: string, status: PaymentCycleStatus, dateCreated: string | null } | null } | null> } | null };
 
+export type PepLookupsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PepLookupsQuery = { modulosPep: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ordem: number | null } | null } | null> } | null };
+
+export type SessaoListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  codigo?: string | null | undefined;
+  distritoId?: string | number | null | undefined;
+  moduloId?: string | number | null | undefined;
+  status?: SessaoPepStatus | null | undefined;
+}>;
+
+
+export type SessaoListQuery = { sessoesPep: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigoSessao: string, dataSessao: string, horaSessao: unknown, zona: string, numeroFamilias: number, temSupervisao: boolean, status: SessaoPepStatus, distrito: { id: string, name: string | null } | null, modulo: { id: string, codigo: string, nome: string } | null, grupoFamilia: { id: string, codigo: string, nome: string } | null, tecnicosFormadores: Array<{ id: string, username: string } | null> | null, presencas: { totalCount: number | null }, execucao: { id: string } | null, supervisoes: { totalCount: number | null } } | null } | null> } | null };
+
+export type SessaoDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type SessaoDetailQuery = { sessaoPep: { id: string, uuid: string, codigoSessao: string, dataPlanejamento: string, dataSessao: string, horaSessao: unknown, diaSemana: SessaoPepDiaSemana, zona: string, numeroFamilias: number, tempoDeslocamento: number | null, temSupervisao: boolean, status: SessaoPepStatus, feedbackDocumentacao: string, observacoes: string | null, mesModuloAnterior: string | null, distrito: { id: string, name: string | null } | null, modulo: { id: string, codigo: string, nome: string } | null, grupoFamilia: { id: string, codigo: string, nome: string, numeroFamilias: number, localidade: { id: string, name: string | null } | null } | null, coordenadorDistrital: { id: string, username: string } | null, tecnicoSocial: { id: string, username: string } | null, tecnicosFormadores: Array<{ id: string, username: string } | null> | null, presencas: { totalCount: number | null, edges: Array<{ node: { id: string, familiaId: string, nomeFamilia: string | null, estado: PresencaSessaoEstado, codigoEncaminhamento: string | null, observacoes: string | null, tipoEncaminhamento: { id: string, nome: string } | null } | null } | null> }, execucao: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, formador: { username: string } | null, localidade: { name: string | null } | null } | null, supervisoes: { edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, supervisor: { username: string } | null } | null } | null> } } | null };
+
+export type GrupoFamiliarListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  ativo?: boolean | null | undefined;
+}>;
+
+
+export type GrupoFamiliarListQuery = { gruposFamiliares: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, numeroFamilias: number, ativo: boolean, distrito: { id: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, sessaopepSet: { totalCount: number | null } } | null } | null> } | null };
+
+export type EncaminhamentoListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  status?: EncaminhamentoSessaoStatus | null | undefined;
+}>;
+
+
+export type EncaminhamentoListQuery = { encaminhamentosSessao: { totalCount: number | null, edges: Array<{ node: { id: string, codigoEncaminhamento: string, nomeFamilia: string, familiaId: string, descricao: string, status: EncaminhamentoSessaoStatus, dataEncaminhamento: string, dataConclusao: string | null, tipoEncaminhamento: { id: string, nome: string } | null, tecnicoResponsavel: { username: string } | null, sessao: { id: string, codigoSessao: string } | null } | null } | null> } | null };
+
+export type RelatoriosDistritaisQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  ano?: number | null | undefined;
+}>;
+
+
+export type RelatoriosDistritaisQuery = { relatoriosDistritais: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioDistritalBimestralPeriodo, ano: number, periodoInicio: string, periodoFim: string, numeroSessoesConduzidas: number, numeroSessoesEsperadas: number, numeroFamiliasPresentes: number, numeroFamiliasEsperadas: number, percentualSessoes: string, percentualFamilias: string, distrito: { id: string, name: string | null }, coordenadorDistrital: { username: string } } | null } | null> } | null };
+
+export type RoteirosQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type RoteirosQuery = { roteirosReuniaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, dataReuniao: string, horario: unknown, principaisDesafios: string | null, dataProximaReuniao: string | null, coordenadorNacional: { username: string } | null } | null } | null> } | null };
+
+export type RelatoriosSupervisaoQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  ano?: number | null | undefined;
+}>;
+
+
+export type RelatoriosSupervisaoQuery = { relatoriosSupervisaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioSupervisaoBimestralPeriodo, ano: number, numeroSessoes: number, numeroTecnicosFormadores: number, observacoes: string | null, distrito: { id: string, name: string | null } | null } | null } | null> } | null };
+
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
 }>;
 
 
 export type ChangeMyPasswordMutation = { changePassword: { clientMutationId: string | null } | null };
+
+export type SchoolLookupsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SchoolLookupsQuery = { escolas: { edges: Array<{ node: { id: string, uuid: string, nome: string, codigo: string | null, distrito: { id: string, name: string | null } | null } | null } | null> } | null };
+
+export type ModulosEducacionaisQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  escolaId?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  faixa?: ModuloEducacionalFaixaDeFaltas | null | undefined;
+}>;
+
+
+export type ModulosEducacionaisQuery = { modulosEducacionais: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, nome: string, idade: number | null, sexo: ModuloEducacionalSexo | null, anoRegisto: number | null, nomeEncarregado: string | null, faixaDeFaltas: ModuloEducacionalFaixaDeFaltas | null, aproveitamentoPrimeiroTrimestre: ModuloEducacionalAproveitamentoPrimeiroTrimestre | null, dadosEscolaresCorrectos: boolean | null, escolaridadeActual: ModuloEducacionalEscolaridadeActual | null, escola: { id: string, nome: string } | null, escolaActual: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, aluno: { id: string, individual: { id: string, uuid: string | null }, distrito: { id: string, name: string | null } | null } | null } | null } | null> } | null };
 
 export type TaskListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -1820,6 +1994,328 @@ export const PaymentCycleListDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PaymentCycleListQuery, PaymentCycleListQueryVariables>;
+export const PepLookupsDocument = new TypedDocumentString(`
+    query PepLookups {
+  modulosPep(ativo: true, orderBy: ["ordem"]) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ordem
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PepLookupsQuery, PepLookupsQueryVariables>;
+export const SessaoListDocument = new TypedDocumentString(`
+    query SessaoList($first: Int, $offset: Int, $codigo: String, $distritoId: ID, $moduloId: ID, $status: SessaoPEPStatus) {
+  sessoesPep(
+    first: $first
+    offset: $offset
+    codigoSessao_Icontains: $codigo
+    distritoId: $distritoId
+    moduloId: $moduloId
+    status: $status
+    orderBy: ["-dataSessao"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigoSessao
+        dataSessao
+        horaSessao
+        zona
+        numeroFamilias
+        temSupervisao
+        status
+        distrito {
+          id
+          name
+        }
+        modulo {
+          id
+          codigo
+          nome
+        }
+        grupoFamilia {
+          id
+          codigo
+          nome
+        }
+        tecnicosFormadores {
+          id
+          username
+        }
+        presencas(first: 1) {
+          totalCount
+        }
+        execucao {
+          id
+        }
+        supervisoes(first: 1) {
+          totalCount
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SessaoListQuery, SessaoListQueryVariables>;
+export const SessaoDetailDocument = new TypedDocumentString(`
+    query SessaoDetail($id: ID!) {
+  sessaoPep(id: $id) {
+    id
+    uuid
+    codigoSessao
+    dataPlanejamento
+    dataSessao
+    horaSessao
+    diaSemana
+    zona
+    numeroFamilias
+    tempoDeslocamento
+    temSupervisao
+    status
+    feedbackDocumentacao
+    observacoes
+    mesModuloAnterior
+    distrito {
+      id
+      name
+    }
+    modulo {
+      id
+      codigo
+      nome
+    }
+    grupoFamilia {
+      id
+      codigo
+      nome
+      numeroFamilias
+      localidade {
+        id
+        name
+      }
+    }
+    coordenadorDistrital {
+      id
+      username
+    }
+    tecnicoSocial {
+      id
+      username
+    }
+    tecnicosFormadores {
+      id
+      username
+    }
+    presencas(first: 200) {
+      totalCount
+      edges {
+        node {
+          id
+          familiaId
+          nomeFamilia
+          estado
+          codigoEncaminhamento
+          observacoes
+          tipoEncaminhamento {
+            id
+            nome
+          }
+        }
+      }
+    }
+    execucao {
+      id
+      dataExecucao
+      numeroCuidadores
+      necessitaEncaminhamento
+      observacoes
+      formador {
+        username
+      }
+      localidade {
+        name
+      }
+    }
+    supervisoes(first: 20) {
+      edges {
+        node {
+          id
+          dataSupervisao
+          numeroParticipantes
+          necessitaEncaminhamento
+          feedbackPontosFortes
+          feedbackDesafios
+          compromissoFormador
+          supervisor {
+            username
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SessaoDetailQuery, SessaoDetailQueryVariables>;
+export const GrupoFamiliarListDocument = new TypedDocumentString(`
+    query GrupoFamiliarList($first: Int, $offset: Int, $search: String, $distritoId: String, $ativo: Boolean) {
+  gruposFamiliares(
+    first: $first
+    offset: $offset
+    nome_Icontains: $search
+    distritoId: $distritoId
+    ativo: $ativo
+    orderBy: ["codigo"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        numeroFamilias
+        ativo
+        distrito {
+          id
+          name
+        }
+        localidade {
+          id
+          name
+        }
+        sessaopepSet(first: 1) {
+          totalCount
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GrupoFamiliarListQuery, GrupoFamiliarListQueryVariables>;
+export const EncaminhamentoListDocument = new TypedDocumentString(`
+    query EncaminhamentoList($first: Int, $offset: Int, $search: String, $status: EncaminhamentoSessaoStatus) {
+  encaminhamentosSessao(
+    first: $first
+    offset: $offset
+    nomeFamilia_Icontains: $search
+    status: $status
+    orderBy: ["-dataEncaminhamento"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        codigoEncaminhamento
+        nomeFamilia
+        familiaId
+        descricao
+        status
+        dataEncaminhamento
+        dataConclusao
+        tipoEncaminhamento {
+          id
+          nome
+        }
+        tecnicoResponsavel {
+          username
+        }
+        sessao {
+          id
+          codigoSessao
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<EncaminhamentoListQuery, EncaminhamentoListQueryVariables>;
+export const RelatoriosDistritaisDocument = new TypedDocumentString(`
+    query RelatoriosDistritais($first: Int, $offset: Int, $ano: Int) {
+  relatoriosDistritais(
+    first: $first
+    offset: $offset
+    ano: $ano
+    orderBy: ["-periodoInicio"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        periodo
+        ano
+        periodoInicio
+        periodoFim
+        numeroSessoesConduzidas
+        numeroSessoesEsperadas
+        numeroFamiliasPresentes
+        numeroFamiliasEsperadas
+        percentualSessoes
+        percentualFamilias
+        distrito {
+          id
+          name
+        }
+        coordenadorDistrital {
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RelatoriosDistritaisQuery, RelatoriosDistritaisQueryVariables>;
+export const RoteirosDocument = new TypedDocumentString(`
+    query Roteiros($first: Int, $offset: Int) {
+  roteirosReuniaoBimestral(
+    first: $first
+    offset: $offset
+    orderBy: ["-dataReuniao"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        dataReuniao
+        horario
+        principaisDesafios
+        dataProximaReuniao
+        coordenadorNacional {
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RoteirosQuery, RoteirosQueryVariables>;
+export const RelatoriosSupervisaoDocument = new TypedDocumentString(`
+    query RelatoriosSupervisao($first: Int, $offset: Int, $ano: Int) {
+  relatoriosSupervisaoBimestral(
+    first: $first
+    offset: $offset
+    ano: $ano
+    orderBy: ["-ano"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        periodo
+        ano
+        numeroSessoes
+        numeroTecnicosFormadores
+        observacoes
+        distrito {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RelatoriosSupervisaoQuery, RelatoriosSupervisaoQueryVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {
@@ -1827,6 +2323,77 @@ export const ChangeMyPasswordDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ChangeMyPasswordMutation, ChangeMyPasswordMutationVariables>;
+export const SchoolLookupsDocument = new TypedDocumentString(`
+    query SchoolLookups {
+  escolas(ativo: true, orderBy: ["nome"], first: 500) {
+    edges {
+      node {
+        id
+        uuid
+        nome
+        codigo
+        distrito {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SchoolLookupsQuery, SchoolLookupsQueryVariables>;
+export const ModulosEducacionaisDocument = new TypedDocumentString(`
+    query ModulosEducacionais($first: Int, $offset: Int, $search: String, $escolaId: String, $distritoId: String, $faixa: ModuloEducacionalFaixaDeFaltas) {
+  modulosEducacionais(
+    first: $first
+    offset: $offset
+    search: $search
+    escolaId: $escolaId
+    distritoId: $distritoId
+    faixaDeFaltas: $faixa
+    orderBy: ["nome"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        nome
+        idade
+        sexo
+        anoRegisto
+        nomeEncarregado
+        faixaDeFaltas
+        aproveitamentoPrimeiroTrimestre
+        dadosEscolaresCorrectos
+        escolaridadeActual
+        escola {
+          id
+          nome
+        }
+        escolaActual {
+          id
+          nome
+        }
+        classeQueFrequenta {
+          id
+          nome
+        }
+        aluno {
+          id
+          individual {
+            id
+            uuid
+          }
+          distrito {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ModulosEducacionaisQuery, ModulosEducacionaisQueryVariables>;
 export const TaskListDocument = new TypedDocumentString(`
     query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
   task(
