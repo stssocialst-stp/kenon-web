@@ -39,6 +39,10 @@ export const RIGHTS = {
   reportsSearch: 131200,
   tasksSearch: 190001,
   settings: 121701, // users/roles admin
+  userSearch: 121701,
+  userCreate: 121702,
+  userUpdate: 121703,
+  userDelete: 121704,
   roleSearch: 122001,
   roleCreate: 122002,
   roleUpdate: 122003,

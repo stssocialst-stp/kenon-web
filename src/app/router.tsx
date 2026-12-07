@@ -43,6 +43,8 @@ import { SettingsPage } from '../features/settings/SettingsPage'
 import { SettingsListPage } from '../features/settings/SettingsListPage'
 import { RolesPage } from '../features/roles/RolesPage'
 import { RoleFormPage } from '../features/roles/RoleFormPage'
+import { UsersPage } from '../features/roles/UsersPage'
+import { UserFormPage } from '../features/roles/UserFormPage'
 import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
 import { NAV } from './nav'
 
@@ -113,6 +115,9 @@ export const routes = [
           { path: '/school/students/:id/edit', element: <Guard right="schoolManage"><StudentFormPage key="edit" mode="edit" /></Guard> },
           { path: '/reports', element: <Guard right="reportsSearch"><ReportsPage /></Guard> },
           { path: '/settings', element: <Guard right="settings"><SettingsPage /></Guard> },
+          { path: '/settings/users', element: <Guard right="userSearch"><UsersPage /></Guard> },
+          { path: '/settings/users/new', element: <Guard right="userCreate"><UserFormPage key="new" /></Guard> },
+          { path: '/settings/users/:id', element: <Guard right="userSearch"><UserFormPage key="edit" /></Guard> },
           { path: '/settings/roles', element: <Guard right="roleSearch"><RolesPage /></Guard> },
           { path: '/settings/roles/new', element: <Guard right="roleSearch"><RoleFormPage key="new" /></Guard> },
           { path: '/settings/roles/:uuid', element: <Guard right="roleSearch"><RoleFormPage key="edit" /></Guard> },

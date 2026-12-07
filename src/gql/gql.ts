@@ -91,6 +91,11 @@ type Documents = {
     "\n  mutation UpdateRole($input: UpdateRoleMutationInput!) { updateRole(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateRoleDocument,
     "\n  mutation DuplicateRole($input: DuplicateRoleMutationInput!) { duplicateRole(input: $input) { clientMutationId internalId } }\n": typeof types.DuplicateRoleDocument,
     "\n  mutation DeleteRole($input: DeleteRoleMutationInput!) { deleteRole(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteRoleDocument,
+    "\n  query UserList($first: Int, $offset: Int, $str: String, $roleId: Int, $districtId: Int, $showDeleted: Boolean) {\n    users(first: $first, offset: $offset, str: $str, roleId: $roleId, districtId: $districtId, showDeleted: $showDeleted, orderBy: [\"iUser__last_name\"]) {\n      totalCount\n      edges { node { id username iUser { id otherNames lastName email phone lastLogin languageId roles { id name } } } }\n    }\n  }\n": typeof types.UserListDocument,
+    "\n  query UserDetail($id: ID!) {\n    users(id: $id, first: 1) {\n      edges { node { id username iUser { id otherNames lastName email phone lastLogin languageId roles { id name } } } }\n    }\n  }\n": typeof types.UserDetailDocument,
+    "\n  mutation CreateUser($input: CreateUserMutationInput!) { createUser(input: $input) { clientMutationId internalId } }\n": typeof types.CreateUserDocument,
+    "\n  mutation UpdateUser($input: UpdateUserMutationInput!) { updateUser(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateUserDocument,
+    "\n  mutation DeleteUser($input: DeleteUserMutationInput!) { deleteUser(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteUserDocument,
     "\n  query SchoolLookups {\n    escolas(ativo: true, orderBy: [\"nome\"], first: 500) {\n      edges { node { id uuid nome codigo distrito { id name } } }\n    }\n  }\n": typeof types.SchoolLookupsDocument,
     "\n  query ModulosEducacionais($first: Int, $offset: Int, $search: String, $escolaId: String, $distritoId: String, $faixa: ModuloEducacionalFaixaDeFaltas) {\n    modulosEducacionais(first: $first, offset: $offset, search: $search, escolaId: $escolaId, distritoId: $distritoId, faixaDeFaltas: $faixa, orderBy: [\"nome\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          nome\n          idade\n          sexo\n          anoRegisto\n          nomeEncarregado\n          faixaDeFaltas\n          aproveitamentoPrimeiroTrimestre\n          dadosEscolaresCorrectos\n          escolaridadeActual\n          escola { id nome }\n          escolaActual { id nome }\n          classeQueFrequenta { id nome }\n          aluno { id individual { id uuid } distrito { id name } }\n        }\n      }\n    }\n  }\n": typeof types.ModulosEducacionaisDocument,
     "\n  query SchoolFormLookups {\n    escolas(ativo: true, orderBy: [\"nome\"], first: 500) { edges { node { id uuid nome distrito { id name } } } }\n    classes(ativo: true, orderBy: [\"ordem\"], first: 50) {\n      edges { node { id codigo nome nivel ordem disciplinasAssociadas(first: 50) { edges { node { id quantidadeFaltasAceitaveis limiteFaltas disciplina { id nome nivel quantidadeFaltasAceitaveis } } } } } }\n    }\n    disciplinas(ativo: true, orderBy: [\"nome\"], first: 100) { edges { node { id nome nivel quantidadeFaltasAceitaveis } } }\n  }\n": typeof types.SchoolFormLookupsDocument,
@@ -186,6 +191,11 @@ const documents: Documents = {
     "\n  mutation UpdateRole($input: UpdateRoleMutationInput!) { updateRole(input: $input) { clientMutationId internalId } }\n": types.UpdateRoleDocument,
     "\n  mutation DuplicateRole($input: DuplicateRoleMutationInput!) { duplicateRole(input: $input) { clientMutationId internalId } }\n": types.DuplicateRoleDocument,
     "\n  mutation DeleteRole($input: DeleteRoleMutationInput!) { deleteRole(input: $input) { clientMutationId internalId } }\n": types.DeleteRoleDocument,
+    "\n  query UserList($first: Int, $offset: Int, $str: String, $roleId: Int, $districtId: Int, $showDeleted: Boolean) {\n    users(first: $first, offset: $offset, str: $str, roleId: $roleId, districtId: $districtId, showDeleted: $showDeleted, orderBy: [\"iUser__last_name\"]) {\n      totalCount\n      edges { node { id username iUser { id otherNames lastName email phone lastLogin languageId roles { id name } } } }\n    }\n  }\n": types.UserListDocument,
+    "\n  query UserDetail($id: ID!) {\n    users(id: $id, first: 1) {\n      edges { node { id username iUser { id otherNames lastName email phone lastLogin languageId roles { id name } } } }\n    }\n  }\n": types.UserDetailDocument,
+    "\n  mutation CreateUser($input: CreateUserMutationInput!) { createUser(input: $input) { clientMutationId internalId } }\n": types.CreateUserDocument,
+    "\n  mutation UpdateUser($input: UpdateUserMutationInput!) { updateUser(input: $input) { clientMutationId internalId } }\n": types.UpdateUserDocument,
+    "\n  mutation DeleteUser($input: DeleteUserMutationInput!) { deleteUser(input: $input) { clientMutationId internalId } }\n": types.DeleteUserDocument,
     "\n  query SchoolLookups {\n    escolas(ativo: true, orderBy: [\"nome\"], first: 500) {\n      edges { node { id uuid nome codigo distrito { id name } } }\n    }\n  }\n": types.SchoolLookupsDocument,
     "\n  query ModulosEducacionais($first: Int, $offset: Int, $search: String, $escolaId: String, $distritoId: String, $faixa: ModuloEducacionalFaixaDeFaltas) {\n    modulosEducacionais(first: $first, offset: $offset, search: $search, escolaId: $escolaId, distritoId: $distritoId, faixaDeFaltas: $faixa, orderBy: [\"nome\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          nome\n          idade\n          sexo\n          anoRegisto\n          nomeEncarregado\n          faixaDeFaltas\n          aproveitamentoPrimeiroTrimestre\n          dadosEscolaresCorrectos\n          escolaridadeActual\n          escola { id nome }\n          escolaActual { id nome }\n          classeQueFrequenta { id nome }\n          aluno { id individual { id uuid } distrito { id name } }\n        }\n      }\n    }\n  }\n": types.ModulosEducacionaisDocument,
     "\n  query SchoolFormLookups {\n    escolas(ativo: true, orderBy: [\"nome\"], first: 500) { edges { node { id uuid nome distrito { id name } } } }\n    classes(ativo: true, orderBy: [\"ordem\"], first: 50) {\n      edges { node { id codigo nome nivel ordem disciplinasAssociadas(first: 50) { edges { node { id quantidadeFaltasAceitaveis limiteFaltas disciplina { id nome nivel quantidadeFaltasAceitaveis } } } } } }\n    }\n    disciplinas(ativo: true, orderBy: [\"nome\"], first: 100) { edges { node { id nome nivel quantidadeFaltasAceitaveis } } }\n  }\n": types.SchoolFormLookupsDocument,
@@ -509,6 +519,26 @@ export function graphql(source: "\n  mutation DuplicateRole($input: DuplicateRol
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteRole($input: DeleteRoleMutationInput!) { deleteRole(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteRoleDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query UserList($first: Int, $offset: Int, $str: String, $roleId: Int, $districtId: Int, $showDeleted: Boolean) {\n    users(first: $first, offset: $offset, str: $str, roleId: $roleId, districtId: $districtId, showDeleted: $showDeleted, orderBy: [\"iUser__last_name\"]) {\n      totalCount\n      edges { node { id username iUser { id otherNames lastName email phone lastLogin languageId roles { id name } } } }\n    }\n  }\n"): typeof import('./graphql').UserListDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query UserDetail($id: ID!) {\n    users(id: $id, first: 1) {\n      edges { node { id username iUser { id otherNames lastName email phone lastLogin languageId roles { id name } } } }\n    }\n  }\n"): typeof import('./graphql').UserDetailDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateUser($input: CreateUserMutationInput!) { createUser(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreateUserDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateUser($input: UpdateUserMutationInput!) { updateUser(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateUserDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteUser($input: DeleteUserMutationInput!) { deleteUser(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteUserDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -321,6 +321,33 @@ export type CreateTicketMutationInput = {
   title?: string | null | undefined;
 };
 
+export type CreateUserMutationInput = {
+  address?: string | null | undefined;
+  birthDate?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  districts?: Array<number | null | undefined> | null | undefined;
+  email?: string | null | undefined;
+  healthFacilityId?: number | null | undefined;
+  language: string;
+  lastName: string;
+  locationId?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  otherNames: string;
+  password?: string | null | undefined;
+  phone?: string | null | undefined;
+  phoneCommunication?: boolean | null | undefined;
+  roles?: Array<number | null | undefined> | null | undefined;
+  substitutionOfficerId?: number | null | undefined;
+  userId?: string | null | undefined;
+  userTypes: Array<unknown>;
+  username: string;
+  uuid?: string | null | undefined;
+  villageIds?: Array<number | null | undefined> | null | undefined;
+  worksTo?: string | null | undefined;
+};
+
 export type DeleteAlunoMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -346,6 +373,14 @@ export type DeleteModuloEducacionalMutationInput = {
 };
 
 export type DeleteRoleMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  uuids?: Array<string | null | undefined> | null | undefined;
+};
+
+export type DeleteUserMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
   clientMutationLabel?: string | null | undefined;
@@ -696,6 +731,33 @@ export type UpdateTicketMutationInput = {
   resolution?: string | null | undefined;
   status?: TicketStatusEnum | null | undefined;
   title?: string | null | undefined;
+};
+
+export type UpdateUserMutationInput = {
+  address?: string | null | undefined;
+  birthDate?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  districts?: Array<number | null | undefined> | null | undefined;
+  email?: string | null | undefined;
+  healthFacilityId?: number | null | undefined;
+  language: string;
+  lastName: string;
+  locationId?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  otherNames: string;
+  password?: string | null | undefined;
+  phone?: string | null | undefined;
+  phoneCommunication?: boolean | null | undefined;
+  roles?: Array<number | null | undefined> | null | undefined;
+  substitutionOfficerId?: number | null | undefined;
+  userId?: string | null | undefined;
+  userTypes: Array<unknown>;
+  username: string;
+  uuid?: string | null | undefined;
+  villageIds?: Array<number | null | undefined> | null | undefined;
+  worksTo?: string | null | undefined;
 };
 
 export type MutationLogStatusQueryVariables = Exact<{
@@ -1290,6 +1352,46 @@ export type DeleteRoleMutationVariables = Exact<{
 
 
 export type DeleteRoleMutation = { deleteRole: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UserListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  str?: string | null | undefined;
+  roleId?: number | null | undefined;
+  districtId?: number | null | undefined;
+  showDeleted?: boolean | null | undefined;
+}>;
+
+
+export type UserListQuery = { users: { totalCount: number | null, edges: Array<{ node: { id: string, username: string, iUser: { id: string, otherNames: string, lastName: string, email: string | null, phone: string | null, lastLogin: string | null, languageId: string | null, roles: Array<{ id: string, name: string } | null> | null } | null } | null } | null> } | null };
+
+export type UserDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type UserDetailQuery = { users: { edges: Array<{ node: { id: string, username: string, iUser: { id: string, otherNames: string, lastName: string, email: string | null, phone: string | null, lastLogin: string | null, languageId: string | null, roles: Array<{ id: string, name: string } | null> | null } | null } | null } | null> } | null };
+
+export type CreateUserMutationVariables = Exact<{
+  input: CreateUserMutationInput;
+}>;
+
+
+export type CreateUserMutation = { createUser: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateUserMutationVariables = Exact<{
+  input: UpdateUserMutationInput;
+}>;
+
+
+export type UpdateUserMutation = { updateUser: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteUserMutationVariables = Exact<{
+  input: DeleteUserMutationInput;
+}>;
+
+
+export type DeleteUserMutation = { deleteUser: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type SchoolLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3180,6 +3282,89 @@ export const DeleteRoleDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteRoleMutation, DeleteRoleMutationVariables>;
+export const UserListDocument = new TypedDocumentString(`
+    query UserList($first: Int, $offset: Int, $str: String, $roleId: Int, $districtId: Int, $showDeleted: Boolean) {
+  users(
+    first: $first
+    offset: $offset
+    str: $str
+    roleId: $roleId
+    districtId: $districtId
+    showDeleted: $showDeleted
+    orderBy: ["iUser__last_name"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        username
+        iUser {
+          id
+          otherNames
+          lastName
+          email
+          phone
+          lastLogin
+          languageId
+          roles {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<UserListQuery, UserListQueryVariables>;
+export const UserDetailDocument = new TypedDocumentString(`
+    query UserDetail($id: ID!) {
+  users(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        username
+        iUser {
+          id
+          otherNames
+          lastName
+          email
+          phone
+          lastLogin
+          languageId
+          roles {
+            id
+            name
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<UserDetailQuery, UserDetailQueryVariables>;
+export const CreateUserDocument = new TypedDocumentString(`
+    mutation CreateUser($input: CreateUserMutationInput!) {
+  createUser(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateUserMutation, CreateUserMutationVariables>;
+export const UpdateUserDocument = new TypedDocumentString(`
+    mutation UpdateUser($input: UpdateUserMutationInput!) {
+  updateUser(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateUserMutation, UpdateUserMutationVariables>;
+export const DeleteUserDocument = new TypedDocumentString(`
+    mutation DeleteUser($input: DeleteUserMutationInput!) {
+  deleteUser(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteUserMutation, DeleteUserMutationVariables>;
 export const SchoolLookupsDocument = new TypedDocumentString(`
     query SchoolLookups {
   escolas(ativo: true, orderBy: ["nome"], first: 500) {

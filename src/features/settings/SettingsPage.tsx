@@ -7,7 +7,7 @@ import { SearchField } from '../common/ListParts'
 
 /** Settings entries; `list` marks the ones that already have a screen (see SettingsListPage). */
 export const SETTINGS_GROUPS: { key: string; items: { key: string; list?: boolean }[] }[] = [
-  { key: 'access', items: [{ key: 'users' }, { key: 'roles', list: true }, { key: 'taskGroups' }] },
+  { key: 'access', items: [{ key: 'users', list: true }, { key: 'roles', list: true }, { key: 'taskGroups' }] },
   { key: 'territory', items: [{ key: 'locations', list: true }, { key: 'districtCoordinations' }] },
   { key: 'pep', items: [{ key: 'pepModules', list: true }, { key: 'referralTypes' }] },
   { key: 'education', items: [{ key: 'schools', list: true }, { key: 'grades' }, { key: 'subjects' }] },

@@ -112,6 +112,8 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - `/settings/roles`: lista, criar, modificar, duplicar e eliminar perfis (`role`, `createRole`, `updateRole`, `duplicateRole`, `deleteRole` do core). A matriz de permissões vem de `modulesPermissions`, agrupada por módulo.
 - Direitos confirmados no `core/apps.py`: 122001 consultar, 122002 criar, 122003 modificar, 122004 eliminar, 122005 duplicar (122006 `replaceRole`, não usado).
 - Perfis de sistema (`isSystem` > 0) não mostram o botão de eliminar.
+- `/settings/users`: lista (pesquisa, perfil, distrito, eliminados), criar, modificar e eliminar utilizadores (`users`, `createUser`, `updateUser`, `deleteUser`). Direitos 121701-121704. Envia `userTypes: ["INTERACTIVE"]`; os perfis vão como ids inteiros (id do Relay descodificado).
+- O schema não expõe os distritos de um utilizador (`userdistrictSet` é `TruncatedType`), por isso na edição os distritos só são enviados se se marcar "Substituir os distritos". Se o backend expuser essa lista, passa a vir preenchida.
 
 ### Escola (prl)
 

@@ -6,7 +6,7 @@
 import { GraphQLError } from 'graphql'
 import { currentUser, db, mockConfig, saveSession, USERS, type MockIndividual, type MockMutationLog } from './store'
 import type { MockLocation } from './seed'
-import { MODULE_PERMISSIONS, type MockRole } from './roles'
+import { MODULE_PERMISSIONS, type MockAdminUser, type MockRole } from './roles'
 
 type Args = Record<string, unknown>
 const relayId = (type: string, id: number | string) => btoa(`${type}:${id}`)
@@ -404,6 +404,16 @@ function moduloEducacionalNode(m: ModuloEd) {
 }
 
 // ---------------------------------------------------------------- async mutations
+function adminUserNode(u: MockAdminUser) {
+  return {
+    id: relayId('UserGQLType', u.username), username: u.username, validityFrom: '2025-01-15T09:00:00', validityTo: u.isDeleted ? new Date().toISOString() : null,
+    iUser: {
+      id: btoa(`InteractiveUserGQLType:${u.iUserId}`), uuid: u.uuid, legacyId: u.iUserId, otherNames: u.otherNames, lastName: u.lastName, email: u.email, phone: u.phone, loginName: u.username,
+      lastLogin: u.lastLogin, languageId: u.languageId, language: { code: u.languageId, name: u.languageId }, roles: db.roles.filter((r) => u.roleIds.includes(r.legacyId) && !r.isDeleted).map(roleNode),
+    },
+  }
+}
+
 function roleNode(r: MockRole) {
   return {
     id: btoa(`RoleGQLType:${r.legacyId}`), uuid: r.uuid, legacyId: r.legacyId, name: r.name, altLanguage: r.altLanguage, isSystem: r.isSystem, isBlocked: r.isBlocked,
@@ -737,7 +747,6 @@ export const rootValue = {
     if (args.status) list = list.filter((x) => x.status === args.status)
     return connection(sortBy(list, args.orderBy, (x, f) => (x as unknown as Record<string, unknown>)[f]), args, sessaoNode)
   },
-  users: (args: Args) => connection(USERS.map((u) => ({ id: relayId('UserGQLType', u.username), username: u.username, iUser: { otherNames: u.otherNames, lastName: u.lastName } })), args, (x) => x),
   createSessaoPep: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159021)) throw new Error('Sem permissão para planear sessões.')
     const code = String(input.codigoSessao)
@@ -762,7 +771,7 @@ export const rootValue = {
       const v = input[k]
       if (v != null && !Array.isArray(JSON.parse(String(v)))) throw new Error(`${k} deve ser uma lista.`)
     }
-    const formador = USERS.find((u) => relayId('UserGQLType', u.username) === input.formadorId)?.username ?? 'admin'
+    const formador = db.adminUsers.find((u) => relayId('UserGQLType', u.username) === input.formadorId)?.username ?? 'admin'
     execucoes.set(sessao.uuid, { ...input, formador, date: new Date().toISOString().slice(0, 19) })
     sessao.status = 'EXEC'
   }),
@@ -771,7 +780,7 @@ export const rootValue = {
     const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)
     if (!sessao) throw new Error('Sessão não encontrada.')
     if (!input.identificadorGrupo) throw new Error('Identificador do grupo é obrigatório')
-    const supervisor = USERS.find((u) => relayId('UserGQLType', u.username) === input.supervisorId)?.username ?? 'admin'
+    const supervisor = db.adminUsers.find((u) => relayId('UserGQLType', u.username) === input.supervisorId)?.username ?? 'admin'
     supervisoes.set(sessao.uuid, [...(supervisoes.get(sessao.uuid) ?? []), { ...input, id: crypto.randomUUID(), supervisor }])
     sessao.hasSupervisao = true
   }),
@@ -958,6 +967,44 @@ export const rootValue = {
       if (r.isSystem > 0) throw new Error(`"${r.name}" é um perfil de sistema e não pode ser eliminado.`)
       if (r.users > 0) throw new Error(`"${r.name}" está atribuído a ${r.users} utilizadores. Retire-o dos utilizadores antes de eliminar.`)
       r.isDeleted = true
+    }
+  }),
+  users: (args: Args) => {
+    requireRight()
+    let list = db.adminUsers.filter((u) => args.showDeleted ? u.isDeleted : !u.isDeleted)
+    if (args.str) { const q = norm(String(args.str)); list = list.filter((u) => norm(`${u.username} ${u.otherNames} ${u.lastName} ${u.email ?? ''}`).includes(q)) }
+    if (args.roleId) list = list.filter((u) => u.roleIds.includes(Number(args.roleId)))
+    if (args.districtId) list = list.filter((u) => u.districtIds.includes(Number(args.districtId)))
+    if (args.id) list = list.filter((u) => relayId('UserGQLType', u.username) === args.id || u.uuid === args.id)
+    list = [...list].sort((a, b) => `${a.lastName} ${a.otherNames}`.localeCompare(`${b.lastName} ${b.otherNames}`, 'pt'))
+    return connection(list, args, adminUserNode)
+  },
+  createUser: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(121702)
+    const username = String(input.username ?? '').trim()
+    if (!username) throw new Error('O nome de utilizador é obrigatório.')
+    if (db.adminUsers.some((u) => !u.isDeleted && u.username.toLowerCase() === username.toLowerCase())) throw new Error(`O nome de utilizador "${username}" já existe.`)
+    if (!input.password) throw new Error('A palavra-passe é obrigatória.')
+    db.adminUsers.push({ uuid: crypto.randomUUID(), iUserId: Math.max(...db.adminUsers.map((u) => u.iUserId)) + 1, username, otherNames: String(input.otherNames), lastName: String(input.lastName),
+      email: (input.email as string) || null, phone: (input.phone as string) || null, languageId: String(input.language ?? 'pt'), roleIds: (input.roles as number[]) ?? [], districtIds: (input.districts as number[]) ?? [], lastLogin: null, isDeleted: false })
+  }),
+  updateUser: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(121703)
+    const u = db.adminUsers.find((x) => (x.uuid === input.uuid || relayId('UserGQLType', x.username) === input.uuid) && !x.isDeleted)
+    if (!u) throw new Error('Utilizador não encontrado.')
+    const username = String(input.username ?? '').trim()
+    if (db.adminUsers.some((x) => x !== u && !x.isDeleted && x.username.toLowerCase() === username.toLowerCase())) throw new Error(`O nome de utilizador "${username}" já existe.`)
+    Object.assign(u, { username, otherNames: String(input.otherNames), lastName: String(input.lastName), email: (input.email as string) || null, phone: (input.phone as string) || null, languageId: String(input.language ?? u.languageId) })
+    if (input.roles) u.roleIds = input.roles as number[]
+    if (input.districts) u.districtIds = input.districts as number[]
+  }),
+  deleteUser: ({ input }: { input: Args }) => startMutation(input, () => {
+    const me = requireRight(121704)
+    for (const id of (input.uuids as string[]) ?? []) {
+      const u = db.adminUsers.find((x) => (x.uuid === id || relayId('UserGQLType', x.username) === id) && !x.isDeleted)
+      if (!u) throw new Error('Utilizador não encontrado.')
+      if (u.username === me.username) throw new Error('Não pode eliminar o seu próprio utilizador.')
+      u.isDeleted = true
     }
   }),
   globalSearch: ({ term, first }: Args) => {

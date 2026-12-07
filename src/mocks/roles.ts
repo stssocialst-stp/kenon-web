@@ -35,3 +35,26 @@ export function createRoles(): MockRole[] {
     r(9, 'Antigo inquiridor', 'Former enumerator', 0, [159001, 159002], 0, true),
   ]
 }
+
+export interface MockAdminUser {
+  uuid: string; iUserId: number; username: string; otherNames: string; lastName: string; email: string | null; phone: string | null
+  languageId: string; roleIds: number[]; districtIds: number[]; lastLogin: string | null; isDeleted: boolean
+}
+
+export function createAdminUsers(districtIds: number[]): MockAdminUser[] {
+  const u = (i: number, username: string, otherNames: string, lastName: string, roleIds: number[], d: number[], lastLogin: string | null): MockAdminUser => ({
+    uuid: crypto.randomUUID(), iUserId: i, username, otherNames, lastName, email: `${username}@protecaosocial.gov.st`, phone: `+239 99${String(10000 + i * 137).slice(-5)}`,
+    languageId: 'pt', roleIds, districtIds: d, lastLogin, isDeleted: false,
+  })
+  const [d1, d2, d3, d4] = districtIds
+  return [
+    u(1, 'admin', 'Ana', 'Admin', [1], [], '2026-12-07T08:12:00'),
+    u(2, 'operador', 'Osvaldo', 'Operador', [2], [d1], '2026-12-06T16:40:00'),
+    u(3, 'mbraganca', 'Maria', 'Bragança', [3], [d2], '2026-12-05T10:02:00'),
+    u(4, 'jneto', 'João', 'Neto', [4, 3], [d2, d3], '2026-12-07T07:55:00'),
+    u(5, 'lcosta', 'Lúcia', 'Costa', [5], [d1], null),
+    u(6, 'pvaz', 'Paulo', 'Vaz', [6], [], '2026-11-28T14:20:00'),
+    u(7, 'rlima', 'Rosa', 'Lima', [7, 8], [d4], '2026-12-02T09:31:00'),
+    u(8, 'tsantos', 'Tomé', 'Santos', [8], [d3], '2026-10-15T11:00:00'),
+  ]
+}
