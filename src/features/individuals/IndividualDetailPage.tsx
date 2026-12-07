@@ -93,7 +93,7 @@ export function IndividualDetailPage() {
             <div>
               <h1 className="text-[26px] leading-[34px] font-bold">{v.fullName}</h1>
               <p className="mt-0.5 mb-1.5 text-sm text-muted">
-                {[v.nickname && `“${v.nickname}”`, age != null && t('fields.ageYears', { count: age }), v.sex && t(`sex.${v.sex}`), loc?.name].filter(Boolean).join(' · ')}
+                {[v.nickname && `“${v.nickname}”`, age != null && t('fields.ageYears', { count: age }), v.sex && t(`sex.${v.sex}`), loc?.name ?? v.legacyDistrict].filter(Boolean).join(' · ')}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {!v.idNumber && <span className="badge badge-warn">{t('individuals.noIdNumber')}</span>}

@@ -157,7 +157,7 @@ export type GroupDetailQueryVariables = Exact<{
 }>;
 
 
-export type GroupDetailQuery = { group: { edges: Array<{ node: { id: string, uuid: string | null, code: string, jsonExt: string, dateCreated: string | null, dateUpdated: string | null, location: { id: string, name: string | null, type: string, parent: { id: string, name: string | null, type: string } | null } | null, head: { id: string, uuid: string | null, firstName: string, lastName: string } | null } | null } | null> } | null };
+export type GroupDetailQuery = { group: { edges: Array<{ node: { id: string, uuid: string | null, code: string, jsonExt: string, dateCreated: string | null, dateUpdated: string | null, location: { id: string, name: string | null, type: string, parent: { id: string, name: string | null, type: string } | null } | null, head: { id: string, uuid: string | null, firstName: string, lastName: string, jsonExt: string } | null } | null } | null> } | null };
 
 export type HomeSummaryQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -436,6 +436,7 @@ export const GroupDetailDocument = new TypedDocumentString(`
           uuid
           firstName
           lastName
+          jsonExt
         }
       }
     }

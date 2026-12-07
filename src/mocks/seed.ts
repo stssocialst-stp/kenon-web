@@ -122,7 +122,7 @@ export function createSeed(seed = 20261207) {
     const created = head.dateCreated
     const group: MockGroup = {
       uuid: uuid(), code, locationId, isDeleted: false, dateCreated: created, dateUpdated: created,
-      jsonExt: { pmt_score: Math.round((5.6 + rnd() * 2) * 100) / 100, pfv_status: pick(pfv) },
+      jsonExt: { PMT: Math.round((5.6 + rnd() * 2) * 1e6) / 1e6, estado_pfv: pick(pfv) },
     }
     groups.push(group)
     const member = (ind: MockIndividual, role: string, recipientType: MockMembership['recipientType']) => {
@@ -156,6 +156,36 @@ export function createSeed(seed = 20261207) {
     const count = [1, 1, 11, 7, 7, 10][i]
     return { month: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`, count, amount: count * 6000 * int(180, 260) }
   })
+
+  // Shape the jsonExt like the CSU 2026 import does (payroll/csu2026.py): display keys on the
+  // individual, PMT and PFV status on the household head, kinship flag on the member.
+  const locById = new Map(locations.map((l) => [l.legacyId, l]))
+  const districtOf = (id: number | null): string | null => {
+    let l = id != null ? locById.get(id) : undefined
+    while (l && l.type !== 'D') l = l.parentId != null ? locById.get(l.parentId) : undefined
+    return l?.name ?? null
+  }
+  const byUuid = new Map(individuals.map((i) => [i.uuid, i]))
+  for (const i of individuals) {
+    const csu = i.jsonExt.csu2026 as Record<string, unknown>
+    delete csu.parentesco_por_validar
+    csu.respostas = csu.dob_estimada ? { idade: now.getUTCFullYear() - Number(i.dob.slice(0, 4)) } : {}
+    i.jsonExt = { nome: `${i.firstName} ${i.lastName}`, ...i.jsonExt, nib: i.nib, distrito: districtOf(i.locationId) }
+  }
+  for (const m of memberships) {
+    const ind = byUuid.get(m.individualId)
+    if (!ind) continue
+    if (m.jsonExt.parentesco_por_validar) ind.jsonExt.parentesco_por_validar = true
+    delete m.jsonExt.parentesco_por_validar
+    if (m.role === 'HEAD') {
+      const g = groups.find((x) => x.uuid === m.groupId)
+      if (g) {
+        ind.jsonExt.PMT = g.jsonExt.PMT
+        ind.jsonExt.estado_pfv = g.jsonExt.estado_pfv
+        g.jsonExt = {}
+      }
+    }
+  }
 
   return { locations, individuals, groups, memberships, months }
 }

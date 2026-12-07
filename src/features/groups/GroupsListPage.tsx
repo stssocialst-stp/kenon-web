@@ -118,7 +118,7 @@ export function GroupsListPage() {
             {list.isLoading && <SkeletonRows cols={9} />}
             {rows.map((g) => {
               const h = g.head ? readIndividual(g.head) : null
-              const x = readGroup(g.jsonExt)
+              const x = readGroup(g.jsonExt, g.head?.jsonExt)
               const uuid = g.uuid ?? g.id
               return (
                 <tr key={g.id}>

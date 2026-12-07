@@ -117,7 +117,7 @@ function Form({ initial, existing }: { initial: IndividualForm; existing: { uuid
       lastName: form.lastName.trim(),
       dob: form.dob,
       nib: form.nib.replace(/\s/g, '') || null,
-      jsonExt: buildJsonExt(form, existing?.jsonExt),
+      jsonExt: buildJsonExt(form, existing?.jsonExt, form.dobEstimated && estimatedAge !== '' ? Number(estimatedAge) : null),
       locationId,
     }
     const name = `${base.firstName} ${base.lastName}`

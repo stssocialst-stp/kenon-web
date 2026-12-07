@@ -26,10 +26,17 @@ export const handlers = [
     return HttpResponse.json({
       id: u.id,
       username: u.username,
-      i_user: { id: Number(u.id), other_names: u.otherNames, last_name: u.lastName, language: u.language, email: `${u.username}@example.st` },
-      roles: u.roles.map((name) => ({ name })),
-      locations: u.districts.map((name) => ({ name, type: 'D' })),
-      rights: u.rights,
+      i_user: {
+        id: Number(u.id),
+        username: u.username,
+        first_name: u.otherNames,
+        last_name: u.lastName,
+        language: u.language,
+        email: `${u.username}@example.st`,
+        roles: u.roles.map((name) => ({ name })),
+        locations: u.districts.map((name) => ({ name, type: 'D' })),
+        rights: u.rights,
+      },
     })
   }),
 ]

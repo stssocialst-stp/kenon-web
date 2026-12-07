@@ -84,6 +84,7 @@ export const GroupDetailQuery = graphql(`
             uuid
             firstName
             lastName
+            jsonExt
           }
         }
       }

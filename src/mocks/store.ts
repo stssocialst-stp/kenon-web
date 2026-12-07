@@ -29,7 +29,7 @@ export interface MockMutationLog {
 export interface HistoryEntry { snapshot: MockIndividual; historyId: string; date: string; user: string }
 
 const ALL_RIGHTS = [
-  159001, 159002, 159003, 159004, 180001, 180002, 180003, 180004, 160001, 210001, 211001,
+  159001, 159002, 159003, 159004, 180001, 180002, 180003, 180004, 160001, 159021, 159022, 159031, 159063, 159071, 159081,
   127000, 127001, 202001, 200001, 155101, 131200, 190001, 121701,
 ]
 
@@ -37,7 +37,7 @@ export const USERS: MockUser[] = [
   { id: '1', username: 'admin', password: 'admin123', otherNames: 'Ana', lastName: 'Admin', roles: ['Administrador'], rights: ALL_RIGHTS, districts: [], language: 'pt' },
   {
     id: '2', username: 'operador', password: 'operador123', otherNames: 'Osvaldo', lastName: 'Operador', roles: ['Operador distrital'],
-    rights: [159001, 159002, 159003, 180001, 180002, 180003, 127000, 127001, 210001], districts: ['Água Grande'], language: 'pt',
+    rights: [159001, 159002, 159003, 180001, 180002, 180003, 127000, 127001], districts: ['Água Grande'], language: 'pt',
   },
 ]
 

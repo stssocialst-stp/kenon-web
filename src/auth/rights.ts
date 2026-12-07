@@ -1,10 +1,11 @@
 /**
  * Permission codes checked against `user.rights` (from /api/core/users/current_user/).
  *
- * ⚠️ These are the openIMIS 25.04 module defaults. Each backend module can
- * override them in its module configuration, so confirm against the KÉ NON
- * dev server before go-live. Everything that checks a right goes through this
- * file, so a change here is enough.
+ * Confirmed with the backend: core, individual, grievance, payroll and
+ * social_protection use the openIMIS 25.04 defaults. PEP+ codes come from
+ * openimis-be-pep_plus_py (pep_plus/apps.py): every PEP+ query, including school
+ * attendance, is gated by 159001. Everything that checks a right goes through
+ * this file, so a change here is enough.
  */
 export const RIGHTS = {
   individualSearch: 159001,
@@ -16,8 +17,14 @@ export const RIGHTS = {
   groupUpdate: 180003,
   groupDelete: 180004,
   benefitPlanSearch: 160001,
-  pepSearch: 210001,
-  schoolAttendanceSearch: 211001,
+  pepSearch: 159001,
+  pepSessionCreate: 159021,
+  pepSessionUpdate: 159022,
+  pepAttendance: 159031,
+  pepFamilyGroup: 159071,
+  pepDistrictReport: 159081,
+  schoolAttendanceSearch: 159001,
+  schoolAbsences: 159063,
   ticketSearch: 127000,
   ticketCreate: 127001,
   payrollSearch: 202001,

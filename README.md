@@ -71,15 +71,15 @@ src/i18n/                   traduções
 - **Direitos**: todos os códigos estão em `src/auth/rights.ts`; o menu, as rotas e os botões usam `can('individualDelete')` etc.
 - **Localizações**: as mutações recebem o id inteiro legado; o id GraphQL (Relay) é descodificado em `decodeId`.
 
-### A confirmar com o backend
+### Integração com o backend (confirmado)
 
-Estes pontos estão isolados num único ficheiro cada, para ser fácil corrigir:
+Cada ponto está isolado num único ficheiro:
 
-1. Códigos de direitos — `src/auth/rights.ts` (usam os valores padrão do openIMIS 25.04).
-2. Chaves do `jsonExt` do indivíduo (sexo, vulgo, n.º de documento, telefone, `csu2026.dob_estimada`) — `src/features/individuals/mapping.ts`.
-3. Chaves do `jsonExt` do agregado (pontuação PMT, estado PFV) — `src/features/groups/mapping.ts`.
-4. Formato da resposta de `current_user` — `src/auth/session.ts` aceita a forma openIMIS (`i_user`) e a forma plana.
-5. `parentLocationLevel` do distrito nos filtros (assumido `1`) — `src/features/common/locations.ts`.
+1. Códigos de direitos — `src/auth/rights.ts`. core, individual, grievance, payroll e social_protection usam os códigos padrão do openIMIS 25.04. PEP+ e assiduidade escolar usam os de `openimis-be-pep_plus_py` (pesquisa: `159001`).
+2. `jsonExt` do indivíduo — `src/features/individuals/mapping.ts`: `nome`, `vulgo`, `sexo` (M/F), `num_doc_id`, `contacto_telefonico`, `nib`, `distrito` (texto legado do CSU, só como recurso), `csu2026.dob_estimada`, `csu2026.respostas.idade` (idade declarada quando a data é estimada) e `parentesco_por_validar`.
+3. `jsonExt` do agregado — `src/features/groups/mapping.ts`: `PMT` e `estado_pfv`, lidos do agregado ou, na falta, da cabeça do agregado. Sem valor, mostra —.
+4. `current_user` — `src/auth/session.ts` lê de `i_user` (rights, roles, username, first_name, last_name, language, locations), com recurso à forma plana.
+5. `parentLocationLevel`: 0 = Região, 1 = Distrito, 2 = Município, 3 = Aldeia — `src/features/common/locations.ts`.
 
 O schema em `schema/kenon.graphql` foi convertido de uma introspection com profundidade limitada: 101 tipos de listas aninhadas ficaram como `TruncatedType` (nenhum é usado pelo frontend). Para atualizar, exportar uma introspection completa e correr o conversor.
 

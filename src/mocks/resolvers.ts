@@ -106,7 +106,7 @@ function individualNode(i: MockIndividual) {
     vulgo: ext.vulgo ?? null,
     numDocId: ext.num_doc_id ?? null,
     contactoTelefonico: ext.contacto_telefonico ?? null,
-    distrito: loc.find((l) => l.type === 'D')?.name ?? null,
+    distrito: (typeof ext.distrito === 'string' ? ext.distrito : null) ?? loc.find((l) => l.type === 'D')?.name ?? null,
     location: locationNode(locById(i.locationId)),
     groupindividuals: (args: Args) => connection(memberships(i.uuid), args, membershipNode),
   }

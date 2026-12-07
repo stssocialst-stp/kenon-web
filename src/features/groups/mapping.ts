@@ -1,16 +1,21 @@
 /**
- * Household (group) fields stored in jsonExt. Keys are ASSUMED and must be
- * confirmed on the backend (PMT score and PFV status are shown in the redesign).
+ * Household (group) fields. Confirmed with the backend: the PMT score and the
+ * PFV status live in the jsonExt of the household or of its head, under `PMT`
+ * (payroll/csu2026.py PMT_KEY, read by GroupSearcher) and `estado_pfv`
+ * (read by IndividualHeadPanel). The household's own value wins over the head's.
  */
 import { parseJsonExt } from '../../ui/format'
 
-export function readGroup(jsonExt: string | null | undefined) {
+export const GROUP_KEYS = { pmt: 'PMT', pfv: 'estado_pfv' } as const
+
+export function readGroup(jsonExt: string | null | undefined, headJsonExt?: string | null) {
   const ext = parseJsonExt(jsonExt)
+  const head = parseJsonExt(headJsonExt)
   const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() && !Number.isNaN(Number(v)) ? Number(v) : null)
   const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
   return {
-    pmtScore: num(ext.pmt_score ?? ext.pmt),
-    pfvStatus: str(ext.pfv_status ?? ext.estado_pfv),
+    pmtScore: num(ext[GROUP_KEYS.pmt]) ?? num(head[GROUP_KEYS.pmt]),
+    pfvStatus: str(ext[GROUP_KEYS.pfv]) ?? str(head[GROUP_KEYS.pfv]),
   }
 }
 

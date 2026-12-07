@@ -22,7 +22,7 @@ export function GroupDetailPage() {
   if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
   if (!g) return <Page><EmptyState icon="people" title={t('groups.notFound')}><Link to="/groups">{t('groups.backToList')}</Link></EmptyState></Page>
 
-  const x = readGroup(g.jsonExt)
+  const x = readGroup(g.jsonExt, g.head?.jsonExt)
   const headName = g.head ? `${g.head.firstName} ${g.head.lastName}` : null
   return (
     <>
