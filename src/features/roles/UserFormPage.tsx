@@ -59,7 +59,7 @@ export function UserFormPage() {
         ...(mode === 'new' || changeDistricts ? { districts: districtsInt } : {}),
       }
       const label = t(mode === 'new' ? 'users.createLabel' : 'users.updateLabel', { name: `${common.otherNames} ${common.lastName}` })
-      return mode === 'new' ? runAsyncMutation(CreateUserMutation, common, label) : runAsyncMutation(UpdateUserMutation, { ...common, uuid: u!.id }, label)
+      return mode === 'new' ? runAsyncMutation(CreateUserMutation, common, label) : runAsyncMutation(UpdateUserMutation, { ...common, uuid: toUuid(u!.id) }, label)
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['users'] })
