@@ -501,6 +501,18 @@ export const rootValue = {
     requireRight(160001)
     return connection(sortBy(filterPlans(args), args.orderBy ?? ['code'], (p, f) => (p as unknown as Record<string, unknown>)[f]), args, planNode)
   },
+  createBenefitPlan: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(160002)) throw new Error('Sem permissão para criar planos.')
+    if (db.benefitPlans.some((p) => p.code === input.code && !p.isDeleted)) throw new Error(`Já existe um plano com o código ${String(input.code)}.`)
+    const now = new Date().toISOString().slice(0, 19)
+    db.benefitPlans.unshift({
+      uuid: crypto.randomUUID(), code: String(input.code), name: String(input.name), type: input.type as 'GROUP' | 'INDIVIDUAL',
+      dateValidFrom: `${String(input.dateValidFrom)}T00:00:00`, dateValidTo: `${String(input.dateValidTo)}T00:00:00`,
+      maxBeneficiaries: (input.maxBeneficiaries as number) ?? null, ceilingPerBeneficiary: (input.ceilingPerBeneficiary as string) ?? null,
+      institution: (input.institution as string) ?? null, description: (input.description as string) ?? null,
+      isDeleted: false, version: 1, dateCreated: now, dateUpdated: now, userUpdated: currentUser()!.username, clientMutationId: String(input.clientMutationId),
+    })
+  }),
   benefitPlanHistory: (args: Args) => {
     requireRight(160001)
     const p = db.benefitPlans.find((x) => x.uuid === args.id)

@@ -71,7 +71,8 @@
     "comingSoon": "En construction",
     "comingSoonHint": "Cet écran est déjà conçu et sera développé lors des prochaines étapes.",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "optional": "facultatif"
   },
   "errors": {
     "loadFailed": "Impossible de charger les données.",
@@ -412,7 +413,60 @@
       "INDIVIDUAL": "{{n}} individus"
     },
     "noHistory": "Aucune modification enregistrée.",
-    "since": "Depuis"
+    "since": "Depuis",
+    "form": {
+      "title": "Nouveau plan de prestations",
+      "new": "Nouveau plan",
+      "identification": "Identification",
+      "codeHint": "Court et unique, sans espaces",
+      "name": "Nom",
+      "type": "Qui reçoit",
+      "typeHint": {
+        "GROUP": "Versé au ménage (ex. : PFV)",
+        "INDIVIDUAL": "Versé à chaque personne (ex. : bourse)"
+      },
+      "description": "Description",
+      "validity": "Validité et capacité",
+      "from": "Valide à partir du",
+      "to": "Valide jusqu'au",
+      "max": "Bénéficiaires maximum",
+      "maxHint": "Laisser vide pour aucune limite",
+      "ceiling": "Plafond par bénéficiaire (STN)",
+      "ceilingHint": "Facultatif",
+      "institution": "Institution responsable",
+      "rules": "Règles d'éligibilité",
+      "rulesHint": "Définit qui peut devenir automatiquement bénéficiaire potentiel. Enregistrées sur le plan et appliquées par le serveur.",
+      "and": "ET",
+      "ruleField": "Champ",
+      "ruleOp": "Condition",
+      "ruleValue": "Valeur",
+      "addRule": "Ajouter une condition",
+      "fields": {
+        "PMT": "Score PMT",
+        "estado_pfv": "Statut PFV"
+      },
+      "ops": {
+        "lt": "inférieur à",
+        "lte": "au plus",
+        "gt": "supérieur à",
+        "gte": "au moins",
+        "exact": "égal à",
+        "icontains": "contient"
+      },
+      "preview": "Aperçu",
+      "places": "{{n}} places",
+      "noLimit": "Aucune limite de bénéficiaires",
+      "rulesCount_one": "{{count}} règle d'éligibilité",
+      "rulesCount_other": "{{count}} règles d'éligibilité",
+      "codeSpaces": "Le code ne peut pas contenir d'espaces.",
+      "codeTaken": "Un plan avec ce code existe déjà.",
+      "toBeforeFrom": "La date de fin doit suivre la date de début.",
+      "positive": "Indiquez un nombre supérieur à zéro.",
+      "submit": "Créer le plan",
+      "createLabel": "Créer le plan {{name}}",
+      "created": "Plan créé.",
+      "code": "Code"
+    }
   },
   "grievances": {
     "title": "Réclamations et recours",

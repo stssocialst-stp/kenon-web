@@ -17,6 +17,7 @@ export const RIGHTS = {
   groupUpdate: 180003,
   groupDelete: 180004,
   benefitPlanSearch: 160001,
+  benefitPlanCreate: 160002,
   pepSearch: 159001,
   pepSessionCreate: 159021,
   pepSessionUpdate: 159022,

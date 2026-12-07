@@ -71,7 +71,8 @@
     "comingSoon": "Under construction",
     "comingSoonHint": "This screen is already designed and will be built in the next steps.",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "optional": "optional"
   },
   "errors": {
     "loadFailed": "Could not load the data.",
@@ -412,7 +413,60 @@
       "INDIVIDUAL": "{{n}} individuals"
     },
     "noHistory": "No recorded changes.",
-    "since": "Since"
+    "since": "Since",
+    "form": {
+      "title": "New benefit plan",
+      "new": "New plan",
+      "identification": "Identification",
+      "codeHint": "Short and unique, no spaces",
+      "name": "Name",
+      "type": "Who receives",
+      "typeHint": {
+        "GROUP": "Paid to the household (e.g. PFV)",
+        "INDIVIDUAL": "Paid to each person (e.g. grant)"
+      },
+      "description": "Description",
+      "validity": "Validity and capacity",
+      "from": "Valid from",
+      "to": "Valid to",
+      "max": "Maximum beneficiaries",
+      "maxHint": "Leave empty for no limit",
+      "ceiling": "Ceiling per beneficiary (STN)",
+      "ceilingHint": "Optional",
+      "institution": "Responsible institution",
+      "rules": "Eligibility rules",
+      "rulesHint": "Defines who can automatically become a potential beneficiary. Stored on the plan and applied by the server.",
+      "and": "AND",
+      "ruleField": "Field",
+      "ruleOp": "Condition",
+      "ruleValue": "Value",
+      "addRule": "Add condition",
+      "fields": {
+        "PMT": "PMT score",
+        "estado_pfv": "PFV status"
+      },
+      "ops": {
+        "lt": "less than",
+        "lte": "at most",
+        "gt": "greater than",
+        "gte": "at least",
+        "exact": "equals",
+        "icontains": "contains"
+      },
+      "preview": "Preview",
+      "places": "{{n}} places",
+      "noLimit": "No beneficiary limit",
+      "rulesCount_one": "{{count}} eligibility rule",
+      "rulesCount_other": "{{count}} eligibility rules",
+      "codeSpaces": "The code cannot contain spaces.",
+      "codeTaken": "A plan with this code already exists.",
+      "toBeforeFrom": "The end date must be after the start date.",
+      "positive": "Enter a number greater than zero.",
+      "submit": "Create plan",
+      "createLabel": "Create plan {{name}}",
+      "created": "Plan created.",
+      "code": "Code"
+    }
   },
   "grievances": {
     "title": "Grievances and appeals",

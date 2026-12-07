@@ -20,6 +20,7 @@ import { GrievanceDetailPage } from '../features/grievances/GrievanceDetailPage'
 import { GrievanceFormPage } from '../features/grievances/GrievanceFormPage'
 import { GrievancesListPage } from '../features/grievances/GrievancesListPage'
 import { PayrollDetailPage } from '../features/payrolls/PayrollDetailPage'
+import { BenefitPlanFormPage } from '../features/benefitPlans/BenefitPlanFormPage'
 import { PayrollFormPage } from '../features/payrolls/PayrollFormPage'
 import { PayrollsListPage } from '../features/payrolls/PayrollsListPage'
 import { PaymentCyclesPage } from '../features/payrolls/PaymentCyclesPage'
@@ -99,6 +100,7 @@ export const routes = [
           { path: '/settings', element: <Guard right="settings"><SettingsPage /></Guard> },
           { path: '/settings/:kind', element: <Guard right="settings"><SettingsListPage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
+          { path: '/benefit-plans/new', element: <Guard right="benefitPlanCreate"><BenefitPlanFormPage /></Guard> },
           { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/profile/password', element: <ProfilePage focusPassword /> },

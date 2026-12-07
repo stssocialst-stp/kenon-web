@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/AuthContext'
 import { useMemo, useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -17,6 +18,7 @@ import { BenefitPlanCountsQuery, BenefitPlanListQuery } from './queries'
 const FILTERS = ['q', 'period', 'type', 'from', 'to'] as const
 
 export function BenefitPlansListPage() {
+  const { can } = useAuth()
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.benefitPlans') }])
@@ -61,7 +63,8 @@ export function BenefitPlansListPage() {
 
   return (
     <Page>
-      <PageHeader title={t('nav.benefitPlans')} subtitle={t('benefitPlans.subtitle')} />
+      <PageHeader title={t('nav.benefitPlans')} subtitle={t('benefitPlans.subtitle')}
+        actions={can('benefitPlanCreate') && <Link to="/benefit-plans/new" className="btn btn-primary">+ {t('benefitPlans.form.new')}</Link>} />
 
       <div role="tablist" aria-label={t('benefitPlans.period')} className="flex flex-wrap gap-2">
         {PERIODS.map((p) => {

@@ -71,7 +71,8 @@
     "comingSoon": "Em construção",
     "comingSoonHint": "Este ecrã já está desenhado e será implementado nas próximas etapas.",
     "yes": "Sim",
-    "no": "Não"
+    "no": "Não",
+    "optional": "opcional"
   },
   "errors": {
     "loadFailed": "Não foi possível carregar os dados.",
@@ -412,7 +413,60 @@
       "INDIVIDUAL": "{{n}} indivíduos"
     },
     "noHistory": "Sem alterações registadas.",
-    "since": "Desde"
+    "since": "Desde",
+    "form": {
+      "title": "Novo plano de benefícios",
+      "new": "Novo plano",
+      "identification": "Identificação",
+      "codeHint": "Curto e único, sem espaços",
+      "name": "Nome",
+      "type": "Quem recebe",
+      "typeHint": {
+        "GROUP": "O benefício é pago ao agregado (ex.: PFV)",
+        "INDIVIDUAL": "O benefício é pago a cada pessoa (ex.: bolsa)"
+      },
+      "description": "Descrição",
+      "validity": "Vigência e capacidade",
+      "from": "Válido a partir de",
+      "to": "Válido até",
+      "max": "Beneficiários máximos",
+      "maxHint": "Deixe vazio para sem limite",
+      "ceiling": "Teto por beneficiário (STN)",
+      "ceilingHint": "Opcional",
+      "institution": "Instituição responsável",
+      "rules": "Regras de elegibilidade",
+      "rulesHint": "Define quem pode entrar automaticamente como potencial beneficiário. Ficam guardadas no plano e são aplicadas pelo servidor.",
+      "and": "E",
+      "ruleField": "Campo",
+      "ruleOp": "Condição",
+      "ruleValue": "Valor",
+      "addRule": "Adicionar condição",
+      "fields": {
+        "PMT": "Pontuação PMT",
+        "estado_pfv": "Estado PFV"
+      },
+      "ops": {
+        "lt": "menor que",
+        "lte": "menor ou igual a",
+        "gt": "maior que",
+        "gte": "maior ou igual a",
+        "exact": "igual a",
+        "icontains": "contém"
+      },
+      "preview": "Pré-visualização",
+      "places": "{{n}} lugares",
+      "noLimit": "Sem limite de beneficiários",
+      "rulesCount_one": "{{count}} regra de elegibilidade",
+      "rulesCount_other": "{{count}} regras de elegibilidade",
+      "codeSpaces": "O código não pode ter espaços.",
+      "codeTaken": "Já existe um plano com este código.",
+      "toBeforeFrom": "A data final tem de ser depois da inicial.",
+      "positive": "Indique um número maior que zero.",
+      "submit": "Criar plano",
+      "createLabel": "Criar plano {{name}}",
+      "created": "Plano criado.",
+      "code": "Código"
+    }
   },
   "grievances": {
     "title": "Reclamações e recursos",

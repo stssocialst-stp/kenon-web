@@ -23,6 +23,10 @@ export type BenefitPlanType =
   | 'GROUP'
   | 'INDIVIDUAL';
 
+export type BenefitPlanTypeEnum =
+  | 'GROUP'
+  | 'INDIVIDUAL';
+
 export type BillStatus =
   | 'A_0'
   | 'A_1'
@@ -46,6 +50,24 @@ export type ClosePayrollMutationInput = {
   clientMutationLabel?: string | null | undefined;
   ids: Array<unknown>;
   mutationExtensions?: string | null | undefined;
+};
+
+export type CreateBenefitPlanMutationInput = {
+  beneficiaryDataSchema?: string | null | undefined;
+  ceilingPerBeneficiary?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  dateValidFrom: string;
+  dateValidTo: string;
+  description?: string | null | undefined;
+  institution?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  maxBeneficiaries?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  type: BenefitPlanTypeEnum;
 };
 
 export type CreateCommentMutationInput = {
@@ -552,6 +574,27 @@ export type BenefitPlanHistoryQueryVariables = Exact<{
 
 
 export type BenefitPlanHistoryQuery = { benefitPlanHistory: { edges: Array<{ node: { id: string, version: number, name: string, maxBeneficiaries: number | null, dateValidFrom: string, dateValidTo: string | null, dateUpdated: string | null, userUpdated: { username: string } | null } | null } | null> } | null };
+
+export type CreateBenefitPlanMutationVariables = Exact<{
+  input: CreateBenefitPlanMutationInput;
+}>;
+
+
+export type CreateBenefitPlanMutation = { createBenefitPlan: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type BenefitPlanByMutationQueryVariables = Exact<{
+  clientMutationId: string;
+}>;
+
+
+export type BenefitPlanByMutationQuery = { benefitPlan: { edges: Array<{ node: { id: string } | null } | null> } | null };
+
+export type BenefitPlanCodeQueryVariables = Exact<{
+  code: string;
+}>;
+
+
+export type BenefitPlanCodeQuery = { benefitPlan: { totalCount: number | null } | null };
 
 export type LocationsQueryVariables = Exact<{
   type?: string | null | undefined;
@@ -1354,6 +1397,32 @@ export const BenefitPlanHistoryDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<BenefitPlanHistoryQuery, BenefitPlanHistoryQueryVariables>;
+export const CreateBenefitPlanDocument = new TypedDocumentString(`
+    mutation CreateBenefitPlan($input: CreateBenefitPlanMutationInput!) {
+  createBenefitPlan(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateBenefitPlanMutation, CreateBenefitPlanMutationVariables>;
+export const BenefitPlanByMutationDocument = new TypedDocumentString(`
+    query BenefitPlanByMutation($clientMutationId: String!) {
+  benefitPlan(clientMutationId: $clientMutationId, first: 1) {
+    edges {
+      node {
+        id
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BenefitPlanByMutationQuery, BenefitPlanByMutationQueryVariables>;
+export const BenefitPlanCodeDocument = new TypedDocumentString(`
+    query BenefitPlanCode($code: String!) {
+  benefitPlan(code: $code, isDeleted: false, first: 1) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<BenefitPlanCodeQuery, BenefitPlanCodeQueryVariables>;
 export const LocationsDocument = new TypedDocumentString(`
     query Locations($type: String, $parentUuid: String) {
   locations(type: $type, parent_Uuid: $parentUuid, orderBy: ["name"]) {

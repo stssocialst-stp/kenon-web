@@ -240,3 +240,21 @@ export const BenefitPlanHistoryQuery = graphql(`
     }
   }
 `)
+
+export const CreateBenefitPlanMutation = graphql(`
+  mutation CreateBenefitPlan($input: CreateBenefitPlanMutationInput!) {
+    createBenefitPlan(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const BenefitPlanByMutationQuery = graphql(`
+  query BenefitPlanByMutation($clientMutationId: String!) {
+    benefitPlan(clientMutationId: $clientMutationId, first: 1) { edges { node { id } } }
+  }
+`)
+
+export const BenefitPlanCodeQuery = graphql(`
+  query BenefitPlanCode($code: String!) {
+    benefitPlan(code: $code, isDeleted: false, first: 1) { totalCount }
+  }
+`)

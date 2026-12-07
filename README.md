@@ -97,11 +97,16 @@ Feito:
 - Relatórios (indicadores por distrito e por estado, exportação CSV e impressão para PDF).
 - Configuração (índice com todas as entidades; localizações, módulos PEP+, escolas e listas das reclamações em só leitura).
 
-Ainda por fazer: formulários de planear sessão PEP+, registar presenças, criar folha de pagamento e novo plano; criar e editar na configuração; utilizadores e perfis.
+Formulários: planear sessões PEP+ (várias de uma vez, código automático), registar presenças, nova folha de pagamento (assistente em 4 passos) e novo plano de benefícios (com regras de elegibilidade).
+
+Ainda por fazer: execução e supervisão de sessões PEP+; editar planos; criar e editar na configuração; utilizadores e perfis.
 
 ### A confirmar com o backend
 
 - Relatório "Atualização de dados": ainda não tem fonte no servidor.
+- Presenças PEP+: `PresencaSessao.familia_id` é texto livre no pep_plus. Usamos o uuid do indivíduo chefe do agregado e "Família <apelido>" como nome.
+- Planear sessão: `modulo_id` não passa pelo `convert_ids_in_session_data`, por isso enviamos o id inteiro do módulo; os outros ids vão em Relay.
+- Regras de elegibilidade do plano: gravadas em `jsonExt.advanced_criteria.POTENTIAL` no formato `campo__operador__tipo=valor`, como o frontend legado. Os campos disponíveis (PMT, estado_pfv) são os do `jsonExt` do agregado.
 
 ### Confirmado
 
