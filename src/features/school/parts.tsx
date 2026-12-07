@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchAllNodes } from '../../api/fetchAll'
 import { useTranslation } from 'react-i18next'
 import { MutationFailedError, runAsyncMutation } from '../../api/asyncMutation'
 import { ConfirmDialog } from '../../ui/Dialog'
 import { toast } from '../../ui/toast'
 import { cn } from '../../ui/cn'
-import { DeleteAlunoMutation, DeleteModuloEducacionalMutation } from './queries'
+import { DeleteAlunoMutation, DeleteModuloEducacionalMutation, SchoolLookupsQuery } from './queries'
 
 export const SEXOS = ['M', 'F', 'I'] as const
 export const ESCOLARIDADES = ['EP1', 'EP2', 'ESG1', 'ESG2', 'ENSINO_SUPERIOR', 'OUTRO'] as const
@@ -82,4 +83,10 @@ export function useDeleteSchoolRecord(kind: 'aluno' | 'modulo', onDone?: () => v
       onConfirm={() => m.mutate(target.id)} onCancel={() => setTarget(null)} />
   )
   return { ask: (id: string, name: string) => setTarget({ id, name }), dialog }
+}
+
+/** Every active school, loaded 100 at a time (the server caps `first` at 100). Shares its cache with the settings list. */
+export function useSchools() {
+  const q = useQuery({ queryKey: ['schoolLookups'], queryFn: () => fetchAllNodes(SchoolLookupsQuery, {}, (r) => r.escolas), staleTime: 300_000 })
+  return q.data?.nodes ?? []
 }

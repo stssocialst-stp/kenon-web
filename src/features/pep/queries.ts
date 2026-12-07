@@ -63,7 +63,7 @@ export const SessaoDetailQuery = graphql(`
       coordenadorDistrital { id username }
       tecnicoSocial { id username }
       tecnicosFormadores { id username }
-      presencas(first: 200) {
+      presencas(first: 100) {
         totalCount
         edges { node { id familiaId nomeFamilia estado codigoEncaminhamento observacoes tipoEncaminhamento { id nome } } }
       }
@@ -182,8 +182,9 @@ export const RelatoriosSupervisaoQuery = graphql(`
 `)
 
 export const PepUsersQuery = graphql(`
-  query PepUsers {
-    users(first: 200, orderBy: ["iUser__last_name"]) {
+  query PepUsers($first: Int, $offset: Int) {
+    users(first: $first, offset: $offset, orderBy: ["iUser__last_name"]) {
+      totalCount
       edges { node { id username iUser { otherNames lastName } } }
     }
   }

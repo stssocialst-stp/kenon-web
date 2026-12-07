@@ -1249,10 +1249,13 @@ export type RelatoriosSupervisaoQueryVariables = Exact<{
 
 export type RelatoriosSupervisaoQuery = { relatoriosSupervisaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioSupervisaoBimestralPeriodo, ano: number, numeroSessoes: number, numeroTecnicosFormadores: number, observacoes: string | null, distrito: { id: string, name: string | null } | null } | null } | null> } | null };
 
-export type PepUsersQueryVariables = Exact<{ [key: string]: never; }>;
+export type PepUsersQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
 
 
-export type PepUsersQuery = { users: { edges: Array<{ node: { id: string, username: string, iUser: { otherNames: string, lastName: string } | null } | null } | null> } | null };
+export type PepUsersQuery = { users: { totalCount: number | null, edges: Array<{ node: { id: string, username: string, iUser: { otherNames: string, lastName: string } | null } | null } | null> } | null };
 
 export type CreateSessaoPepMutationVariables = Exact<{
   input: CreateSessaoPepMutationInput;
@@ -1318,7 +1321,7 @@ export type RoleDetailQueryVariables = Exact<{
 }>;
 
 
-export type RoleDetailQuery = { role: { edges: Array<{ node: { id: string, uuid: string, name: string, altLanguage: string | null, isSystem: number, isBlocked: boolean, validityFrom: string, rights: { edges: Array<{ node: { rightId: number } | null } | null> } } | null } | null> } | null };
+export type RoleDetailQuery = { role: { edges: Array<{ node: { id: string, uuid: string, name: string, altLanguage: string | null, isSystem: number, isBlocked: boolean, validityFrom: string } | null } | null> } | null };
 
 export type ModulesPermissionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1352,6 +1355,15 @@ export type DeleteRoleMutationVariables = Exact<{
 
 
 export type DeleteRoleMutation = { deleteRole: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type RoleRightsQueryVariables = Exact<{
+  uuid: string;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type RoleRightsQuery = { roleRight: { totalCount: number | null, edges: Array<{ node: { rightId: number } | null } | null> } | null };
 
 export type UserListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -1393,10 +1405,13 @@ export type DeleteUserMutationVariables = Exact<{
 
 export type DeleteUserMutation = { deleteUser: { clientMutationId: string | null, internalId: string | null } | null };
 
-export type SchoolLookupsQueryVariables = Exact<{ [key: string]: never; }>;
+export type SchoolLookupsQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
 
 
-export type SchoolLookupsQuery = { escolas: { edges: Array<{ node: { id: string, uuid: string, nome: string, codigo: string | null, distrito: { id: string, name: string | null } | null } | null } | null> } | null };
+export type SchoolLookupsQuery = { escolas: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, nome: string, codigo: string | null, distrito: { id: string, name: string | null } | null } | null } | null> } | null };
 
 export type ModulosEducacionaisQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -1413,7 +1428,7 @@ export type ModulosEducacionaisQuery = { modulosEducacionais: { totalCount: numb
 export type SchoolFormLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type SchoolFormLookupsQuery = { escolas: { edges: Array<{ node: { id: string, uuid: string, nome: string, distrito: { id: string, name: string | null } | null } | null } | null> } | null, classes: { edges: Array<{ node: { id: string, codigo: string, nome: string, nivel: ClasseNivel | null, ordem: number | null, disciplinasAssociadas: { edges: Array<{ node: { id: string, quantidadeFaltasAceitaveis: number | null, limiteFaltas: number | null, disciplina: { id: string, nome: string, nivel: DisciplinaNivel, quantidadeFaltasAceitaveis: number | null } | null } | null } | null> } } | null } | null> } | null, disciplinas: { edges: Array<{ node: { id: string, nome: string, nivel: DisciplinaNivel, quantidadeFaltasAceitaveis: number | null } | null } | null> } | null };
+export type SchoolFormLookupsQuery = { classes: { edges: Array<{ node: { id: string, codigo: string, nome: string, nivel: ClasseNivel | null, ordem: number | null, disciplinasAssociadas: { edges: Array<{ node: { id: string, quantidadeFaltasAceitaveis: number | null, limiteFaltas: number | null, disciplina: { id: string, nome: string, nivel: DisciplinaNivel, quantidadeFaltasAceitaveis: number | null } | null } | null } | null> } } | null } | null> } | null, disciplinas: { edges: Array<{ node: { id: string, nome: string, nivel: DisciplinaNivel, quantidadeFaltasAceitaveis: number | null } | null } | null> } | null };
 
 export type AlunoListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2844,7 +2859,7 @@ export const SessaoDetailDocument = new TypedDocumentString(`
       id
       username
     }
-    presencas(first: 200) {
+    presencas(first: 100) {
       totalCount
       edges {
         node {
@@ -3048,8 +3063,9 @@ export const RelatoriosSupervisaoDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<RelatoriosSupervisaoQuery, RelatoriosSupervisaoQueryVariables>;
 export const PepUsersDocument = new TypedDocumentString(`
-    query PepUsers {
-  users(first: 200, orderBy: ["iUser__last_name"]) {
+    query PepUsers($first: Int, $offset: Int) {
+  users(first: $first, offset: $offset, orderBy: ["iUser__last_name"]) {
+    totalCount
     edges {
       node {
         id
@@ -3225,13 +3241,6 @@ export const RoleDetailDocument = new TypedDocumentString(`
         isSystem
         isBlocked
         validityFrom
-        rights(first: 2000) {
-          edges {
-            node {
-              rightId
-            }
-          }
-        }
       }
     }
   }
@@ -3282,6 +3291,18 @@ export const DeleteRoleDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteRoleMutation, DeleteRoleMutationVariables>;
+export const RoleRightsDocument = new TypedDocumentString(`
+    query RoleRights($uuid: String!, $first: Int, $offset: Int) {
+  roleRight(role_Uuid: $uuid, first: $first, offset: $offset) {
+    totalCount
+    edges {
+      node {
+        rightId
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RoleRightsQuery, RoleRightsQueryVariables>;
 export const UserListDocument = new TypedDocumentString(`
     query UserList($first: Int, $offset: Int, $str: String, $roleId: Int, $districtId: Int, $showDeleted: Boolean) {
   users(
@@ -3366,8 +3387,9 @@ export const DeleteUserDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<DeleteUserMutation, DeleteUserMutationVariables>;
 export const SchoolLookupsDocument = new TypedDocumentString(`
-    query SchoolLookups {
-  escolas(ativo: true, orderBy: ["nome"], first: 500) {
+    query SchoolLookups($first: Int, $offset: Int) {
+  escolas(ativo: true, orderBy: ["nome"], first: $first, offset: $offset) {
+    totalCount
     edges {
       node {
         id
@@ -3438,19 +3460,6 @@ export const ModulosEducacionaisDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<ModulosEducacionaisQuery, ModulosEducacionaisQueryVariables>;
 export const SchoolFormLookupsDocument = new TypedDocumentString(`
     query SchoolFormLookups {
-  escolas(ativo: true, orderBy: ["nome"], first: 500) {
-    edges {
-      node {
-        id
-        uuid
-        nome
-        distrito {
-          id
-          name
-        }
-      }
-    }
-  }
   classes(ativo: true, orderBy: ["ordem"], first: 50) {
     edges {
       node {

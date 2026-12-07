@@ -14,8 +14,8 @@ import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useLocations } from '../common/locations'
 import { useListParams } from '../common/useListParams'
 import type { AlunoEscolaridadeActual, AlunoSexo } from '../../gql/graphql'
-import { ESCOLARIDADES, SEXOS, useDeleteSchoolRecord } from './parts'
-import { AlunoListQuery, SchoolLookupsQuery } from './queries'
+import { ESCOLARIDADES, SEXOS, useDeleteSchoolRecord, useSchools } from './parts'
+import { AlunoListQuery } from './queries'
 
 const FILTERS = ['q', 'district', 'school', 'level', 'sex', 'inactive'] as const
 
@@ -27,8 +27,7 @@ export function StudentsPage() {
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: 'name' })
   const [search, setSearch] = useState(filters.q)
   const districts = useLocations('D')
-  const lookups = useQuery({ queryKey: ['schoolLookups'], queryFn: () => gqlRequest(SchoolLookupsQuery), staleTime: 300_000 })
-  const schools = (lookups.data?.escolas?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const schools = useSchools()
   const district = districts.data?.find((d) => d.uuid === filters.district)
   const school = schools.find((s) => s.uuid === filters.school)
   const vars = {

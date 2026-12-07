@@ -1312,7 +1312,8 @@
     "updateLabel": "Mettre à jour le profil {{name}}",
     "duplicateLabel": "Dupliquer le profil sous {{name}}",
     "created": "Profil enregistré.",
-    "updated": "Profil mis à jour."
+    "updated": "Profil mis à jour.",
+    "duplicateBtn": "Dupliquer"
   },
   "users": {
     "subtitle": "Qui accède à KÉ NON, avec quels profils et dans quels districts.",

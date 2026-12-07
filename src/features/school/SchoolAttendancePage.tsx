@@ -13,8 +13,8 @@ import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useLocations } from '../common/locations'
 import { useListParams } from '../common/useListParams'
 import type { ModuloEducacionalFaixaDeFaltas } from '../../gql/graphql'
-import { useDeleteSchoolRecord } from './parts'
-import { ModulosEducacionaisQuery, SchoolLookupsQuery } from './queries'
+import { useDeleteSchoolRecord, useSchools } from './parts'
+import { ModulosEducacionaisQuery } from './queries'
 
 const FILTERS = ['q', 'school', 'district', 'faixa'] as const
 const FAIXAS: ModuloEducacionalFaixaDeFaltas[] = ['LOW', 'MEDIUM', 'HIGH']
@@ -28,8 +28,7 @@ export function SchoolAttendancePage() {
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: 'nome' })
   const [search, setSearch] = useState(filters.q)
   const districts = useLocations('D')
-  const lookups = useQuery({ queryKey: ['schoolLookups'], queryFn: () => gqlRequest(SchoolLookupsQuery), staleTime: 5 * 60_000 })
-  const schools = (lookups.data?.escolas?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const schools = useSchools()
   const district = districts.data?.find((d) => d.uuid === filters.district)
   const school = schools.find((s) => s.uuid === filters.school)
   const vars = {

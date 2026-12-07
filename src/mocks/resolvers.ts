@@ -37,9 +37,12 @@ function sortBy<T>(list: T[], orderBy: unknown, key: (item: T, field: string) =>
   })
 }
 
+const MAX_LIMIT = 100
 function connection<T, N>(all: T[], args: Args, toNode: (t: T) => N) {
   const offset = Number(args.offset ?? 0)
-  const first = args.first == null ? all.length : Number(args.first)
+  // Same as graphene-django with RELAY_CONNECTION_MAX_LIMIT = 100 on the server.
+  if (args.first != null && Number(args.first) > MAX_LIMIT) throw new GraphQLError(`Requesting ${String(args.first)} records on the connection exceeds the \`first\` limit of ${MAX_LIMIT} records.`)
+  const first = args.first == null ? Math.min(all.length, MAX_LIMIT) : Number(args.first)
   const slice = all.slice(offset, offset + first)
   return {
     totalCount: all.length,
@@ -931,6 +934,11 @@ export const rootValue = {
     if (args.isSystem != null) list = list.filter((r) => (r.isSystem > 0) === args.isSystem)
     list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'pt'))
     return connection(list, args, roleNode)
+  },
+  roleRight: (args: Args) => {
+    requireRight(122001)
+    const r = db.roles.find((x) => x.uuid === args.role_Uuid && !x.isDeleted)
+    return connection(r ? r.rights : [], args, (rightId) => ({ id: btoa(`RoleRightGQLType:${r!.legacyId}-${rightId}`), rightId, validityFrom: r!.validityFrom, validityTo: null, legacyId: null, auditUserId: 1, role: null }))
   },
   createRole: ({ input }: { input: Args }) => startMutation(input, () => {
     requireRight(122002)

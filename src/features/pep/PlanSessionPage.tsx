@@ -1,3 +1,4 @@
+import { fetchAllNodes } from '../../api/fetchAll'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
@@ -26,7 +27,7 @@ export function PlanSessionPage() {
   useBreadcrumbs([{ label: t('nav.pep'), to: '/pep/sessions' }, { label: t('pep.plan.title') }])
   const districts = useLocations('D')
   const lookups = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), staleTime: 300_000 })
-  const users = useQuery({ queryKey: ['pepUsers'], queryFn: () => gqlRequest(PepUsersQuery), staleTime: 300_000 })
+  const users = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
   const [head, setHead] = useState({ district: '', coordinator: '', trainer: '', module: '', previousMonth: '', planningDate: today(), notes: '', feedback: '' })
   const [code, setCode] = useState<string | null>(null)
   const [sessions, setSessions] = useState<Planned[]>([blank()])
@@ -37,7 +38,7 @@ export function PlanSessionPage() {
   const district = districts.data?.find((d) => d.uuid === head.district)
   const modules = (lookups.data?.modulosPep?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const module = modules.find((m) => m.id === head.module)
-  const userList = (users.data?.users?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const userList = users.data?.nodes ?? []
   const userName = (u: (typeof userList)[number]) => (u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username)
   const groupsQ = useQuery({
     queryKey: ['pepGroups', 'district', district?.id],

@@ -107,6 +107,12 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 
 - Relatório "Atualização de dados": ainda não tem fonte no servidor.
 
+### Limite de 100 registos por pedido
+
+- O servidor tem `RELAY_CONNECTION_MAX_LIMIT = 100`: um `first` acima de 100 é recusado e, sem `first`, o graphene devolve só os primeiros 100. Listas que podem passar disso (escolas, utilizadores PEP+, perfis, permissões de um perfil, tarefas) carregam em páginas de 100 com `fetchAllNodes` (`src/api/fetchAll.ts`).
+- As permissões de um perfil vêm de `roleRight(role_Uuid)`, paginado, e não de `role { rights }`.
+- O mock aplica o mesmo limite, por isso um `first` acima de 100 falha também em desenvolvimento.
+
 ### Perfis e permissões
 
 - `/settings/roles`: lista, criar, modificar, duplicar e eliminar perfis (`role`, `createRole`, `updateRole`, `duplicateRole`, `deleteRole` do core). A matriz de permissões vem de `modulesPermissions`, agrupada por módulo.

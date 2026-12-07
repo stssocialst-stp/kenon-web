@@ -1,8 +1,9 @@
 import { graphql } from '../../gql'
 
 export const SchoolLookupsQuery = graphql(`
-  query SchoolLookups {
-    escolas(ativo: true, orderBy: ["nome"], first: 500) {
+  query SchoolLookups($first: Int, $offset: Int) {
+    escolas(ativo: true, orderBy: ["nome"], first: $first, offset: $offset) {
+      totalCount
       edges { node { id uuid nome codigo distrito { id name } } }
     }
   }
@@ -38,7 +39,6 @@ export const ModulosEducacionaisQuery = graphql(`
 
 export const SchoolFormLookupsQuery = graphql(`
   query SchoolFormLookups {
-    escolas(ativo: true, orderBy: ["nome"], first: 500) { edges { node { id uuid nome distrito { id name } } } }
     classes(ativo: true, orderBy: ["ordem"], first: 50) {
       edges { node { id codigo nome nivel ordem disciplinasAssociadas(first: 50) { edges { node { id quantidadeFaltasAceitaveis limiteFaltas disciplina { id nome nivel quantidadeFaltasAceitaveis } } } } } }
     }

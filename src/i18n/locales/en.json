@@ -1312,7 +1312,8 @@
     "updateLabel": "Update role {{name}}",
     "duplicateLabel": "Duplicate role as {{name}}",
     "created": "Role saved.",
-    "updated": "Role updated."
+    "updated": "Role updated.",
+    "duplicateBtn": "Duplicate"
   },
   "users": {
     "subtitle": "Who can access KÉ NON, with which roles and in which districts.",

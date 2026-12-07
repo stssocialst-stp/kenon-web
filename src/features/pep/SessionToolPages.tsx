@@ -1,3 +1,4 @@
+import { fetchAllNodes } from '../../api/fetchAll'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
@@ -22,11 +23,11 @@ function useToolBase(kind: Kind) {
   const { id = '' } = useParams()
   const { t } = useTranslation()
   const session = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id }) })
-  const users = useQuery({ queryKey: ['pepUsers'], queryFn: () => gqlRequest(PepUsersQuery), staleTime: 300_000 })
+  const users = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
   const s = session.data?.sessaoPep ?? null
   const villages = useLocations('W', s?.distrito?.uuid ?? null, !!s?.distrito?.uuid)
   useBreadcrumbs([{ label: t('nav.pep'), to: '/pep/sessions' }, { label: s?.codigoSessao ?? '…', to: `/pep/sessions/${id}` }, { label: t(`pep.tools.${kind}.title`) }])
-  const userList = (users.data?.users?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const userList = users.data?.nodes ?? []
   const userName = (u: (typeof userList)[number]) => (u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username)
   const byUsername = (name?: string | null) => userList.find((u) => u.username === name)?.id ?? ''
   return { id, session, s, userList, userName, byUsername, villages: villages.data ?? [] }

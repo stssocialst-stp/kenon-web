@@ -12,7 +12,7 @@ import { toast } from '../../ui/toast'
 import { useLocations } from '../common/locations'
 import { IndividualListQuery } from '../individuals/queries'
 import type { IndividualListQuery as IndividualListResult } from '../../gql/graphql'
-import { ESCOLARIDADES, Field, Picker, SEXOS, useDebounced, useDeleteSchoolRecord } from './parts'
+import { ESCOLARIDADES, Field, Picker, SEXOS, useDebounced, useDeleteSchoolRecord, useSchools } from './parts'
 import { AlunoDetailQuery, CreateAlunoMutation, SchoolFormLookupsQuery, UpdateAlunoMutation } from './queries'
 
 type Form = {
@@ -60,7 +60,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const districts = useLocations('D')
   const localities = useLocations('W', f.distrito || null, !!f.distrito)
   const district = districts.data?.find((d) => d.uuid === f.distrito)
-  const schools = (lookups.data?.escolas?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const schools = useSchools()
   const classes = (lookups.data?.classes?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setF((p) => ({ ...p, [k]: v })); setErrors((p) => ({ ...p, [k]: undefined })) }
   const del = useDeleteSchoolRecord('aluno', () => navigate('/school/students'))

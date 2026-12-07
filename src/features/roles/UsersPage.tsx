@@ -1,3 +1,4 @@
+import { fetchAllNodes } from '../../api/fetchAll'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -28,8 +29,8 @@ export function UsersPage() {
   useBreadcrumbs([{ label: t('nav.settings'), to: '/settings' }, { label: t('settings.item.users') }])
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: 'name' })
   const [search, setSearch] = useState(filters.q)
-  const roles = useQuery({ queryKey: ['roles', 'all'], queryFn: () => gqlRequest(RoleListQuery, { first: 200 }), staleTime: 60_000 })
-  const roleList = (roles.data?.role?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const roles = useQuery({ queryKey: ['roles', 'all'], queryFn: () => fetchAllNodes(RoleListQuery, {}, (r) => r.role), staleTime: 60_000 })
+  const roleList = roles.data?.nodes ?? []
   const districts = useLocations('D')
   const role = roleList.find((r) => r.uuid === filters.role)
   const district = districts.data?.find((d) => d.uuid === filters.district)

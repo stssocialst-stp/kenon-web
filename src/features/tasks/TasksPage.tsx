@@ -1,8 +1,8 @@
+import { fetchAllNodes } from '../../api/fetchAll'
 import { useState } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { gqlRequest } from '../../api/client'
 import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
 import { useAuth } from '../../auth/AuthContext'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
@@ -49,10 +49,11 @@ export function TasksPage() {
     queryKey: ['tasks', tab, page],
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const [a, b] = await Promise.all(TAB_STATUS[tab].map((status) => gqlRequest(TaskListQuery, { status, first: offset + pageSize })))
-      const nodes = [a, b].flatMap((r) => (r.task?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])))
+      // Both statuses are merged by date, so each needs its first offset + pageSize rows (in pages of 100).
+      const parts = await Promise.all(TAB_STATUS[tab].map((status) => fetchAllNodes(TaskListQuery, { status }, (r) => r.task, offset + pageSize)))
+      const nodes = parts.flatMap((p) => p.nodes)
       nodes.sort((x, y) => String(y.dateCreated).localeCompare(String(x.dateCreated)))
-      return { rows: nodes.slice(offset, offset + pageSize), total: (a.task?.totalCount ?? 0) + (b.task?.totalCount ?? 0) }
+      return { rows: nodes.slice(offset, offset + pageSize), total: parts.reduce((n, p) => n + p.total, 0) }
     },
   })
   const rows = q.data?.rows ?? []

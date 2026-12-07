@@ -13,6 +13,7 @@ import { useLocations } from '../common/locations'
 import { TicketLookupsQuery } from '../grievances/queries'
 import { PepLookupsQuery } from '../pep/queries'
 import { SchoolLookupsQuery } from '../school/queries'
+import { fetchAllNodes } from '../../api/fetchAll'
 
 type Row = { id: string; code: string | null; name: string; extra?: string | null }
 const LEVELS = ['R', 'D', 'W', 'V'] as const
@@ -34,7 +35,7 @@ function SettingsList({ kind }: { kind: Kind }) {
   const [level, setLevel] = useState<Level>('D')
   const locations = useLocations(level, null, kind === 'locations')
   const pep = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), enabled: kind === 'pepModules' })
-  const schools = useQuery({ queryKey: ['schoolLookups'], queryFn: () => gqlRequest(SchoolLookupsQuery), enabled: kind === 'schools' })
+  const schools = useQuery({ queryKey: ['schoolLookups'], queryFn: () => fetchAllNodes(SchoolLookupsQuery, {}, (r) => r.escolas), enabled: kind === 'schools', staleTime: 300_000 })
   const tickets = useQuery({ queryKey: ['ticketLookups'], queryFn: () => gqlRequest(TicketLookupsQuery), enabled: kind.startsWith('ticket') })
 
   const source = kind === 'locations' ? locations : kind === 'pepModules' ? pep : kind === 'schools' ? schools : tickets
@@ -42,7 +43,7 @@ function SettingsList({ kind }: { kind: Kind }) {
   let extraLabel: string | null = null
   if (kind === 'locations') rows = (locations.data ?? []).map((l) => ({ id: l.id, code: l.code, name: l.name ?? '' }))
   if (kind === 'pepModules') { extraLabel = t('settings.col.order'); rows = nodes(pep.data?.modulosPep).map((m) => ({ id: m.id, code: m.codigo, name: m.nome, extra: String(m.ordem) })) }
-  if (kind === 'schools') { extraLabel = t('fields.district'); rows = nodes(schools.data?.escolas).map((s) => ({ id: s.id, code: s.codigo ?? '', name: s.nome, extra: s.distrito?.name })) }
+  if (kind === 'schools') { extraLabel = t('fields.district'); rows = (schools.data?.nodes ?? []).map((s) => ({ id: s.id, code: s.codigo ?? '', name: s.nome, extra: s.distrito?.name })) }
   if (kind === 'ticketCategories') {
     const all = nodes(tickets.data?.ticketCategories)
     extraLabel = t('settings.col.parent')

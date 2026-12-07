@@ -10,24 +10,27 @@ import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { ErrorState, Spinner } from '../../ui/states'
 import { toast } from '../../ui/toast'
 import { SearchField } from '../common/ListParts'
-import { CreateRoleMutation, DuplicateRoleMutation, ModulesPermissionsQuery, RoleDetailQuery, UpdateRoleMutation } from './queries'
+import { ConfirmDialog } from '../../ui/Dialog'
+import { CreateRoleMutation, DeleteRoleMutation, DuplicateRoleMutation, ModulesPermissionsQuery, RoleDetailQuery, RoleRightsQuery, UpdateRoleMutation } from './queries'
+import { fetchAllNodes } from '../../api/fetchAll'
 
 /** gql_mutation_create_roles_perms -> "mutation create roles" */
 export function permLabel(name: string) {
   return name.replace(/^gql_/, '').replace(/_perms$/, '').replace(/_/g, ' ')
 }
 
-export function RoleFormPage() {
+export function RoleFormPage({ view = false }: { view?: boolean }) {
   const { t } = useTranslation()
   const { uuid } = useParams()
   const [params] = useSearchParams()
   const from = params.get('from')
-  const mode: 'new' | 'edit' | 'duplicate' = uuid ? 'edit' : from ? 'duplicate' : 'new'
+  const mode: 'new' | 'edit' | 'duplicate' | 'view' = uuid ? (view ? 'view' : 'edit') : from ? 'duplicate' : 'new'
   const sourceUuid = uuid ?? from
   const navigate = useNavigate()
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ['role', sourceUuid], queryFn: () => gqlRequest(RoleDetailQuery, { uuid: sourceUuid! }), enabled: !!sourceUuid })
+  const roleRights = useQuery({ queryKey: ['roleRights', sourceUuid], queryFn: () => fetchAllNodes(RoleRightsQuery, { uuid: sourceUuid! }, (r) => r.roleRight), enabled: !!sourceUuid })
   const perms = useQuery({ queryKey: ['modulesPermissions'], queryFn: () => gqlRequest(ModulesPermissionsQuery), staleTime: 3_600_000 })
   const role = detail.data?.role?.edges[0]?.node
   const [name, setName] = useState('')
@@ -36,15 +39,15 @@ export function RoleFormPage() {
   const [rights, setRights] = useState<Set<number>>(new Set())
   const [nameError, setNameError] = useState('')
   const [filter, setFilter] = useState('')
-  const [onlySelected, setOnlySelected] = useState(false)
+  const [onlySelected, setOnlySelected] = useState(view)
   const [open, setOpen] = useState<Set<string>>(new Set())
 
   useEffect(() => {
-    if (!role) return
+    if (!role || !roleRights.data) return
     setName(mode === 'duplicate' ? t('roles.copyOf', { name: role.name }) : role.name)
     setAlt(role.altLanguage ?? ''); setBlocked(mode === 'duplicate' ? false : role.isBlocked)
-    setRights(new Set(role.rights.edges.flatMap((e) => (e?.node ? [e.node.rightId] : []))))
-  }, [role, mode, t])
+    setRights(new Set(roleRights.data.nodes.map((n) => n.rightId)))
+  }, [role, roleRights.data, mode, t])
 
   const modules = useMemo(() => (perms.data?.modulesPermissions?.modulePermsList ?? []).flatMap((m) => m?.moduleName ? [{
     name: m.moduleName,
@@ -58,11 +61,17 @@ export function RoleFormPage() {
   const known = new Set(modules.flatMap((m) => m.perms.map((p) => p.value)))
   const unknown = [...rights].filter((r) => !known.has(r)).sort((a, b) => a - b)
 
-  const readOnly = mode === 'edit' ? !can('roleUpdate') : mode === 'duplicate' ? !can('roleDuplicate') : !can('roleCreate')
-  const title = mode === 'edit' ? role?.name ?? t('settings.item.roles') : mode === 'duplicate' ? t('roles.duplicateTitle') : t('roles.new')
+  const readOnly = mode === 'view' || (mode === 'edit' ? !can('roleUpdate') : mode === 'duplicate' ? !can('roleDuplicate') : !can('roleCreate'))
+  const title = mode === 'edit' || mode === 'view' ? role?.name ?? t('settings.item.roles') : mode === 'duplicate' ? t('roles.duplicateTitle') : t('roles.new')
   useBreadcrumbs([{ label: t('nav.settings'), to: '/settings' }, { label: t('settings.item.roles'), to: '/settings/roles' }, { label: title }])
 
   const toggle = (values: number[], on: boolean) => setRights((prev) => { const n = new Set(prev); for (const v of values) { if (on) n.add(v); else n.delete(v) } return n })
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const del = useMutation({
+    mutationFn: () => runAsyncMutation(DeleteRoleMutation, { uuids: [role!.uuid] }, t('roles.deleteLabel', { name: role!.name })),
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ['roles'] }); toast(t('roles.deleted'), 'ok'); navigate('/settings/roles') },
+    onError: (e) => { setConfirmDelete(false); toast(e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message, 'error') },
+  })
   const save = useMutation({
     mutationFn: () => {
       const common = { name: name.trim(), altLanguage: alt.trim() || null, isBlocked: blocked, isSystem: false, rightsId: [...rights].sort((a, b) => a - b) }
@@ -74,7 +83,7 @@ export function RoleFormPage() {
       await queryClient.invalidateQueries({ queryKey: ['roles'] })
       await queryClient.invalidateQueries({ queryKey: ['role'] })
       toast(t(mode === 'edit' ? 'roles.updated' : 'roles.created'), 'ok')
-      navigate('/settings/roles')
+      navigate(mode === 'edit' && role ? `/settings/roles/${role.uuid}` : '/settings/roles')
     },
     onError: (e) => toast(e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message, 'error'),
   })
@@ -84,26 +93,31 @@ export function RoleFormPage() {
     save.mutate()
   }
 
-  if (sourceUuid && detail.isLoading) return <Page><Spinner /></Page>
-  if (detail.isError) return <Page><ErrorState error={detail.error} onRetry={() => void detail.refetch()} /></Page>
+  if (sourceUuid && (detail.isLoading || roleRights.isLoading)) return <Page><Spinner /></Page>
+  if (detail.isError || roleRights.isError) return <Page><ErrorState error={detail.error ?? roleRights.error} onRetry={() => { void detail.refetch(); void roleRights.refetch() }} /></Page>
   if (sourceUuid && !role) return <Page><Alert kind="warn">{t('roles.notFound')}</Alert></Page>
 
   return (
     <Page>
       <BackLink to="/settings/roles">{t('settings.item.roles')}</BackLink>
-      <PageHeader title={title} subtitle={mode === 'duplicate' && role ? t('roles.duplicateFrom', { name: role.name }) : undefined} />
-      {role && role.isSystem > 0 && mode === 'edit' && <div className="mb-4"><Alert kind="info">{t('roles.systemNote')}</Alert></div>}
+      <PageHeader title={title} subtitle={mode === 'duplicate' && role ? t('roles.duplicateFrom', { name: role.name }) : mode === 'view' && role ? <>{role.altLanguage && `${role.altLanguage} · `}{t(role.isSystem > 0 ? 'roles.type.system' : 'roles.type.custom')} · {t(role.isBlocked ? 'roles.status.blocked' : 'roles.status.active')}</> : undefined}
+        actions={mode === 'view' && role && <div className="flex gap-2">
+          {can('roleUpdate') && <Link to={`/settings/roles/${role.uuid}/edit`} className="btn">{t('school.editBtn')}</Link>}
+          {can('roleDuplicate') && <Link to={`/settings/roles/new?from=${role.uuid}`} className="btn">{t('roles.duplicateBtn')}</Link>}
+          {can('roleDelete') && role.isSystem === 0 && <button type="button" className="btn btn-danger" onClick={() => setConfirmDelete(true)}>{t('school.deleteBtn')}</button>}
+        </div>} />
+      {role && role.isSystem > 0 && (mode === 'edit' || mode === 'view') && <div className="mb-4"><Alert kind="info">{t('roles.systemNote')}</Alert></div>}
       <form onSubmit={submit} noValidate>
-        <fieldset disabled={readOnly || save.isPending} className="grid gap-5">
+        <fieldset disabled={save.isPending} className="grid gap-5">
           <Card title={t('roles.details')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="field"><span>{t('roles.name')} <span aria-hidden="true">*</span></span>
-                <input value={name} onChange={(e) => { setName(e.target.value); setNameError('') }} aria-invalid={!!nameError} />
+                <input disabled={readOnly} value={name} onChange={(e) => { setName(e.target.value); setNameError('') }} aria-invalid={!!nameError} />
                 {nameError && <span className="field-error">{nameError}</span>}
               </label>
-              <label className="field"><span>{t('roles.altLanguage')}</span><input value={alt} onChange={(e) => setAlt(e.target.value)} /></label>
+              <label className="field"><span>{t('roles.altLanguage')}</span><input disabled={readOnly} value={alt} onChange={(e) => setAlt(e.target.value)} /></label>
             </div>
-            <label className="check mt-4"><input type="checkbox" checked={blocked} onChange={(e) => setBlocked(e.target.checked)} />{t('roles.blocked')}</label>
+            <label className="check mt-4"><input type="checkbox" disabled={readOnly} checked={blocked} onChange={(e) => setBlocked(e.target.checked)} />{t('roles.blocked')}</label>
           </Card>
           <Card title={<span>{t('roles.permissions')} <span className="ml-1 text-sm font-normal text-ink-3">{t('roles.selectedCount', { count: rights.size })}</span></span>}>
             <div className="mb-4 flex flex-wrap items-end gap-4">
@@ -124,7 +138,7 @@ export function RoleFormPage() {
                 return (
                   <li key={m.name}>
                     <div className="flex items-center gap-3 px-4 py-2.5">
-                      <input type="checkbox" aria-label={t('roles.allOfModule', { module: m.name })} checked={n === values.length} ref={(el) => { if (el) el.indeterminate = n > 0 && n < values.length }}
+                      <input type="checkbox" disabled={readOnly} aria-label={t('roles.allOfModule', { module: m.name })} checked={n === values.length} ref={(el) => { if (el) el.indeterminate = n > 0 && n < values.length }}
                         onChange={(e) => toggle(values, e.target.checked)} />
                       <button type="button" className="flex flex-1 cursor-pointer items-center justify-between border-0 bg-transparent p-0 text-left" aria-expanded={isOpen}
                         onClick={() => setOpen((p) => { const s = new Set(p); if (s.has(m.name)) s.delete(m.name); else s.add(m.name); return s })}>
@@ -136,7 +150,7 @@ export function RoleFormPage() {
                       <div className="grid gap-x-6 gap-y-1.5 bg-subtle px-4 py-3 pl-11 sm:grid-cols-2 xl:grid-cols-3">
                         {m.shown.map((p) => (
                           <label key={`${m.name}-${p.name}`} className="check text-sm">
-                            <input type="checkbox" checked={rights.has(p.value)} onChange={(e) => toggle([p.value], e.target.checked)} />
+                            <input type="checkbox" disabled={readOnly} checked={rights.has(p.value)} onChange={(e) => toggle([p.value], e.target.checked)} />
                             <span>{permLabel(p.name)} <span className="font-mono text-[12px] text-ink-3">{p.value}</span></span>
                           </label>
                         ))}
@@ -150,11 +164,13 @@ export function RoleFormPage() {
             {unknown.length > 0 && <p className="mt-3 text-[13px] text-ink-3">{t('roles.unknownRights', { codes: unknown.join(', ') })}</p>}
           </Card>
           {!readOnly && <div className="flex justify-end gap-2">
-            <Link to="/settings/roles" className="btn">{t('school.cancelBtn')}</Link>
+            <Link to={mode === 'edit' && role ? `/settings/roles/${role.uuid}` : '/settings/roles'} className="btn">{t('school.cancelBtn')}</Link>
             <button type="submit" className="btn btn-primary">{save.isPending ? t('school.saving') : t('school.saveBtn')}</button>
           </div>}
         </fieldset>
       </form>
+      {confirmDelete && role && <ConfirmDialog title={t('roles.deleteTitle')} message={t('roles.deleteMessage', { name: role.name })} confirmLabel={t('roles.deleteConfirm')} danger busy={del.isPending}
+        onConfirm={() => del.mutate()} onCancel={() => setConfirmDelete(false)} />}
     </Page>
   )
 }

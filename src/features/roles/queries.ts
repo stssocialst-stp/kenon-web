@@ -12,7 +12,7 @@ export const RoleListQuery = graphql(`
 export const RoleDetailQuery = graphql(`
   query RoleDetail($uuid: String!) {
     role(uuid: $uuid, first: 1) {
-      edges { node { id uuid name altLanguage isSystem isBlocked validityFrom rights(first: 2000) { edges { node { rightId } } } } }
+      edges { node { id uuid name altLanguage isSystem isBlocked validityFrom } }
     }
   }
 `)
@@ -32,4 +32,10 @@ export const DuplicateRoleMutation = graphql(`
 `)
 export const DeleteRoleMutation = graphql(`
   mutation DeleteRole($input: DeleteRoleMutationInput!) { deleteRole(input: $input) { clientMutationId internalId } }
+`)
+
+export const RoleRightsQuery = graphql(`
+  query RoleRights($uuid: String!, $first: Int, $offset: Int) {
+    roleRight(role_Uuid: $uuid, first: $first, offset: $offset) { totalCount edges { node { rightId } } }
+  }
 `)

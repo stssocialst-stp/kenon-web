@@ -1,3 +1,4 @@
+import { fetchAllNodes } from '../../api/fetchAll'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -25,8 +26,8 @@ export function UserFormPage() {
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ['user', id], queryFn: () => gqlRequest(UserDetailQuery, { id: id! }), enabled: !!id })
-  const roles = useQuery({ queryKey: ['roles', 'all'], queryFn: () => gqlRequest(RoleListQuery, { first: 200 }), staleTime: 60_000 })
-  const roleList = (roles.data?.role?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const roles = useQuery({ queryKey: ['roles', 'all'], queryFn: () => fetchAllNodes(RoleListQuery, {}, (r) => r.role), staleTime: 60_000 })
+  const roleList = roles.data?.nodes ?? []
   const districts = useLocations('D')
   const u = detail.data?.users?.edges[0]?.node
   const [f, setF] = useState<Form>(EMPTY)

@@ -24,7 +24,7 @@ export function createRoles(): MockRole[] {
   const r = (legacyId: number, name: string, altLanguage: string | null, isSystem: number, rights: number[], users: number, isBlocked = false): MockRole =>
     ({ uuid: crypto.randomUUID(), legacyId, name, altLanguage, isSystem, isBlocked, rights, validityFrom: '2025-01-15T09:00:00', isDeleted: false, users })
   return [
-    r(1, 'Administrador', 'Administrator', 64, ALL, 2),
+    r(1, 'Administrador', 'Administrator', 64, [...ALL, ...Array.from({ length: 70 }, (_, i) => 101001 + i)], 2), // > 100 rights: exercises paging
     r(2, 'Operador distrital', 'District operator', 0, [159001, 159002, 159003, 180001, 180002, 180003, 127000, 127001], 14),
     r(3, 'Facilitador PEP+', 'PEP+ facilitator', 0, [159001, 159021, 159022, 159031, 159041, 159071], 38),
     r(4, 'Supervisor PEP+', 'PEP+ supervisor', 0, [159001, 159021, 159022, 159031, 159041, 159051, 159071, 159081], 7),

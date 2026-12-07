@@ -1312,7 +1312,8 @@
     "updateLabel": "Atualizar perfil {{name}}",
     "duplicateLabel": "Duplicar perfil como {{name}}",
     "created": "Perfil guardado.",
-    "updated": "Perfil atualizado."
+    "updated": "Perfil atualizado.",
+    "duplicateBtn": "Duplicar"
   },
   "users": {
     "subtitle": "Quem acede ao KÉ NON, com que perfis e em que distritos.",
