@@ -100,6 +100,7 @@
   .badge-warn { @apply bg-warn-soft text-warn; }
   .badge-danger { @apply bg-danger-soft text-danger; }
   .badge-neutral { @apply bg-neutral-soft text-ink-2; }
+  .badge-info { @apply bg-primary-soft text-primary; }
 
   .table { @apply w-full border-collapse text-sm; }
   .table th { @apply sticky top-0 whitespace-nowrap border-b border-line bg-subtle px-3 py-2.5 text-left text-xs font-semibold text-muted; }

@@ -4,6 +4,16 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type BeneficiaryStatus =
+  | 'ACTIVE'
+  | 'GRADUATED'
+  | 'POTENTIAL'
+  | 'SUSPENDED';
+
+export type BenefitPlanType =
+  | 'GROUP'
+  | 'INDIVIDUAL';
+
 export type ChangePasswordMutationInput = {
   clientMutationId?: string | null | undefined;
   newPassword: string;
@@ -31,6 +41,12 @@ export type DeleteIndividualMutationInput = {
   ids?: Array<string | null | undefined> | null | undefined;
   mutationExtensions?: string | null | undefined;
 };
+
+export type GroupBeneficiaryStatus =
+  | 'ACTIVE'
+  | 'GRADUATED'
+  | 'POTENTIAL'
+  | 'SUSPENDED';
 
 export type GroupIndividualRecipientType =
   | 'PRIMARY'
@@ -128,6 +144,84 @@ export type SetNewPasswordMutationVariables = Exact<{
 
 
 export type SetNewPasswordMutation = { setPassword: { success: boolean | null, error: string | null } | null };
+
+export type BenefitPlanListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  orderBy?: Array<string | null | undefined> | string | null | undefined;
+  search?: string | null | undefined;
+  type?: BenefitPlanType | null | undefined;
+  validFromGte?: string | null | undefined;
+  validFromLte?: string | null | undefined;
+  validFromGt?: string | null | undefined;
+  validToGte?: string | null | undefined;
+  validToLte?: string | null | undefined;
+  validToLt?: string | null | undefined;
+}>;
+
+
+export type BenefitPlanListQuery = { benefitPlan: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, code: string, name: string, type: BenefitPlanType, dateValidFrom: string, dateValidTo: string | null, maxBeneficiaries: number | null, institution: string | null, beneficiarySet: { totalCount: number | null }, groupbeneficiarySet: { totalCount: number | null } } | null } | null> } | null };
+
+export type BenefitPlanCountsQueryVariables = Exact<{
+  now?: string | null | undefined;
+}>;
+
+
+export type BenefitPlanCountsQuery = { active: { totalCount: number | null } | null, upcoming: { totalCount: number | null } | null, ended: { totalCount: number | null } | null, all: { totalCount: number | null } | null };
+
+export type BenefitPlanDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type BenefitPlanDetailQuery = { benefitPlan: { edges: Array<{ node: { id: string, uuid: string | null, code: string, name: string, type: BenefitPlanType, dateValidFrom: string, dateValidTo: string | null, maxBeneficiaries: number | null, ceilingPerBeneficiary: string | null, institution: string | null, description: string | null, dateCreated: string | null, dateUpdated: string | null, hasPaymentPlans: boolean | null } | null } | null> } | null };
+
+export type GroupBeneficiaryCountsQueryVariables = Exact<{
+  plan: string | number;
+}>;
+
+
+export type GroupBeneficiaryCountsQuery = { all: { totalCount: number | null } | null, potential: { totalCount: number | null } | null, active: { totalCount: number | null } | null, graduated: { totalCount: number | null } | null, suspended: { totalCount: number | null } | null };
+
+export type IndividualBeneficiaryCountsQueryVariables = Exact<{
+  plan: string | number;
+}>;
+
+
+export type IndividualBeneficiaryCountsQuery = { all: { totalCount: number | null } | null, potential: { totalCount: number | null } | null, active: { totalCount: number | null } | null, graduated: { totalCount: number | null } | null, suspended: { totalCount: number | null } | null };
+
+export type GroupBeneficiaryListQueryVariables = Exact<{
+  plan: string | number;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  status?: GroupBeneficiaryStatus | null | undefined;
+  code?: string | null | undefined;
+  parentLocation?: string | null | undefined;
+  parentLocationLevel?: number | null | undefined;
+}>;
+
+
+export type GroupBeneficiaryListQuery = { groupBeneficiary: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, status: GroupBeneficiaryStatus, dateValidFrom: string, group: { id: string, uuid: string | null, code: string, location: { id: string, name: string | null, type: string, parent: { id: string, name: string | null, type: string } | null } | null, head: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, sexo: string | null, vulgo: string | null, numDocId: string | null, jsonExt: string } | null } } | null } | null> } | null };
+
+export type IndividualBeneficiaryListQueryVariables = Exact<{
+  plan: string | number;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  status?: BeneficiaryStatus | null | undefined;
+  lastName?: string | null | undefined;
+  parentLocation?: string | null | undefined;
+  parentLocationLevel?: number | null | undefined;
+}>;
+
+
+export type IndividualBeneficiaryListQuery = { beneficiary: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, status: BeneficiaryStatus, dateValidFrom: string, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, sexo: string | null, vulgo: string | null, numDocId: string | null, distrito: string | null, jsonExt: string } } | null } | null> } | null };
+
+export type BenefitPlanHistoryQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type BenefitPlanHistoryQuery = { benefitPlanHistory: { edges: Array<{ node: { id: string, version: number, name: string, maxBeneficiaries: number | null, dateValidFrom: string, dateValidTo: string | null, dateUpdated: string | null, userUpdated: { username: string } | null } | null } | null> } | null };
 
 export type LocationsQueryVariables = Exact<{
   type?: string | null | undefined;
@@ -348,6 +442,276 @@ export const SetNewPasswordDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<SetNewPasswordMutation, SetNewPasswordMutationVariables>;
+export const BenefitPlanListDocument = new TypedDocumentString(`
+    query BenefitPlanList($first: Int, $offset: Int, $orderBy: [String], $search: String, $type: BenefitPlanType, $validFromGte: DateTime, $validFromLte: DateTime, $validFromGt: DateTime, $validToGte: DateTime, $validToLte: DateTime, $validToLt: DateTime) {
+  benefitPlan(
+    first: $first
+    offset: $offset
+    orderBy: $orderBy
+    search: $search
+    type: $type
+    dateValidFrom_Gte: $validFromGte
+    dateValidFrom_Lte: $validFromLte
+    dateValidFrom_Gt: $validFromGt
+    dateValidTo_Gte: $validToGte
+    dateValidTo_Lte: $validToLte
+    dateValidTo_Lt: $validToLt
+    isDeleted: false
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        code
+        name
+        type
+        dateValidFrom
+        dateValidTo
+        maxBeneficiaries
+        institution
+        beneficiarySet(status: ACTIVE, isDeleted: false) {
+          totalCount
+        }
+        groupbeneficiarySet(status: ACTIVE, isDeleted: false) {
+          totalCount
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BenefitPlanListQuery, BenefitPlanListQueryVariables>;
+export const BenefitPlanCountsDocument = new TypedDocumentString(`
+    query BenefitPlanCounts($now: DateTime) {
+  active: benefitPlan(
+    dateValidFrom_Lte: $now
+    dateValidTo_Gte: $now
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+  upcoming: benefitPlan(dateValidFrom_Gt: $now, isDeleted: false, first: 1) {
+    totalCount
+  }
+  ended: benefitPlan(dateValidTo_Lt: $now, isDeleted: false, first: 1) {
+    totalCount
+  }
+  all: benefitPlan(isDeleted: false, first: 1) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<BenefitPlanCountsQuery, BenefitPlanCountsQueryVariables>;
+export const BenefitPlanDetailDocument = new TypedDocumentString(`
+    query BenefitPlanDetail($id: ID!) {
+  benefitPlan(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        code
+        name
+        type
+        dateValidFrom
+        dateValidTo
+        maxBeneficiaries
+        ceilingPerBeneficiary
+        institution
+        description
+        dateCreated
+        dateUpdated
+        hasPaymentPlans
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BenefitPlanDetailQuery, BenefitPlanDetailQueryVariables>;
+export const GroupBeneficiaryCountsDocument = new TypedDocumentString(`
+    query GroupBeneficiaryCounts($plan: ID!) {
+  all: groupBeneficiary(benefitPlan_Id: $plan, isDeleted: false, first: 1) {
+    totalCount
+  }
+  potential: groupBeneficiary(
+    benefitPlan_Id: $plan
+    status: POTENTIAL
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+  active: groupBeneficiary(
+    benefitPlan_Id: $plan
+    status: ACTIVE
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+  graduated: groupBeneficiary(
+    benefitPlan_Id: $plan
+    status: GRADUATED
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+  suspended: groupBeneficiary(
+    benefitPlan_Id: $plan
+    status: SUSPENDED
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<GroupBeneficiaryCountsQuery, GroupBeneficiaryCountsQueryVariables>;
+export const IndividualBeneficiaryCountsDocument = new TypedDocumentString(`
+    query IndividualBeneficiaryCounts($plan: ID!) {
+  all: beneficiary(benefitPlan_Id: $plan, isDeleted: false, first: 1) {
+    totalCount
+  }
+  potential: beneficiary(
+    benefitPlan_Id: $plan
+    status: POTENTIAL
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+  active: beneficiary(
+    benefitPlan_Id: $plan
+    status: ACTIVE
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+  graduated: beneficiary(
+    benefitPlan_Id: $plan
+    status: GRADUATED
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+  suspended: beneficiary(
+    benefitPlan_Id: $plan
+    status: SUSPENDED
+    isDeleted: false
+    first: 1
+  ) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualBeneficiaryCountsQuery, IndividualBeneficiaryCountsQueryVariables>;
+export const GroupBeneficiaryListDocument = new TypedDocumentString(`
+    query GroupBeneficiaryList($plan: ID!, $first: Int, $offset: Int, $status: GroupBeneficiaryStatus, $code: String, $parentLocation: String, $parentLocationLevel: Int) {
+  groupBeneficiary(
+    benefitPlan_Id: $plan
+    first: $first
+    offset: $offset
+    status: $status
+    group_Code_Icontains: $code
+    parentLocation: $parentLocation
+    parentLocationLevel: $parentLocationLevel
+    isDeleted: false
+    orderBy: ["group__code"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        status
+        dateValidFrom
+        group {
+          id
+          uuid
+          code
+          location {
+            id
+            name
+            type
+            parent {
+              id
+              name
+              type
+            }
+          }
+          head {
+            id
+            uuid
+            firstName
+            lastName
+            dob
+            sexo
+            vulgo
+            numDocId
+            jsonExt
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GroupBeneficiaryListQuery, GroupBeneficiaryListQueryVariables>;
+export const IndividualBeneficiaryListDocument = new TypedDocumentString(`
+    query IndividualBeneficiaryList($plan: ID!, $first: Int, $offset: Int, $status: BeneficiaryStatus, $lastName: String, $parentLocation: String, $parentLocationLevel: Int) {
+  beneficiary(
+    benefitPlan_Id: $plan
+    first: $first
+    offset: $offset
+    status: $status
+    individual_LastName_Icontains: $lastName
+    parentLocation: $parentLocation
+    parentLocationLevel: $parentLocationLevel
+    isDeleted: false
+    orderBy: ["individual__last_name"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        status
+        dateValidFrom
+        individual {
+          id
+          uuid
+          firstName
+          lastName
+          dob
+          sexo
+          vulgo
+          numDocId
+          distrito
+          jsonExt
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualBeneficiaryListQuery, IndividualBeneficiaryListQueryVariables>;
+export const BenefitPlanHistoryDocument = new TypedDocumentString(`
+    query BenefitPlanHistory($id: ID!) {
+  benefitPlanHistory(id: $id, orderBy: ["-version"], first: 50) {
+    edges {
+      node {
+        id
+        version
+        name
+        maxBeneficiaries
+        dateValidFrom
+        dateValidTo
+        dateUpdated
+        userUpdated {
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BenefitPlanHistoryQuery, BenefitPlanHistoryQueryVariables>;
 export const LocationsDocument = new TypedDocumentString(`
     query Locations($type: String, $parentUuid: String) {
   locations(type: $type, parent_Uuid: $parentUuid, orderBy: ["name"]) {

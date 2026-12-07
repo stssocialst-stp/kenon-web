@@ -14,6 +14,8 @@ import { IndividualFormPage } from '../features/individuals/IndividualFormPage'
 import { GroupsListPage } from '../features/groups/GroupsListPage'
 import { GroupDetailPage } from '../features/groups/GroupDetailPage'
 import { ProfilePage } from '../features/profile/ProfilePage'
+import { BenefitPlanDetailPage } from '../features/benefitPlans/BenefitPlanDetailPage'
+import { BenefitPlansListPage } from '../features/benefitPlans/BenefitPlansListPage'
 import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
 import { NAV } from './nav'
 
@@ -30,7 +32,7 @@ function Guard({ right, children }: { right: RightName; children: ReactNode }) {
   return can(right) ? <>{children}</> : <ForbiddenPage />
 }
 
-const BUILT = new Set(['home', 'individuals', 'groups'])
+const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans'])
 const placeholders = NAV.filter((n) => !BUILT.has(n.key)).flatMap((n) => [
   { path: n.path, element: n.right ? <Guard right={n.right}><ComingSoonPage title={n.label} section={n.section && `nav.section.${n.section}`} /></Guard> : <ComingSoonPage title={n.label} /> },
   ...(n.children ?? []).filter((c) => c.path !== n.path).map((c) => ({
@@ -56,6 +58,8 @@ export const routes = [
           { path: '/individuals/:id/edit', element: <Guard right="individualUpdate"><IndividualFormPage /></Guard> },
           { path: '/groups', element: <Guard right="groupSearch"><GroupsListPage /></Guard> },
           { path: '/groups/:id', element: <Guard right="groupSearch"><GroupDetailPage /></Guard> },
+          { path: '/benefit-plans', element: <Guard right="benefitPlanSearch"><BenefitPlansListPage /></Guard> },
+          { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/profile/password', element: <ProfilePage focusPassword /> },
           ...placeholders,

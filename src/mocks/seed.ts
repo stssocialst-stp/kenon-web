@@ -10,6 +10,14 @@ export interface MockIndividual {
   userCreated: string; userUpdated: string; clientMutationId?: string
 }
 export interface MockGroup { uuid: string; code: string; jsonExt: Record<string, unknown>; locationId: number | null; isDeleted: boolean; dateCreated: string; dateUpdated: string; clientMutationId?: string }
+export interface MockBenefitPlan {
+  uuid: string; code: string; name: string; type: 'GROUP' | 'INDIVIDUAL'; dateValidFrom: string; dateValidTo: string | null
+  maxBeneficiaries: number | null; ceilingPerBeneficiary: string | null; institution: string | null; description: string | null
+  isDeleted: boolean; version: number; dateCreated: string; dateUpdated: string; userUpdated: string; clientMutationId?: string
+}
+export type BeneficiaryStatus = 'POTENTIAL' | 'ACTIVE' | 'GRADUATED' | 'SUSPENDED'
+/** One row per (plan, group) or (plan, individual): `subjectId` is the group or individual uuid. */
+export interface MockBeneficiary { uuid: string; planId: string; subjectId: string; status: BeneficiaryStatus; dateValidFrom: string; isDeleted: boolean }
 export interface MockMembership { uuid: string; groupId: string; individualId: string; role: string; recipientType: 'PRIMARY' | 'SECONDARY' | null; jsonExt: Record<string, unknown>; isDeleted: boolean }
 
 function mulberry32(seed: number) {
@@ -157,6 +165,36 @@ export function createSeed(seed = 20261207) {
     return { month: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`, count, amount: count * 6000 * int(180, 260) }
   })
 
+  // ---- Benefit plans (codes and limits as on the dev server) and their beneficiaries
+  const plan = (code: string, name: string, type: MockBenefitPlan['type'], from: string, to: string | null, max: number | null, description: string | null = null): MockBenefitPlan => ({
+    uuid: uuid(), code, name, type, dateValidFrom: `${from}T00:00:00`, dateValidTo: to && `${to}T00:00:00`, maxBeneficiaries: max,
+    ceilingPerBeneficiary: null, institution: code.startsWith('PFV') ? 'Direção de Proteção Social' : null, description,
+    isDeleted: false, version: 1, dateCreated: `${from}T09:00:00`, dateUpdated: `${from}T09:00:00`, userUpdated: 'admin',
+  })
+  const benefitPlans: MockBenefitPlan[] = [
+    plan('EXP_2026', 'Expansão PFV 6000', 'GROUP', '2026-10-16', '2028-10-16', 6000),
+    plan('PAGO', 'Família S', 'INDIVIDUAL', '2026-08-29', '2032-08-29', 10000),
+    plan('PFV', 'Programa Família 5.000', 'GROUP', '2024-03-01', '2027-06-30', 5000, 'Transferência monetária para famílias vulneráveis.'),
+    plan('PFV_AGO', 'Famílias vulneráveis agosto 2026', 'INDIVIDUAL', '2026-08-01', '2028-06-30', 6000),
+    plan('PFV_OUT', 'PFV Outubro', 'GROUP', '2026-10-16', '2026-12-31', 6000),
+    plan('Teste', 'Teste', 'GROUP', '2026-10-16', '2027-10-16', 6000),
+    plan('PFV_2023', 'PFV piloto 2023', 'GROUP', '2023-01-01', '2023-12-31', 1500),
+    plan('BOLSA_27', 'Bolsa escolar 2027', 'INDIVIDUAL', '2027-01-15', '2027-12-31', 3000),
+  ]
+  const beneficiaries: MockBeneficiary[] = []
+  const statusPick = (): BeneficiaryStatus => { const r = rnd(); return r < 0.7 ? 'ACTIVE' : r < 0.85 ? 'POTENTIAL' : r < 0.93 ? 'SUSPENDED' : 'GRADUATED' }
+  const enrol = (p: MockBenefitPlan, subjectIds: string[]) => {
+    for (const subjectId of subjectIds) beneficiaries.push({ uuid: uuid(), planId: p.uuid, subjectId, status: statusPick(), dateValidFrom: p.dateValidFrom, isDeleted: false })
+  }
+  const byCode = (c: string) => benefitPlans.find((p) => p.code === c)!
+  enrol(byCode('PFV'), groups.slice(0, 40).map((g) => g.uuid))
+  enrol(byCode('EXP_2026'), groups.slice(30, 64).map((g) => g.uuid))
+  enrol(byCode('PFV_OUT'), groups.slice(0, 12).map((g) => g.uuid))
+  enrol(byCode('PFV_2023'), groups.slice(0, 20).map((g) => g.uuid))
+  const adults = individuals.filter((i) => now.getUTCFullYear() - Number(i.dob.slice(0, 4)) >= 18)
+  enrol(byCode('PAGO'), adults.slice(0, 45).map((i) => i.uuid))
+  enrol(byCode('PFV_AGO'), adults.slice(20, 50).map((i) => i.uuid))
+
   // Shape the jsonExt like the CSU 2026 import does (payroll/csu2026.py): display keys on the
   // individual, PMT and PFV status on the household head, kinship flag on the member.
   const locById = new Map(locations.map((l) => [l.legacyId, l]))
@@ -187,5 +225,5 @@ export function createSeed(seed = 20261207) {
     }
   }
 
-  return { locations, individuals, groups, memberships, months }
+  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries }
 }

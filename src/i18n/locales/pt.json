@@ -217,10 +217,19 @@
     "status": "Situação",
     "created": "Registado em",
     "updated": "Última alteração",
-    "version": "Versão"
+    "version": "Versão",
+    "type": "Tipo"
   },
-  "sex": { "F": "Feminino", "M": "Masculino" },
-  "locationType": { "R": "Região", "D": "Distrito", "W": "Município", "V": "Aldeia" },
+  "sex": {
+    "F": "Feminino",
+    "M": "Masculino"
+  },
+  "locationType": {
+    "R": "Região",
+    "D": "Distrito",
+    "W": "Município",
+    "V": "Aldeia"
+  },
   "role": {
     "HEAD": "Chefe do agregado",
     "SPOUSE": "Cônjuge",
@@ -237,7 +246,10 @@
     "OTHER_RELATIVE": "Outro familiar",
     "NOT_RELATED": "Sem parentesco"
   },
-  "recipient": { "PRIMARY": "Principal", "SECONDARY": "Secundário" },
+  "recipient": {
+    "PRIMARY": "Principal",
+    "SECONDARY": "Secundário"
+  },
   "form": {
     "unsaved": "Alterações por guardar",
     "noChanges": "Sem alterações",
@@ -254,7 +266,10 @@
     "searchPlaceholder": "Nome, vulgo ou n.º de identidade",
     "countLabel_one": "indivíduo",
     "countLabel_other": "indivíduos",
-    "filter": { "idProblem": "Sem n.º de identidade", "child": "Só crianças (< 18)" },
+    "filter": {
+      "idProblem": "Sem n.º de identidade",
+      "child": "Só crianças (< 18)"
+    },
     "estimatedAge": "Idade declarada (aproximada)",
     "deleteTitle": "Eliminar indivíduo?",
     "deleteMessage": "{{name}} deixa de aparecer nas listas. A operação fica registada no histórico.",
@@ -267,7 +282,11 @@
     "fileTicket": "Registar queixa",
     "editData": "Editar dados",
     "sections": "Secções da ficha",
-    "tab": { "summary": "Resumo", "household": "Agregado familiar", "history": "Histórico de alterações" },
+    "tab": {
+      "summary": "Resumo",
+      "household": "Agregado familiar",
+      "history": "Histórico de alterações"
+    },
     "personal": "Dados pessoais",
     "identification": "Identificação",
     "location": "Localização",
@@ -283,7 +302,11 @@
     "historyCreated": "Registo criado",
     "historyUpdated": "Dados alterados (versão {{version}})",
     "requiredHint": "Campos com * são obrigatórios.",
-    "section": { "identity": "Identificação pessoal", "documents": "Documentos e contacto", "address": "Morada" },
+    "section": {
+      "identity": "Identificação pessoal",
+      "documents": "Documentos e contacto",
+      "address": "Morada"
+    },
     "nameHint": "Como aparece no documento de identificação.",
     "dobUnknown": "Não sabe a data de nascimento exata (indicar idade aproximada)",
     "estimatedDobHint": "Será guardada como {{date}} e marcada como aproximada.",
@@ -306,7 +329,9 @@
     "subtitle": "Agregados do Cadastro Social Único, com chefe, composição e pontuação PMT.",
     "searchPlaceholder": "Código, nome, vulgo ou n.º de identidade do chefe",
     "headSex": "Sexo do chefe",
-    "filter": { "hasChild": "Tem criança(s)" },
+    "filter": {
+      "hasChild": "Tem criança(s)"
+    },
     "countLabel_one": "agregado",
     "countLabel_other": "agregados",
     "head": "Chefe do agregado",
@@ -318,5 +343,73 @@
     "composition": "Composição familiar",
     "validated": "Validado",
     "toValidate": "Por validar"
+  },
+  "benefitPlans": {
+    "subtitle": "Programas de transferência e os seus beneficiários.",
+    "newPlan": "Novo plano",
+    "period": "Vigência",
+    "tab": {
+      "active": "Em vigor",
+      "upcoming": "A iniciar",
+      "ended": "Terminados",
+      "all": "Todos"
+    },
+    "searchPlaceholder": "Código ou nome do plano",
+    "beneficiaryType": "Tipo de beneficiário",
+    "type": {
+      "GROUP": "Agregado",
+      "INDIVIDUAL": "Indivíduo"
+    },
+    "validFrom": "Válido a partir de",
+    "validTo": "Válido até",
+    "plan": "Plano",
+    "occupancy": "Beneficiários / máximo",
+    "noLimit": "sem limite",
+    "limitReached": "Limite atingido",
+    "countLabel_one": "plano",
+    "countLabel_other": "planos",
+    "state": {
+      "active": "Em vigor",
+      "upcoming": "A iniciar",
+      "ended": "Terminado",
+      "test": "Teste"
+    },
+    "testHint": "Plano de teste",
+    "notFound": "Plano não encontrado",
+    "backToList": "Voltar aos planos",
+    "beneficiaryLabel": "Beneficiário: {{type}}",
+    "kpi": {
+      "potential": "Potenciais",
+      "suspended": "Suspensos",
+      "graduated": "Graduados",
+      "active": "Ativos"
+    },
+    "tabs": {
+      "beneficiaries": "Beneficiários",
+      "details": "Detalhes",
+      "history": "Histórico de alterações"
+    },
+    "status": {
+      "all": "Todos",
+      "POTENTIAL": "Potencial",
+      "ACTIVE": "Ativo",
+      "GRADUATED": "Graduado",
+      "SUSPENDED": "Suspenso"
+    },
+    "searchGroup": "Código do agregado",
+    "searchIndividual": "Apelido",
+    "beneficiaryCount_one": "beneficiário",
+    "beneficiaryCount_other": "beneficiários",
+    "details": "Detalhes do plano",
+    "maximum": "Máximo",
+    "ceiling": "Teto por beneficiário",
+    "institution": "Instituição",
+    "description": "Descrição",
+    "maxUnits": {
+      "GROUP": "{{n}} agregados",
+      "INDIVIDUAL": "{{n}} indivíduos"
+    },
+    "noHistory": "Sem alterações registadas.",
+    "since": "Desde"
   }
 }

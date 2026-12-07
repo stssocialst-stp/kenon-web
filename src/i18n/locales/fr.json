@@ -217,10 +217,19 @@
     "status": "Situation",
     "created": "Enregistré le",
     "updated": "Dernière modification",
-    "version": "Version"
+    "version": "Version",
+    "type": "Type"
   },
-  "sex": { "F": "Féminin", "M": "Masculin" },
-  "locationType": { "R": "Région", "D": "District", "W": "Commune", "V": "Village" },
+  "sex": {
+    "F": "Féminin",
+    "M": "Masculin"
+  },
+  "locationType": {
+    "R": "Région",
+    "D": "District",
+    "W": "Commune",
+    "V": "Village"
+  },
   "role": {
     "HEAD": "Chef de ménage",
     "SPOUSE": "Conjoint(e)",
@@ -237,7 +246,10 @@
     "OTHER_RELATIVE": "Autre parent",
     "NOT_RELATED": "Sans lien de parenté"
   },
-  "recipient": { "PRIMARY": "Principal", "SECONDARY": "Secondaire" },
+  "recipient": {
+    "PRIMARY": "Principal",
+    "SECONDARY": "Secondaire"
+  },
   "form": {
     "unsaved": "Modifications non enregistrées",
     "noChanges": "Aucune modification",
@@ -254,7 +266,10 @@
     "searchPlaceholder": "Nom, surnom ou n° d'identité",
     "countLabel_one": "individu",
     "countLabel_other": "individus",
-    "filter": { "idProblem": "Sans n° d'identité", "child": "Enfants uniquement (< 18)" },
+    "filter": {
+      "idProblem": "Sans n° d'identité",
+      "child": "Enfants uniquement (< 18)"
+    },
     "estimatedAge": "Âge déclaré (approximatif)",
     "deleteTitle": "Supprimer l'individu ?",
     "deleteMessage": "{{name}} n'apparaîtra plus dans les listes. L'opération reste dans l'historique.",
@@ -267,7 +282,11 @@
     "fileTicket": "Enregistrer une plainte",
     "editData": "Modifier les données",
     "sections": "Sections de la fiche",
-    "tab": { "summary": "Résumé", "household": "Ménage", "history": "Historique des modifications" },
+    "tab": {
+      "summary": "Résumé",
+      "household": "Ménage",
+      "history": "Historique des modifications"
+    },
     "personal": "Données personnelles",
     "identification": "Identification",
     "location": "Localisation",
@@ -283,7 +302,11 @@
     "historyCreated": "Fiche créée",
     "historyUpdated": "Données modifiées (version {{version}})",
     "requiredHint": "Les champs marqués * sont obligatoires.",
-    "section": { "identity": "Identification personnelle", "documents": "Documents et contact", "address": "Adresse" },
+    "section": {
+      "identity": "Identification personnelle",
+      "documents": "Documents et contact",
+      "address": "Adresse"
+    },
     "nameHint": "Tel qu'indiqué sur la pièce d'identité.",
     "dobUnknown": "Date de naissance exacte inconnue (indiquer un âge approximatif)",
     "estimatedDobHint": "Sera enregistrée comme {{date}} et marquée comme approximative.",
@@ -306,7 +329,9 @@
     "subtitle": "Ménages du Registre social unique, avec chef, composition et score PMT.",
     "searchPlaceholder": "Code, nom, surnom ou n° d'identité du chef",
     "headSex": "Sexe du chef",
-    "filter": { "hasChild": "Avec enfant(s)" },
+    "filter": {
+      "hasChild": "Avec enfant(s)"
+    },
     "countLabel_one": "ménage",
     "countLabel_other": "ménages",
     "head": "Chef de ménage",
@@ -318,5 +343,73 @@
     "composition": "Composition du ménage",
     "validated": "Validé",
     "toValidate": "À valider"
+  },
+  "benefitPlans": {
+    "subtitle": "Programmes de transferts et leurs bénéficiaires.",
+    "newPlan": "Nouveau plan",
+    "period": "Validité",
+    "tab": {
+      "active": "En vigueur",
+      "upcoming": "À venir",
+      "ended": "Terminés",
+      "all": "Tous"
+    },
+    "searchPlaceholder": "Code ou nom du plan",
+    "beneficiaryType": "Type de bénéficiaire",
+    "type": {
+      "GROUP": "Ménage",
+      "INDIVIDUAL": "Individu"
+    },
+    "validFrom": "Valide à partir du",
+    "validTo": "Valide jusqu’au",
+    "plan": "Plan",
+    "occupancy": "Bénéficiaires / maximum",
+    "noLimit": "sans limite",
+    "limitReached": "Limite atteinte",
+    "countLabel_one": "plan",
+    "countLabel_other": "plans",
+    "state": {
+      "active": "En vigueur",
+      "upcoming": "À venir",
+      "ended": "Terminé",
+      "test": "Test"
+    },
+    "testHint": "Plan de test",
+    "notFound": "Plan introuvable",
+    "backToList": "Retour aux plans",
+    "beneficiaryLabel": "Bénéficiaire : {{type}}",
+    "kpi": {
+      "potential": "Potentiels",
+      "suspended": "Suspendus",
+      "graduated": "Sortis",
+      "active": "Actifs"
+    },
+    "tabs": {
+      "beneficiaries": "Bénéficiaires",
+      "details": "Détails",
+      "history": "Historique des modifications"
+    },
+    "status": {
+      "all": "Tous",
+      "POTENTIAL": "Potentiel",
+      "ACTIVE": "Actif",
+      "GRADUATED": "Sorti",
+      "SUSPENDED": "Suspendu"
+    },
+    "searchGroup": "Code du ménage",
+    "searchIndividual": "Nom de famille",
+    "beneficiaryCount_one": "bénéficiaire",
+    "beneficiaryCount_other": "bénéficiaires",
+    "details": "Détails du plan",
+    "maximum": "Maximum",
+    "ceiling": "Plafond par bénéficiaire",
+    "institution": "Institution",
+    "description": "Description",
+    "maxUnits": {
+      "GROUP": "{{n}} ménages",
+      "INDIVIDUAL": "{{n}} individus"
+    },
+    "noHistory": "Aucune modification enregistrée.",
+    "since": "Depuis"
   }
 }

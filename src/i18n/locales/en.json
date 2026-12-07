@@ -217,10 +217,19 @@
     "status": "Status",
     "created": "Registered on",
     "updated": "Last change",
-    "version": "Version"
+    "version": "Version",
+    "type": "Type"
   },
-  "sex": { "F": "Female", "M": "Male" },
-  "locationType": { "R": "Region", "D": "District", "W": "Municipality", "V": "Village" },
+  "sex": {
+    "F": "Female",
+    "M": "Male"
+  },
+  "locationType": {
+    "R": "Region",
+    "D": "District",
+    "W": "Municipality",
+    "V": "Village"
+  },
   "role": {
     "HEAD": "Head of household",
     "SPOUSE": "Spouse",
@@ -237,7 +246,10 @@
     "OTHER_RELATIVE": "Other relative",
     "NOT_RELATED": "Not related"
   },
-  "recipient": { "PRIMARY": "Primary", "SECONDARY": "Secondary" },
+  "recipient": {
+    "PRIMARY": "Primary",
+    "SECONDARY": "Secondary"
+  },
   "form": {
     "unsaved": "Unsaved changes",
     "noChanges": "No changes",
@@ -254,7 +266,10 @@
     "searchPlaceholder": "Name, nickname or ID number",
     "countLabel_one": "individual",
     "countLabel_other": "individuals",
-    "filter": { "idProblem": "No ID number", "child": "Children only (< 18)" },
+    "filter": {
+      "idProblem": "No ID number",
+      "child": "Children only (< 18)"
+    },
     "estimatedAge": "Declared age (approximate)",
     "deleteTitle": "Delete individual?",
     "deleteMessage": "{{name}} will no longer appear in lists. The operation is kept in the history.",
@@ -267,7 +282,11 @@
     "fileTicket": "File grievance",
     "editData": "Edit data",
     "sections": "Record sections",
-    "tab": { "summary": "Summary", "household": "Household", "history": "Change history" },
+    "tab": {
+      "summary": "Summary",
+      "household": "Household",
+      "history": "Change history"
+    },
     "personal": "Personal data",
     "identification": "Identification",
     "location": "Location",
@@ -283,7 +302,11 @@
     "historyCreated": "Record created",
     "historyUpdated": "Data changed (version {{version}})",
     "requiredHint": "Fields marked * are required.",
-    "section": { "identity": "Personal identification", "documents": "Documents and contact", "address": "Address" },
+    "section": {
+      "identity": "Personal identification",
+      "documents": "Documents and contact",
+      "address": "Address"
+    },
     "nameHint": "As shown on the identity document.",
     "dobUnknown": "Exact date of birth unknown (enter approximate age)",
     "estimatedDobHint": "Will be saved as {{date}} and flagged as approximate.",
@@ -306,7 +329,9 @@
     "subtitle": "Households in the Single Social Registry, with head, composition and PMT score.",
     "searchPlaceholder": "Code, name, nickname or ID number of the head",
     "headSex": "Head's sex",
-    "filter": { "hasChild": "Has child(ren)" },
+    "filter": {
+      "hasChild": "Has child(ren)"
+    },
     "countLabel_one": "household",
     "countLabel_other": "households",
     "head": "Head of household",
@@ -318,5 +343,73 @@
     "composition": "Household composition",
     "validated": "Validated",
     "toValidate": "To validate"
+  },
+  "benefitPlans": {
+    "subtitle": "Transfer programmes and their beneficiaries.",
+    "newPlan": "New plan",
+    "period": "Validity",
+    "tab": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "ended": "Ended",
+      "all": "All"
+    },
+    "searchPlaceholder": "Plan code or name",
+    "beneficiaryType": "Beneficiary type",
+    "type": {
+      "GROUP": "Household",
+      "INDIVIDUAL": "Individual"
+    },
+    "validFrom": "Valid from",
+    "validTo": "Valid to",
+    "plan": "Plan",
+    "occupancy": "Beneficiaries / maximum",
+    "noLimit": "no limit",
+    "limitReached": "Limit reached",
+    "countLabel_one": "plan",
+    "countLabel_other": "plans",
+    "state": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "ended": "Ended",
+      "test": "Test"
+    },
+    "testHint": "Test plan",
+    "notFound": "Plan not found",
+    "backToList": "Back to plans",
+    "beneficiaryLabel": "Beneficiary: {{type}}",
+    "kpi": {
+      "potential": "Potential",
+      "suspended": "Suspended",
+      "graduated": "Graduated",
+      "active": "Active"
+    },
+    "tabs": {
+      "beneficiaries": "Beneficiaries",
+      "details": "Details",
+      "history": "Change history"
+    },
+    "status": {
+      "all": "All",
+      "POTENTIAL": "Potential",
+      "ACTIVE": "Active",
+      "GRADUATED": "Graduated",
+      "SUSPENDED": "Suspended"
+    },
+    "searchGroup": "Household code",
+    "searchIndividual": "Last name",
+    "beneficiaryCount_one": "beneficiary",
+    "beneficiaryCount_other": "beneficiaries",
+    "details": "Plan details",
+    "maximum": "Maximum",
+    "ceiling": "Ceiling per beneficiary",
+    "institution": "Institution",
+    "description": "Description",
+    "maxUnits": {
+      "GROUP": "{{n}} households",
+      "INDIVIDUAL": "{{n}} individuals"
+    },
+    "noHistory": "No recorded changes.",
+    "since": "Since"
   }
 }

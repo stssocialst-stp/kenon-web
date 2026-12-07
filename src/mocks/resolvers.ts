@@ -175,6 +175,67 @@ function membershipNode(m: (typeof db.memberships)[number]) {
   }
 }
 
+// ---------------------------------------------------------------- benefit plans
+type Plan = (typeof db.benefitPlans)[number]
+type Ben = (typeof db.beneficiaries)[number]
+const dt = (v: unknown) => (v == null ? null : String(v).slice(0, 19).replace(' ', 'T'))
+function filterPlans(args: Args) {
+  let list = db.benefitPlans.filter((p) => !p.isDeleted)
+  if (args.id) list = list.filter((p) => p.uuid === args.id)
+  if (args.clientMutationId) list = db.benefitPlans.filter((p) => p.clientMutationId === args.clientMutationId)
+  if (args.search) { const q = norm(String(args.search)); list = list.filter((p) => norm(p.code).includes(q) || norm(p.name).includes(q)) }
+  if (args.code) list = list.filter((p) => p.code === args.code)
+  if (args.type) list = list.filter((p) => p.type === args.type)
+  const cmp: [string, (p: Plan) => string | null, (a: string, b: string) => boolean][] = [
+    ['dateValidFrom_Gte', (p) => p.dateValidFrom, (a, b) => a >= b],
+    ['dateValidFrom_Lte', (p) => p.dateValidFrom, (a, b) => a <= b],
+    ['dateValidFrom_Gt', (p) => p.dateValidFrom, (a, b) => a > b],
+    ['dateValidTo_Gte', (p) => p.dateValidTo, (a, b) => a >= b],
+    ['dateValidTo_Lte', (p) => p.dateValidTo, (a, b) => a <= b],
+    ['dateValidTo_Lt', (p) => p.dateValidTo, (a, b) => a < b],
+  ]
+  for (const [arg, get, test] of cmp) {
+    const v = dt(args[arg])
+    if (v) list = list.filter((p) => { const x = get(p); return x != null && test(x, v) })
+  }
+  return list
+}
+function filterBeneficiaries(args: Args, kind: 'GROUP' | 'INDIVIDUAL') {
+  let list = db.beneficiaries.filter((b) => !b.isDeleted && db.benefitPlans.find((p) => p.uuid === b.planId)?.type === kind)
+  if (args.benefitPlan_Id) list = list.filter((b) => b.planId === args.benefitPlan_Id)
+  if (args.status) list = list.filter((b) => b.status === args.status)
+  if (kind === 'GROUP') {
+    if (args.group_Id) list = list.filter((b) => b.subjectId === args.group_Id)
+    if (args.group_Code_Icontains) { const q = norm(String(args.group_Code_Icontains)); list = list.filter((b) => norm(groupById(b.subjectId)?.code ?? '').includes(q)) }
+    if (args.parentLocation) list = list.filter((b) => matchesLocation(groupById(b.subjectId)?.locationId ?? null, args.parentLocation))
+    return sortBy(list, args.orderBy, (b) => groupById(b.subjectId)?.code)
+  }
+  const ind = (b: Ben) => db.individuals.find((i) => i.uuid === b.subjectId)
+  if (args.individual_Id) list = list.filter((b) => b.subjectId === args.individual_Id)
+  if (args.individual_LastName_Icontains) { const q = norm(String(args.individual_LastName_Icontains)); list = list.filter((b) => norm(ind(b)?.lastName ?? '').includes(q)) }
+  if (args.parentLocation) list = list.filter((b) => matchesLocation(ind(b)?.locationId ?? null, args.parentLocation))
+  return sortBy(list, args.orderBy, (b) => ind(b)?.lastName)
+}
+function planNode(p: Plan): Record<string, unknown> {
+  return {
+    ...p,
+    id: p.uuid,
+    jsonExt: '{}',
+    beneficiaryDataSchema: '{}',
+    hasPaymentPlans: p.code.startsWith('PFV'),
+    userUpdated: userNode(p.userUpdated),
+    userCreated: userNode('admin'),
+    beneficiarySet: (args: Args) => connection(filterBeneficiaries({ ...args, benefitPlan_Id: p.uuid }, 'INDIVIDUAL'), args, beneficiaryNode),
+    groupbeneficiarySet: (args: Args) => connection(filterBeneficiaries({ ...args, benefitPlan_Id: p.uuid }, 'GROUP'), args, beneficiaryNode),
+  }
+}
+function beneficiaryNode(b: Ben) {
+  const p = db.benefitPlans.find((x) => x.uuid === b.planId)!
+  const base = { id: b.uuid, uuid: b.uuid, status: b.status, dateValidFrom: b.dateValidFrom, dateValidTo: null, isDeleted: false, version: 1, jsonExt: '{}', isEligible: true, benefitPlan: () => planNode(p) }
+  if (p.type === 'GROUP') return { ...base, group: () => groupNode(groupById(b.subjectId)!) }
+  return { ...base, individual: () => individualNode(db.individuals.find((i) => i.uuid === b.subjectId)!) }
+}
+
 // ---------------------------------------------------------------- async mutations
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
@@ -322,6 +383,24 @@ export const rootValue = {
     if (args.group_Id) list = list.filter((m) => m.groupId === args.group_Id)
     if (args.individual_Id) list = list.filter((m) => m.individualId === args.individual_Id)
     return connection(list, args, membershipNode)
+  },
+  benefitPlan: (args: Args) => {
+    requireRight(160001)
+    return connection(sortBy(filterPlans(args), args.orderBy ?? ['code'], (p, f) => (p as unknown as Record<string, unknown>)[f]), args, planNode)
+  },
+  benefitPlanHistory: (args: Args) => {
+    requireRight(160001)
+    const p = db.benefitPlans.find((x) => x.uuid === args.id)
+    const versions = p ? Array.from({ length: p.version }, (_, i) => ({ ...p, version: p.version - i })) : []
+    return connection(versions, args, (v) => ({ ...planNode(v), historyId: `${v.uuid}-${v.version}`, historyDate: v.dateUpdated, historyType: v.version === 1 ? 'HISTORY_1' : 'HISTORY_2', historyUser: userNode(v.userUpdated) }))
+  },
+  groupBeneficiary: (args: Args) => {
+    requireRight(160001)
+    return connection(filterBeneficiaries(args, 'GROUP'), args, beneficiaryNode)
+  },
+  beneficiary: (args: Args) => {
+    requireRight(160001)
+    return connection(filterBeneficiaries(args, 'INDIVIDUAL'), args, beneficiaryNode)
   },
   globalSearch: ({ term, first }: Args) => {
     requireRight()

@@ -1,0 +1,269 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { gqlRequest } from '../../api/client'
+import { useBreadcrumbs } from '../../layout/breadcrumbs'
+import { Pagination } from '../../ui/Pagination'
+import { EmptyState, ErrorState, SkeletonRows, Spinner } from '../../ui/states'
+import { formatDate, formatDateTime, formatNumber } from '../../ui/format'
+import { BackLink, Card, Page } from '../../ui/layout'
+import { cn } from '../../ui/cn'
+import { DetailHeader, Tabs } from '../common/DetailParts'
+import { LOCATION_LEVEL, useLocations } from '../common/locations'
+import { readIndividual } from '../individuals/mapping'
+import { isTestPlan, nowIso, planState, STATE_BADGE } from './mapping'
+import {
+  BenefitPlanDetailQuery,
+  BenefitPlanHistoryQuery,
+  GroupBeneficiaryCountsQuery,
+  GroupBeneficiaryListQuery,
+  IndividualBeneficiaryCountsQuery,
+  IndividualBeneficiaryListQuery,
+} from './queries'
+
+type Tab = 'beneficiaries' | 'history'
+const STATUSES = ['all', 'POTENTIAL', 'ACTIVE', 'GRADUATED', 'SUSPENDED'] as const
+type Status = (typeof STATUSES)[number]
+const PAGE_SIZE = 20
+
+export function BenefitPlanDetailPage() {
+  const { id = '' } = useParams()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const [tab, setTab] = useState<Tab>('beneficiaries')
+  const q = useQuery({ queryKey: ['benefitPlan', id], queryFn: () => gqlRequest(BenefitPlanDetailQuery, { id }) })
+  const p = q.data?.benefitPlan?.edges[0]?.node
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.benefitPlans'), to: '/benefit-plans' }, { label: p?.name ?? '…' }])
+  const isGroup = p?.type === 'GROUP'
+  const counts = useQuery({
+    queryKey: ['beneficiaryCounts', id, p?.type],
+    enabled: !!p,
+    queryFn: () => (isGroup ? gqlRequest(GroupBeneficiaryCountsQuery, { plan: id }) : gqlRequest(IndividualBeneficiaryCountsQuery, { plan: id })),
+  })
+  const now = useMemo(() => nowIso(), [])
+
+  if (q.isLoading) return <Spinner label={t('common.loading')} />
+  if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
+  if (!p) return <Page><EmptyState icon="plan" title={t('benefitPlans.notFound')}><Link to="/benefit-plans">{t('benefitPlans.backToList')}</Link></EmptyState></Page>
+
+  const test = isTestPlan(p)
+  const state = test ? 'test' : planState(p, now)
+  const c = counts.data
+  const active = c?.active?.totalCount ?? null
+  const limitReached = active != null && p.maxBeneficiaries != null && active >= p.maxBeneficiaries
+  const period = `${formatDate(p.dateValidFrom, lang)} – ${p.dateValidTo ? formatDate(p.dateValidTo, lang) : '…'}`
+  const kpi = (label: string, value: number | null | undefined, extra?: React.ReactNode) => (
+    <div className="card p-4">
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums">{value == null ? <span className="skeleton inline-block h-6 w-16" /> : formatNumber(value, lang)}{extra}</p>
+    </div>
+  )
+
+  return (
+    <>
+      <DetailHeader tabs={<Tabs<Tab> label={t('nav.benefitPlans')} active={tab} onChange={setTab} tabs={[{ key: 'beneficiaries', label: t('benefitPlans.tabs.beneficiaries') }, { key: 'history', label: t('benefitPlans.tabs.history') }]} />}>
+        <BackLink to="/benefit-plans">{t('nav.benefitPlans')}</BackLink>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <h1 className="text-[26px] leading-[34px] font-bold">{p.name}</h1>
+          <span className={`badge ${STATE_BADGE[state]}`}>{t(`benefitPlans.state.${state}`)}</span>
+        </div>
+        <p className="mt-1 text-sm text-muted">
+          <span className="font-mono">{p.code}</span> · {t('benefitPlans.beneficiaryLabel', { type: t(`benefitPlans.type.${p.type}`).toLowerCase() })} · {period}
+        </p>
+      </DetailHeader>
+      <Page>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {kpi(t('benefitPlans.occupancy'), active, p.maxBeneficiaries ? <span className="text-base font-medium text-muted"> / {formatNumber(p.maxBeneficiaries, lang)}</span> : null)}
+          {kpi(t('benefitPlans.kpi.potential'), c?.potential?.totalCount)}
+          {kpi(t('benefitPlans.kpi.suspended'), c?.suspended?.totalCount)}
+          {kpi(t('benefitPlans.kpi.graduated'), c?.graduated?.totalCount)}
+        </div>
+        {limitReached && <p className="-mt-2 text-sm font-semibold text-warn">{t('benefitPlans.limitReached')}</p>}
+
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+            {tab === 'beneficiaries'
+              ? <Beneficiaries planId={id} isGroup={isGroup} counts={c as Record<Status, { totalCount?: number | null } | null> | undefined} />
+              : <History planId={id} />}
+          </div>
+          <Card title={t('benefitPlans.details')} as="aside">
+            <dl className="kv">
+              <dt>{t('fields.code')}</dt><dd className="font-mono">{p.code}</dd>
+              <dt>{t('benefitPlans.beneficiaryType')}</dt><dd>{t(`benefitPlans.type.${p.type}`)}</dd>
+              <dt>{t('benefitPlans.period')}</dt><dd>{period}</dd>
+              <dt>{t('benefitPlans.maximum')}</dt><dd>{p.maxBeneficiaries ? t(`benefitPlans.maxUnits.${p.type}`, { n: formatNumber(p.maxBeneficiaries, lang) }) : t('benefitPlans.noLimit')}</dd>
+              {p.ceilingPerBeneficiary != null && <><dt>{t('benefitPlans.ceiling')}</dt><dd>{formatNumber(Number(p.ceilingPerBeneficiary), lang)} STN</dd></>}
+              <dt>{t('benefitPlans.institution')}</dt><dd className={p.institution ? undefined : 'missing'}>{p.institution || t('common.notFilled')}</dd>
+              <dt>{t('benefitPlans.description')}</dt><dd className={p.description ? undefined : 'missing'}>{p.description || t('common.notFilled')}</dd>
+              <dt>{t('fields.updated')}</dt><dd>{formatDateTime(p.dateUpdated, lang)}</dd>
+            </dl>
+          </Card>
+        </div>
+      </Page>
+    </>
+  )
+}
+
+function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: boolean; counts?: Record<Status, { totalCount?: number | null } | null> }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const [params, setParams] = useSearchParams()
+  const status = (STATUSES.includes(params.get('status') as Status) ? params.get('status') : 'all') as Status
+  const district = params.get('district') ?? ''
+  const term = params.get('q') ?? ''
+  const page = Math.max(1, Number(params.get('page') ?? 1) || 1)
+  const [search, setSearch] = useState(term)
+  const districts = useLocations('D')
+  const set = (patch: Record<string, string | null>) => setParams((prev) => {
+    const next = new URLSearchParams(prev)
+    for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k) }
+    if (!('page' in patch)) next.delete('page')
+    return next
+  })
+
+  const common = {
+    plan: planId,
+    first: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+    status: status === 'all' ? undefined : status,
+    parentLocation: district || undefined,
+    parentLocationLevel: district ? LOCATION_LEVEL.D : undefined,
+  }
+  const list = useQuery({
+    queryKey: ['beneficiaries', isGroup, common, term],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      if (isGroup) {
+        const r = await gqlRequest(GroupBeneficiaryListQuery, { ...common, code: term || undefined })
+        return {
+          total: r.groupBeneficiary?.totalCount ?? 0,
+          rows: (r.groupBeneficiary?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((b) => {
+            const h = b.group.head ? readIndividual(b.group.head) : null
+            const loc = b.group.location
+            return {
+              id: b.id, status: b.status, code: b.group.code, to: `/groups/${b.group.uuid ?? b.group.id}`,
+              name: h?.fullName ?? null, nickname: h?.nickname ?? null, idNumber: h?.idNumber ?? null, sex: h?.sex ?? null, dob: b.group.head?.dob ?? null,
+              district: (loc?.type === 'D' ? loc.name : loc?.parent?.type === 'D' ? loc.parent.name : loc?.name) ?? null,
+            }
+          }),
+        }
+      }
+      const r = await gqlRequest(IndividualBeneficiaryListQuery, { ...common, lastName: term || undefined })
+      return {
+        total: r.beneficiary?.totalCount ?? 0,
+        rows: (r.beneficiary?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((b) => {
+          const v = readIndividual(b.individual)
+          return {
+            id: b.id, status: b.status, code: null, to: `/individuals/${b.individual.uuid ?? b.individual.id}`,
+            name: v.fullName, nickname: v.nickname, idNumber: v.idNumber, sex: v.sex, dob: b.individual.dob,
+            district: b.individual.distrito ?? v.legacyDistrict,
+          }
+        }),
+      }
+    },
+  })
+  const rows = list.data?.rows ?? []
+  const total = list.data?.total ?? 0
+  const submit = (e: FormEvent) => { e.preventDefault(); set({ q: search.trim() || null }) }
+
+  return (
+    <section className="card overflow-hidden" aria-label={t('benefitPlans.tabs.beneficiaries')}>
+      <div className="flex flex-wrap items-end gap-3 border-b border-line p-4">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('fields.status')}>
+          {STATUSES.map((s) => {
+            const n = counts?.[s === 'all' ? 'all' : (s.toLowerCase() as Status)]?.totalCount
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={status === s}
+                onClick={() => set({ status: s === 'all' ? null : s })}
+                className={cn('h-8 cursor-pointer rounded-full border px-3 text-[13px] font-semibold', status === s ? 'border-primary bg-primary-soft text-primary' : 'border-line bg-white text-ink-2 hover:bg-hover')}
+              >
+                {t(`benefitPlans.status.${s}`)}{n != null && <span className="ml-1.5 font-normal tabular-nums">{formatNumber(n, lang)}</span>}
+              </button>
+            )
+          })}
+        </div>
+        <form onSubmit={submit} className="ml-auto flex flex-wrap items-end gap-2">
+          <label className="field w-52">
+            {isGroup ? t('benefitPlans.searchGroup') : t('benefitPlans.searchIndividual')}
+            <input value={search} onChange={(e) => setSearch(e.target.value)} />
+          </label>
+          <label className="field w-44">
+            {t('fields.district')}
+            <select value={district} onChange={(e) => set({ district: e.target.value || null })}>
+              <option value="">{t('common.all')}</option>
+              {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="btn">{t('common.search')}</button>
+        </form>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="table">
+          <thead>
+            <tr>
+              {isGroup && <th>{t('fields.code')}</th>}
+              <th>{isGroup ? t('groups.head') : t('fields.name')}</th>
+              <th>{t('fields.district')}</th>
+              <th>{t('fields.idNumber')}</th>
+              <th>{t('fields.dob')}</th>
+              <th>{t('fields.sex')}</th>
+              <th>{t('fields.status')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.isLoading && <SkeletonRows cols={isGroup ? 7 : 6} />}
+            {rows.map((r) => (
+              <tr key={r.id}>
+                {isGroup && <td className="font-mono text-[13px]"><Link to={r.to} className="text-primary">{r.code}</Link></td>}
+                <td>
+                  {r.name ? (isGroup ? <span className="font-semibold">{r.name}</span> : <Link to={r.to} className="font-semibold text-ink no-underline hover:underline">{r.name}</Link>) : <span className="missing">{t('groups.noHead')}</span>}
+                  {r.nickname && <div className="text-xs text-muted-2">“{r.nickname}”</div>}
+                </td>
+                <td>{r.district ?? '—'}</td>
+                <td className={r.idNumber ? 'text-muted' : 'missing'}>{r.idNumber ?? '—'}</td>
+                <td className="tabular-nums">{formatDate(r.dob, lang)}</td>
+                <td>{r.sex ?? '—'}</td>
+                <td><span className={`badge ${r.status === 'ACTIVE' ? 'badge-ok' : r.status === 'SUSPENDED' ? 'badge-warn' : 'badge-neutral'}`}>{t(`benefitPlans.status.${r.status}`)}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
+      {!list.isLoading && !list.isError && rows.length === 0 && <EmptyState icon="people" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}
+      {total > PAGE_SIZE && <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPage={(n) => set({ page: String(n) })} />}
+    </section>
+  )
+}
+
+function History({ planId }: { planId: string }) {
+  const { t, i18n } = useTranslation()
+  const q = useQuery({ queryKey: ['benefitPlanHistory', planId], queryFn: () => gqlRequest(BenefitPlanHistoryQuery, { id: planId }) })
+  const rows = (q.data?.benefitPlanHistory?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  if (q.isLoading) return <Card><SkeletonRows cols={1} /></Card>
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+  if (!rows.length) return <Card><EmptyState icon="clock" title={t('benefitPlans.noHistory')} /></Card>
+  return (
+    <section className="card overflow-hidden">
+      <table className="table">
+        <thead>
+          <tr><th>{t('fields.version')}</th><th>{t('benefitPlans.plan')}</th><th>{t('benefitPlans.maximum')}</th><th>{t('fields.updated')}</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((h) => (
+            <tr key={h.id + h.version}>
+              <td className="num">{h.version}</td>
+              <td>{h.name}</td>
+              <td className="num">{formatNumber(h.maxBeneficiaries, i18n.language)}</td>
+              <td>{formatDateTime(h.dateUpdated, i18n.language)}{h.userUpdated?.username && <span className="text-muted"> · {h.userUpdated.username}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
