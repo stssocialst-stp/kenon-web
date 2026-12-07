@@ -1130,7 +1130,10 @@
       "createLabel": "Créer l'élève {{name}}",
       "updateLabel": "Mettre à jour l'élève {{name}}",
       "created": "Élève créé.",
-      "updated": "Élève mis à jour."
+      "updated": "Élève mis à jour.",
+      "linkExisting": "Lier un individu existant",
+      "createNew": "Créer un nouvel individu",
+      "individual": "Individu"
     },
     "modules": {
       "new": "Nouvel enregistrement",

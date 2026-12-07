@@ -10,7 +10,9 @@ import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { ErrorState, Spinner } from '../../ui/states'
 import { toast } from '../../ui/toast'
 import { useLocations } from '../common/locations'
-import { ESCOLARIDADES, Field, SEXOS, useDeleteSchoolRecord } from './parts'
+import { IndividualListQuery } from '../individuals/queries'
+import type { IndividualListQuery as IndividualListResult } from '../../gql/graphql'
+import { ESCOLARIDADES, Field, Picker, SEXOS, useDebounced, useDeleteSchoolRecord } from './parts'
 import { AlunoDetailQuery, CreateAlunoMutation, SchoolFormLookupsQuery, UpdateAlunoMutation } from './queries'
 
 type Form = {
@@ -22,6 +24,7 @@ const EMPTY: Form = {
   firstName: '', lastName: '', dob: '', sexo: '', idMembroCrianca: '', idDaCrianca: '', nomeEncarregado: '', distrito: '', localidade: '',
   pontoReferencia: '', meioResidencia: '', escolaId: '', escolaridadeActual: '', classeId: '', classeQueFrequentaId: '', dadosEscolaresCorrectos: false, ativo: true,
 }
+type Ind = NonNullable<NonNullable<NonNullable<IndividualListResult['individual']>['edges'][number]>['node']>
 const orNull = (v: string) => v.trim() || null
 
 export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
@@ -34,7 +37,13 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const detail = useQuery({ queryKey: ['aluno', id], queryFn: () => gqlRequest(AlunoDetailQuery, { id: id! }), enabled: mode !== 'new' && !!id })
   const lookups = useQuery({ queryKey: ['schoolFormLookups'], queryFn: () => gqlRequest(SchoolFormLookupsQuery), staleTime: 300_000 })
   const [f, setF] = useState<Form>(EMPTY)
-  const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({})
+  const [errors, setErrors] = useState<Partial<Record<keyof Form | 'individual', string>>>({})
+  const [source, setSource] = useState<'existing' | 'new'>('existing')
+  const [ind, setInd] = useState<Ind | null>(null)
+  const [term, setTerm] = useState('')
+  const q = useDebounced(term)
+  const indSearch = useQuery({ queryKey: ['individuals', 'pick', q], queryFn: () => gqlRequest(IndividualListQuery, { first: 8, search: q }), enabled: mode === 'new' && source === 'existing' && !ind && q.length >= 2 })
+  const indOptions = (indSearch.data?.individual?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const a = detail.data?.aluno
   useEffect(() => {
     if (!a) return
@@ -66,6 +75,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       }
       if (mode === 'new') {
         const label = t('school.students.createLabel', { name: `${f.firstName} ${f.lastName}`.trim() })
+        if (source === 'existing') return runAsyncMutation(CreateAlunoMutation, { ...common, individualId: ind!.uuid }, t('school.students.createLabel', { name: `${ind!.firstName} ${ind!.lastName}` }))
         return runAsyncMutation(CreateAlunoMutation, { ...common, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob }, label)
       }
       return runAsyncMutation(UpdateAlunoMutation, { ...common, id: a!.uuid, idDaCrianca: orNull(f.idDaCrianca) }, t('school.students.updateLabel', { name }))
@@ -81,7 +91,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const err: typeof errors = {}
-    if (mode === 'new') {
+    if (mode === 'new' && source === 'existing') { if (!ind) err.individual = 'validation.required' } else if (mode === 'new') {
       if (!f.firstName.trim()) err.firstName = 'validation.required'
       if (!f.lastName.trim()) err.lastName = 'validation.required'
       if (!f.dob) err.dob = 'validation.required'
@@ -105,10 +115,22 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       <form onSubmit={submit} noValidate>
         <fieldset disabled={readOnly || save.isPending} className="grid gap-5">
           <Card title={t('school.students.identity')}>
+            {mode === 'new' && <div className="mb-4 grid gap-4">
+              <div role="radiogroup" className="flex flex-wrap gap-6">
+                <label className="check"><input type="radio" checked={source === 'existing'} onChange={() => setSource('existing')} />{t('school.students.linkExisting')}</label>
+                <label className="check"><input type="radio" checked={source === 'new'} onChange={() => { setSource('new'); setInd(null) }} />{t('school.students.createNew')}</label>
+              </div>
+              {source === 'existing' && <Picker<Ind> label={t('school.students.individual')} required picked={ind} term={term} setTerm={setTerm} options={indOptions} error={errors.individual}
+                onPick={(i) => { setInd(i); setErrors((p) => ({ ...p, individual: undefined })); if (i?.sexo && !f.sexo && (SEXOS as readonly string[]).includes(i.sexo)) set('sexo', i.sexo) }}
+                render={(i) => <><b>{i.firstName} {i.lastName}</b> <span className="text-ink-3">· {i.dob ?? ''} · {i.location?.name ?? ''}</span></>}
+                describe={(i) => <><b>{i.firstName} {i.lastName}</b><div className="text-ink-3">{i.dob ?? ''}</div></>} />}
+            </div>}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {!(mode === 'new' && source === 'existing') && <>
               <Field label={t('fields.firstName')} required={mode === 'new'} error={errors.firstName}><input value={f.firstName} disabled={mode !== 'new'} onChange={(e) => set('firstName', e.target.value)} /></Field>
               <Field label={t('fields.lastName')} required={mode === 'new'} error={errors.lastName}><input value={f.lastName} disabled={mode !== 'new'} onChange={(e) => set('lastName', e.target.value)} /></Field>
               <Field label={t('school.students.dob')} required={mode === 'new'} error={errors.dob}><input type="date" value={f.dob} disabled={mode !== 'new'} onChange={(e) => set('dob', e.target.value)} /></Field>
+              </>}
               <Field label={t('fields.sex')}><select value={f.sexo} onChange={(e) => set('sexo', e.target.value)}><option value="">—</option>{SEXOS.map((s) => <option key={s} value={s}>{t(`school.sexo.${s}`)}</option>)}</select></Field>
               <Field label={t('school.students.idMembro')}><input value={f.idMembroCrianca} onChange={(e) => set('idMembroCrianca', e.target.value)} /></Field>
               {mode !== 'new' && <Field label={t('school.students.idCrianca')}><input value={f.idDaCrianca} onChange={(e) => set('idDaCrianca', e.target.value)} /></Field>}

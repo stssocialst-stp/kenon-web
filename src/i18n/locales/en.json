@@ -1130,7 +1130,10 @@
       "createLabel": "Create student {{name}}",
       "updateLabel": "Update student {{name}}",
       "created": "Student created.",
-      "updated": "Student updated."
+      "updated": "Student updated.",
+      "linkExisting": "Link an existing individual",
+      "createNew": "Create a new individual",
+      "individual": "Individual"
     },
     "modules": {
       "new": "New record",

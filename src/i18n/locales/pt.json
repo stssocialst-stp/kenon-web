@@ -1130,7 +1130,10 @@
       "createLabel": "Criar aluno {{name}}",
       "updateLabel": "Atualizar aluno {{name}}",
       "created": "Aluno criado.",
-      "updated": "Aluno atualizado."
+      "updated": "Aluno atualizado.",
+      "linkExisting": "Ligar a um indivíduo existente",
+      "createNew": "Criar novo indivíduo",
+      "individual": "Indivíduo"
     },
     "modules": {
       "new": "Novo registo",

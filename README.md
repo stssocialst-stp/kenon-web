@@ -110,7 +110,7 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 ### Escola (prl)
 
 - Alunos (`/school/students`) e Assiduidade escolar (`/school-attendance`) seguem `/front/prl/alunos` e `/front/prl/educationalModule`: lista, criar, ver, modificar e eliminar. Direitos 159061 (gerir) e 159062 (eliminar).
-- Novo aluno: só a opção de criar o indivíduo (nome, apelido, data de nascimento). Ligar a um indivíduo existente (`individualId`) ainda não está no formulário.
+- Novo aluno: ligar a um indivíduo existente (`individualId`) ou criar um novo (nome, apelido, data de nascimento), como na tela antiga.
 - Registo de assiduidade: as disciplinas vêm das `disciplinasAssociadas` da classe que o aluno frequenta; limite = `limiteFaltas ?? quantidadeFaltasAceitaveis`.
 
 ### Confirmado
