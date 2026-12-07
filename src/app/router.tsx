@@ -25,6 +25,8 @@ import { PaymentCyclesPage } from '../features/payrolls/PaymentCyclesPage'
 import { TasksPage } from '../features/tasks/TasksPage'
 import { TransfersPage } from '../features/transfers/TransfersPage'
 import { SessionsPage } from '../features/pep/SessionsPage'
+import { PlanSessionPage } from '../features/pep/PlanSessionPage'
+import { AttendancePage } from '../features/pep/AttendancePage'
 import { SessionDetailPage } from '../features/pep/SessionDetailPage'
 import { FamilyGroupsPage } from '../features/pep/FamilyGroupsPage'
 import { ReferralsPage } from '../features/pep/ReferralsPage'
@@ -84,6 +86,8 @@ export const routes = [
           { path: '/payment-cycles', element: <Guard right="paymentCycleSearch"><PaymentCyclesPage /></Guard> },
           { path: '/transfers', element: <Guard right="invoiceSearch"><TransfersPage /></Guard> },
           { path: '/pep/sessions', element: <Guard right="pepSearch"><SessionsPage /></Guard> },
+          { path: '/pep/sessions/new', element: <Guard right="pepSessionCreate"><PlanSessionPage /></Guard> },
+          { path: '/pep/sessions/:id/attendance', element: <Guard right="pepAttendance"><AttendancePage /></Guard> },
           { path: '/pep/sessions/:id', element: <Guard right="pepSearch"><SessionDetailPage /></Guard> },
           { path: '/pep/family-groups', element: <Guard right="pepSearch"><FamilyGroupsPage /></Guard> },
           { path: '/pep/referrals', element: <Guard right="pepSearch"><ReferralsPage /></Guard> },

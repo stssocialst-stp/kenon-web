@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/AuthContext'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +21,7 @@ export function SessionDetailPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const [params, setParams] = useSearchParams()
+  const { can } = useAuth()
   const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'summary') as Tab
   const q = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id }) })
   const s = q.data?.sessaoPep
@@ -55,7 +57,14 @@ export function SessionDetailPage() {
         </ol>
       </DetailHeader>
       <Page>
-        {pr.next && <Alert kind="info">{t(`pep.sessions.next.${pr.next}`)}{pr.hint && ` · ${t(`pep.sessions.nextHint.${pr.hint}`)}`}. {t('pep.sessions.formsSoon')}</Alert>}
+        {pr.next && (
+          <Alert kind="info">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span>{t(`pep.sessions.next.${pr.next}`)}{pr.hint && ` · ${t(`pep.sessions.nextHint.${pr.hint}`)}`}.{pr.next !== 'attendance' && ` ${t('pep.sessions.formsSoon')}`}</span>
+              {pr.next === 'attendance' && can('pepAttendance') && <Link to={`/pep/sessions/${s.id}/attendance`} className="btn btn-sm btn-primary">{t('pep.attendance.open')}</Link>}
+            </span>
+          </Alert>
+        )}
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === 'summary' && (
             <div className="grid gap-4 lg:grid-cols-2">
@@ -87,8 +96,8 @@ export function SessionDetailPage() {
           )}
           {tab === 'attendance' && (
             <section className="card overflow-hidden">
-              {presencas.length === 0 ? <EmptyState icon="people" title={t('pep.sessions.attendanceEmpty')} /> : <>
-                <p className="border-b border-line px-4 py-3 text-sm">{t('pep.sessions.attendanceSummary', { present, total: presencas.length })}</p>
+              {presencas.length === 0 ? <EmptyState icon="people" title={t('pep.sessions.attendanceEmpty')}>{can('pepAttendance') && s.status !== 'CANC' && <Link to={`/pep/sessions/${s.id}/attendance`} className="btn btn-primary mt-2">{t('pep.attendance.open')}</Link>}</EmptyState> : <>
+                <p className="flex items-center justify-between border-b border-line px-4 py-3 text-sm">{t('pep.sessions.attendanceSummary', { present, total: presencas.length })}{can('pepAttendance') && s.status !== 'CANC' && presencas.length < s.numeroFamilias && <Link to={`/pep/sessions/${s.id}/attendance`} className="btn btn-sm">{t('pep.attendance.open')}</Link>}</p>
                 <div className="overflow-x-auto">
                   <table className="table">
                     <thead><tr><th>{t('pep.sessions.family')}</th><th>{t('pep.sessions.state')}</th><th>{t('pep.sessions.referralCode')}</th><th>{t('pep.sessions.notes')}</th></tr></thead>

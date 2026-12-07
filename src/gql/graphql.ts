@@ -72,6 +72,47 @@ export type CreateIndividualMutationInput = {
   nib?: string | null | undefined;
 };
 
+export type CreatePresencaSessaoMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigoEncaminhamento?: string | null | undefined;
+  estado?: string | null | undefined;
+  familiaId: string;
+  grupoId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nomeFamilia?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  sessaoId: string;
+  tipoEncaminhamentoId?: string | null | undefined;
+};
+
+export type CreateSessaoPepMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigoSessao: string;
+  coordenadorDistritalId: string;
+  dataPlanejamento: string;
+  dataSessao: string;
+  diaSemana: string;
+  distritoId: string;
+  feedbackDocumentacao: string;
+  grupoFamiliaId: string;
+  horaSessao: unknown;
+  mesModuloAnterior?: string | null | undefined;
+  moduloId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  numeroFamilias: number;
+  observacoes?: string | null | undefined;
+  status?: string | null | undefined;
+  tecnicoSocialId?: string | null | undefined;
+  tecnicosFormadoresIds?: Array<string | null | undefined> | null | undefined;
+  temSupervisao?: boolean | null | undefined;
+  tempoDeslocamento?: number | null | undefined;
+  zona: string;
+};
+
 export type CreateTicketMutationInput = {
   attachments?: Array<TicketAttachmentInputType | null | undefined> | null | undefined;
   attendingStaffId?: string | null | undefined;
@@ -745,7 +786,7 @@ export type PaymentCycleListQuery = { paymentCycle: { totalCount: number | null,
 export type PepLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PepLookupsQuery = { modulosPep: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ordem: number | null } | null } | null> } | null };
+export type PepLookupsQuery = { modulosPep: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ordem: number | null } | null } | null> } | null, tiposEncaminhamento: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string } | null } | null> } | null };
 
 export type SessaoListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -764,7 +805,7 @@ export type SessaoDetailQueryVariables = Exact<{
 }>;
 
 
-export type SessaoDetailQuery = { sessaoPep: { id: string, uuid: string, codigoSessao: string, dataPlanejamento: string, dataSessao: string, horaSessao: unknown, diaSemana: SessaoPepDiaSemana, zona: string, numeroFamilias: number, tempoDeslocamento: number | null, temSupervisao: boolean, status: SessaoPepStatus, feedbackDocumentacao: string, observacoes: string | null, mesModuloAnterior: string | null, distrito: { id: string, name: string | null } | null, modulo: { id: string, codigo: string, nome: string } | null, grupoFamilia: { id: string, codigo: string, nome: string, numeroFamilias: number, localidade: { id: string, name: string | null } | null } | null, coordenadorDistrital: { id: string, username: string } | null, tecnicoSocial: { id: string, username: string } | null, tecnicosFormadores: Array<{ id: string, username: string } | null> | null, presencas: { totalCount: number | null, edges: Array<{ node: { id: string, familiaId: string, nomeFamilia: string | null, estado: PresencaSessaoEstado, codigoEncaminhamento: string | null, observacoes: string | null, tipoEncaminhamento: { id: string, nome: string } | null } | null } | null> }, execucao: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, formador: { username: string } | null, localidade: { name: string | null } | null } | null, supervisoes: { edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, supervisor: { username: string } | null } | null } | null> } } | null };
+export type SessaoDetailQuery = { sessaoPep: { id: string, uuid: string, codigoSessao: string, dataPlanejamento: string, dataSessao: string, horaSessao: unknown, diaSemana: SessaoPepDiaSemana, zona: string, numeroFamilias: number, tempoDeslocamento: number | null, temSupervisao: boolean, status: SessaoPepStatus, feedbackDocumentacao: string, observacoes: string | null, mesModuloAnterior: string | null, distrito: { id: string, uuid: string, name: string | null } | null, modulo: { id: string, codigo: string, nome: string } | null, grupoFamilia: { id: string, codigo: string, nome: string, numeroFamilias: number, localidade: { id: string, name: string | null } | null } | null, coordenadorDistrital: { id: string, username: string } | null, tecnicoSocial: { id: string, username: string } | null, tecnicosFormadores: Array<{ id: string, username: string } | null> | null, presencas: { totalCount: number | null, edges: Array<{ node: { id: string, familiaId: string, nomeFamilia: string | null, estado: PresencaSessaoEstado, codigoEncaminhamento: string | null, observacoes: string | null, tipoEncaminhamento: { id: string, nome: string } | null } | null } | null> }, execucao: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, formador: { username: string } | null, localidade: { name: string | null } | null } | null, supervisoes: { edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, supervisor: { username: string } | null } | null } | null> } } | null };
 
 export type GrupoFamiliarListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -812,6 +853,25 @@ export type RelatoriosSupervisaoQueryVariables = Exact<{
 
 
 export type RelatoriosSupervisaoQuery = { relatoriosSupervisaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioSupervisaoBimestralPeriodo, ano: number, numeroSessoes: number, numeroTecnicosFormadores: number, observacoes: string | null, distrito: { id: string, name: string | null } | null } | null } | null> } | null };
+
+export type PepUsersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PepUsersQuery = { users: { edges: Array<{ node: { id: string, username: string, iUser: { otherNames: string, lastName: string } | null } | null } | null> } | null };
+
+export type CreateSessaoPepMutationVariables = Exact<{
+  input: CreateSessaoPepMutationInput;
+}>;
+
+
+export type CreateSessaoPepMutation = { createSessaoPep: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreatePresencaSessaoMutationVariables = Exact<{
+  input: CreatePresencaSessaoMutationInput;
+}>;
+
+
+export type CreatePresencaSessaoMutation = { createPresencaSessao: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
@@ -2020,6 +2080,16 @@ export const PepLookupsDocument = new TypedDocumentString(`
       }
     }
   }
+  tiposEncaminhamento(ativo: true, orderBy: ["nome"]) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+      }
+    }
+  }
 }
     `) as unknown as TypedDocumentString<PepLookupsQuery, PepLookupsQueryVariables>;
 export const SessaoListDocument = new TypedDocumentString(`
@@ -2097,6 +2167,7 @@ export const SessaoDetailDocument = new TypedDocumentString(`
     mesModuloAnterior
     distrito {
       id
+      uuid
       name
     }
     modulo {
@@ -2329,6 +2400,38 @@ export const RelatoriosSupervisaoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RelatoriosSupervisaoQuery, RelatoriosSupervisaoQueryVariables>;
+export const PepUsersDocument = new TypedDocumentString(`
+    query PepUsers {
+  users(first: 200, orderBy: ["iUser__last_name"]) {
+    edges {
+      node {
+        id
+        username
+        iUser {
+          otherNames
+          lastName
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PepUsersQuery, PepUsersQueryVariables>;
+export const CreateSessaoPepDocument = new TypedDocumentString(`
+    mutation CreateSessaoPep($input: CreateSessaoPEPMutationInput!) {
+  createSessaoPep(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateSessaoPepMutation, CreateSessaoPepMutationVariables>;
+export const CreatePresencaSessaoDocument = new TypedDocumentString(`
+    mutation CreatePresencaSessao($input: CreatePresencaSessaoMutationInput!) {
+  createPresencaSessao(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreatePresencaSessaoMutation, CreatePresencaSessaoMutationVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {

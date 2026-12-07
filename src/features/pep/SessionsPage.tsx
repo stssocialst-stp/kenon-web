@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/AuthContext'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -20,6 +21,7 @@ const FILTERS = ['q', 'district', 'module', 'status'] as const
 const STATUSES: SessaoPepStatus[] = ['PLAN', 'EXEC', 'CANC']
 
 export function SessionsPage() {
+  const { can } = useAuth()
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.pep') }, { label: t('nav.pepSessions') }])
@@ -51,7 +53,8 @@ export function SessionsPage() {
 
   return (
     <Page>
-      <PageHeader title={t('pep.sessions.title')} subtitle={t('pep.sessions.subtitle')} />
+      <PageHeader title={t('pep.sessions.title')} subtitle={t('pep.sessions.subtitle')}
+        actions={can('pepSessionCreate') && <Link to="/pep/sessions/new" className="btn btn-primary">+ {t('pep.plan.new')}</Link>} />
       <section className="card p-4" aria-label={t('pep.sessions.cycle')}>
         <p className="text-[13px] font-semibold text-muted">{t('pep.sessions.cycle')}</p>
         <ol className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">

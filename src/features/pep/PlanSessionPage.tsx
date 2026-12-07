@@ -1,0 +1,224 @@
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { gqlRequest } from '../../api/client'
+import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
+import { useBreadcrumbs } from '../../layout/breadcrumbs'
+import { toast } from '../../ui/toast'
+import { formatDate } from '../../ui/format'
+import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
+import { cn } from '../../ui/cn'
+import { decodeId, useLocations } from '../common/locations'
+import { CreateSessaoPepMutation, GrupoFamiliarListQuery, PepLookupsQuery, PepUsersQuery } from './queries'
+import { MONTH_CODES, sessionCode, weekdayCode } from './sessionCode'
+
+type Planned = { key: number; date: string; time: string; zone: string; travel: string; groupId: string; supervised: boolean }
+const today = () => new Date().toISOString().slice(0, 10)
+let nextKey = 1
+const blank = (): Planned => ({ key: nextKey++, date: '', time: '09:00', zone: '', travel: '', groupId: '', supervised: false })
+
+export function PlanSessionPage() {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  useBreadcrumbs([{ label: t('nav.pep'), to: '/pep/sessions' }, { label: t('pep.plan.title') }])
+  const districts = useLocations('D')
+  const lookups = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), staleTime: 300_000 })
+  const users = useQuery({ queryKey: ['pepUsers'], queryFn: () => gqlRequest(PepUsersQuery), staleTime: 300_000 })
+  const [head, setHead] = useState({ district: '', coordinator: '', trainer: '', module: '', previousMonth: '', planningDate: today(), notes: '', feedback: '' })
+  const [code, setCode] = useState<string | null>(null)
+  const [sessions, setSessions] = useState<Planned[]>([blank()])
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitError, setSubmitError] = useState<string[] | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const district = districts.data?.find((d) => d.uuid === head.district)
+  const modules = (lookups.data?.modulosPep?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const module = modules.find((m) => m.id === head.module)
+  const userList = (users.data?.users?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const userName = (u: (typeof userList)[number]) => (u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username)
+  const groupsQ = useQuery({
+    queryKey: ['pepGroups', 'district', district?.id],
+    queryFn: () => gqlRequest(GrupoFamiliarListQuery, { first: 100, offset: 0, distritoId: district!.id, ativo: true }),
+    enabled: !!district,
+  })
+  const groups = (groupsQ.data?.gruposFamiliares?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const firstDate = sessions.find((s) => s.date)?.date
+  const autoCode = district && module && firstDate ? sessionCode(district.code ?? '', module.codigo, firstDate) : ''
+  const baseCode = code ?? autoCode
+  const totalFamilies = sessions.reduce((a, s) => a + (groups.find((g) => g.id === s.groupId)?.numeroFamilias ?? 0), 0)
+
+  const setH = (k: keyof typeof head, v: string) => { setHead((h) => ({ ...h, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })) }
+  const setS = (key: number, patch: Partial<Planned>) => { setSessions((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s))); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith(`${key}.`)))) }
+
+  const validate = () => {
+    const e: Record<string, string> = {}
+    for (const k of ['district', 'coordinator', 'trainer', 'module', 'previousMonth', 'planningDate', 'feedback'] as const) if (!head[k]) e[k] = 'validation.required'
+    if (!baseCode.trim()) e.code = 'validation.required'
+    for (const s of sessions) {
+      if (!s.date) e[`${s.key}.date`] = 'validation.required'
+      else if (head.planningDate && s.date < head.planningDate) e[`${s.key}.date`] = 'pep.plan.dateBeforePlanning'
+      if (!s.time) e[`${s.key}.time`] = 'validation.required'
+      if (!s.zone.trim()) e[`${s.key}.zone`] = 'validation.required'
+      if (s.travel === '' || Number(s.travel) < 0) e[`${s.key}.travel`] = 'validation.required'
+      if (!s.groupId) e[`${s.key}.groupId`] = 'validation.required'
+    }
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  const submit = async (ev: FormEvent) => {
+    ev.preventDefault()
+    setSubmitError(null)
+    if (!validate()) { document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); return }
+    setSaving(true)
+    let done = 0
+    try {
+      for (const [i, s] of sessions.entries()) {
+        const g = groups.find((x) => x.id === s.groupId)!
+        const codigo = i === 0 ? baseCode : `${baseCode}-${i + 1}`
+        await runAsyncMutation(CreateSessaoPepMutation, {
+          codigoSessao: codigo,
+          dataPlanejamento: head.planningDate,
+          coordenadorDistritalId: head.coordinator,
+          tecnicosFormadoresIds: [head.trainer],
+          distritoId: district!.id,
+          // modulo_id is not decoded by pep_plus (convert_ids_in_session_data), so send the integer id.
+          moduloId: String(decodeId(head.module) ?? head.module),
+          mesModuloAnterior: head.previousMonth,
+          diaSemana: weekdayCode(s.date),
+          dataSessao: s.date,
+          horaSessao: s.time.length === 5 ? `${s.time}:00` : s.time,
+          zona: s.zone.trim(),
+          numeroFamilias: g.numeroFamilias,
+          grupoFamiliaId: g.id,
+          tempoDeslocamento: Number(s.travel),
+          feedbackDocumentacao: head.feedback.trim(),
+          temSupervisao: s.supervised,
+          observacoes: head.notes.trim() || null,
+          status: 'PLAN',
+        }, t('pep.plan.createLabel', { code: codigo }))
+        done++
+      }
+      await queryClient.invalidateQueries({ queryKey: ['pepSessions'] })
+      toast(t('pep.plan.created', { count: sessions.length }), 'ok')
+      navigate('/pep/sessions', { replace: true })
+    } catch (err) {
+      const prefix = done > 0 ? [t('pep.plan.partial', { done, total: sessions.length })] : []
+      if (err instanceof MutationFailedError) setSubmitError([...prefix, ...(err.details.length ? err.details : [err.message])])
+      else if (err instanceof MutationTimeoutError) setSubmitError([...prefix, t('errors.stillProcessing')])
+      else setSubmitError([...prefix, (err as Error).message])
+      if (done > 0) setSessions((list) => list.slice(done))
+      setSaving(false)
+    }
+  }
+
+  const field = (k: string, label: string, input: ReactNode, hint?: ReactNode, required = false, className?: string) => (
+    <label className={cn('field', className)}>
+      <span>{label}{required && <span aria-hidden="true"> *</span>}</span>
+      {input}
+      {errors[k] && !(k === 'code' && baseCode) ? <span className="field-error" id={`err-${k}`}>{t(errors[k])}</span> : hint && <span className="field-hint">{hint}</span>}
+    </label>
+  )
+  const aria = (k: string, required = true) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? `err-${k}` : undefined, 'aria-required': required || undefined })
+  const monthNames = useMemo(() => MONTH_CODES.map((_, i) => new Date(2026, i, 1).toLocaleDateString(lang, { month: 'long' })), [lang])
+  const weekday = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { weekday: 'long' })
+
+  return (
+    <Page className="max-w-[980px]!">
+      <BackLink to="/pep/sessions">{t('nav.pepSessions')}</BackLink>
+      <PageHeader title={t('pep.plan.title')} subtitle={t('pep.plan.subtitle')} />
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4 pb-24">
+        <Card title={`1. ${t('pep.plan.basics')}`}>
+          <div className="grid gap-4 md:grid-cols-3">
+            {field('code', t('pep.plan.code'), code === null
+              ? <div className="flex h-10 items-center gap-2 font-mono text-[15px]">{autoCode || <span className="font-sans text-sm text-muted">{t('pep.plan.codePending')}</span>}{autoCode && <button type="button" className="link-btn" onClick={() => setCode(autoCode)}>{t("pep.plan.editCode")}</button>}</div>
+              : <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className="font-mono" {...aria('code')} />,
+              t('pep.plan.codeHint'), false, 'md:col-span-3')}
+            {field('district', t('fields.district'), (
+              <select value={head.district} onChange={(e) => { setH('district', e.target.value); setSessions((l) => l.map((s) => ({ ...s, groupId: '' }))) }} {...aria('district')}>
+                <option value="">{t('common.select')}</option>
+                {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
+              </select>), undefined, true)}
+            {field('coordinator', t('pep.plan.coordinator'), (
+              <select value={head.coordinator} onChange={(e) => setH('coordinator', e.target.value)} {...aria('coordinator')}>
+                <option value="">{t('common.select')}</option>
+                {userList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
+              </select>), undefined, true)}
+            {field('trainer', t('pep.plan.trainer'), (
+              <select value={head.trainer} onChange={(e) => setH('trainer', e.target.value)} {...aria('trainer')}>
+                <option value="">{t('common.select')}</option>
+                {userList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
+              </select>), undefined, true)}
+            {field('module', t('pep.plan.module'), (
+              <select value={head.module} onChange={(e) => setH('module', e.target.value)} {...aria('module')}>
+                <option value="">{t('common.select')}</option>
+                {modules.map((m) => <option key={m.id} value={m.id}>{m.codigo} · {m.nome}</option>)}
+              </select>), undefined, true)}
+            {field('previousMonth', t('pep.plan.previousMonth'), (
+              <select value={head.previousMonth} onChange={(e) => setH('previousMonth', e.target.value)} {...aria('previousMonth')}>
+                <option value="">{t('common.select')}</option>
+                {MONTH_CODES.map((m, i) => <option key={m} value={m}>{monthNames[i]}</option>)}
+              </select>), undefined, true)}
+            {field('planningDate', t('pep.plan.planningDate'), <input type="date" value={head.planningDate} onChange={(e) => setH('planningDate', e.target.value)} {...aria('planningDate')} />, undefined, true)}
+            {field('notes', t('pep.plan.notes'), <textarea rows={2} value={head.notes} onChange={(e) => setH('notes', e.target.value)} />, undefined, false, 'md:col-span-3')}
+          </div>
+        </Card>
+
+        <Card title={`2. ${t('pep.plan.planned')} (${sessions.length})`}>
+          <div className="flex flex-col gap-4">
+            {sessions.map((s, i) => {
+              const g = groups.find((x) => x.id === s.groupId)
+              const k = (f: string) => `${s.key}.${f}`
+              return (
+                <fieldset key={s.key} className="rounded-md border border-line p-4">
+                  <legend className="flex w-full items-center justify-between px-1 text-sm font-semibold">
+                    <span>{t('pep.plan.sessionN', { n: i + 1 })}{s.date && ` · ${weekday(s.date)}, ${formatDate(s.date, lang)}`}</span>
+                  </legend>
+                  <div className="grid gap-4 md:grid-cols-4">
+                    {field(k('date'), t('pep.plan.date'), <input type="date" value={s.date} min={head.planningDate || undefined} onChange={(e) => setS(s.key, { date: e.target.value })} {...aria(k('date'))} />, s.date ? weekday(s.date) : undefined, true)}
+                    {field(k('time'), t('pep.plan.time'), <input type="time" value={s.time} onChange={(e) => setS(s.key, { time: e.target.value })} {...aria(k('time'))} />, undefined, true)}
+                    {field(k('zone'), t('pep.plan.zone'), <input value={s.zone} onChange={(e) => setS(s.key, { zone: e.target.value })} {...aria(k('zone'))} />, undefined, true)}
+                    {field(k('travel'), t('pep.plan.travel'), <input type="number" min={0} inputMode="numeric" value={s.travel} onChange={(e) => setS(s.key, { travel: e.target.value })} {...aria(k('travel'))} />, undefined, true)}
+                    {field(k('groupId'), t('pep.plan.group'), (
+                      <select value={s.groupId} disabled={!district} onChange={(e) => setS(s.key, { groupId: e.target.value })} {...aria(k('groupId'))}>
+                        <option value="">{district ? t('common.select') : t('pep.plan.pickDistrictFirst')}</option>
+                        {groups.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
+                      </select>), undefined, true, 'md:col-span-2')}
+                    {field(k('families'), t('pep.plan.families'), <input readOnly value={g?.numeroFamilias ?? ''} className="bg-subtle" />, t('pep.plan.familiesHint'))}
+                    <div className="field">
+                      <span>{t('pep.plan.supervised')}</span>
+                      <div className="flex h-10 items-center gap-4">
+                        <label className="check"><input type="radio" name={`sup-${s.key}`} checked={s.supervised} onChange={() => setS(s.key, { supervised: true })} />{t('common.yes')}</label>
+                        <label className="check"><input type="radio" name={`sup-${s.key}`} checked={!s.supervised} onChange={() => setS(s.key, { supervised: false })} />{t('common.no')}</label>
+                      </div>
+                    </div>
+                  </div>
+                  {sessions.length > 1 && <button type="button" className="btn btn-sm mt-3" onClick={() => setSessions((l) => l.filter((x) => x.key !== s.key))}>{t('pep.plan.remove')}</button>}
+                </fieldset>
+              )
+            })}
+            <button type="button" className="btn self-start" onClick={() => setSessions((l) => [...l, blank()])}>+ {t('pep.plan.add')}</button>
+          </div>
+        </Card>
+
+        <Card title={`3. ${t('pep.plan.documentation')}`}>
+          {field('feedback', t('pep.plan.feedback'), <textarea rows={3} value={head.feedback} onChange={(e) => setH('feedback', e.target.value)} {...aria('feedback')} />, undefined, true)}
+        </Card>
+
+        {submitError && <Alert kind="error"><ul>{submitError.map((m) => <li key={m}>{m}</li>)}</ul></Alert>}
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white/95 py-3 backdrop-blur lg:left-sidebar">
+          <div className="mx-auto flex max-w-[980px] items-center justify-between gap-3 px-8">
+            <span className="text-sm text-muted">{t('pep.plan.summary', { count: sessions.length, families: totalFamilies })}</span>
+            <div className="flex gap-2">
+              <button type="button" className="btn" onClick={() => navigate('/pep/sessions')}>{t('common.cancel')}</button>
+              <button type="submit" className="btn btn-primary" disabled={saving}>{saving && <span className="spinner size-4" aria-hidden="true" />}{t('pep.plan.submit')}</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </Page>
+  )
+}

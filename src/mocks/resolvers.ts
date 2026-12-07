@@ -618,6 +618,7 @@ export const rootValue = {
   closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
   invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },
   bill: (args: Args) => { requireRight(155101); return invoiceConnection('bill', args) },
+  tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(['Saúde', 'Registo civil', 'Apoio psicossocial', 'Educação'].map((nome, i) => ({ ...pepBase, id: `te-${i + 1}`, uuid: `te-${i + 1}`, codigo: `TE0${i + 1}`, nome, descricao: null, ativo: true })), args, (x) => x) },
   modulosPep: (args: Args) => { requireRight(159001); return connection(db.modulosPep, args, moduloNode) },
   sessoesPep: (args: Args) => {
     requireRight(159001)
@@ -628,6 +629,31 @@ export const rootValue = {
     if (args.status) list = list.filter((x) => x.status === args.status)
     return connection(sortBy(list, args.orderBy, (x, f) => (x as unknown as Record<string, unknown>)[f]), args, sessaoNode)
   },
+  users: (args: Args) => connection(USERS.map((u) => ({ id: relayId('UserGQLType', u.username), username: u.username, iUser: { otherNames: u.otherNames, lastName: u.lastName } })), args, (x) => x),
+  createSessaoPep: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159021)) throw new Error('Sem permissão para planear sessões.')
+    const code = String(input.codigoSessao)
+    if (db.sessoesPep.some((x) => x.codigoSessao === code)) throw new Error(`Já existe uma sessão com o código ${code}.`)
+    const g = db.gruposFamiliares.find((x) => x.uuid === input.grupoFamiliaId)
+    if (!g) throw new Error('Grupo de famílias não encontrado.')
+    const mod = db.modulosPep.find((m) => m.uuid === input.moduloId)
+    db.sessoesPep.unshift({
+      uuid: crypto.randomUUID(), codigoSessao: code, dataPlanejamento: String(input.dataPlanejamento), dataSessao: String(input.dataSessao), horaSessao: String(input.horaSessao),
+      diaSemana: String(input.diaSemana), zona: String(input.zona), numeroFamilias: Number(input.numeroFamilias), tempoDeslocamento: Number(input.tempoDeslocamento ?? 0),
+      temSupervisao: !!input.temSupervisao, status: 'PLAN', feedbackDocumentacao: String(input.feedbackDocumentacao), observacoes: null,
+      mesModuloAnterior: (input.mesModuloAnterior as string) ?? null, distritoId: decodeLocationId(input.distritoId) ?? g.distritoId, moduloId: mod?.uuid ?? '', grupoId: g.uuid,
+      formadores: ['admin'], hasPresencas: false, hasSupervisao: false,
+    })
+  }),
+  createPresencaSessao: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159031)) throw new Error('Sem permissão para registar presenças.')
+    const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)
+    if (!sessao) throw new Error('Sessão não encontrada.')
+    if (db.presencas.some((p) => p.sessaoId === sessao.uuid && p.familiaId === input.familiaId)) throw new Error('Esta família já tem presença registada nesta sessão.')
+    const estado = String(input.estado ?? 'PRES')
+    db.presencas.push({ uuid: crypto.randomUUID(), sessaoId: sessao.uuid, familiaId: String(input.familiaId), nomeFamilia: String(input.nomeFamilia ?? ''), estado, codigoEncaminhamento: (input.codigoEncaminhamento as string) ?? null })
+    sessao.hasPresencas = true
+  }),
   sessaoPep: ({ id }: Args) => { requireRight(159001); const x = db.sessoesPep.find((s) => s.uuid === id); return x ? sessaoNode(x) : null },
   gruposFamiliares: (args: Args) => {
     requireRight(159001)

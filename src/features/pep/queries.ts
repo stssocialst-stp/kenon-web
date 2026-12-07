@@ -5,6 +5,9 @@ export const PepLookupsQuery = graphql(`
     modulosPep(ativo: true, orderBy: ["ordem"]) {
       edges { node { id uuid codigo nome ordem } }
     }
+    tiposEncaminhamento(ativo: true, orderBy: ["nome"]) {
+      edges { node { id uuid codigo nome } }
+    }
   }
 `)
 
@@ -54,7 +57,7 @@ export const SessaoDetailQuery = graphql(`
       feedbackDocumentacao
       observacoes
       mesModuloAnterior
-      distrito { id name }
+      distrito { id uuid name }
       modulo { id codigo nome }
       grupoFamilia { id codigo nome numeroFamilias localidade { id name } }
       coordenadorDistrital { id username }
@@ -175,5 +178,25 @@ export const RelatoriosSupervisaoQuery = graphql(`
         }
       }
     }
+  }
+`)
+
+export const PepUsersQuery = graphql(`
+  query PepUsers {
+    users(first: 200, orderBy: ["iUser__last_name"]) {
+      edges { node { id username iUser { otherNames lastName } } }
+    }
+  }
+`)
+
+export const CreateSessaoPepMutation = graphql(`
+  mutation CreateSessaoPep($input: CreateSessaoPEPMutationInput!) {
+    createSessaoPep(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const CreatePresencaSessaoMutation = graphql(`
+  mutation CreatePresencaSessao($input: CreatePresencaSessaoMutationInput!) {
+    createPresencaSessao(input: $input) { clientMutationId internalId }
   }
 `)
