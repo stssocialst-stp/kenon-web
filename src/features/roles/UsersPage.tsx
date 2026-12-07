@@ -17,6 +17,7 @@ import { toast } from '../../ui/toast'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { decodeId, useLocations } from '../common/locations'
 import { useListParams } from '../common/useListParams'
+import { toUuid } from '../common/relayId'
 import { RoleListQuery } from './queries'
 import { DeleteUserMutation, UserListQuery } from './userQueries'
 
@@ -43,7 +44,7 @@ export function UsersPage() {
   const total = list.data?.users?.totalCount ?? 0
   const [target, setTarget] = useState<{ id: string; name: string } | null>(null)
   const del = useMutation({
-    mutationFn: (u: { id: string; name: string }) => runAsyncMutation(DeleteUserMutation, { uuids: [u.id] }, t('users.deleteLabel', { name: u.name })),
+    mutationFn: (u: { id: string; name: string }) => runAsyncMutation(DeleteUserMutation, { uuids: [toUuid(u.id)] }, t('users.deleteLabel', { name: u.name })),
     onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ['users'] }); toast(t('users.deleted'), 'ok'); setTarget(null) },
     onError: (e) => toast(e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message, 'error'),
   })

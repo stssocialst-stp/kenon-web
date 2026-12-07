@@ -409,7 +409,7 @@ function moduloEducacionalNode(m: ModuloEd) {
 // ---------------------------------------------------------------- async mutations
 function adminUserNode(u: MockAdminUser) {
   return {
-    id: relayId('UserGQLType', u.username), username: u.username, validityFrom: '2025-01-15T09:00:00', validityTo: u.isDeleted ? new Date().toISOString() : null,
+    id: relayId('UserGQLType', u.uuid), username: u.username, validityFrom: '2025-01-15T09:00:00', validityTo: u.isDeleted ? new Date().toISOString() : null,
     iUser: {
       id: btoa(`InteractiveUserGQLType:${u.iUserId}`), uuid: u.uuid, legacyId: u.iUserId, otherNames: u.otherNames, lastName: u.lastName, email: u.email, phone: u.phone, loginName: u.username,
       lastLogin: u.lastLogin, languageId: u.languageId, language: { code: u.languageId, name: u.languageId }, roles: db.roles.filter((r) => u.roleIds.includes(r.legacyId) && !r.isDeleted).map(roleNode),
@@ -774,7 +774,7 @@ export const rootValue = {
       const v = input[k]
       if (v != null && !Array.isArray(JSON.parse(String(v)))) throw new Error(`${k} deve ser uma lista.`)
     }
-    const formador = db.adminUsers.find((u) => relayId('UserGQLType', u.username) === input.formadorId)?.username ?? 'admin'
+    const formador = db.adminUsers.find((u) => relayId('UserGQLType', u.uuid) === input.formadorId || u.uuid === input.formadorId)?.username ?? 'admin'
     execucoes.set(sessao.uuid, { ...input, formador, date: new Date().toISOString().slice(0, 19) })
     sessao.status = 'EXEC'
   }),
@@ -783,7 +783,7 @@ export const rootValue = {
     const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)
     if (!sessao) throw new Error('Sessão não encontrada.')
     if (!input.identificadorGrupo) throw new Error('Identificador do grupo é obrigatório')
-    const supervisor = db.adminUsers.find((u) => relayId('UserGQLType', u.username) === input.supervisorId)?.username ?? 'admin'
+    const supervisor = db.adminUsers.find((u) => relayId('UserGQLType', u.uuid) === input.supervisorId || u.uuid === input.supervisorId)?.username ?? 'admin'
     supervisoes.set(sessao.uuid, [...(supervisoes.get(sessao.uuid) ?? []), { ...input, id: crypto.randomUUID(), supervisor }])
     sessao.hasSupervisao = true
   }),
@@ -983,7 +983,7 @@ export const rootValue = {
     if (args.str) { const q = norm(String(args.str)); list = list.filter((u) => norm(`${u.username} ${u.otherNames} ${u.lastName} ${u.email ?? ''}`).includes(q)) }
     if (args.roleId) list = list.filter((u) => u.roleIds.includes(Number(args.roleId)))
     if (args.districtId) list = list.filter((u) => u.districtIds.includes(Number(args.districtId)))
-    if (args.id) list = list.filter((u) => relayId('UserGQLType', u.username) === args.id || u.uuid === args.id)
+    if (args.id) list = list.filter((u) => relayId('UserGQLType', u.uuid) === args.id || u.uuid === args.id)
     list = [...list].sort((a, b) => `${a.lastName} ${a.otherNames}`.localeCompare(`${b.lastName} ${b.otherNames}`, 'pt'))
     return connection(list, args, adminUserNode)
   },
@@ -998,7 +998,7 @@ export const rootValue = {
   }),
   updateUser: ({ input }: { input: Args }) => startMutation(input, () => {
     requireRight(121703)
-    const u = db.adminUsers.find((x) => (x.uuid === input.uuid || relayId('UserGQLType', x.username) === input.uuid) && !x.isDeleted)
+    const u = db.adminUsers.find((x) => (x.uuid === input.uuid || relayId('UserGQLType', x.uuid) === input.uuid) && !x.isDeleted)
     if (!u) throw new Error('Utilizador não encontrado.')
     const username = String(input.username ?? '').trim()
     if (db.adminUsers.some((x) => x !== u && !x.isDeleted && x.username.toLowerCase() === username.toLowerCase())) throw new Error(`O nome de utilizador "${username}" já existe.`)
@@ -1009,7 +1009,7 @@ export const rootValue = {
   deleteUser: ({ input }: { input: Args }) => startMutation(input, () => {
     const me = requireRight(121704)
     for (const id of (input.uuids as string[]) ?? []) {
-      const u = db.adminUsers.find((x) => (x.uuid === id || relayId('UserGQLType', x.username) === id) && !x.isDeleted)
+      const u = db.adminUsers.find((x) => (x.uuid === id || relayId('UserGQLType', x.uuid) === id) && !x.isDeleted)
       if (!u) throw new Error('Utilizador não encontrado.')
       if (u.username === me.username) throw new Error('Não pode eliminar o seu próprio utilizador.')
       u.isDeleted = true
