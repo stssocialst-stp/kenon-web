@@ -141,3 +141,23 @@ export const PaymentCycleListQuery = graphql(`
     }
   }
 `)
+
+export const PayrollFormOptionsQuery = graphql(`
+  query PayrollFormOptions($benefitPlanId: String) {
+    paymentPlan(benefitPlanId: $benefitPlanId, isDeleted: false, first: 50) {
+      edges { node { id code name benefitPlanId periodicity } }
+    }
+    paymentPoint(isDeleted: false, first: 100) {
+      edges { node { id name location { id name } } }
+    }
+    paymentCycle(first: 50, orderBy: ["-startDate"], isDeleted: false) {
+      edges { node { id code startDate endDate status } }
+    }
+  }
+`)
+
+export const CreatePayrollMutation = graphql(`
+  mutation CreatePayroll($input: CreatePayrollMutationInput!) {
+    createPayroll(input: $input) { clientMutationId internalId }
+  }
+`)

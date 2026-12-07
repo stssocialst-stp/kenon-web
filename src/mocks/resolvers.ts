@@ -614,6 +614,39 @@ export const rootValue = {
     tk.status = value === 'APPROVED' ? 'COMPLETED' : 'FAILED'
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
+  paymentPlan: (args: Args) => {
+    requireRight(202001)
+    const list = db.benefitPlans.filter((p) => !args.benefitPlanId || p.uuid === args.benefitPlanId)
+    return connection(list, args, (p) => ({ id: `pp-${p.uuid}`, code: `PP-${p.code}`, name: `Pagamento ${p.name}`, benefitPlanId: p.uuid, periodicity: 1, isDeleted: false }))
+  },
+  paymentPoint: (args: Args) => {
+    requireRight(202001)
+    const pts = ['BISTP', 'Balcão de Água Grande', 'Balcão de Mé-Zóchi']
+    return connection(pts.map((name, i) => ({ id: `pt-${i}`, name, isDeleted: false, location: locationNode(db.locations.filter((l) => l.type === 'D')[i] ?? null) })), args, (x) => x)
+  },
+  createPayroll: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(202002)) throw new Error('Sem permissão para criar folhas.')
+    const planUuid = String(input.paymentPlanId).replace(/^pp-/, '')
+    const plan = db.benefitPlans.find((p) => p.uuid === planUuid)
+    if (!plan) throw new Error('Plano de pagamento não encontrado.')
+    const cycle = db.paymentCycles.find((c) => c.uuid === input.paymentCycleId)
+    if (!cycle) throw new Error('Ciclo de pagamento não encontrado.')
+    if (db.payrolls.some((p) => p.name === input.name && !p.isDeleted)) throw new Error('Já existe uma folha com este nome.')
+    const pointNames = ['BISTP', 'Balcão de Água Grande', 'Balcão de Mé-Zóchi']
+    const pr = {
+      uuid: crypto.randomUUID(), name: String(input.name), planId: plan.uuid, cycleId: cycle.uuid, status: 'PENDING_APPROVAL' as const, paymentMethod: String(input.paymentMethod),
+      paymentPoint: input.paymentPointId ? pointNames[Number(String(input.paymentPointId).replace('pt-', ''))] ?? null : null, paymentDate: (input.paymentDate as string) ?? null,
+      dateCreated: new Date().toISOString().slice(0, 19), userCreated: currentUser()!.username, isDeleted: false,
+    }
+    db.payrolls.unshift(pr)
+    const subjects = db.beneficiaries.filter((b) => b.planId === plan.uuid && b.status === 'ACTIVE')
+    subjects.forEach((b, k) => {
+      const individualId = plan.type === 'GROUP' ? db.memberships.find((m) => m.groupId === b.subjectId && m.role === 'HEAD')?.individualId : b.subjectId
+      if (!individualId) return
+      db.benefits.push({ uuid: crypto.randomUUID(), payrollId: pr.uuid, individualId, code: `BC-N${String(k + 1).padStart(4, '0')}`, amount: plan.type === 'GROUP' ? '1500.00' : '800.00', status: 'ACCEPTED', receipt: null, paymentDate: null })
+    })
+    db.tasks.unshift({ uuid: crypto.randomUUID(), source: 'payroll', entityId: pr.uuid, entityString: pr.name, status: 'RECEIVED', businessEvent: 'payroll_approval', businessStatus: {}, businessData: { name: pr.name }, dateCreated: pr.dateCreated, userCreated: pr.userCreated })
+  }),
   rejectPayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'REJECTED')),
   closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
   invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },

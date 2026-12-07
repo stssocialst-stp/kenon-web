@@ -20,6 +20,7 @@ import { GrievanceDetailPage } from '../features/grievances/GrievanceDetailPage'
 import { GrievanceFormPage } from '../features/grievances/GrievanceFormPage'
 import { GrievancesListPage } from '../features/grievances/GrievancesListPage'
 import { PayrollDetailPage } from '../features/payrolls/PayrollDetailPage'
+import { PayrollFormPage } from '../features/payrolls/PayrollFormPage'
 import { PayrollsListPage } from '../features/payrolls/PayrollsListPage'
 import { PaymentCyclesPage } from '../features/payrolls/PaymentCyclesPage'
 import { TasksPage } from '../features/tasks/TasksPage'
@@ -82,6 +83,7 @@ export const routes = [
           { path: '/grievances/new', element: <Guard right="ticketCreate"><GrievanceFormPage /></Guard> },
           { path: '/grievances/:id', element: <Guard right="ticketSearch"><GrievanceDetailPage /></Guard> },
           { path: '/payrolls', element: <Guard right="payrollSearch"><PayrollsListPage /></Guard> },
+          { path: '/payrolls/new', element: <Guard right="payrollCreate"><PayrollFormPage /></Guard> },
           { path: '/payrolls/:id', element: <Guard right="payrollSearch"><PayrollDetailPage /></Guard> },
           { path: '/payment-cycles', element: <Guard right="paymentCycleSearch"><PaymentCyclesPage /></Guard> },
           { path: '/transfers', element: <Guard right="invoiceSearch"><TransfersPage /></Guard> },

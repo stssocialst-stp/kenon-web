@@ -526,8 +526,9 @@
     "method": "Mode de paiement",
     "plan": "Plan de prestations",
     "methods": {
-      "bank": "Virement bancaire",
-      "cash": "Espèces"
+      "StrategyBistpPayment": "Virement BISTP",
+      "StrategyOnlinePayment": "Paiement en ligne",
+      "StrategyOfflinePayment": "Espèces / guichet"
     },
     "payroll": "Liste de paie",
     "beneficiaries": "Bénéficiaires",
@@ -591,7 +592,51 @@
     "paymentDate": "Date de paiement",
     "pendingHint": "Vérifiez les totaux et les exclus avant d’approuver. Une fois approuvée, la liste part à la banque.",
     "pendingHintTitle": "En attente d’approbation",
-    "searchBeneficiary": "Nom du bénéficiaire"
+    "searchBeneficiary": "Nom du bénéficiaire",
+    "form": {
+      "title": "Nouvelle fiche de paie",
+      "new": "Nouvelle fiche",
+      "steps": "Étapes",
+      "stepOf": "Étape {{n}} sur {{total}}",
+      "step": {
+        "plan": "Plan et cycle",
+        "beneficiaries": "Bénéficiaires",
+        "payment": "Paiement",
+        "review": "Vérification"
+      },
+      "benefitPlan": "Plan de prestations",
+      "paymentPlan": "Plan de paiement",
+      "paymentPlanHint": "Définit le calcul du montant.",
+      "noPaymentPlan": "Ce programme n'a pas de plan de paiement",
+      "pickPlanFirst": "Choisissez d'abord le programme",
+      "activeGroups": "ménages actifs inclus dans la fiche",
+      "activeIndividuals": "bénéficiaires actifs inclus dans la fiche",
+      "noBeneficiaries": "Ce programme n'a pas de bénéficiaires actifs.",
+      "criteriaNote": "Tous les bénéficiaires actifs du programme sont inclus. Les critères avancés du plan de paiement sont appliqués par le serveur.",
+      "point": "Point de paiement",
+      "noPoint": "Aucun",
+      "paymentDate": "Date de paiement",
+      "dateRequiredBistp": "Obligatoire pour les virements BISTP.",
+      "datePast": "La date ne peut pas être passée.",
+      "amount": "Montant total",
+      "amountServer": "Calculé par le serveur à la création",
+      "name": "Nom de la fiche",
+      "confirm": "J'ai vérifié les données. La fiche reste En attente d'approbation et ne paie rien avant approbation.",
+      "confirmRequired": "Confirmez avoir vérifié les données.",
+      "nothingPaid": "Rien n'est payé à la création.",
+      "nothingPaidText": "La création met seulement la fiche « En attente ». L'approbation est une étape séparée.",
+      "change": "modifier",
+      "back": "Retour",
+      "next": "Continuer",
+      "submit": "Créer la fiche",
+      "createLabel": "Créer la fiche {{name}}",
+      "created": "Fiche créée et envoyée pour approbation."
+    },
+    "methodHints": {
+      "StrategyBistpPayment": "Envoi automatique à la banque BISTP ; NIB requis.",
+      "StrategyOnlinePayment": "Via un partenaire de paiement en ligne.",
+      "StrategyOfflinePayment": "Paiement en personne, rapprochement manuel."
+    }
   },
   "paymentCycles": {
     "subtitle": "Périodes de paiement utilisées pour générer les listes.",

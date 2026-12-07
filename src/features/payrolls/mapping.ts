@@ -16,3 +16,9 @@ export function formatAmount(v: string | number | null | undefined, lang: string
   const n = typeof v === 'number' ? v : Number(v)
   return Number.isNaN(n) ? String(v) : n.toLocaleString(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
+
+/** openIMIS payment strategies (payroll.paymentMethod). Seeds and old payrolls may hold free text. */
+export const PAYMENT_METHODS = ['StrategyBistpPayment', 'StrategyOnlinePayment', 'StrategyOfflinePayment'] as const
+export function methodKey(v: string | null | undefined): string | null {
+  return v && (PAYMENT_METHODS as readonly string[]).includes(v) ? `payrolls.methods.${v}` : null
+}

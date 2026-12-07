@@ -72,6 +72,24 @@ export type CreateIndividualMutationInput = {
   nib?: string | null | undefined;
 };
 
+export type CreatePayrollMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  fromFailedInvoicesPayrollId?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  paymentCycleId?: string | null | undefined;
+  paymentDate?: string | null | undefined;
+  paymentMethod: string;
+  paymentPlanId: string;
+  paymentPointId?: string | null | undefined;
+  status: PayrollStatusEnum;
+};
+
 export type CreatePresencaSessaoMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -240,6 +258,12 @@ export type PaymentCycleStatus =
   | 'SUSPENDED';
 
 export type PayrollStatus =
+  | 'APPROVE_FOR_PAYMENT'
+  | 'PENDING_APPROVAL'
+  | 'RECONCILED'
+  | 'REJECTED';
+
+export type PayrollStatusEnum =
   | 'APPROVE_FOR_PAYMENT'
   | 'PENDING_APPROVAL'
   | 'RECONCILED'
@@ -782,6 +806,20 @@ export type PaymentCycleListQueryVariables = Exact<{
 
 
 export type PaymentCycleListQuery = { paymentCycle: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, code: string, startDate: string, endDate: string, status: PaymentCycleStatus, dateCreated: string | null } | null } | null> } | null };
+
+export type PayrollFormOptionsQueryVariables = Exact<{
+  benefitPlanId?: string | null | undefined;
+}>;
+
+
+export type PayrollFormOptionsQuery = { paymentPlan: { edges: Array<{ node: { id: string, code: string | null, name: string | null, benefitPlanId: string | null, periodicity: number } | null } | null> } | null, paymentPoint: { edges: Array<{ node: { id: string, name: string, location: { id: string, name: string | null } } | null } | null> } | null, paymentCycle: { edges: Array<{ node: { id: string, code: string, startDate: string, endDate: string, status: PaymentCycleStatus } | null } | null> } | null };
+
+export type CreatePayrollMutationVariables = Exact<{
+  input: CreatePayrollMutationInput;
+}>;
+
+
+export type CreatePayrollMutation = { createPayroll: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type PepLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2067,6 +2105,52 @@ export const PaymentCycleListDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PaymentCycleListQuery, PaymentCycleListQueryVariables>;
+export const PayrollFormOptionsDocument = new TypedDocumentString(`
+    query PayrollFormOptions($benefitPlanId: String) {
+  paymentPlan(benefitPlanId: $benefitPlanId, isDeleted: false, first: 50) {
+    edges {
+      node {
+        id
+        code
+        name
+        benefitPlanId
+        periodicity
+      }
+    }
+  }
+  paymentPoint(isDeleted: false, first: 100) {
+    edges {
+      node {
+        id
+        name
+        location {
+          id
+          name
+        }
+      }
+    }
+  }
+  paymentCycle(first: 50, orderBy: ["-startDate"], isDeleted: false) {
+    edges {
+      node {
+        id
+        code
+        startDate
+        endDate
+        status
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PayrollFormOptionsQuery, PayrollFormOptionsQueryVariables>;
+export const CreatePayrollDocument = new TypedDocumentString(`
+    mutation CreatePayroll($input: CreatePayrollMutationInput!) {
+  createPayroll(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreatePayrollMutation, CreatePayrollMutationVariables>;
 export const PepLookupsDocument = new TypedDocumentString(`
     query PepLookups {
   modulosPep(ativo: true, orderBy: ["ordem"]) {

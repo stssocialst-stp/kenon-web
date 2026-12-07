@@ -14,7 +14,7 @@ import { cn } from '../../ui/cn'
 import { DetailHeader, Tabs } from '../common/DetailParts'
 import { readIndividual } from '../individuals/mapping'
 import type { BenefitConsumptionStatus } from '../../gql/graphql'
-import { EXCLUDED_BENEFIT_STATUSES, formatAmount, INCLUDED_BENEFIT_STATUSES, PAYROLL_STATUS_BADGE } from './mapping'
+import { EXCLUDED_BENEFIT_STATUSES, formatAmount, INCLUDED_BENEFIT_STATUSES, PAYROLL_STATUS_BADGE, methodKey } from './mapping'
 import { PayrollBenefitsQuery, PayrollDetailQuery, PayrollSummaryQuery } from './queries'
 import { usePayrollActions, type PayrollAction } from './usePayrollActions'
 
@@ -113,7 +113,7 @@ export function PayrollDetailPage() {
               <dl className="kv">
                 <dt>{t('payrolls.plan')}</dt><dd>{p.paymentPlan?.name ?? p.benefitPlanNameCode ?? '—'}</dd>
                 <dt>{t('payrolls.cycle')}</dt><dd>{p.paymentCycle ? `${p.paymentCycle.code} (${formatDate(p.paymentCycle.startDate, lang)} – ${formatDate(p.paymentCycle.endDate, lang)})` : '—'}</dd>
-                <dt>{t('payrolls.method')}</dt><dd>{p.paymentMethod ?? '—'}</dd>
+                <dt>{t('payrolls.method')}</dt><dd>{methodKey(p.paymentMethod) ? t(methodKey(p.paymentMethod)!) : (p.paymentMethod ?? '—')}</dd>
                 <dt>{t('payrolls.paymentPoint')}</dt><dd>{p.paymentPoint?.name ?? '—'}</dd>
                 {p.paymentDate && <><dt>{t('payrolls.paymentDate')}</dt><dd>{formatDate(p.paymentDate, lang)}</dd></>}
                 {summary.data?.benefitsSummary?.totalAmountReceived && Number(summary.data.benefitsSummary.totalAmountReceived) > 0 && <><dt>{t('payrolls.received')}</dt><dd>{formatAmount(summary.data.benefitsSummary.totalAmountReceived, lang)} STN</dd></>}

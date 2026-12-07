@@ -526,8 +526,9 @@
     "method": "Modo de pagamento",
     "plan": "Plano de benefícios",
     "methods": {
-      "bank": "Transferência bancária",
-      "cash": "Numerário"
+      "StrategyBistpPayment": "Transferência BISTP",
+      "StrategyOnlinePayment": "Pagamento online",
+      "StrategyOfflinePayment": "Numerário / balcão"
     },
     "payroll": "Folha",
     "beneficiaries": "Beneficiários",
@@ -591,7 +592,51 @@
     "paymentDate": "Data de pagamento",
     "pendingHint": "Reveja os totais e os excluídos antes de aprovar. Depois de aprovada, a folha segue para o banco.",
     "pendingHintTitle": "À espera de aprovação",
-    "searchBeneficiary": "Apelido do beneficiário"
+    "searchBeneficiary": "Apelido do beneficiário",
+    "form": {
+      "title": "Nova folha de pagamento",
+      "new": "Nova folha",
+      "steps": "Passos",
+      "stepOf": "Passo {{n}} de {{total}}",
+      "step": {
+        "plan": "Plano e ciclo",
+        "beneficiaries": "Beneficiários",
+        "payment": "Pagamento",
+        "review": "Revisão"
+      },
+      "benefitPlan": "Plano de benefícios",
+      "paymentPlan": "Plano de pagamento",
+      "paymentPlanHint": "Define o cálculo do montante.",
+      "noPaymentPlan": "Este programa não tem plano de pagamento",
+      "pickPlanFirst": "Escolha o programa primeiro",
+      "activeGroups": "agregados ativos entram na folha",
+      "activeIndividuals": "beneficiários ativos entram na folha",
+      "noBeneficiaries": "Este programa não tem beneficiários ativos.",
+      "criteriaNote": "Entram todos os beneficiários ativos do programa. Os critérios avançados do plano de pagamento são aplicados pelo servidor.",
+      "point": "Ponto de pagamento",
+      "noPoint": "Nenhum",
+      "paymentDate": "Data de pagamento",
+      "dateRequiredBistp": "Obrigatória para transferências BISTP.",
+      "datePast": "A data não pode ser no passado.",
+      "amount": "Montante total",
+      "amountServer": "Calculado pelo servidor ao criar",
+      "name": "Nome da folha",
+      "confirm": "Confirmo que revi os dados. A folha fica Pendente de aprovação e não paga nada até ser aprovada.",
+      "confirmRequired": "Confirme que reviu os dados.",
+      "nothingPaid": "Nada é pago ao criar.",
+      "nothingPaidText": "Criar a folha só a põe em \"Pendentes\". A aprovação é outro passo, feito por quem tem permissão.",
+      "change": "alterar",
+      "back": "Voltar",
+      "next": "Continuar",
+      "submit": "Criar folha",
+      "createLabel": "Criar folha {{name}}",
+      "created": "Folha criada e enviada para aprovação."
+    },
+    "methodHints": {
+      "StrategyBistpPayment": "Envio automático para o banco BISTP; exige NIB.",
+      "StrategyOnlinePayment": "Através de um parceiro de pagamento online.",
+      "StrategyOfflinePayment": "Pagamento presencial com reconciliação manual."
+    }
   },
   "paymentCycles": {
     "subtitle": "Períodos de pagamento usados para gerar as folhas.",

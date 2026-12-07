@@ -14,7 +14,7 @@ import { cn } from '../../ui/cn'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useListParams } from '../common/useListParams'
 import type { PayrollStatus } from '../../gql/graphql'
-import { PAYROLL_STATUS_BADGE } from './mapping'
+import { PAYROLL_STATUS_BADGE, methodKey } from './mapping'
 import { PayrollCountsQuery, PayrollFilterOptionsQuery, PayrollListQuery } from './queries'
 import { usePayrollActions, type PayrollAction, type PayrollRef } from './usePayrollActions'
 
@@ -77,7 +77,8 @@ export function PayrollsListPage() {
 
   return (
     <Page>
-      <PageHeader title={t('nav.payrolls')} subtitle={t('payrolls.subtitle')} />
+      <PageHeader title={t('nav.payrolls')} subtitle={t('payrolls.subtitle')}
+        actions={can('payrollCreate') && <Link to="/payrolls/new" className="btn btn-primary">+ {t('payrolls.form.new')}</Link>} />
 
       <div role="tablist" aria-label={t('payrolls.stage')} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {PHASES.map((p) => {
@@ -159,7 +160,7 @@ export function PayrollsListPage() {
                 <td className="hidden 2xl:table-cell">{r.paymentPlan?.name ?? r.benefitPlanNameCode ?? '—'}</td>
                 <td className="font-mono text-[13px]">{r.paymentCycle?.code ?? '—'}</td>
                 <td className="num">{formatNumber(r.bistpSummary?.total, lang)}</td>
-                <td>{r.paymentMethod ?? '—'}</td>
+                <td>{methodKey(r.paymentMethod) ? t(methodKey(r.paymentMethod)!) : (r.paymentMethod ?? '—')}</td>
                 <td className="whitespace-nowrap"><span className={`badge ${PAYROLL_STATUS_BADGE[r.status]}`}>{t(`payrolls.status.${r.status}`)}</span></td>
               </tr>
             ))}

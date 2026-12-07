@@ -526,8 +526,9 @@
     "method": "Payment method",
     "plan": "Benefit plan",
     "methods": {
-      "bank": "Bank transfer",
-      "cash": "Cash"
+      "StrategyBistpPayment": "BISTP transfer",
+      "StrategyOnlinePayment": "Online payment",
+      "StrategyOfflinePayment": "Cash / counter"
     },
     "payroll": "Payroll",
     "beneficiaries": "Beneficiaries",
@@ -591,7 +592,51 @@
     "paymentDate": "Payment date",
     "pendingHint": "Check the totals and the excluded before approving. Once approved, the payroll goes to the bank.",
     "pendingHintTitle": "Waiting for approval",
-    "searchBeneficiary": "Beneficiary last name"
+    "searchBeneficiary": "Beneficiary last name",
+    "form": {
+      "title": "New payroll",
+      "new": "New payroll",
+      "steps": "Steps",
+      "stepOf": "Step {{n}} of {{total}}",
+      "step": {
+        "plan": "Plan and cycle",
+        "beneficiaries": "Beneficiaries",
+        "payment": "Payment",
+        "review": "Review"
+      },
+      "benefitPlan": "Benefit plan",
+      "paymentPlan": "Payment plan",
+      "paymentPlanHint": "Defines how the amount is calculated.",
+      "noPaymentPlan": "This programme has no payment plan",
+      "pickPlanFirst": "Pick the programme first",
+      "activeGroups": "active households go into the payroll",
+      "activeIndividuals": "active beneficiaries go into the payroll",
+      "noBeneficiaries": "This programme has no active beneficiaries.",
+      "criteriaNote": "All active beneficiaries of the programme are included. The payment plan advanced criteria are applied by the server.",
+      "point": "Payment point",
+      "noPoint": "None",
+      "paymentDate": "Payment date",
+      "dateRequiredBistp": "Required for BISTP transfers.",
+      "datePast": "The date cannot be in the past.",
+      "amount": "Total amount",
+      "amountServer": "Calculated by the server on creation",
+      "name": "Payroll name",
+      "confirm": "I have reviewed the data. The payroll stays Pending approval and pays nothing until approved.",
+      "confirmRequired": "Confirm you reviewed the data.",
+      "nothingPaid": "Nothing is paid on creation.",
+      "nothingPaidText": "Creating only puts the payroll in \"Pending\". Approval is a separate step by someone with permission.",
+      "change": "change",
+      "back": "Back",
+      "next": "Continue",
+      "submit": "Create payroll",
+      "createLabel": "Create payroll {{name}}",
+      "created": "Payroll created and sent for approval."
+    },
+    "methodHints": {
+      "StrategyBistpPayment": "Sent automatically to BISTP bank; needs a NIB.",
+      "StrategyOnlinePayment": "Through an online payment partner.",
+      "StrategyOfflinePayment": "In-person payment, reconciled manually."
+    }
   },
   "paymentCycles": {
     "subtitle": "Payment periods used to generate payrolls.",
