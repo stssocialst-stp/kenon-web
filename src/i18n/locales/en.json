@@ -1265,5 +1265,53 @@
       "apiImport": "Import data (API)",
       "opensearch": "OpenSearch configuration"
     }
+  },
+  "roles": {
+    "subtitle": "Access roles and the permissions of each one.",
+    "new": "New role",
+    "searchPlaceholder": "Role name",
+    "countLabel_one": "role",
+    "countLabel_other": "roles",
+    "name": "Name",
+    "altLanguage": "Name in other language",
+    "typeLabel": "Type",
+    "type": {
+      "system": "System",
+      "custom": "Custom"
+    },
+    "status": {
+      "active": "Active",
+      "blocked": "Blocked"
+    },
+    "rightsCount": "Permissions",
+    "edit": "Edit {{name}}",
+    "duplicate": "Duplicate {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete role?",
+    "deleteMessage": "The role \"{{name}}\" will be deleted. Users with this role lose its permissions.",
+    "deleteConfirm": "Delete",
+    "deleteLabel": "Delete role {{name}}",
+    "deleted": "Role deleted.",
+    "details": "Role details",
+    "blocked": "Blocked (grants no access)",
+    "permissions": "Permissions",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "filterPlaceholder": "Filter module, permission or code",
+    "onlySelected": "Selected only",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "allOfModule": "All permissions of {{module}}",
+    "unknownRights": "The role also has codes no module declares: {{codes}}. They are kept as they are.",
+    "copyOf": "{{name}} (copy)",
+    "duplicateTitle": "Duplicate role",
+    "duplicateFrom": "From {{name}}",
+    "notFound": "Role not found.",
+    "systemNote": "System role: you can change its permissions, but it cannot be deleted.",
+    "createLabel": "Create role {{name}}",
+    "updateLabel": "Update role {{name}}",
+    "duplicateLabel": "Duplicate role as {{name}}",
+    "created": "Role saved.",
+    "updated": "Role updated."
   }
 }

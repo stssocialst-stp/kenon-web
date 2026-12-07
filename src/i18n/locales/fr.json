@@ -1265,5 +1265,53 @@
       "apiImport": "Importer des données (API)",
       "opensearch": "Configuration OpenSearch"
     }
+  },
+  "roles": {
+    "subtitle": "Profils d'accès et leurs permissions.",
+    "new": "Nouveau profil",
+    "searchPlaceholder": "Nom du profil",
+    "countLabel_one": "profil",
+    "countLabel_other": "profils",
+    "name": "Nom",
+    "altLanguage": "Nom dans une autre langue",
+    "typeLabel": "Type",
+    "type": {
+      "system": "Système",
+      "custom": "Personnalisé"
+    },
+    "status": {
+      "active": "Actif",
+      "blocked": "Bloqué"
+    },
+    "rightsCount": "Permissions",
+    "edit": "Modifier {{name}}",
+    "duplicate": "Dupliquer {{name}}",
+    "delete": "Supprimer {{name}}",
+    "deleteTitle": "Supprimer le profil ?",
+    "deleteMessage": "Le profil « {{name}} » sera supprimé. Les utilisateurs de ce profil perdent ses permissions.",
+    "deleteConfirm": "Supprimer",
+    "deleteLabel": "Supprimer le profil {{name}}",
+    "deleted": "Profil supprimé.",
+    "details": "Données du profil",
+    "blocked": "Bloqué (ne donne aucun accès)",
+    "permissions": "Permissions",
+    "selectedCount_one": "{{count}} sélectionnée",
+    "selectedCount_other": "{{count}} sélectionnées",
+    "filterPlaceholder": "Filtrer module, permission ou code",
+    "onlySelected": "Sélectionnées seulement",
+    "expandAll": "Tout ouvrir",
+    "collapseAll": "Tout fermer",
+    "allOfModule": "Toutes les permissions de {{module}}",
+    "unknownRights": "Le profil a aussi des codes qu'aucun module ne déclare : {{codes}}. Ils restent tels quels.",
+    "copyOf": "{{name}} (copie)",
+    "duplicateTitle": "Dupliquer le profil",
+    "duplicateFrom": "À partir de {{name}}",
+    "notFound": "Profil introuvable.",
+    "systemNote": "Profil système : vous pouvez changer ses permissions, mais il ne peut pas être supprimé.",
+    "createLabel": "Créer le profil {{name}}",
+    "updateLabel": "Mettre à jour le profil {{name}}",
+    "duplicateLabel": "Dupliquer le profil sous {{name}}",
+    "created": "Profil enregistré.",
+    "updated": "Profil mis à jour."
   }
 }

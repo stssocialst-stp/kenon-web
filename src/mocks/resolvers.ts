@@ -6,6 +6,7 @@
 import { GraphQLError } from 'graphql'
 import { currentUser, db, mockConfig, saveSession, USERS, type MockIndividual, type MockMutationLog } from './store'
 import type { MockLocation } from './seed'
+import { MODULE_PERMISSIONS, type MockRole } from './roles'
 
 type Args = Record<string, unknown>
 const relayId = (type: string, id: number | string) => btoa(`${type}:${id}`)
@@ -403,6 +404,15 @@ function moduloEducacionalNode(m: ModuloEd) {
 }
 
 // ---------------------------------------------------------------- async mutations
+function roleNode(r: MockRole) {
+  return {
+    id: btoa(`RoleGQLType:${r.legacyId}`), uuid: r.uuid, legacyId: r.legacyId, name: r.name, altLanguage: r.altLanguage, isSystem: r.isSystem, isBlocked: r.isBlocked,
+    validityFrom: r.validityFrom, validityTo: null, systemRoleId: r.isSystem || null, auditUserId: 1,
+    userRoles: Array.from({ length: r.users }, (_, i) => ({ id: `${r.uuid}-u${i}` })),
+    rights: (args: Args) => connection(r.rights, args, (rightId) => ({ id: btoa(`RoleRightGQLType:${r.legacyId}-${rightId}`), rightId, validityFrom: r.validityFrom, validityTo: null, legacyId: null, auditUserId: 1, role: null })),
+  }
+}
+
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
   const log: MockMutationLog = {
@@ -901,6 +911,54 @@ export const rootValue = {
     const m = db.modulosEducacionais.find((x) => x.uuid === input.id && !x.isDeleted)
     if (!m) throw new Error('Registo não encontrado.')
     m.isDeleted = true
+  }),
+  modulesPermissions: () => { requireRight(122001); return { modulePermsList: MODULE_PERMISSIONS.map((m) => ({ moduleName: m.moduleName, permissions: m.permissions.map(([permsName, permsValue]) => ({ permsName, permsValue })) })) } },
+  role: (args: Args) => {
+    requireRight(122001)
+    let list = db.roles.filter((r) => !r.isDeleted)
+    if (args.uuid) list = list.filter((r) => r.uuid === args.uuid)
+    if (args.str) { const q = norm(String(args.str)); list = list.filter((r) => norm(r.name).includes(q) || norm(r.altLanguage ?? '').includes(q)) }
+    if (args.isBlocked != null) list = list.filter((r) => r.isBlocked === args.isBlocked)
+    if (args.isSystem != null) list = list.filter((r) => (r.isSystem > 0) === args.isSystem)
+    list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'pt'))
+    return connection(list, args, roleNode)
+  },
+  createRole: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(122002)
+    const name = String(input.name ?? '').trim()
+    if (!name) throw new Error('O nome é obrigatório.')
+    if (db.roles.some((r) => !r.isDeleted && norm(r.name) === norm(name))) throw new Error(`Já existe um perfil com o nome "${name}".`)
+    db.roles.push({ uuid: crypto.randomUUID(), legacyId: Math.max(...db.roles.map((r) => r.legacyId)) + 1, name, altLanguage: (input.altLanguage as string) || null, isSystem: 0,
+      isBlocked: !!input.isBlocked, rights: [...new Set((input.rightsId as number[]) ?? [])], validityFrom: new Date().toISOString().slice(0, 19), isDeleted: false, users: 0 })
+  }),
+  updateRole: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(122003)
+    const r = db.roles.find((x) => x.uuid === input.uuid && !x.isDeleted)
+    if (!r) throw new Error('Perfil não encontrado.')
+    const name = String(input.name ?? '').trim()
+    if (!name) throw new Error('O nome é obrigatório.')
+    if (db.roles.some((x) => x !== r && !x.isDeleted && norm(x.name) === norm(name))) throw new Error(`Já existe um perfil com o nome "${name}".`)
+    r.name = name; r.altLanguage = (input.altLanguage as string) || null; r.isBlocked = !!input.isBlocked
+    if (input.rightsId) r.rights = [...new Set(input.rightsId as number[])]
+  }),
+  duplicateRole: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(122005)
+    const src = db.roles.find((x) => x.uuid === input.uuid && !x.isDeleted)
+    if (!src) throw new Error('Perfil não encontrado.')
+    const name = String(input.name ?? '').trim()
+    if (db.roles.some((r) => !r.isDeleted && norm(r.name) === norm(name))) throw new Error(`Já existe um perfil com o nome "${name}".`)
+    db.roles.push({ ...src, uuid: crypto.randomUUID(), legacyId: Math.max(...db.roles.map((r) => r.legacyId)) + 1, name, altLanguage: (input.altLanguage as string) || null, isSystem: 0,
+      isBlocked: !!input.isBlocked, rights: [...new Set((input.rightsId as number[]) ?? src.rights)], users: 0 })
+  }),
+  deleteRole: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(122004)
+    for (const uuid of (input.uuids as string[]) ?? []) {
+      const r = db.roles.find((x) => x.uuid === uuid && !x.isDeleted)
+      if (!r) throw new Error('Perfil não encontrado.')
+      if (r.isSystem > 0) throw new Error(`"${r.name}" é um perfil de sistema e não pode ser eliminado.`)
+      if (r.users > 0) throw new Error(`"${r.name}" está atribuído a ${r.users} utilizadores. Retire-o dos utilizadores antes de eliminar.`)
+      r.isDeleted = true
+    }
   }),
   globalSearch: ({ term, first }: Args) => {
     requireRight()

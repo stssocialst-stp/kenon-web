@@ -1265,5 +1265,53 @@
       "apiImport": "Importar dados (API)",
       "opensearch": "Configuração do OpenSearch"
     }
+  },
+  "roles": {
+    "subtitle": "Perfis de acesso e as permissões de cada um.",
+    "new": "Novo perfil",
+    "searchPlaceholder": "Nome do perfil",
+    "countLabel_one": "perfil",
+    "countLabel_other": "perfis",
+    "name": "Nome",
+    "altLanguage": "Nome noutra língua",
+    "typeLabel": "Tipo",
+    "type": {
+      "system": "Sistema",
+      "custom": "Personalizado"
+    },
+    "status": {
+      "active": "Ativo",
+      "blocked": "Bloqueado"
+    },
+    "rightsCount": "Permissões",
+    "edit": "Modificar {{name}}",
+    "duplicate": "Duplicar {{name}}",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "Eliminar perfil?",
+    "deleteMessage": "O perfil \"{{name}}\" será eliminado. Os utilizadores com este perfil perdem as permissões dele.",
+    "deleteConfirm": "Eliminar",
+    "deleteLabel": "Eliminar perfil {{name}}",
+    "deleted": "Perfil eliminado.",
+    "details": "Dados do perfil",
+    "blocked": "Bloqueado (não dá acesso)",
+    "permissions": "Permissões",
+    "selectedCount_one": "{{count}} selecionada",
+    "selectedCount_other": "{{count}} selecionadas",
+    "filterPlaceholder": "Filtrar módulo, permissão ou código",
+    "onlySelected": "Só as selecionadas",
+    "expandAll": "Abrir todos",
+    "collapseAll": "Fechar todos",
+    "allOfModule": "Todas as permissões de {{module}}",
+    "unknownRights": "O perfil tem também códigos que nenhum módulo declara: {{codes}}. Ficam como estão.",
+    "copyOf": "{{name}} (cópia)",
+    "duplicateTitle": "Duplicar perfil",
+    "duplicateFrom": "A partir de {{name}}",
+    "notFound": "Perfil não encontrado.",
+    "systemNote": "Perfil de sistema: pode alterar as permissões, mas não pode ser eliminado.",
+    "createLabel": "Criar perfil {{name}}",
+    "updateLabel": "Atualizar perfil {{name}}",
+    "duplicateLabel": "Duplicar perfil como {{name}}",
+    "created": "Perfil guardado.",
+    "updated": "Perfil atualizado."
   }
 }

@@ -41,6 +41,8 @@ import { StudentFormPage } from '../features/school/StudentFormPage'
 import { ReportsPage } from '../features/reports/ReportsPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { SettingsListPage } from '../features/settings/SettingsListPage'
+import { RolesPage } from '../features/roles/RolesPage'
+import { RoleFormPage } from '../features/roles/RoleFormPage'
 import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
 import { NAV } from './nav'
 
@@ -111,6 +113,9 @@ export const routes = [
           { path: '/school/students/:id/edit', element: <Guard right="schoolManage"><StudentFormPage key="edit" mode="edit" /></Guard> },
           { path: '/reports', element: <Guard right="reportsSearch"><ReportsPage /></Guard> },
           { path: '/settings', element: <Guard right="settings"><SettingsPage /></Guard> },
+          { path: '/settings/roles', element: <Guard right="roleSearch"><RolesPage /></Guard> },
+          { path: '/settings/roles/new', element: <Guard right="roleSearch"><RoleFormPage key="new" /></Guard> },
+          { path: '/settings/roles/:uuid', element: <Guard right="roleSearch"><RoleFormPage key="edit" /></Guard> },
           { path: '/settings/:kind', element: <Guard right="settings"><SettingsListPage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
           { path: '/benefit-plans/new', element: <Guard right="benefitPlanCreate"><BenefitPlanFormPage /></Guard> },

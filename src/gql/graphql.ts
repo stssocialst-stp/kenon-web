@@ -220,6 +220,21 @@ export type CreatePresencaSessaoMutationInput = {
   tipoEncaminhamentoId?: string | null | undefined;
 };
 
+export type CreateRoleMutationInput = {
+  altLanguage?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id?: number | null | undefined;
+  isBlocked: boolean;
+  isSystem: boolean;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  rightsId?: Array<number | null | undefined> | null | undefined;
+  systemRoleId?: number | null | undefined;
+  uuid?: string | null | undefined;
+};
+
 export type CreateSessaoPepMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -330,6 +345,14 @@ export type DeleteModuloEducacionalMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteRoleMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  uuids?: Array<string | null | undefined> | null | undefined;
+};
+
 export type DisciplinaFaltasInput = {
   disciplinaId: string | number;
   numeroDeFaltas?: number | null | undefined;
@@ -339,6 +362,19 @@ export type DisciplinaFaltasInput = {
 export type DisciplinaNivel =
   | 'AVANCADA'
   | 'BASICA';
+
+export type DuplicateRoleMutationInput = {
+  altLanguage?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  isBlocked: boolean;
+  isSystem: boolean;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  rightsId?: Array<number | null | undefined> | null | undefined;
+  uuid: string;
+};
 
 export type EncaminhamentoSessaoStatus =
   | 'CANC'
@@ -611,6 +647,21 @@ export type UpdateModuloEducacionalMutationInput = {
   nomeEncarregado?: string | null | undefined;
   observacoes?: string | null | undefined;
   sexo?: string | null | undefined;
+};
+
+export type UpdateRoleMutationInput = {
+  altLanguage?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id?: number | null | undefined;
+  isBlocked: boolean;
+  isSystem: boolean;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  rightsId?: Array<number | null | undefined> | null | undefined;
+  systemRoleId?: number | null | undefined;
+  uuid?: string | null | undefined;
 };
 
 export type UpdateTicketMutationInput = {
@@ -1188,6 +1239,57 @@ export type InvoiceCountsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type InvoiceCountsQuery = { draft: { totalCount: number | null } | null, validated: { totalCount: number | null } | null, paid: { totalCount: number | null } | null, unpaid: { totalCount: number | null } | null, reconciled: { totalCount: number | null } | null, cancelled: { totalCount: number | null } | null };
+
+export type RoleListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  str?: string | null | undefined;
+  isBlocked?: boolean | null | undefined;
+  isSystem?: boolean | null | undefined;
+}>;
+
+
+export type RoleListQuery = { role: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, name: string, altLanguage: string | null, isSystem: number, isBlocked: boolean, validityFrom: string, rights: { totalCount: number | null } } | null } | null> } | null };
+
+export type RoleDetailQueryVariables = Exact<{
+  uuid: string;
+}>;
+
+
+export type RoleDetailQuery = { role: { edges: Array<{ node: { id: string, uuid: string, name: string, altLanguage: string | null, isSystem: number, isBlocked: boolean, validityFrom: string, rights: { edges: Array<{ node: { rightId: number } | null } | null> } } | null } | null> } | null };
+
+export type ModulesPermissionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ModulesPermissionsQuery = { modulesPermissions: { modulePermsList: Array<{ moduleName: string | null, permissions: Array<{ permsName: string | null, permsValue: number | null } | null> | null } | null> | null } | null };
+
+export type CreateRoleMutationVariables = Exact<{
+  input: CreateRoleMutationInput;
+}>;
+
+
+export type CreateRoleMutation = { createRole: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateRoleMutationVariables = Exact<{
+  input: UpdateRoleMutationInput;
+}>;
+
+
+export type UpdateRoleMutation = { updateRole: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DuplicateRoleMutationVariables = Exact<{
+  input: DuplicateRoleMutationInput;
+}>;
+
+
+export type DuplicateRoleMutation = { duplicateRole: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteRoleMutationVariables = Exact<{
+  input: DeleteRoleMutationInput;
+}>;
+
+
+export type DeleteRoleMutation = { deleteRole: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type SchoolLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2981,6 +3083,103 @@ export const InvoiceCountsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<InvoiceCountsQuery, InvoiceCountsQueryVariables>;
+export const RoleListDocument = new TypedDocumentString(`
+    query RoleList($first: Int, $offset: Int, $str: String, $isBlocked: Boolean, $isSystem: Boolean) {
+  role(
+    first: $first
+    offset: $offset
+    str: $str
+    isBlocked: $isBlocked
+    isSystem: $isSystem
+    orderBy: ["name"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        name
+        altLanguage
+        isSystem
+        isBlocked
+        validityFrom
+        rights(first: 1) {
+          totalCount
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RoleListQuery, RoleListQueryVariables>;
+export const RoleDetailDocument = new TypedDocumentString(`
+    query RoleDetail($uuid: String!) {
+  role(uuid: $uuid, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        name
+        altLanguage
+        isSystem
+        isBlocked
+        validityFrom
+        rights(first: 2000) {
+          edges {
+            node {
+              rightId
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RoleDetailQuery, RoleDetailQueryVariables>;
+export const ModulesPermissionsDocument = new TypedDocumentString(`
+    query ModulesPermissions {
+  modulesPermissions {
+    modulePermsList {
+      moduleName
+      permissions {
+        permsName
+        permsValue
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ModulesPermissionsQuery, ModulesPermissionsQueryVariables>;
+export const CreateRoleDocument = new TypedDocumentString(`
+    mutation CreateRole($input: CreateRoleMutationInput!) {
+  createRole(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateRoleMutation, CreateRoleMutationVariables>;
+export const UpdateRoleDocument = new TypedDocumentString(`
+    mutation UpdateRole($input: UpdateRoleMutationInput!) {
+  updateRole(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateRoleMutation, UpdateRoleMutationVariables>;
+export const DuplicateRoleDocument = new TypedDocumentString(`
+    mutation DuplicateRole($input: DuplicateRoleMutationInput!) {
+  duplicateRole(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DuplicateRoleMutation, DuplicateRoleMutationVariables>;
+export const DeleteRoleDocument = new TypedDocumentString(`
+    mutation DeleteRole($input: DeleteRoleMutationInput!) {
+  deleteRole(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteRoleMutation, DeleteRoleMutationVariables>;
 export const SchoolLookupsDocument = new TypedDocumentString(`
     query SchoolLookups {
   escolas(ativo: true, orderBy: ["nome"], first: 500) {

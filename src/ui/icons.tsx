@@ -117,6 +117,8 @@ const paths = {
   chevronDown: <path d="m6 9 6 6 6-6" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
   inbox: <path d="M3 13h5l1 3h6l1-3h5M5 5h14l2 8v6H3v-6z" />,
+  copy: <path d="M9 9h11v11H9zM5 15H4V4h11v1" />,
+  shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
 } as const
 
 export type IconName = keyof typeof paths

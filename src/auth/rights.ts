@@ -39,6 +39,11 @@ export const RIGHTS = {
   reportsSearch: 131200,
   tasksSearch: 190001,
   settings: 121701, // users/roles admin
+  roleSearch: 122001,
+  roleCreate: 122002,
+  roleUpdate: 122003,
+  roleDelete: 122004,
+  roleDuplicate: 122005,
 } as const
 
 export type RightName = keyof typeof RIGHTS
