@@ -104,12 +104,12 @@ Ainda por fazer: execução e supervisão de sessões PEP+; editar planos; criar
 ### A confirmar com o backend
 
 - Relatório "Atualização de dados": ainda não tem fonte no servidor.
-- Presenças PEP+: `PresencaSessao.familia_id` é texto livre no pep_plus. Usamos o uuid do indivíduo chefe do agregado e "Família <apelido>" como nome.
-- Planear sessão: `modulo_id` não passa pelo `convert_ids_in_session_data`, por isso enviamos o id inteiro do módulo; os outros ids vão em Relay.
-- Regras de elegibilidade do plano: gravadas em `jsonExt.advanced_criteria.POTENTIAL` no formato `campo__operador__tipo=valor`, como o frontend legado. Os campos disponíveis (PMT, estado_pfv) são os do `jsonExt` do agregado.
 
 ### Confirmado
 
+- Presenças PEP+: `PresencaSessao.familia_id` é texto livre no pep_plus. Usamos o uuid do indivíduo chefe do agregado e "Família <apelido>" como nome.
+- Planear sessão: `modulo_id` não passa pelo `convert_ids_in_session_data`, por isso enviamos o id inteiro do módulo; os outros ids vão em Relay.
+- Regras de elegibilidade do plano: gravadas em `jsonExt.advanced_criteria.POTENTIAL` no formato `campo__operador__tipo=valor`, como o frontend legado. Os campos disponíveis (PMT, estado_pfv) são os do `jsonExt` do agregado.
 - Aprovação de folhas: `resolveTask` com `businessStatus = {"<id do utilizador>": "APPROVED" | "FAILED"}`, como no `openimis-fe-individual_js`.
 - PEP+: `sessoesPep(distritoId)` recebe o id inteiro legado do distrito (filtro do django-filter); `gruposFamiliares(distritoId)` recebe o id Relay (`decode_id`).
 - Analytics: abre o Superset em `VITE_SUPERSET_URL` (por omissão `/superset`, servido pelo nginx no mesmo domínio; em dev, `https://dev-protecaosocial.gov.st/superset`).
