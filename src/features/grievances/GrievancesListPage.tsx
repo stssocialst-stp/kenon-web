@@ -1,0 +1,214 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { gqlRequest } from '../../api/client'
+import { useAuth } from '../../auth/AuthContext'
+import { useBreadcrumbs } from '../../layout/breadcrumbs'
+import { Pagination } from '../../ui/Pagination'
+import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
+import { formatNumber } from '../../ui/format'
+import { Alert, Page, PageHeader } from '../../ui/layout'
+import { cn } from '../../ui/cn'
+import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
+import { useListParams } from '../common/useListParams'
+import type { TicketListQuery as TicketListResult, TicketStatus } from '../../gql/graphql'
+import { daysSince, EDITABLE_STATUSES, priorityColor, reporterLabel, STATUS_BADGE, TAB_STATUSES, TICKET_TABS, useTicketLookups, type TicketTab } from './mapping'
+import { TicketCountsQuery, TicketListQuery } from './queries'
+import { useTicketChange } from './useTicketChange'
+
+const FILTERS = ['q', 'tab', 'priority', 'category', 'channel'] as const
+type Row = NonNullable<NonNullable<NonNullable<TicketListResult['tickets']>['edges'][number]>['node']>
+
+export function GrievancesListPage() {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const { can } = useAuth()
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.grievances') }])
+  const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: '-dateCreated' })
+  const [search, setSearch] = useState(filters.q)
+  const [selected, setSelected] = useState<string | null>(null)
+  const tab = (TICKET_TABS.includes(filters.tab as TicketTab) ? filters.tab : 'open') as TicketTab
+  const lookups = useTicketLookups()
+
+  const variables = {
+    first: pageSize,
+    offset,
+    orderBy: ['-dateCreated'],
+    search: filters.q || undefined,
+    statusIn: TAB_STATUSES[tab],
+    priorityId: filters.priority || undefined,
+    categoryId: filters.category || undefined,
+    channelId: filters.channel || undefined,
+  }
+  const list = useQuery({ queryKey: ['tickets', variables], queryFn: () => gqlRequest(TicketListQuery, variables), placeholderData: keepPreviousData })
+  const counts = useQuery({ queryKey: ['ticketCounts'], queryFn: () => gqlRequest(TicketCountsQuery) })
+  const rows = (list.data?.tickets?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const total = list.data?.tickets?.totalCount ?? 0
+  const current = rows.find((r) => r.id === selected) ?? null
+
+  const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
+  const nameOf = (list: { uuid: string; nome: string }[] | undefined, id: string) => list?.find((x) => x.uuid === id)?.nome ?? '…'
+  const chip = (key: (typeof FILTERS)[number], label: string) => ({ key, label, onRemove: () => { if (key === 'q') setSearch(''); update({ [key]: null }) } })
+  const chips = [
+    filters.q && chip('q', `${t('common.search')}: ${filters.q}`),
+    filters.priority && chip('priority', `${t('grievances.priority')}: ${nameOf(lookups.data?.priorities, filters.priority)}`),
+    filters.category && chip('category', `${t('grievances.category')}: ${nameOf(lookups.data?.categories, filters.category)}`),
+    filters.channel && chip('channel', `${t('grievances.channel')}: ${nameOf(lookups.data?.channels, filters.channel)}`),
+  ].filter((c) => !!c)
+  const select = (label: string, key: 'priority' | 'category' | 'channel', options?: { uuid: string; nome: string }[]) => (
+    <label className="field w-40">
+      {label}
+      <select value={filters[key]} onChange={(e) => update({ [key]: e.target.value })}>
+        <option value="">{t('common.all')}</option>
+        {options?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
+      </select>
+    </label>
+  )
+  const age = (iso: string | null | undefined) => {
+    const d = daysSince(iso)
+    return d == null ? '—' : d === 0 ? t('grievances.today') : t('grievances.days', { count: d })
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title={t('grievances.title')}
+        subtitle={t('grievances.subtitle')}
+        actions={can('ticketCreate') && <Link to="/grievances/new" className="btn btn-primary">{t('grievances.new')}</Link>}
+      />
+
+      <div role="tablist" aria-label={t('fields.status')} className="flex flex-wrap gap-2">
+        {TICKET_TABS.map((k) => {
+          const n = counts.data?.[k]?.totalCount
+          return (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => { setSelected(null); update({ tab: k === 'open' ? null : k }) }}
+              className={cn('inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold', tab === k ? 'border-primary bg-primary text-white' : 'border-line bg-white text-ink-2 hover:bg-hover')}
+            >
+              {t(`grievances.tab.${k}`)}
+              {n != null && <span className={cn('rounded-full px-2 text-xs tabular-nums', tab === k ? 'bg-white/20' : 'bg-neutral-soft')}>{formatNumber(n, lang)}</span>}
+            </button>
+          )
+        })}
+      </div>
+
+      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, priority: null, category: null, channel: null }) }}>
+        <SearchField value={search} onChange={setSearch} placeholder={t('grievances.searchPlaceholder')} />
+        {select(t('grievances.priority'), 'priority', lookups.data?.priorities)}
+        {select(t('grievances.category'), 'category', lookups.data?.categories)}
+        {select(t('grievances.channel'), 'channel', lookups.data?.channels)}
+      </FilterBar>
+
+      {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <ResultsCard
+          total={total}
+          label={t('grievances.countLabel', { count: total })}
+          fetching={list.isFetching && !list.isLoading}
+          footer={
+            <>
+              {!list.isLoading && rows.length === 0 && !list.isError && <EmptyState icon="chat" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}
+              {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
+            </>
+          }
+        >
+          <table className="table">
+            <thead>
+              <tr>
+                <th>{t('grievances.priority')}</th>
+                <th>{t('grievances.grievance')}</th>
+                <th>{t('grievances.reporter')}</th>
+                <th className="hidden 2xl:table-cell">{t('grievances.category')}</th>
+                <th>{t('fields.status')}</th>
+                <th className="text-right">{t('grievances.openFor')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.isLoading && <SkeletonRows cols={6} />}
+              {rows.map((r) => (
+                <tr key={r.id} className={cn('cursor-pointer', selected === r.id && 'bg-primary-soft/60')} onClick={() => setSelected(r.id)} aria-selected={selected === r.id}>
+                  <td className="whitespace-nowrap">
+                    {r.priority ? <span className="inline-flex items-center gap-2"><span aria-hidden="true" className="size-2 rounded-full" style={{ background: priorityColor(r.priority.ordem) }} />{r.priority.nome}</span> : '—'}
+                  </td>
+                  <td>
+                    <Link to={`/grievances/${r.id}`} className="font-semibold text-primary" onClick={(e) => e.stopPropagation()}>{r.title || '—'}</Link>
+                    <div className="text-xs text-muted-2"><span className="font-mono">{r.code}</span>{r.channel && ` · ${r.channel.nome}`}</div>
+                  </td>
+                  <td>{reporterLabel(r, t('grievances.anonymous')) ?? '—'}</td>
+                  <td className="hidden 2xl:table-cell">{r.category?.nome ?? '—'}</td>
+                  <td className="whitespace-nowrap"><span className={`badge ${STATUS_BADGE[r.status]}`}>{t(`grievances.status.${r.status}`)}</span></td>
+                  <td className="num whitespace-nowrap">{age(r.dateCreated)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ResultsCard>
+        <Preview ticket={current} canEdit={can('ticketCreate')} />
+      </div>
+    </Page>
+  )
+}
+
+function Preview({ ticket, canEdit }: { ticket: Row | null; canEdit: boolean }) {
+  const { t } = useTranslation()
+  const [status, setStatus] = useState<TicketStatus | ''>('')
+  const [comment, setComment] = useState('')
+  const change = useTicketChange(ticket)
+  useEffect(() => { setStatus(ticket?.status ?? ''); setComment('') }, [ticket?.id, ticket?.status])
+
+  if (!ticket) {
+    return (
+      <aside aria-label={t('grievances.preview')} className="card p-5 text-sm text-muted">
+        {t('grievances.pickOne')}
+      </aside>
+    )
+  }
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (await change.save({ status: status || undefined, comment })) setComment('')
+  }
+  return (
+    <aside aria-label={t('grievances.preview')} className="card p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-[13px] text-muted">{ticket.code}</span>
+        {ticket.priority && <span className="badge badge-neutral"><span aria-hidden="true" className="mr-1.5 inline-block size-2 rounded-full" style={{ background: priorityColor(ticket.priority.ordem) }} />{ticket.priority.nome}</span>}
+      </div>
+      <h2 className="mt-2 text-lg leading-6 font-bold">{ticket.title}</h2>
+      <dl className="kv mt-3">
+        <dt>{t('grievances.reporter')}</dt><dd>{reporterLabel(ticket, t('grievances.anonymous')) ?? '—'}</dd>
+        <dt>{t('grievances.channel')}</dt><dd>{ticket.channel?.nome ?? '—'}</dd>
+        <dt>{t('grievances.category')}</dt><dd>{ticket.category?.nome ?? '—'}</dd>
+        <dt>{t('grievances.assignee')}</dt><dd className={ticket.attendingStaff ? undefined : 'missing'}>{ticket.attendingStaff?.username ?? t('grievances.unassigned')}</dd>
+      </dl>
+      {ticket.description && <p className="mt-3 line-clamp-4 text-sm text-ink-2">{ticket.description}</p>}
+      {canEdit ? (
+        <form onSubmit={submit} className="mt-4 flex flex-col gap-3 border-t border-line-soft pt-4">
+          <label className="field">
+            {t('grievances.changeStatus')}
+            <select value={status} onChange={(e) => setStatus(e.target.value as TicketStatus)}>
+              {[...new Set([ticket.status, ...EDITABLE_STATUSES])].map((s) => <option key={s} value={s}>{t(`grievances.status.${s}`)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            {t('grievances.comment')}
+            <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('grievances.commentPlaceholder')} />
+          </label>
+          {change.error && <Alert kind="error">{change.error.join(' ')}</Alert>}
+          <div className="flex justify-between gap-2">
+            <Link to={`/grievances/${ticket.id}`} className="btn">{t('grievances.openRecord')}</Link>
+            <button type="submit" className="btn btn-primary" disabled={change.saving || (status === ticket.status && !comment.trim())}>
+              {change.saving && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.save')}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <Link to={`/grievances/${ticket.id}`} className="btn mt-4">{t('grievances.openRecord')}</Link>
+      )}
+    </aside>
+  )
+}

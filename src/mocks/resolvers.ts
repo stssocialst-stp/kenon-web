@@ -236,6 +236,42 @@ function beneficiaryNode(b: Ben) {
   return { ...base, individual: () => individualNode(db.individuals.find((i) => i.uuid === b.subjectId)!) }
 }
 
+// ---------------------------------------------------------------- grievances
+type Ticket = (typeof db.tickets)[number]
+const lookupNode = (l: { uuid: string; codigo: string; nome: string; ordem: number } | undefined) =>
+  l ? { ...l, id: l.uuid, ativo: true, validityFrom: '2024-01-01T00:00:00', parent: null } : null
+const findLookup = (list: { uuid: string; codigo: string; nome: string; ordem: number }[], id: unknown) => list.find((l) => l.uuid === id)
+function ticketNode(t: Ticket) {
+  const reporter = t.reporterId ? db.individuals.find((i) => i.uuid === t.reporterId) : undefined
+  return {
+    ...t,
+    id: t.uuid,
+    jsonExt: '{}',
+    priority: lookupNode(findLookup(db.ticketPriorities, t.priorityId)),
+    category: lookupNode(findLookup(db.ticketCategories, t.categoryId)),
+    channel: lookupNode(findLookup(db.ticketChannels, t.channelId)),
+    attendingStaff: t.attendingStaff ? userNode(t.attendingStaff) : null,
+    userCreated: userNode(t.userCreated),
+    userUpdated: userNode(t.userCreated),
+    reporterTypeName: reporter ? 'individual' : null,
+    reporterFirstName: reporter?.firstName ?? null,
+    reporterLastName: reporter?.lastName ?? null,
+    reporterIdNumber: reporter ? ((reporter.jsonExt as Record<string, unknown>).num_doc_id as string | null) ?? null : null,
+    reporterLocality: null,
+    reporterDistrict: reporter ? locationNode(ancestors(reporter.locationId).find((l) => l.type === 'D') ?? null) : null,
+    attachmentsCount: 0,
+  }
+}
+function ticketInput(input: Args): Partial<Ticket> {
+  // Same rule as grievance_social_protection validate_resolution: "days,hours".
+  if (input.resolution && !/^\d{1,2},\d{1,2}$/.test(String(input.resolution))) throw new Error('validations.TicketValidation.validate_resolution.invalid_format')
+  if (input.reporterType && !['User', 'Individual'].includes(String(input.reporterType))) throw new Error('validations.TicketValidation.invalid_reporter_type')
+  const out: Partial<Ticket> = {}
+  const keys = ['title', 'description', 'status', 'resolution', 'priorityId', 'categoryId', 'channelId', 'reporterId', 'reporterName', 'reporterPhone', 'isAnonymous', 'involvesChildren', 'dateOfIncident', 'dueDate'] as const
+  for (const k of keys) if (k in input) (out as Record<string, unknown>)[k] = input[k] ?? null
+  return out
+}
+
 // ---------------------------------------------------------------- async mutations
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
@@ -319,7 +355,7 @@ export const rootValue = {
     return {
       individualsCount: db.individuals.filter((i) => !i.isDeleted).length,
       householdsCount: db.groups.filter((g) => !g.isDeleted).length,
-      openTicketsCount: 6,
+      openTicketsCount: db.tickets.filter((t) => ['RECEIVED', 'OPEN', 'IN_PROGRESS'].includes(t.status)).length,
       pendingPayrollsCount: 44,
       monthlyPayments: db.months,
     }
@@ -402,6 +438,53 @@ export const rootValue = {
     requireRight(160001)
     return connection(filterBeneficiaries(args, 'INDIVIDUAL'), args, beneficiaryNode)
   },
+  ticketPriorities: (args: Args) => { requireRight(127000); return connection(db.ticketPriorities, args, lookupNode) },
+  ticketCategories: (args: Args) => { requireRight(127000); return connection(sortBy(db.ticketCategories, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
+  ticketChannels: (args: Args) => { requireRight(127000); return connection(sortBy(db.ticketChannels, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
+  tickets: (args: Args) => {
+    requireRight(127000)
+    let list = db.tickets.filter((t) => !t.isDeleted)
+    if (args.id) list = list.filter((t) => t.uuid === args.id)
+    if (args.clientMutationId) list = db.tickets.filter((t) => t.clientMutationId === args.clientMutationId)
+    if (Array.isArray(args.status_In)) list = list.filter((t) => (args.status_In as string[]).includes(t.status))
+    if (args.priorityId) list = list.filter((t) => t.priorityId === args.priorityId)
+    if (args.categoryId) list = list.filter((t) => t.categoryId === args.categoryId)
+    if (args.channelId) list = list.filter((t) => t.channelId === args.channelId)
+    if (args.reporterId) list = list.filter((t) => t.reporterId === args.reporterId)
+    if (args.search) { const q = norm(String(args.search)); list = list.filter((t) => [t.code, t.title, t.reporterName].some((v) => v && norm(v).includes(q))) }
+    const prio = (t: Ticket) => findLookup(db.ticketPriorities, t.priorityId)?.ordem ?? 9
+    return connection(sortBy(list, args.orderBy ?? ['-dateCreated'], (t, f) => (f === 'priorityOrdem' || f === 'priority__ordem' ? prio(t) : (t as unknown as Record<string, unknown>)[f])), args, ticketNode)
+  },
+  comments: (args: Args) => {
+    requireRight(127000)
+    let list = db.comments
+    if (args.ticket_Id) list = list.filter((c) => c.ticketId === args.ticket_Id)
+    return connection(sortBy(list, args.orderBy, (c, f) => (c as unknown as Record<string, unknown>)[f]), args, (c) => {
+      const u = USERS.find((x) => x.username === c.user)
+      return { ...c, id: c.uuid, commenterFirstName: u?.otherNames ?? null, commenterLastName: u?.lastName ?? null, userCreated: userNode(c.user), ticket: () => ticketNode(db.tickets.find((t) => t.uuid === c.ticketId)!) }
+    })
+  },
+  createTicket: ({ input }: { input: Args }) => startMutation(input, () => {
+    const user = currentUser()!
+    if (!input.title) throw new Error('O título é obrigatório.')
+    const now = new Date().toISOString()
+    db.tickets.unshift({
+      uuid: crypto.randomUUID(), code: `GRS${String(41 + db.tickets.length).padStart(8, '0')}`, title: '', description: '', status: 'RECEIVED', resolution: null, resolutionAgreements: null,
+      priorityId: null, categoryId: null, channelId: null, reporterId: null, reporterName: null, reporterPhone: null, isAnonymous: false, involvesChildren: false,
+      dateOfIncident: null, dueDate: null, attendingStaff: null, dateCreated: now, dateUpdated: now, userCreated: user.username, isDeleted: false, version: 1,
+      ...ticketInput(input), clientMutationId: String(input.clientMutationId),
+    } as Ticket)
+  }),
+  updateTicket: ({ input }: { input: Args }) => startMutation(input, () => {
+    const t = db.tickets.find((x) => x.uuid === input.id)
+    if (!t) throw new Error('Reclamação não encontrada.')
+    Object.assign(t, ticketInput(input), { dateUpdated: new Date().toISOString(), version: t.version + 1 })
+    if (t.status !== 'RECEIVED' && !t.attendingStaff) t.attendingStaff = currentUser()!.username
+  }),
+  createComment: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!String(input.comment ?? '').trim()) throw new Error('O comentário está vazio.')
+    db.comments.push({ uuid: crypto.randomUUID(), ticketId: String(input.ticketId), comment: String(input.comment), isResolution: false, dateCreated: new Date().toISOString(), user: currentUser()!.username })
+  }),
   globalSearch: ({ term, first }: Args) => {
     requireRight()
     const q = norm(String(term))

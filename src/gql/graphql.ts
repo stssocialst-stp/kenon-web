@@ -21,6 +21,17 @@ export type ChangePasswordMutationInput = {
   username?: string | null | undefined;
 };
 
+export type CreateCommentMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  comment: string;
+  commenterId?: string | null | undefined;
+  commenterType?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  ticketId: string;
+};
+
 export type CreateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -32,6 +43,39 @@ export type CreateIndividualMutationInput = {
   locationId?: number | null | undefined;
   mutationExtensions?: string | null | undefined;
   nib?: string | null | undefined;
+};
+
+export type CreateTicketMutationInput = {
+  attachments?: Array<TicketAttachmentInputType | null | undefined> | null | undefined;
+  attendingStaffId?: string | null | undefined;
+  categoryId?: string | null | undefined;
+  channelId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dateOfIncident?: string | null | undefined;
+  description?: string | null | undefined;
+  dueDate?: string | null | undefined;
+  flagsId?: string | null | undefined;
+  involvesChildren?: boolean | null | undefined;
+  isAnonymous?: boolean | null | undefined;
+  key?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  priorityId?: string | null | undefined;
+  reporterDistrictId?: string | null | undefined;
+  reporterDob?: string | null | undefined;
+  reporterGender?: string | null | undefined;
+  reporterId?: string | null | undefined;
+  reporterIdNumber?: string | null | undefined;
+  reporterInfo?: string | null | undefined;
+  reporterLocality?: string | null | undefined;
+  reporterName?: string | null | undefined;
+  reporterOtherContact?: string | null | undefined;
+  reporterPhone?: string | null | undefined;
+  reporterType?: string | null | undefined;
+  resolution?: string | null | undefined;
+  status?: TicketStatusEnum | null | undefined;
+  title?: string | null | undefined;
 };
 
 export type DeleteIndividualMutationInput = {
@@ -80,6 +124,35 @@ export type SetPasswordMutationInput = {
   username: string;
 };
 
+export type TicketAttachmentInputType = {
+  date?: string | null | undefined;
+  document?: string | null | undefined;
+  filename?: string | null | undefined;
+  generalType?: string | null | undefined;
+  id?: string | null | undefined;
+  mime?: string | null | undefined;
+  predefinedType?: string | null | undefined;
+  title?: string | null | undefined;
+  type?: string | null | undefined;
+  url?: string | null | undefined;
+};
+
+export type TicketStatus =
+  | 'CLOSED'
+  | 'IN_PROGRESS'
+  | 'OPEN'
+  | 'RECEIVED'
+  | 'REJECTED'
+  | 'RESOLVED';
+
+export type TicketStatusEnum =
+  | 'CLOSED'
+  | 'IN_PROGRESS'
+  | 'OPEN'
+  | 'RECEIVED'
+  | 'REJECTED'
+  | 'RESOLVED';
+
 export type UpdateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -92,6 +165,40 @@ export type UpdateIndividualMutationInput = {
   locationId?: number | null | undefined;
   mutationExtensions?: string | null | undefined;
   nib?: string | null | undefined;
+};
+
+export type UpdateTicketMutationInput = {
+  attachments?: Array<TicketAttachmentInputType | null | undefined> | null | undefined;
+  attendingStaffId?: string | null | undefined;
+  categoryId?: string | null | undefined;
+  channelId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dateOfIncident?: string | null | undefined;
+  description?: string | null | undefined;
+  dueDate?: string | null | undefined;
+  flagsId?: string | null | undefined;
+  id: string;
+  involvesChildren?: boolean | null | undefined;
+  isAnonymous?: boolean | null | undefined;
+  key?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  priorityId?: string | null | undefined;
+  reporterDistrictId?: string | null | undefined;
+  reporterDob?: string | null | undefined;
+  reporterGender?: string | null | undefined;
+  reporterId?: string | null | undefined;
+  reporterIdNumber?: string | null | undefined;
+  reporterInfo?: string | null | undefined;
+  reporterLocality?: string | null | undefined;
+  reporterName?: string | null | undefined;
+  reporterOtherContact?: string | null | undefined;
+  reporterPhone?: string | null | undefined;
+  reporterType?: string | null | undefined;
+  resolution?: string | null | undefined;
+  status?: TicketStatusEnum | null | undefined;
+  title?: string | null | undefined;
 };
 
 export type MutationLogStatusQueryVariables = Exact<{
@@ -230,6 +337,72 @@ export type LocationsQueryVariables = Exact<{
 
 
 export type LocationsQuery = { locations: { edges: Array<{ node: { id: string, uuid: string, code: string | null, name: string | null, type: string } | null } | null> } | null };
+
+export type TicketLookupsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketLookupsQuery = { ticketPriorities: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null } | null> } | null, ticketCategories: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, parent: { id: string, uuid: string } | null } | null } | null> } | null, ticketChannels: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string } | null } | null> } | null };
+
+export type TicketListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  orderBy?: Array<string | null | undefined> | string | null | undefined;
+  search?: string | null | undefined;
+  statusIn?: Array<TicketStatus | null | undefined> | TicketStatus | null | undefined;
+  priorityId?: string | number | null | undefined;
+  categoryId?: string | number | null | undefined;
+  channelId?: string | number | null | undefined;
+}>;
+
+
+export type TicketListQuery = { tickets: { totalCount: number | null, edges: Array<{ node: { id: string, code: string | null, title: string | null, description: string | null, status: TicketStatus, dateCreated: string | null, dueDate: string | null, isAnonymous: boolean, reporterName: string | null, reporterFirstName: string | null, reporterLastName: string | null, priority: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null, category: { id: string, uuid: string, nome: string } | null, channel: { id: string, uuid: string, nome: string } | null, attendingStaff: { id: string, username: string } | null } | null } | null> } | null };
+
+export type TicketCountsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketCountsQuery = { open: { totalCount: number | null } | null, received: { totalCount: number | null } | null, inProgress: { totalCount: number | null } | null, resolved: { totalCount: number | null } | null, closed: { totalCount: number | null } | null };
+
+export type TicketDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type TicketDetailQuery = { tickets: { edges: Array<{ node: { id: string, code: string | null, title: string | null, description: string | null, status: TicketStatus, resolutionAgreements: string | null, dateCreated: string | null, dateUpdated: string | null, dateOfIncident: string | null, dueDate: string | null, isAnonymous: boolean, involvesChildren: boolean, reporterId: string | null, reporterTypeName: string | null, reporterName: string | null, reporterFirstName: string | null, reporterLastName: string | null, reporterPhone: string | null, reporterIdNumber: string | null, reporterLocality: string | null, attachmentsCount: number | null, reporterDistrict: { id: string, uuid: string, name: string | null } | null, priority: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null, category: { id: string, uuid: string, nome: string } | null, channel: { id: string, uuid: string, nome: string } | null, attendingStaff: { id: string, username: string } | null, userCreated: { username: string } } | null } | null> } | null };
+
+export type TicketByMutationQueryVariables = Exact<{
+  clientMutationId: string;
+}>;
+
+
+export type TicketByMutationQuery = { tickets: { edges: Array<{ node: { id: string } | null } | null> } | null };
+
+export type TicketCommentsQueryVariables = Exact<{
+  ticket: string | number;
+}>;
+
+
+export type TicketCommentsQuery = { comments: { edges: Array<{ node: { id: string, comment: string, isResolution: boolean, dateCreated: string | null, commenterFirstName: string | null, commenterLastName: string | null, userCreated: { username: string } } | null } | null> } | null };
+
+export type CreateTicketMutationVariables = Exact<{
+  input: CreateTicketMutationInput;
+}>;
+
+
+export type CreateTicketMutation = { createTicket: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTicketMutationVariables = Exact<{
+  input: UpdateTicketMutationInput;
+}>;
+
+
+export type UpdateTicketMutation = { updateTicket: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateCommentMutationVariables = Exact<{
+  input: CreateCommentMutationInput;
+}>;
+
+
+export type CreateCommentMutation = { createComment: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type GroupListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -727,6 +900,230 @@ export const LocationsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<LocationsQuery, LocationsQueryVariables>;
+export const TicketLookupsDocument = new TypedDocumentString(`
+    query TicketLookups {
+  ticketPriorities(ativo: true, orderBy: ["ordem"]) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ordem
+      }
+    }
+  }
+  ticketCategories(ativo: true, orderBy: ["nome"]) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        parent {
+          id
+          uuid
+        }
+      }
+    }
+  }
+  ticketChannels(ativo: true, orderBy: ["nome"]) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketLookupsQuery, TicketLookupsQueryVariables>;
+export const TicketListDocument = new TypedDocumentString(`
+    query TicketList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [TicketStatus], $priorityId: ID, $categoryId: ID, $channelId: ID) {
+  tickets(
+    first: $first
+    offset: $offset
+    orderBy: $orderBy
+    search: $search
+    status_In: $statusIn
+    priorityId: $priorityId
+    categoryId: $categoryId
+    channelId: $channelId
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        code
+        title
+        description
+        status
+        dateCreated
+        dueDate
+        isAnonymous
+        reporterName
+        reporterFirstName
+        reporterLastName
+        priority {
+          id
+          uuid
+          codigo
+          nome
+          ordem
+        }
+        category {
+          id
+          uuid
+          nome
+        }
+        channel {
+          id
+          uuid
+          nome
+        }
+        attendingStaff {
+          id
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketListQuery, TicketListQueryVariables>;
+export const TicketCountsDocument = new TypedDocumentString(`
+    query TicketCounts {
+  open: tickets(status_In: [RECEIVED, OPEN, IN_PROGRESS], first: 1) {
+    totalCount
+  }
+  received: tickets(status_In: [RECEIVED, OPEN], first: 1) {
+    totalCount
+  }
+  inProgress: tickets(status_In: [IN_PROGRESS], first: 1) {
+    totalCount
+  }
+  resolved: tickets(status_In: [RESOLVED], first: 1) {
+    totalCount
+  }
+  closed: tickets(status_In: [CLOSED, REJECTED], first: 1) {
+    totalCount
+  }
+}
+    `) as unknown as TypedDocumentString<TicketCountsQuery, TicketCountsQueryVariables>;
+export const TicketDetailDocument = new TypedDocumentString(`
+    query TicketDetail($id: ID!) {
+  tickets(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        code
+        title
+        description
+        status
+        resolutionAgreements
+        dateCreated
+        dateUpdated
+        dateOfIncident
+        dueDate
+        isAnonymous
+        involvesChildren
+        reporterId
+        reporterTypeName
+        reporterName
+        reporterFirstName
+        reporterLastName
+        reporterPhone
+        reporterIdNumber
+        reporterLocality
+        reporterDistrict {
+          id
+          uuid
+          name
+        }
+        priority {
+          id
+          uuid
+          codigo
+          nome
+          ordem
+        }
+        category {
+          id
+          uuid
+          nome
+        }
+        channel {
+          id
+          uuid
+          nome
+        }
+        attendingStaff {
+          id
+          username
+        }
+        userCreated {
+          username
+        }
+        attachmentsCount
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketDetailQuery, TicketDetailQueryVariables>;
+export const TicketByMutationDocument = new TypedDocumentString(`
+    query TicketByMutation($clientMutationId: String!) {
+  tickets(clientMutationId: $clientMutationId, first: 1) {
+    edges {
+      node {
+        id
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketByMutationQuery, TicketByMutationQueryVariables>;
+export const TicketCommentsDocument = new TypedDocumentString(`
+    query TicketComments($ticket: ID!) {
+  comments(ticket_Id: $ticket, orderBy: ["-dateCreated"], first: 100) {
+    edges {
+      node {
+        id
+        comment
+        isResolution
+        dateCreated
+        commenterFirstName
+        commenterLastName
+        userCreated {
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketCommentsQuery, TicketCommentsQueryVariables>;
+export const CreateTicketDocument = new TypedDocumentString(`
+    mutation CreateTicket($input: CreateTicketMutationInput!) {
+  createTicket(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTicketMutation, CreateTicketMutationVariables>;
+export const UpdateTicketDocument = new TypedDocumentString(`
+    mutation UpdateTicket($input: UpdateTicketMutationInput!) {
+  updateTicket(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTicketMutation, UpdateTicketMutationVariables>;
+export const CreateCommentDocument = new TypedDocumentString(`
+    mutation CreateComment($input: CreateCommentMutationInput!) {
+  createComment(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateCommentMutation, CreateCommentMutationVariables>;
 export const GroupListDocument = new TypedDocumentString(`
     query GroupList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $hasChild: Boolean, $isIdProblem: Boolean) {
   group(

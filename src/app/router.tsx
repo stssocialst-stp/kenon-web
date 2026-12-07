@@ -16,6 +16,9 @@ import { GroupDetailPage } from '../features/groups/GroupDetailPage'
 import { ProfilePage } from '../features/profile/ProfilePage'
 import { BenefitPlanDetailPage } from '../features/benefitPlans/BenefitPlanDetailPage'
 import { BenefitPlansListPage } from '../features/benefitPlans/BenefitPlansListPage'
+import { GrievanceDetailPage } from '../features/grievances/GrievanceDetailPage'
+import { GrievanceFormPage } from '../features/grievances/GrievanceFormPage'
+import { GrievancesListPage } from '../features/grievances/GrievancesListPage'
 import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
 import { NAV } from './nav'
 
@@ -32,7 +35,7 @@ function Guard({ right, children }: { right: RightName; children: ReactNode }) {
   return can(right) ? <>{children}</> : <ForbiddenPage />
 }
 
-const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans'])
+const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans', 'grievances'])
 const placeholders = NAV.filter((n) => !BUILT.has(n.key)).flatMap((n) => [
   { path: n.path, element: n.right ? <Guard right={n.right}><ComingSoonPage title={n.label} section={n.section && `nav.section.${n.section}`} /></Guard> : <ComingSoonPage title={n.label} /> },
   ...(n.children ?? []).filter((c) => c.path !== n.path).map((c) => ({
@@ -59,6 +62,9 @@ export const routes = [
           { path: '/groups', element: <Guard right="groupSearch"><GroupsListPage /></Guard> },
           { path: '/groups/:id', element: <Guard right="groupSearch"><GroupDetailPage /></Guard> },
           { path: '/benefit-plans', element: <Guard right="benefitPlanSearch"><BenefitPlansListPage /></Guard> },
+          { path: '/grievances', element: <Guard right="ticketSearch"><GrievancesListPage /></Guard> },
+          { path: '/grievances/new', element: <Guard right="ticketCreate"><GrievanceFormPage /></Guard> },
+          { path: '/grievances/:id', element: <Guard right="ticketSearch"><GrievanceDetailPage /></Guard> },
           { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/profile/password', element: <ProfilePage focusPassword /> },

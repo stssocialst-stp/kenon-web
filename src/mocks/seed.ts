@@ -18,6 +18,16 @@ export interface MockBenefitPlan {
 export type BeneficiaryStatus = 'POTENTIAL' | 'ACTIVE' | 'GRADUATED' | 'SUSPENDED'
 /** One row per (plan, group) or (plan, individual): `subjectId` is the group or individual uuid. */
 export interface MockBeneficiary { uuid: string; planId: string; subjectId: string; status: BeneficiaryStatus; dateValidFrom: string; isDeleted: boolean }
+export interface MockLookup { uuid: string; codigo: string; nome: string; ordem: number }
+export type TicketStatus = 'RECEIVED' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED' | 'CLOSED'
+export interface MockTicket {
+  uuid: string; code: string; title: string; description: string; status: TicketStatus; resolution: string | null; resolutionAgreements: string | null
+  priorityId: string | null; categoryId: string | null; channelId: string | null
+  reporterId: string | null; reporterName: string | null; reporterPhone: string | null; isAnonymous: boolean; involvesChildren: boolean
+  dateOfIncident: string | null; dueDate: string | null; attendingStaff: string | null
+  dateCreated: string; dateUpdated: string; userCreated: string; isDeleted: boolean; version: number; clientMutationId?: string
+}
+export interface MockComment { uuid: string; ticketId: string; comment: string; isResolution: boolean; dateCreated: string; user: string }
 export interface MockMembership { uuid: string; groupId: string; individualId: string; role: string; recipientType: 'PRIMARY' | 'SECONDARY' | null; jsonExt: Record<string, unknown>; isDeleted: boolean }
 
 function mulberry32(seed: number) {
@@ -195,14 +205,50 @@ export function createSeed(seed = 20261207) {
   enrol(byCode('PAGO'), adults.slice(0, 45).map((i) => i.uuid))
   enrol(byCode('PFV_AGO'), adults.slice(20, 50).map((i) => i.uuid))
 
-  // Shape the jsonExt like the CSU 2026 import does (payroll/csu2026.py): display keys on the
-  // individual, PMT and PFV status on the household head, kinship flag on the member.
   const locById = new Map(locations.map((l) => [l.legacyId, l]))
   const districtOf = (id: number | null): string | null => {
     let l = id != null ? locById.get(id) : undefined
     while (l && l.type !== 'D') l = l.parentId != null ? locById.get(l.parentId) : undefined
     return l?.name ?? null
   }
+
+  // ---- Grievances (MRR)
+  const lookup = (rows: [string, string][]): MockLookup[] => rows.map(([codigo, nome], i) => ({ uuid: uuid(), codigo, nome, ordem: i + 1 }))
+  const ticketPriorities = lookup([['ALTA', 'Alta'], ['MEDIA', 'Média'], ['BAIXA', 'Baixa']])
+  const ticketCategories = lookup([['PAG', 'Pagamentos'], ['ELEG', 'Elegibilidade'], ['DADOS', 'Dados pessoais'], ['PEP', 'PEP+'], ['OUTRO', 'Outros']])
+  const ticketChannels = lookup([['PRES', 'Presencial'], ['TEL', 'Telefone'], ['LV', 'Linha verde'], ['AGC', 'Agente comunitário']])
+  const ticketDefs: [string, number, number, number, TicketStatus, number][] = [
+    ['Pagamento de novembro não recebido', 0, 0, 0, 'RECEIVED', 2],
+    ['Valor recebido inferior ao previsto', 0, 0, 1, 'IN_PROGRESS', 5],
+    ['Agregado não incluído no programa', 1, 1, 0, 'IN_PROGRESS', 8],
+    ['Erro no nome do beneficiário', 1, 2, 2, 'RECEIVED', 1],
+    ['Pedido de informação sobre sessões', 2, 3, 0, 'OPEN', 3],
+    ['Mudança de ponto de pagamento', 2, 0, 1, 'IN_PROGRESS', 12],
+    ['NIB devolvido pelo banco', 0, 0, 3, 'RESOLVED', 20],
+    ['Data de nascimento errada', 2, 2, 0, 'RESOLVED', 26],
+    ['Membro falecido ainda no agregado', 1, 2, 3, 'CLOSED', 40],
+    ['Pedido de inclusão fora do prazo', 2, 1, 1, 'REJECTED', 33],
+  ]
+  const tickets: MockTicket[] = []
+  const comments: MockComment[] = []
+  ticketDefs.forEach(([title, pr, cat, ch, status, days], n) => {
+    const reporter = individuals[(n * 7) % individuals.length]
+    const created = isoDaysAgo(days)
+    const t: MockTicket = {
+      uuid: uuid(), code: `GRS${String(41 + n).padStart(8, '0')}`, title,
+      description: `${title}. Registado no balcão de ${districtOf(reporter.locationId) ?? 'Água Grande'} a pedido do reclamante.`,
+      status, resolution: null, resolutionAgreements: status === 'RESOLVED' || status === 'CLOSED' ? 'Situação corrigida e reclamante informado.' : null,
+      priorityId: ticketPriorities[pr].uuid, categoryId: ticketCategories[cat].uuid, channelId: ticketChannels[ch].uuid,
+      reporterId: reporter.uuid, reporterName: `${reporter.firstName} ${reporter.lastName}`, reporterPhone: null, isAnonymous: false, involvesChildren: false,
+      dateOfIncident: created.slice(0, 10), dueDate: new Date(new Date(created).getTime() + 15 * 86400000).toISOString().slice(0, 10),
+      attendingStaff: status === 'RECEIVED' ? null : 'admin', dateCreated: created, dateUpdated: created, userCreated: 'admin', isDeleted: false, version: 1,
+    }
+    tickets.push(t)
+    if (status !== 'RECEIVED') comments.push({ uuid: uuid(), ticketId: t.uuid, comment: 'Confirmado com o banco que a transferência foi devolvida. A pedir dados corretos ao reclamante.', isResolution: false, dateCreated: isoDaysAgo(Math.max(0, days - 1)), user: 'admin' })
+  })
+
+  // Shape the jsonExt like the CSU 2026 import does (payroll/csu2026.py): display keys on the
+  // individual, PMT and PFV status on the household head, kinship flag on the member.
   const byUuid = new Map(individuals.map((i) => [i.uuid, i]))
   for (const i of individuals) {
     const csu = i.jsonExt.csu2026 as Record<string, unknown>
@@ -225,5 +271,5 @@ export function createSeed(seed = 20261207) {
     }
   }
 
-  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries }
+  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments }
 }
