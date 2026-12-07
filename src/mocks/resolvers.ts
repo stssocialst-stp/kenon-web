@@ -1,0 +1,388 @@
+/**
+ * Root resolvers executed against the REAL KÉ NON schema (schema/kenon.graphql).
+ * Any query the app sends that does not exist in the backend fails here too.
+ * Only the fields the frontend uses are implemented; unselected fields are never resolved.
+ */
+import { GraphQLError } from 'graphql'
+import { currentUser, db, mockConfig, saveSession, USERS, type MockIndividual, type MockMutationLog } from './store'
+import type { MockLocation } from './seed'
+
+type Args = Record<string, unknown>
+const relayId = (type: string, id: number | string) => btoa(`${type}:${id}`)
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+// ---------------------------------------------------------------- auth helpers
+function requireRight(right?: number) {
+  const u = currentUser()
+  if (!u) throw new GraphQLError('Unauthorized')
+  if (!db.session!.accessValid) throw new GraphQLError('Signature has expired')
+  if (right && !u.rights.includes(right)) throw new GraphQLError('Unauthorized')
+  return u
+}
+
+// ---------------------------------------------------------------- connections
+function sortBy<T>(list: T[], orderBy: unknown, key: (item: T, field: string) => unknown): T[] {
+  const fields = (Array.isArray(orderBy) ? orderBy : orderBy ? [orderBy] : []) as string[]
+  if (!fields.length) return list
+  return [...list].sort((a, b) => {
+    for (const f of fields) {
+      const desc = f.startsWith('-')
+      const name = f.replace(/^-/, '').replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())
+      const va = key(a, name), vb = key(b, name)
+      const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va ?? '').localeCompare(String(vb ?? ''), 'pt')
+      if (cmp) return desc ? -cmp : cmp
+    }
+    return 0
+  })
+}
+
+function connection<T, N>(all: T[], args: Args, toNode: (t: T) => N) {
+  const offset = Number(args.offset ?? 0)
+  const first = args.first == null ? all.length : Number(args.first)
+  const slice = all.slice(offset, offset + first)
+  return {
+    totalCount: all.length,
+    edgeCount: slice.length,
+    pageInfo: { hasNextPage: offset + first < all.length, hasPreviousPage: offset > 0, startCursor: btoa(`arrayconnection:${offset}`), endCursor: btoa(`arrayconnection:${offset + slice.length - 1}`) },
+    edges: slice.map((t, i) => ({ cursor: btoa(`arrayconnection:${offset + i}`), node: toNode(t) })),
+  }
+}
+
+// ---------------------------------------------------------------- locations
+const locById = (id: number | null) => (id == null ? null : db.locations.find((l) => l.legacyId === id) ?? null)
+function locationNode(l: MockLocation | null): unknown {
+  if (!l) return null
+  return {
+    id: relayId('LocationGQLType', l.legacyId),
+    uuid: l.uuid,
+    code: l.code,
+    name: l.name,
+    type: l.type,
+    legacyId: l.legacyId,
+    validityFrom: '2020-01-01T00:00:00',
+    parent: () => locationNode(locById(l.parentId)),
+  }
+}
+function ancestors(locationId: number | null): MockLocation[] {
+  const out: MockLocation[] = []
+  for (let l = locById(locationId); l; l = locById(l.parentId)) out.push(l)
+  return out
+}
+function decodeLocationId(v: unknown): number | null {
+  if (typeof v === 'number') return v
+  if (typeof v !== 'string') return null
+  if (/^\d+$/.test(v)) return Number(v)
+  try { const n = atob(v).split(':').pop(); return n && /^\d+$/.test(n) ? Number(n) : null } catch { return null }
+}
+
+// ---------------------------------------------------------------- individuals
+const ageOf = (dob: string) => {
+  const d = new Date(dob + 'T00:00:00'), n = new Date()
+  let a = n.getFullYear() - d.getFullYear()
+  if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--
+  return a
+}
+const userNode = (username: string) => ({ id: relayId('UserGQLType', username), username })
+const memberships = (individualId: string) => db.memberships.filter((m) => m.individualId === individualId && !m.isDeleted)
+
+function individualNode(i: MockIndividual) {
+  const ext = i.jsonExt as Record<string, unknown>
+  const loc = ancestors(i.locationId)
+  return {
+    id: i.uuid,
+    uuid: i.uuid,
+    isDeleted: i.isDeleted,
+    version: i.version,
+    dateCreated: i.dateCreated,
+    dateUpdated: i.dateUpdated,
+    userCreated: userNode(i.userCreated),
+    userUpdated: userNode(i.userUpdated),
+    firstName: i.firstName,
+    lastName: i.lastName,
+    dob: i.dob,
+    nib: i.nib,
+    jsonExt: JSON.stringify(ext),
+    sexo: ext.sexo ?? null,
+    vulgo: ext.vulgo ?? null,
+    numDocId: ext.num_doc_id ?? null,
+    contactoTelefonico: ext.contacto_telefonico ?? null,
+    distrito: loc.find((l) => l.type === 'D')?.name ?? null,
+    location: locationNode(locById(i.locationId)),
+    groupindividuals: (args: Args) => connection(memberships(i.uuid), args, membershipNode),
+  }
+}
+
+function matchesLocation(locationId: number | null, parentUuid: unknown) {
+  if (!parentUuid) return true
+  return ancestors(locationId).some((l) => l.uuid === parentUuid)
+}
+
+function filterIndividuals(args: Args) {
+  let list = db.individuals.filter((i) => (args.isDeleted === undefined || args.isDeleted === null ? !i.isDeleted : i.isDeleted === args.isDeleted))
+  if (args.id) list = list.filter((i) => i.uuid === args.id)
+  if (args.clientMutationId) list = db.individuals.filter((i) => i.clientMutationId === args.clientMutationId)
+  if (args.search) {
+    const q = norm(String(args.search))
+    list = list.filter((i) => {
+      const e = i.jsonExt as Record<string, unknown>
+      return [i.firstName, i.lastName, `${i.firstName} ${i.lastName}`, e.vulgo, e.num_doc_id].some((v) => v && norm(String(v)).includes(q))
+    })
+  }
+  if (args.sex) list = list.filter((i) => (i.jsonExt as Record<string, unknown>).sexo === args.sex)
+  if (args.isChild) list = list.filter((i) => ageOf(i.dob) < 18)
+  if (args.isIdProblem) list = list.filter((i) => !(i.jsonExt as Record<string, unknown>).num_doc_id)
+  if (args.parentLocation) list = list.filter((i) => matchesLocation(i.locationId, args.parentLocation))
+  if (args.lastName_Iexact) list = list.filter((i) => norm(i.lastName) === norm(String(args.lastName_Iexact)))
+  if (args.dob) list = list.filter((i) => i.dob === args.dob)
+  if (args.groupId) list = list.filter((i) => memberships(i.uuid).some((m) => m.groupId === args.groupId))
+  return sortBy(list, args.orderBy, (i, f) => (f === 'dob' ? i.dob : (i as unknown as Record<string, unknown>)[f]))
+}
+
+// ---------------------------------------------------------------- groups
+const groupById = (uuid: string) => db.groups.find((g) => g.uuid === uuid)
+const headOf = (groupId: string) => {
+  const m = db.memberships.find((x) => x.groupId === groupId && x.role === 'HEAD' && !x.isDeleted)
+  return m ? db.individuals.find((i) => i.uuid === m.individualId && !i.isDeleted) ?? null : null
+}
+function groupNode(g: (typeof db.groups)[number]) {
+  const head = headOf(g.uuid)
+  return {
+    id: g.uuid,
+    uuid: g.uuid,
+    code: g.code,
+    isDeleted: g.isDeleted,
+    version: 1,
+    dateCreated: g.dateCreated,
+    dateUpdated: g.dateUpdated,
+    jsonExt: JSON.stringify(g.jsonExt),
+    location: locationNode(locById(g.locationId)),
+    head: head ? individualNode(head) : null,
+    groupindividuals: (args: Args) => connection(db.memberships.filter((m) => m.groupId === g.uuid && !m.isDeleted), args, membershipNode),
+  }
+}
+function membershipNode(m: (typeof db.memberships)[number]) {
+  const g = groupById(m.groupId)!
+  const ind = db.individuals.find((i) => i.uuid === m.individualId)!
+  return {
+    id: m.uuid,
+    uuid: m.uuid,
+    role: m.role,
+    recipientType: m.recipientType,
+    jsonExt: JSON.stringify(m.jsonExt),
+    isDeleted: m.isDeleted,
+    group: () => groupNode(g),
+    individual: () => individualNode(ind),
+  }
+}
+
+// ---------------------------------------------------------------- async mutations
+function startMutation(input: Args, apply: () => void) {
+  const user = requireRight()
+  const log: MockMutationLog = {
+    id: relayId('MutationLogGQLType', db.logs.length + 1),
+    clientMutationId: String(input.clientMutationId ?? crypto.randomUUID()),
+    clientMutationLabel: (input.clientMutationLabel as string) ?? null,
+    requestDateTime: new Date().toISOString(),
+    status: 0,
+    error: null,
+    username: user.username,
+  }
+  db.logs.unshift(log)
+  setTimeout(() => {
+    try {
+      apply()
+      log.status = 2
+    } catch (e) {
+      log.status = 1
+      log.error = JSON.stringify([{ message: (e as Error).message }])
+    }
+  }, mockConfig.mutationDelayMs)
+  return { clientMutationId: log.clientMutationId, internalId: null }
+}
+
+function checkUniqueIdNumber(ext: Record<string, unknown>, exceptUuid?: string) {
+  const n = ext.num_doc_id
+  if (!n) return
+  const clash = db.individuals.find((i) => !i.isDeleted && i.uuid !== exceptUuid && (i.jsonExt as Record<string, unknown>).num_doc_id === n)
+  if (clash) throw new Error(`Já existe um indivíduo com o n.º de identidade ${String(n)} (${clash.firstName} ${clash.lastName}).`)
+}
+
+function pushHistory(i: MockIndividual) {
+  const h = db.history.get(i.uuid) ?? []
+  h.push({ snapshot: { ...i, jsonExt: structuredClone(i.jsonExt) }, historyId: crypto.randomUUID(), date: i.dateUpdated, user: i.userUpdated })
+  db.history.set(i.uuid, h)
+}
+
+// ---------------------------------------------------------------- root value
+export const rootValue = {
+  // ----- auth (public)
+  tokenAuth: ({ username, password }: Args) => {
+    const u = USERS.find((x) => x.username === username && x.password === password)
+    if (!u) throw new GraphQLError('Please enter valid credentials')
+    db.session = { username: u.username, accessValid: true }
+    saveSession()
+    return { token: 'mock.jwt.token', payload: { username: u.username }, refreshExpiresIn: Math.floor(Date.now() / 1000) + 7 * 86400 }
+  },
+  refreshToken: () => {
+    if (!db.session) throw new GraphQLError('Refresh token is required')
+    db.session.accessValid = true
+    saveSession()
+    return { token: 'mock.jwt.token', payload: { username: db.session.username }, refreshExpiresIn: Math.floor(Date.now() / 1000) + 7 * 86400 }
+  },
+  getCsrfToken: () => ({ csrfToken: 'mock-csrf-token' }),
+  deleteTokenCookie: () => {
+    db.session = null
+    saveSession()
+    return { deleted: true }
+  },
+  deleteRefreshTokenCookie: () => ({ deleted: true }),
+  resetPassword: () => ({ success: true, error: null, clientMutationId: null }),
+  setPassword: ({ input }: { input: Args }) => {
+    const expected = db.resetTokens.get(String(input.username))
+    if (!expected || expected !== input.token) return { success: false, error: 'Ligação inválida ou expirada.', clientMutationId: null }
+    const u = USERS.find((x) => x.username === input.username)
+    if (u) u.password = String(input.newPassword)
+    db.resetTokens.delete(String(input.username))
+    return { success: true, error: null, clientMutationId: null }
+  },
+  changePassword: ({ input }: { input: Args }) => {
+    const u = requireRight()
+    if (input.oldPassword !== u.password) throw new GraphQLError('A palavra-passe atual não está correta.')
+    u.password = String(input.newPassword)
+    return { clientMutationId: input.clientMutationId ?? null }
+  },
+
+  // ----- queries
+  dashboardSummary: () => {
+    requireRight()
+    return {
+      individualsCount: db.individuals.filter((i) => !i.isDeleted).length,
+      householdsCount: db.groups.filter((g) => !g.isDeleted).length,
+      openTicketsCount: 6,
+      pendingPayrollsCount: 44,
+      monthlyPayments: db.months,
+    }
+  },
+  mutationLogs: (args: Args) => {
+    const u = requireRight()
+    let list = db.logs.filter((l) => l.username === u.username)
+    if (args.clientMutationId) list = list.filter((l) => l.clientMutationId === args.clientMutationId)
+    list = sortBy(list, args.orderBy ?? ['-requestDateTime'], (l, f) => (l as unknown as Record<string, unknown>)[f])
+    return connection(list, args, (l) => ({ ...l, jsonExt: null, user: userNode(l.username) }))
+  },
+  locations: (args: Args) => {
+    requireRight()
+    let list = db.locations
+    if (args.type) list = list.filter((l) => l.type === args.type)
+    if (args.parent_Uuid) {
+      const p = db.locations.find((l) => l.uuid === args.parent_Uuid)
+      list = list.filter((l) => l.parentId === p?.legacyId)
+    }
+    return connection(sortBy(list, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, locationNode)
+  },
+  individual: (args: Args) => {
+    requireRight(159001)
+    return connection(filterIndividuals(args), args, individualNode)
+  },
+  individualHistory: (args: Args) => {
+    requireRight(159001)
+    const entries = [...(db.history.get(String(args.id)) ?? [])]
+    const ordered = sortBy(entries, args.orderBy, (e, f) => (f === 'version' ? e.snapshot.version : e.date))
+    return connection(ordered, args, (e) => ({
+      ...individualNode(e.snapshot),
+      historyId: e.historyId,
+      historyDate: e.date,
+      historyType: e.snapshot.version === 1 ? '_' : 'HISTORY_1',
+      historyUser: userNode(e.user),
+      userUpdated: userNode(e.user),
+    }))
+  },
+  group: (args: Args) => {
+    requireRight(180001)
+    let list = db.groups.filter((g) => !g.isDeleted)
+    if (args.id) list = list.filter((g) => g.uuid === args.id)
+    if (args.clientMutationId) list = db.groups.filter((g) => g.clientMutationId === args.clientMutationId)
+    if (args.search) {
+      const q = norm(String(args.search))
+      list = list.filter((g) => {
+        const h = headOf(g.uuid)
+        const e = (h?.jsonExt ?? {}) as Record<string, unknown>
+        return [g.code, h && `${h.firstName} ${h.lastName}`, e.vulgo, e.num_doc_id].some((v) => v && norm(String(v)).includes(q))
+      })
+    }
+    if (args.sex) list = list.filter((g) => (headOf(g.uuid)?.jsonExt as Record<string, unknown> | undefined)?.sexo === args.sex)
+    if (args.hasChild) list = list.filter((g) => db.memberships.some((m) => m.groupId === g.uuid && !m.isDeleted && ageOf(db.individuals.find((i) => i.uuid === m.individualId)!.dob) < 18))
+    if (args.isIdProblem) list = list.filter((g) => !(headOf(g.uuid)?.jsonExt as Record<string, unknown> | undefined)?.num_doc_id)
+    if (args.parentLocation) list = list.filter((g) => matchesLocation(g.locationId, args.parentLocation))
+    return connection(sortBy(list, args.orderBy, (g, f) => (g as unknown as Record<string, unknown>)[f]), args, groupNode)
+  },
+  groupIndividual: (args: Args) => {
+    requireRight(180001)
+    let list = db.memberships.filter((m) => !m.isDeleted && !db.individuals.find((i) => i.uuid === m.individualId)?.isDeleted)
+    if (args.group_Id) list = list.filter((m) => m.groupId === args.group_Id)
+    if (args.individual_Id) list = list.filter((m) => m.individualId === args.individual_Id)
+    return connection(list, args, membershipNode)
+  },
+  globalSearch: ({ term, first }: Args) => {
+    requireRight()
+    const q = norm(String(term))
+    const max = Number(first ?? 10)
+    const inds = db.individuals
+      .filter((i) => !i.isDeleted && [`${i.firstName} ${i.lastName}`, (i.jsonExt as Record<string, unknown>).vulgo, (i.jsonExt as Record<string, unknown>).num_doc_id].some((v) => v && norm(String(v)).includes(q)))
+      .slice(0, max)
+      .map((i) => ({ type: 'individual', id: i.uuid, uuid: i.uuid, label: `${i.firstName} ${i.lastName}`, sublabel: [(i.jsonExt as Record<string, unknown>).vulgo && `“${String((i.jsonExt as Record<string, unknown>).vulgo)}”`, ancestors(i.locationId).find((l) => l.type === 'D')?.name].filter(Boolean).join(' · ') }))
+    const grps = db.groups
+      .filter((g) => !g.isDeleted && norm(g.code).includes(q))
+      .slice(0, max)
+      .map((g) => ({ type: 'group', id: g.uuid, uuid: g.uuid, label: g.code, sublabel: (() => { const h = headOf(g.uuid); return h ? `${h.firstName} ${h.lastName}` : null })() }))
+    return [...grps, ...inds].slice(0, max)
+  },
+
+  // ----- mutations (async: logged, applied after a delay)
+  createIndividual: ({ input }: { input: Args }) => {
+    const user = requireRight(159002)
+    const ext = typeof input.jsonExt === 'string' ? (JSON.parse(input.jsonExt) as Record<string, unknown>) : {}
+    return startMutation(input, () => {
+      checkUniqueIdNumber(ext)
+      const now = new Date().toISOString()
+      const ind: MockIndividual = {
+        uuid: crypto.randomUUID(), firstName: String(input.firstName), lastName: String(input.lastName), dob: String(input.dob),
+        nib: (input.nib as string) ?? null, jsonExt: ext, locationId: decodeLocationId(input.locationId), isDeleted: false, version: 1,
+        dateCreated: now, dateUpdated: now, userCreated: user.username, userUpdated: user.username, clientMutationId: String(input.clientMutationId),
+      }
+      db.individuals.unshift(ind)
+      db.history.set(ind.uuid, [])
+      pushHistory(ind)
+    })
+  },
+  updateIndividual: ({ input }: { input: Args }) => {
+    const user = requireRight(159003)
+    return startMutation(input, () => {
+      const ind = db.individuals.find((i) => i.uuid === input.id && !i.isDeleted)
+      if (!ind) throw new Error('Indivíduo não encontrado.')
+      const ext = typeof input.jsonExt === 'string' ? (JSON.parse(input.jsonExt) as Record<string, unknown>) : ind.jsonExt
+      checkUniqueIdNumber(ext, ind.uuid)
+      Object.assign(ind, {
+        firstName: input.firstName, lastName: input.lastName, dob: input.dob, nib: input.nib ?? null, jsonExt: ext,
+        locationId: decodeLocationId(input.locationId) ?? ind.locationId, version: ind.version + 1, dateUpdated: new Date().toISOString(), userUpdated: user.username,
+      })
+      pushHistory(ind)
+    })
+  },
+  deleteIndividual: ({ input }: { input: Args }) => {
+    requireRight(159004)
+    return startMutation(input, () => {
+      for (const id of (input.ids as string[]) ?? []) {
+        const ind = db.individuals.find((i) => i.uuid === id)
+        if (!ind) throw new Error('Indivíduo não encontrado.')
+        if (memberships(id).some((m) => m.role === 'HEAD')) throw new Error(`${ind.firstName} ${ind.lastName} é chefe de agregado: atribua outro chefe antes de eliminar.`)
+        ind.isDeleted = true
+      }
+    })
+  },
+}
+
+/** Dev helper: simulate an expired access token (the refresh cookie stays valid). */
+export function expireAccessToken() {
+  if (db.session) db.session.accessValid = false
+}

@@ -1,0 +1,683 @@
+/* eslint-disable */
+import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type ChangePasswordMutationInput = {
+  clientMutationId?: string | null | undefined;
+  newPassword: string;
+  oldPassword?: string | null | undefined;
+  username?: string | null | undefined;
+};
+
+export type CreateIndividualMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dob: string;
+  firstName: string;
+  jsonExt?: string | null | undefined;
+  lastName: string;
+  locationId?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nib?: string | null | undefined;
+};
+
+export type DeleteIndividualMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type GroupIndividualRecipientType =
+  | 'PRIMARY'
+  | 'SECONDARY';
+
+export type GroupIndividualRole =
+  | 'BROTHER'
+  | 'DAUGHTER'
+  | 'FATHER'
+  | 'GRANDDAUGHTER'
+  | 'GRANDFATHER'
+  | 'GRANDMOTHER'
+  | 'GRANDSON'
+  | 'HEAD'
+  | 'MOTHER'
+  | 'NOT_RELATED'
+  | 'OTHER_RELATIVE'
+  | 'SISTER'
+  | 'SON'
+  | 'SPOUSE';
+
+export type ResetPasswordMutationInput = {
+  clientMutationId?: string | null | undefined;
+  username: string;
+};
+
+export type SetPasswordMutationInput = {
+  clientMutationId?: string | null | undefined;
+  newPassword: string;
+  token: string;
+  username: string;
+};
+
+export type UpdateIndividualMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dob: string;
+  firstName: string;
+  id: string;
+  jsonExt?: string | null | undefined;
+  lastName: string;
+  locationId?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nib?: string | null | undefined;
+};
+
+export type MutationLogStatusQueryVariables = Exact<{
+  clientMutationId: string;
+}>;
+
+
+export type MutationLogStatusQuery = { mutationLogs: { edges: Array<{ node: { id: string, status: number | null, error: string | null, clientMutationId: string | null, clientMutationLabel: string | null, jsonExt: string | null } | null } | null> } | null };
+
+export type TestDeleteMutationVariables = Exact<{
+  input: DeleteIndividualMutationInput;
+}>;
+
+
+export type TestDeleteMutation = { deleteIndividual: { clientMutationId: string | null } | null };
+
+export type RefreshSessionMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RefreshSessionMutation = { refreshToken: { refreshExpiresIn: number } | null };
+
+export type CsrfTokenMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CsrfTokenMutation = { getCsrfToken: { csrfToken: string | null } | null };
+
+export type LoginMutationVariables = Exact<{
+  username: string;
+  password: string;
+}>;
+
+
+export type LoginMutation = { tokenAuth: { refreshExpiresIn: number } | null };
+
+export type LogoutMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type LogoutMutation = { deleteTokenCookie: { deleted: boolean } | null, deleteRefreshTokenCookie: { deleted: boolean } | null };
+
+export type RequestPasswordResetMutationVariables = Exact<{
+  input: ResetPasswordMutationInput;
+}>;
+
+
+export type RequestPasswordResetMutation = { resetPassword: { success: boolean | null, error: string | null } | null };
+
+export type SetNewPasswordMutationVariables = Exact<{
+  input: SetPasswordMutationInput;
+}>;
+
+
+export type SetNewPasswordMutation = { setPassword: { success: boolean | null, error: string | null } | null };
+
+export type LocationsQueryVariables = Exact<{
+  type?: string | null | undefined;
+  parentUuid?: string | null | undefined;
+}>;
+
+
+export type LocationsQuery = { locations: { edges: Array<{ node: { id: string, uuid: string, code: string | null, name: string | null, type: string } | null } | null> } | null };
+
+export type GroupListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  orderBy?: Array<string | null | undefined> | string | null | undefined;
+  sex?: string | null | undefined;
+  parentLocation?: string | null | undefined;
+  parentLocationLevel?: number | null | undefined;
+  hasChild?: boolean | null | undefined;
+  isIdProblem?: boolean | null | undefined;
+}>;
+
+
+export type GroupListQuery = { group: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, code: string, jsonExt: string, location: { id: string, name: string | null, type: string, parent: { id: string, name: string | null, type: string } | null } | null, head: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, sexo: string | null, vulgo: string | null, numDocId: string | null, jsonExt: string } | null } | null } | null> } | null };
+
+export type GroupDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type GroupDetailQuery = { group: { edges: Array<{ node: { id: string, uuid: string | null, code: string, jsonExt: string, dateCreated: string | null, dateUpdated: string | null, location: { id: string, name: string | null, type: string, parent: { id: string, name: string | null, type: string } | null } | null, head: { id: string, uuid: string | null, firstName: string, lastName: string } | null } | null } | null> } | null };
+
+export type HomeSummaryQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type HomeSummaryQuery = { dashboardSummary: { individualsCount: number | null, householdsCount: number | null, openTicketsCount: number | null, pendingPayrollsCount: number | null, monthlyPayments: Array<{ month: string | null, count: number | null, amount: number | null } | null> | null } | null };
+
+export type RecentActivityQueryVariables = Exact<{
+  first?: number | null | undefined;
+}>;
+
+
+export type RecentActivityQuery = { mutationLogs: { edges: Array<{ node: { id: string, clientMutationLabel: string | null, requestDateTime: string, status: number | null, user: { username: string } | null } | null } | null> } | null };
+
+export type IndividualListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  orderBy?: Array<string | null | undefined> | string | null | undefined;
+  sex?: string | null | undefined;
+  parentLocation?: string | null | undefined;
+  parentLocationLevel?: number | null | undefined;
+  isIdProblem?: boolean | null | undefined;
+  isChild?: boolean | null | undefined;
+}>;
+
+
+export type IndividualListQuery = { individual: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, nib: string | null, jsonExt: string, sexo: string | null, vulgo: string | null, numDocId: string | null, distrito: string | null, location: { id: string, name: string | null } | null } | null } | null> } | null };
+
+export type IndividualDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type IndividualDetailQuery = { individual: { edges: Array<{ node: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, nib: string | null, jsonExt: string, sexo: string | null, vulgo: string | null, numDocId: string | null, contactoTelefonico: string | null, dateCreated: string | null, dateUpdated: string | null, version: number, location: { id: string, uuid: string, name: string | null, type: string, parent: { id: string, uuid: string, name: string | null, type: string, parent: { id: string, uuid: string, name: string | null, type: string } | null } | null } | null, groupindividuals: { edges: Array<{ node: { id: string, role: GroupIndividualRole | null, recipientType: GroupIndividualRecipientType | null, group: { id: string, uuid: string | null, code: string } } | null } | null> } } | null } | null> } | null };
+
+export type IndividualByMutationQueryVariables = Exact<{
+  clientMutationId: string;
+}>;
+
+
+export type IndividualByMutationQuery = { individual: { edges: Array<{ node: { id: string, uuid: string | null } | null } | null> } | null };
+
+export type IndividualHistoryQueryVariables = Exact<{
+  id: string | number;
+  first?: number | null | undefined;
+}>;
+
+
+export type IndividualHistoryQuery = { individualHistory: { edges: Array<{ node: { historyId: string, version: number, dateUpdated: string | null, firstName: string, lastName: string, userUpdated: { username: string } | null } | null } | null> } | null };
+
+export type GroupMembersQueryVariables = Exact<{
+  groupId: string | number;
+}>;
+
+
+export type GroupMembersQuery = { groupIndividual: { totalCount: number | null, edges: Array<{ node: { id: string, role: GroupIndividualRole | null, recipientType: GroupIndividualRecipientType | null, jsonExt: string, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, sexo: string | null, jsonExt: string } } | null } | null> } | null };
+
+export type CreateIndividualMutationVariables = Exact<{
+  input: CreateIndividualMutationInput;
+}>;
+
+
+export type CreateIndividualMutation = { createIndividual: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateIndividualMutationVariables = Exact<{
+  input: UpdateIndividualMutationInput;
+}>;
+
+
+export type UpdateIndividualMutation = { updateIndividual: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteIndividualMutationVariables = Exact<{
+  input: DeleteIndividualMutationInput;
+}>;
+
+
+export type DeleteIndividualMutation = { deleteIndividual: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DuplicateCandidatesQueryVariables = Exact<{
+  lastName?: string | null | undefined;
+  dob?: string | null | undefined;
+}>;
+
+
+export type DuplicateCandidatesQuery = { individual: { edges: Array<{ node: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, location: { name: string | null } | null } | null } | null> } | null };
+
+export type ChangeMyPasswordMutationVariables = Exact<{
+  input: ChangePasswordMutationInput;
+}>;
+
+
+export type ChangeMyPasswordMutation = { changePassword: { clientMutationId: string | null } | null };
+
+export type GlobalSearchQueryVariables = Exact<{
+  term: string;
+  first?: number | null | undefined;
+}>;
+
+
+export type GlobalSearchQuery = { globalSearch: Array<{ type: string, id: string, uuid: string | null, label: string, sublabel: string | null } | null> | null };
+
+export class TypedDocumentString<TResult, TVariables>
+  extends String
+  implements DocumentTypeDecoration<TResult, TVariables>
+{
+  __apiType?: NonNullable<DocumentTypeDecoration<TResult, TVariables>['__apiType']>;
+  private value: string;
+  public __meta__?: Record<string, any> | undefined;
+
+  constructor(value: string, __meta__?: Record<string, any> | undefined) {
+    super(value);
+    this.value = value;
+    this.__meta__ = __meta__;
+  }
+
+  override toString(): string & DocumentTypeDecoration<TResult, TVariables> {
+    return this.value;
+  }
+}
+
+export const MutationLogStatusDocument = new TypedDocumentString(`
+    query MutationLogStatus($clientMutationId: String!) {
+  mutationLogs(clientMutationId: $clientMutationId) {
+    edges {
+      node {
+        id
+        status
+        error
+        clientMutationId
+        clientMutationLabel
+        jsonExt
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<MutationLogStatusQuery, MutationLogStatusQueryVariables>;
+export const TestDeleteDocument = new TypedDocumentString(`
+    mutation TestDelete($input: DeleteIndividualMutationInput!) {
+  deleteIndividual(input: $input) {
+    clientMutationId
+  }
+}
+    `) as unknown as TypedDocumentString<TestDeleteMutation, TestDeleteMutationVariables>;
+export const RefreshSessionDocument = new TypedDocumentString(`
+    mutation RefreshSession {
+  refreshToken {
+    refreshExpiresIn
+  }
+}
+    `) as unknown as TypedDocumentString<RefreshSessionMutation, RefreshSessionMutationVariables>;
+export const CsrfTokenDocument = new TypedDocumentString(`
+    mutation CsrfToken {
+  getCsrfToken {
+    csrfToken
+  }
+}
+    `) as unknown as TypedDocumentString<CsrfTokenMutation, CsrfTokenMutationVariables>;
+export const LoginDocument = new TypedDocumentString(`
+    mutation Login($username: String!, $password: String!) {
+  tokenAuth(username: $username, password: $password) {
+    refreshExpiresIn
+  }
+}
+    `) as unknown as TypedDocumentString<LoginMutation, LoginMutationVariables>;
+export const LogoutDocument = new TypedDocumentString(`
+    mutation Logout {
+  deleteTokenCookie {
+    deleted
+  }
+  deleteRefreshTokenCookie {
+    deleted
+  }
+}
+    `) as unknown as TypedDocumentString<LogoutMutation, LogoutMutationVariables>;
+export const RequestPasswordResetDocument = new TypedDocumentString(`
+    mutation RequestPasswordReset($input: ResetPasswordMutationInput!) {
+  resetPassword(input: $input) {
+    success
+    error
+  }
+}
+    `) as unknown as TypedDocumentString<RequestPasswordResetMutation, RequestPasswordResetMutationVariables>;
+export const SetNewPasswordDocument = new TypedDocumentString(`
+    mutation SetNewPassword($input: SetPasswordMutationInput!) {
+  setPassword(input: $input) {
+    success
+    error
+  }
+}
+    `) as unknown as TypedDocumentString<SetNewPasswordMutation, SetNewPasswordMutationVariables>;
+export const LocationsDocument = new TypedDocumentString(`
+    query Locations($type: String, $parentUuid: String) {
+  locations(type: $type, parent_Uuid: $parentUuid, orderBy: ["name"]) {
+    edges {
+      node {
+        id
+        uuid
+        code
+        name
+        type
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<LocationsQuery, LocationsQueryVariables>;
+export const GroupListDocument = new TypedDocumentString(`
+    query GroupList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $hasChild: Boolean, $isIdProblem: Boolean) {
+  group(
+    first: $first
+    offset: $offset
+    search: $search
+    orderBy: $orderBy
+    sex: $sex
+    parentLocation: $parentLocation
+    parentLocationLevel: $parentLocationLevel
+    hasChild: $hasChild
+    isIdProblem: $isIdProblem
+    isDeleted: false
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        code
+        jsonExt
+        location {
+          id
+          name
+          type
+          parent {
+            id
+            name
+            type
+          }
+        }
+        head {
+          id
+          uuid
+          firstName
+          lastName
+          dob
+          sexo
+          vulgo
+          numDocId
+          jsonExt
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GroupListQuery, GroupListQueryVariables>;
+export const GroupDetailDocument = new TypedDocumentString(`
+    query GroupDetail($id: ID!) {
+  group(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        code
+        jsonExt
+        dateCreated
+        dateUpdated
+        location {
+          id
+          name
+          type
+          parent {
+            id
+            name
+            type
+          }
+        }
+        head {
+          id
+          uuid
+          firstName
+          lastName
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GroupDetailQuery, GroupDetailQueryVariables>;
+export const HomeSummaryDocument = new TypedDocumentString(`
+    query HomeSummary {
+  dashboardSummary {
+    individualsCount
+    householdsCount
+    openTicketsCount
+    pendingPayrollsCount
+    monthlyPayments {
+      month
+      count
+      amount
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<HomeSummaryQuery, HomeSummaryQueryVariables>;
+export const RecentActivityDocument = new TypedDocumentString(`
+    query RecentActivity($first: Int) {
+  mutationLogs(first: $first, orderBy: ["-requestDateTime"]) {
+    edges {
+      node {
+        id
+        clientMutationLabel
+        requestDateTime
+        status
+        user {
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RecentActivityQuery, RecentActivityQueryVariables>;
+export const IndividualListDocument = new TypedDocumentString(`
+    query IndividualList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $isIdProblem: Boolean, $isChild: Boolean) {
+  individual(
+    first: $first
+    offset: $offset
+    search: $search
+    orderBy: $orderBy
+    sex: $sex
+    parentLocation: $parentLocation
+    parentLocationLevel: $parentLocationLevel
+    isIdProblem: $isIdProblem
+    isChild: $isChild
+    isDeleted: false
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        firstName
+        lastName
+        dob
+        nib
+        jsonExt
+        sexo
+        vulgo
+        numDocId
+        distrito
+        location {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualListQuery, IndividualListQueryVariables>;
+export const IndividualDetailDocument = new TypedDocumentString(`
+    query IndividualDetail($id: ID!) {
+  individual(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        firstName
+        lastName
+        dob
+        nib
+        jsonExt
+        sexo
+        vulgo
+        numDocId
+        contactoTelefonico
+        dateCreated
+        dateUpdated
+        version
+        location {
+          id
+          uuid
+          name
+          type
+          parent {
+            id
+            uuid
+            name
+            type
+            parent {
+              id
+              uuid
+              name
+              type
+            }
+          }
+        }
+        groupindividuals {
+          edges {
+            node {
+              id
+              role
+              recipientType
+              group {
+                id
+                uuid
+                code
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualDetailQuery, IndividualDetailQueryVariables>;
+export const IndividualByMutationDocument = new TypedDocumentString(`
+    query IndividualByMutation($clientMutationId: String!) {
+  individual(clientMutationId: $clientMutationId, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualByMutationQuery, IndividualByMutationQueryVariables>;
+export const IndividualHistoryDocument = new TypedDocumentString(`
+    query IndividualHistory($id: ID!, $first: Int) {
+  individualHistory(id: $id, first: $first, orderBy: ["-version"]) {
+    edges {
+      node {
+        historyId
+        version
+        dateUpdated
+        firstName
+        lastName
+        userUpdated {
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualHistoryQuery, IndividualHistoryQueryVariables>;
+export const GroupMembersDocument = new TypedDocumentString(`
+    query GroupMembers($groupId: ID!) {
+  groupIndividual(group_Id: $groupId, isDeleted: false, first: 50) {
+    totalCount
+    edges {
+      node {
+        id
+        role
+        recipientType
+        jsonExt
+        individual {
+          id
+          uuid
+          firstName
+          lastName
+          dob
+          sexo
+          jsonExt
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GroupMembersQuery, GroupMembersQueryVariables>;
+export const CreateIndividualDocument = new TypedDocumentString(`
+    mutation CreateIndividual($input: CreateIndividualMutationInput!) {
+  createIndividual(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateIndividualMutation, CreateIndividualMutationVariables>;
+export const UpdateIndividualDocument = new TypedDocumentString(`
+    mutation UpdateIndividual($input: UpdateIndividualMutationInput!) {
+  updateIndividual(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateIndividualMutation, UpdateIndividualMutationVariables>;
+export const DeleteIndividualDocument = new TypedDocumentString(`
+    mutation DeleteIndividual($input: DeleteIndividualMutationInput!) {
+  deleteIndividual(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteIndividualMutation, DeleteIndividualMutationVariables>;
+export const DuplicateCandidatesDocument = new TypedDocumentString(`
+    query DuplicateCandidates($lastName: String, $dob: Date) {
+  individual(lastName_Iexact: $lastName, dob: $dob, first: 3, isDeleted: false) {
+    edges {
+      node {
+        id
+        uuid
+        firstName
+        lastName
+        dob
+        location {
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<DuplicateCandidatesQuery, DuplicateCandidatesQueryVariables>;
+export const ChangeMyPasswordDocument = new TypedDocumentString(`
+    mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
+  changePassword(input: $input) {
+    clientMutationId
+  }
+}
+    `) as unknown as TypedDocumentString<ChangeMyPasswordMutation, ChangeMyPasswordMutationVariables>;
+export const GlobalSearchDocument = new TypedDocumentString(`
+    query GlobalSearch($term: String!, $first: Int) {
+  globalSearch(term: $term, first: $first) {
+    type
+    id
+    uuid
+    label
+    sublabel
+  }
+}
+    `) as unknown as TypedDocumentString<GlobalSearchQuery, GlobalSearchQueryVariables>;

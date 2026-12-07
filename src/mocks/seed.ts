@@ -1,0 +1,161 @@
+/**
+ * Deterministic fake data for the mock backend. Names and places are typical
+ * of São Tomé e Príncipe; no real person's data is used.
+ */
+export interface MockLocation { legacyId: number; uuid: string; code: string; name: string; type: 'R' | 'D' | 'W' | 'V'; parentId: number | null }
+export interface MockIndividual {
+  uuid: string; firstName: string; lastName: string; dob: string; nib: string | null
+  jsonExt: Record<string, unknown>; locationId: number | null
+  isDeleted: boolean; version: number; dateCreated: string; dateUpdated: string
+  userCreated: string; userUpdated: string; clientMutationId?: string
+}
+export interface MockGroup { uuid: string; code: string; jsonExt: Record<string, unknown>; locationId: number | null; isDeleted: boolean; dateCreated: string; dateUpdated: string; clientMutationId?: string }
+export interface MockMembership { uuid: string; groupId: string; individualId: string; role: string; recipientType: 'PRIMARY' | 'SECONDARY' | null; jsonExt: Record<string, unknown>; isDeleted: boolean }
+
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function createSeed(seed = 20261207) {
+  const rnd = mulberry32(seed)
+  const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)]
+  const int = (min: number, max: number) => min + Math.floor(rnd() * (max - min + 1))
+  const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(rnd() * 16)
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
+  const digits = (n: number) => Array.from({ length: n }, () => int(0, 9)).join('')
+
+  // ---- Locations: Região → Distrito → Município/localidade
+  const locations: MockLocation[] = []
+  let lid = 1
+  const addLoc = (name: string, type: MockLocation['type'], parentId: number | null, code: string) => {
+    const l = { legacyId: lid++, uuid: uuid(), code, name, type, parentId }
+    locations.push(l)
+    return l
+  }
+  const st = addLoc('Ilha de São Tomé', 'R', null, 'ST')
+  const pr = addLoc('Região Autónoma do Príncipe', 'R', null, 'PR')
+  const districtDefs: [string, string, number, string[]][] = [
+    ['Água Grande', 'AG', st.legacyId, ['Cidade de São Tomé', 'Pantufo', 'Riboque']],
+    ['Mé-Zóchi', 'MZ', st.legacyId, ['Trindade', 'Bombom', 'Batepá']],
+    ['Cantagalo', 'CG', st.legacyId, ['Santana', 'Água Izé']],
+    ['Caué', 'CU', st.legacyId, ['São João dos Angolares', 'Porto Alegre']],
+    ['Lembá', 'LE', st.legacyId, ['Neves', 'Santa Catarina']],
+    ['Lobata', 'LO', st.legacyId, ['Guadalupe', 'Conde']],
+    ['Pagué', 'PG', pr.legacyId, ['Santo António', 'Sundy']],
+  ]
+  const districts = districtDefs.map(([name, code, parent, subs]) => {
+    const d = addLoc(name, 'D', parent, code)
+    const children = subs.map((s, i) => addLoc(s, 'W', d.legacyId, `${code}${i + 1}`))
+    return { d, children }
+  })
+
+  // ---- People
+  const femaleNames = ['Maria', 'Ana', 'Domingas', 'Celestina', 'Lúcia', 'Rosa', 'Teresa', 'Joana', 'Nilza', 'Ilda', 'Graça', 'Elsa', 'Ludmila', 'Alzira', 'Fátima', 'Inês', 'Madalena', 'Vera', 'Sónia', 'Edna']
+  const maleNames = ['João', 'José', 'Manuel', 'Rui', 'Carlos', 'Armindo', 'Adilson', 'Edson', 'Fernando', 'Alcino', 'Hélder', 'Osvaldo', 'Agostinho', 'Abel', 'Jaime', 'Nelson', 'Lourenço', 'Samuel', 'Vítor', 'Bruno']
+  const lastNames = ['Neto', 'Ramos', 'Afonso', 'Bragança', 'Mendes', 'Carvalho', 'Lima', 'Pires', 'Fernandes', 'Sousa', 'Costa', 'da Graça', 'Vaz', 'Espírito Santo', 'Barros', 'Dias', 'Bandeira', 'Pontes', 'Viegas', 'Quaresma', 'Fonseca', 'Menezes', 'Boa Morte', 'Cassandra']
+  const femaleNick = ['Sãozinha', 'Paulinha', 'Tina', 'Mingas', 'Tete', 'Lu', 'Rosinha', 'Joaninha', 'Nini', 'Fafá']
+  const maleNick = ['Zé', 'Nando', 'Tó', 'Necas', 'Quim', 'Bebé', 'Didi', 'Nelo', 'Tonecas', 'Caló']
+  const pfv = ['Elegível', 'Elegível', 'Elegível', 'Por validar', 'Não elegível'] as const
+
+  const now = new Date('2026-12-01T10:00:00Z')
+  const isoDaysAgo = (d: number) => new Date(now.getTime() - d * 86400000).toISOString()
+  const dobForAge = (age: number) => {
+    const y = now.getUTCFullYear() - age - (rnd() < 0.5 ? 1 : 0)
+    return `${y}-${String(int(1, 12)).padStart(2, '0')}-${String(int(1, 28)).padStart(2, '0')}`
+  }
+
+  const individuals: MockIndividual[] = []
+  const groups: MockGroup[] = []
+  const memberships: MockMembership[] = []
+
+  const person = (sex: 'F' | 'M', age: number, lastName: string, locationId: number, opts: { adult: boolean }) => {
+    const created = isoDaysAgo(int(30, 700))
+    const hasId = opts.adult ? rnd() < 0.75 : rnd() < 0.2
+    const nick = rnd() < 0.55 ? pick(sex === 'F' ? femaleNick : maleNick) : null
+    const estimated = rnd() < 0.08
+    const ind: MockIndividual = {
+      uuid: uuid(),
+      firstName: sex === 'F' ? `${pick(femaleNames)}${rnd() < 0.3 ? ' ' + pick(femaleNames) : ''}` : `${pick(maleNames)}${rnd() < 0.3 ? ' ' + pick(maleNames) : ''}`,
+      lastName,
+      dob: estimated ? `${now.getUTCFullYear() - age}-01-01` : dobForAge(age),
+      nib: opts.adult && rnd() < 0.5 ? `0001${digits(17)}` : null,
+      jsonExt: {
+        sexo: sex,
+        vulgo: nick,
+        num_doc_id: hasId ? String(int(100000, 299999)) : null,
+        contacto_telefonico: opts.adult && rnd() < 0.6 ? `+239 9${digits(6)}` : null,
+        csu2026: { dob_estimada: estimated, parentesco_por_validar: false },
+      },
+      locationId,
+      isDeleted: false,
+      version: 1,
+      dateCreated: created,
+      dateUpdated: created,
+      userCreated: 'admin',
+      userUpdated: 'admin',
+    }
+    individuals.push(ind)
+    return ind
+  }
+
+  const codeChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const usedCodes = new Set<string>()
+  for (let g = 0; g < 64; g++) {
+    const { d, children } = districts[g < 22 ? 0 : int(0, districts.length - 1)]
+    const sub = rnd() < 0.7 ? pick(children) : null
+    const locationId = (sub ?? d).legacyId
+    const lastName = pick(lastNames)
+    const headSex = rnd() < 0.7 ? 'F' : 'M'
+    const head = person(headSex, int(19, 72), lastName, locationId, { adult: true })
+    let code: string
+    do code = d.code + Array.from({ length: 4 }, () => pick(codeChars.split(''))).join('')
+    while (usedCodes.has(code))
+    usedCodes.add(code)
+    const created = head.dateCreated
+    const group: MockGroup = {
+      uuid: uuid(), code, locationId, isDeleted: false, dateCreated: created, dateUpdated: created,
+      jsonExt: { pmt_score: Math.round((5.6 + rnd() * 2) * 100) / 100, pfv_status: pick(pfv) },
+    }
+    groups.push(group)
+    const member = (ind: MockIndividual, role: string, recipientType: MockMembership['recipientType']) => {
+      const toValidate = role !== 'HEAD' && rnd() < 0.12
+      memberships.push({ uuid: uuid(), groupId: group.uuid, individualId: ind.uuid, role, recipientType, jsonExt: { parentesco_por_validar: toValidate }, isDeleted: false })
+    }
+    member(head, 'HEAD', 'PRIMARY')
+    const headAge = now.getUTCFullYear() - Number(head.dob.slice(0, 4))
+    if (rnd() < 0.55 && headAge > 20) {
+      const sp = person(headSex === 'F' ? 'M' : 'F', Math.max(18, headAge + int(-6, 8)), pick(lastNames), locationId, { adult: true })
+      member(sp, 'SPOUSE', 'SECONDARY')
+    }
+    const kids = headAge < 55 ? int(0, 5) : int(0, 2)
+    for (let k = 0; k < kids; k++) {
+      const sex = rnd() < 0.5 ? 'F' : 'M'
+      const age = Math.max(0, Math.min(headAge - 16, int(0, 22)))
+      const kid = person(sex, age, lastName, locationId, { adult: age >= 18 })
+      member(kid, sex === 'F' ? 'DAUGHTER' : 'SON', null)
+    }
+    if (rnd() < 0.15) {
+      const sex = rnd() < 0.5 ? 'F' : 'M'
+      const rel = person(sex, int(60, 85), lastName, locationId, { adult: true })
+      member(rel, sex === 'F' ? 'GRANDMOTHER' : 'GRANDFATHER', null)
+    }
+  }
+  // A few individuals not attached to any household yet.
+  for (let i = 0; i < 6; i++) person(rnd() < 0.5 ? 'F' : 'M', int(18, 60), pick(lastNames), districts[int(0, 6)].d.legacyId, { adult: true })
+
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 1))
+    const count = [1, 1, 11, 7, 7, 10][i]
+    return { month: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`, count, amount: count * 6000 * int(180, 260) }
+  })
+
+  return { locations, individuals, groups, memberships, months }
+}

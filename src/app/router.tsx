@@ -1,0 +1,69 @@
+import type { ReactNode } from 'react'
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
+import type { RightName } from '../auth/rights'
+import { AppShell } from '../layout/AppShell'
+import { Spinner } from '../ui/states'
+import { LoginPage } from '../features/auth/LoginPage'
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
+import { SetPasswordPage } from '../features/auth/SetPasswordPage'
+import { HomePage } from '../features/home/HomePage'
+import { IndividualsListPage } from '../features/individuals/IndividualsListPage'
+import { IndividualDetailPage } from '../features/individuals/IndividualDetailPage'
+import { IndividualFormPage } from '../features/individuals/IndividualFormPage'
+import { GroupsListPage } from '../features/groups/GroupsListPage'
+import { GroupDetailPage } from '../features/groups/GroupDetailPage'
+import { ProfilePage } from '../features/profile/ProfilePage'
+import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
+import { NAV } from './nav'
+
+function RequireAuth() {
+  const { status } = useAuth()
+  const location = useLocation()
+  if (status === 'loading') return <Spinner />
+  if (status === 'anonymous') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  return <Outlet />
+}
+
+function Guard({ right, children }: { right: RightName; children: ReactNode }) {
+  const { can } = useAuth()
+  return can(right) ? <>{children}</> : <ForbiddenPage />
+}
+
+const BUILT = new Set(['home', 'individuals', 'groups'])
+const placeholders = NAV.filter((n) => !BUILT.has(n.key)).flatMap((n) => [
+  { path: n.path, element: n.right ? <Guard right={n.right}><ComingSoonPage title={n.label} section={n.section && `nav.section.${n.section}`} /></Guard> : <ComingSoonPage title={n.label} /> },
+  ...(n.children ?? []).filter((c) => c.path !== n.path).map((c) => ({
+    path: c.path,
+    element: <Guard right={n.right!}><ComingSoonPage title={c.label} section={n.label} /></Guard>,
+  })),
+])
+
+export const routes = [
+  { path: '/login', element: <LoginPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/set-password', element: <SetPasswordPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/individuals', element: <Guard right="individualSearch"><IndividualsListPage /></Guard> },
+          { path: '/individuals/new', element: <Guard right="individualCreate"><IndividualFormPage /></Guard> },
+          { path: '/individuals/:id', element: <Guard right="individualSearch"><IndividualDetailPage /></Guard> },
+          { path: '/individuals/:id/edit', element: <Guard right="individualUpdate"><IndividualFormPage /></Guard> },
+          { path: '/groups', element: <Guard right="groupSearch"><GroupsListPage /></Guard> },
+          { path: '/groups/:id', element: <Guard right="groupSearch"><GroupDetailPage /></Guard> },
+          { path: '/profile', element: <ProfilePage /> },
+          { path: '/profile/password', element: <ProfilePage focusPassword /> },
+          ...placeholders,
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+]
+
+export const createRouter = () => createBrowserRouter(routes, { basename: import.meta.env.BASE_URL.replace(/\/$/, '') })
