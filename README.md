@@ -110,7 +110,7 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 ### Perfis e permissões
 
 - `/settings/roles`: lista, criar, modificar, duplicar e eliminar perfis (`role`, `createRole`, `updateRole`, `duplicateRole`, `deleteRole` do core). A matriz de permissões vem de `modulesPermissions`, agrupada por módulo.
-- Direitos assumidos do core openIMIS: 122001 consultar, 122002 criar, 122003 modificar, 122004 eliminar, 122005 duplicar. A confirmar no `core/apps.py` do servidor.
+- Direitos confirmados no `core/apps.py`: 122001 consultar, 122002 criar, 122003 modificar, 122004 eliminar, 122005 duplicar (122006 `replaceRole`, não usado).
 - Perfis de sistema (`isSystem` > 0) não mostram o botão de eliminar.
 
 ### Escola (prl)
