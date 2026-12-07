@@ -29,6 +29,7 @@ import { TransfersPage } from '../features/transfers/TransfersPage'
 import { SessionsPage } from '../features/pep/SessionsPage'
 import { PlanSessionPage } from '../features/pep/PlanSessionPage'
 import { AttendancePage } from '../features/pep/AttendancePage'
+import { ExecutionPage, SupervisionPage } from '../features/pep/SessionToolPages'
 import { SessionDetailPage } from '../features/pep/SessionDetailPage'
 import { FamilyGroupsPage } from '../features/pep/FamilyGroupsPage'
 import { ReferralsPage } from '../features/pep/ReferralsPage'
@@ -91,6 +92,8 @@ export const routes = [
           { path: '/pep/sessions', element: <Guard right="pepSearch"><SessionsPage /></Guard> },
           { path: '/pep/sessions/new', element: <Guard right="pepSessionCreate"><PlanSessionPage /></Guard> },
           { path: '/pep/sessions/:id/attendance', element: <Guard right="pepAttendance"><AttendancePage /></Guard> },
+          { path: '/pep/sessions/:id/execution', element: <Guard right="pepExecution"><ExecutionPage /></Guard> },
+          { path: '/pep/sessions/:id/supervision', element: <Guard right="pepSupervision"><SupervisionPage /></Guard> },
           { path: '/pep/sessions/:id', element: <Guard right="pepSearch"><SessionDetailPage /></Guard> },
           { path: '/pep/family-groups', element: <Guard right="pepSearch"><FamilyGroupsPage /></Guard> },
           { path: '/pep/referrals', element: <Guard right="pepSearch"><ReferralsPage /></Guard> },

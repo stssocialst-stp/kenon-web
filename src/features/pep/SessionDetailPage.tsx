@@ -1,3 +1,4 @@
+import { rangeFromEnum } from './ToolFormParts'
 import { useAuth } from '../../auth/AuthContext'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -60,8 +61,10 @@ export function SessionDetailPage() {
         {pr.next && (
           <Alert kind="info">
             <span className="flex flex-wrap items-center justify-between gap-2">
-              <span>{t(`pep.sessions.next.${pr.next}`)}{pr.hint && ` · ${t(`pep.sessions.nextHint.${pr.hint}`)}`}.{pr.next !== 'attendance' && ` ${t('pep.sessions.formsSoon')}`}</span>
+              <span>{t(`pep.sessions.next.${pr.next}`)}{pr.hint && ` · ${t(`pep.sessions.nextHint.${pr.hint}`)}`}.</span>
               {pr.next === 'attendance' && can('pepAttendance') && <Link to={`/pep/sessions/${s.id}/attendance`} className="btn btn-sm btn-primary">{t('pep.attendance.open')}</Link>}
+              {pr.next === 'execution' && can('pepExecution') && <Link to={`/pep/sessions/${s.id}/execution`} className="btn btn-sm btn-primary">{t('pep.tools.execution.open')}</Link>}
+              {pr.next === 'supervision' && can('pepSupervision') && <Link to={`/pep/sessions/${s.id}/supervision`} className="btn btn-sm btn-primary">{t('pep.tools.supervision.open')}</Link>}
             </span>
           </Alert>
         )}
@@ -123,14 +126,15 @@ export function SessionDetailPage() {
                   <dt>{t('pep.sessions.executedOn')}</dt><dd>{formatDateTime(s.execucao.dataExecucao, lang)}</dd>
                   <dt>{t('pep.sessions.trainer')}</dt><dd>{s.execucao.formador?.username ?? '—'}</dd>
                   <dt>{t('pep.sessions.locality')}</dt><dd>{s.execucao.localidade?.name ?? '—'}</dd>
+                  <dt>{t('pep.tools.caregivers')}</dt><dd>{rangeFromEnum(s.execucao.numeroCuidadores) ? t(`pep.tools.range.${rangeFromEnum(s.execucao.numeroCuidadores)}`) : '—'}</dd>
                   <dt>{t('pep.sessions.needsReferral')}</dt><dd>{s.execucao.necessitaEncaminhamento ? '✓' : '—'}</dd>
                   <dt>{t('pep.sessions.notes')}</dt><dd>{s.execucao.observacoes || '—'}</dd>
                 </dl>
               </Card>
-            ) : <Card><EmptyState icon="clock" title={t('pep.sessions.executionEmpty')} /></Card>
+            ) : <Card><EmptyState icon="clock" title={t('pep.sessions.executionEmpty')}>{can('pepExecution') && s.status !== 'CANC' && <Link to={`/pep/sessions/${s.id}/execution`} className="btn btn-primary mt-2">{t('pep.tools.execution.open')}</Link>}</EmptyState></Card>
           )}
           {tab === 'supervision' && (
-            supervisoes.length === 0 ? <Card><EmptyState icon="check" title={t('pep.sessions.supervisionEmpty')} /></Card> : (
+            supervisoes.length === 0 ? <Card><EmptyState icon="check" title={t('pep.sessions.supervisionEmpty')}>{can('pepSupervision') && s.status !== 'CANC' && <Link to={`/pep/sessions/${s.id}/supervision`} className="btn btn-primary mt-2">{t('pep.tools.supervision.open')}</Link>}</EmptyState></Card> : (
               <div className="flex flex-col gap-4">
                 {supervisoes.map((v) => (
                   <Card key={v.id} title={`${formatDate(v.dataSupervisao, lang)} · ${v.supervisor?.username ?? ''}`} className="max-w-[720px]">

@@ -337,6 +337,10 @@ function grupoNode(g: (typeof db.gruposFamiliares)[number] | undefined) {
   if (!g) return null
   return { ...pepBase, ...g, id: g.uuid, distrito: locNodeById(g.distritoId), localidade: locNodeById(g.localidadeId), sessaopepSet: (args: Args) => connection(db.sessoesPep.filter((x) => x.grupoId === g.uuid), args, sessaoNode) }
 }
+/** Execution/supervision records created in this browser session (seeded ones are derived from the session flags). */
+const RANGE_ENUM: Record<string, string> = { '0': 'A_0', '1-5': 'A_1_5', '6-10': 'A_6_10', '15+': 'A_15_' }
+const execucoes = new Map<string, Args>()
+const supervisoes = new Map<string, Args[]>()
 function sessaoNode(x: (typeof db.sessoesPep)[number]): Record<string, unknown> {
   const pres = db.presencas.filter((p) => p.sessaoId === x.uuid)
   return {
@@ -344,8 +348,8 @@ function sessaoNode(x: (typeof db.sessoesPep)[number]): Record<string, unknown> 
     distrito: locNodeById(x.distritoId), modulo: moduloNode(db.modulosPep.find((m) => m.uuid === x.moduloId)), grupoFamilia: () => grupoNode(db.gruposFamiliares.find((g) => g.uuid === x.grupoId)),
     coordenadorDistrital: userNode('admin'), tecnicoSocial: userNode('operador'), tecnicosFormadores: x.formadores.map(userNode),
     presencas: (args: Args) => connection(pres, args, (p) => ({ ...pepBase, ...p, id: p.uuid, grupoId: x.grupoId, observacoes: null, tipoEncaminhamento: p.estado === 'ENCA' ? { id: 'te-1', nome: 'Saúde' } : null })),
-    execucao: x.status === 'EXEC' ? { ...pepBase, id: `ex-${x.uuid}`, uuid: `ex-${x.uuid}`, dataExecucao: `${x.dataSessao}T${x.horaSessao}`, numeroCuidadores: 'A_1', necessitaEncaminhamento: pres.some((p) => p.estado === 'ENCA'), observacoes: 'Sessão decorreu como planeado.', formador: userNode('admin'), localidade: grupoNode(db.gruposFamiliares.find((g) => g.uuid === x.grupoId))?.localidade } : null,
-    supervisoes: (args: Args) => connection(x.hasSupervisao ? [x] : [], args, () => ({ ...pepBase, id: `sv-${x.uuid}`, uuid: `sv-${x.uuid}`, dataSupervisao: x.dataSessao, numeroParticipantes: 'A_2', necessitaEncaminhamento: false, feedbackPontosFortes: 'Boa condução do grupo.', feedbackDesafios: 'Gerir melhor o tempo.', compromissoFormador: 'Preparar materiais com antecedência.', supervisor: userNode('admin') })),
+    execucao: execucoes.has(x.uuid) ? (() => { const e = execucoes.get(x.uuid)!; return { ...pepBase, id: `ex-${x.uuid}`, uuid: `ex-${x.uuid}`, dataExecucao: String(e.date), numeroCuidadores: RANGE_ENUM[String(e.numeroCuidadores)] ?? 'A_0', necessitaEncaminhamento: !!e.necessitaEncaminhamento, observacoes: e.observacoes ?? null, formador: userNode(String(e.formador)), localidade: null } })() : x.status === 'EXEC' ? { ...pepBase, id: `ex-${x.uuid}`, uuid: `ex-${x.uuid}`, dataExecucao: `${x.dataSessao}T${x.horaSessao}`, numeroCuidadores: 'A_1_5', necessitaEncaminhamento: pres.some((p) => p.estado === 'ENCA'), observacoes: 'Sessão decorreu como planeado.', formador: userNode('admin'), localidade: grupoNode(db.gruposFamiliares.find((g) => g.uuid === x.grupoId))?.localidade } : null,
+    supervisoes: (args: Args) => supervisoes.has(x.uuid) ? connection(supervisoes.get(x.uuid)!, args, (v) => ({ ...pepBase, id: String(v.id), uuid: String(v.id), dataSupervisao: v.dataSupervisao, numeroParticipantes: RANGE_ENUM[String(v.numeroParticipantes ?? '0')] ?? 'A_0', necessitaEncaminhamento: !!v.necessitaEncaminhamento, feedbackPontosFortes: v.feedbackPontosFortes, feedbackDesafios: v.feedbackDesafios ?? null, compromissoFormador: v.compromissoFormador ?? null, supervisor: userNode(String(v.supervisor)) })) : connection(x.hasSupervisao ? [x] : [], args, () => ({ ...pepBase, id: `sv-${x.uuid}`, uuid: `sv-${x.uuid}`, dataSupervisao: x.dataSessao, numeroParticipantes: 'A_6_10', necessitaEncaminhamento: false, feedbackPontosFortes: 'Boa condução do grupo.', feedbackDesafios: 'Gerir melhor o tempo.', compromissoFormador: 'Preparar materiais com antecedência.', supervisor: userNode('admin') })),
   }
 }
 
@@ -689,6 +693,28 @@ export const rootValue = {
       mesModuloAnterior: (input.mesModuloAnterior as string) ?? null, distritoId: decodeLocationId(input.distritoId) ?? g.distritoId, moduloId: mod?.uuid ?? '', grupoId: g.uuid,
       formadores: ['admin'], hasPresencas: false, hasSupervisao: false,
     })
+  }),
+  createExecucaoSessao: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159041)) throw new Error('Sem permissão para registar execuções.')
+    const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)
+    if (!sessao) throw new Error('Sessão não encontrada.')
+    if (sessao.status === 'EXEC' || execucoes.has(sessao.uuid)) throw new Error('Esta sessão já tem execução registada.')
+    for (const k of ['praticasPositivas', 'desafiosTransmissao', 'autoAvaliacaoPontosFortes', 'autoAvaliacaoPontosAtencao']) {
+      const v = input[k]
+      if (v != null && !Array.isArray(JSON.parse(String(v)))) throw new Error(`${k} deve ser uma lista.`)
+    }
+    const formador = USERS.find((u) => relayId('UserGQLType', u.username) === input.formadorId)?.username ?? 'admin'
+    execucoes.set(sessao.uuid, { ...input, formador, date: new Date().toISOString().slice(0, 19) })
+    sessao.status = 'EXEC'
+  }),
+  createSupervisaoSessao: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159051)) throw new Error('Sem permissão para registar supervisões.')
+    const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)
+    if (!sessao) throw new Error('Sessão não encontrada.')
+    if (!input.identificadorGrupo) throw new Error('Identificador do grupo é obrigatório')
+    const supervisor = USERS.find((u) => relayId('UserGQLType', u.username) === input.supervisorId)?.username ?? 'admin'
+    supervisoes.set(sessao.uuid, [...(supervisoes.get(sessao.uuid) ?? []), { ...input, id: crypto.randomUUID(), supervisor }])
+    sessao.hasSupervisao = true
   }),
   createPresencaSessao: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159031)) throw new Error('Sem permissão para registar presenças.')

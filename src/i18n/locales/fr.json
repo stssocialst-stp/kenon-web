@@ -985,6 +985,61 @@
       "saved_other": "{{count}} présences enregistrées.",
       "partial": "{{saved}} sur {{total}} présences ont été enregistrées ; les autres restent marquées.",
       "open": "Enregistrer les présences"
+    },
+    "tools": {
+      "who": "Qui et où",
+      "none": "Aucun",
+      "supervisor": "Superviseur",
+      "caregivers": "Aidants présents",
+      "caregiversHint": "{{count}} familles marquées présentes",
+      "participants": "Participants",
+      "range": {
+        "0": "Aucun",
+        "1-5": "1 à 5",
+        "6-10": "6 à 10",
+        "15+": "Plus de 15"
+      },
+      "practices": "Pratiques et défis",
+      "positive": "Pratiques positives observées",
+      "otherPositive": "Autres pratiques positives",
+      "challenges": "Défis de transmission",
+      "otherChallenges": "Autres défis",
+      "selfAssessment": "Auto-évaluation du formateur",
+      "strengths": "Points forts (1 à 5)",
+      "attention": "Points d'attention (1 à 5)",
+      "describe": "Décrivez…",
+      "observed": "Observé ?",
+      "score": "Note",
+      "confirm": {
+        "Sim": "Oui",
+        "Nao": "Non",
+        "NA": "N/A"
+      },
+      "addItem": "Ajouter",
+      "groupId": "Identifiant du groupe",
+      "observation": "Observation de la session",
+      "strategies": "Pratiques et stratégies positives",
+      "feedback": "Retour au formateur",
+      "commitment": "Engagement du formateur",
+      "execution": {
+        "title": "Rapport d'exécution",
+        "submit": "Enregistrer l'exécution",
+        "label": "Exécution de {{code}}",
+        "saved": "Exécution enregistrée.",
+        "already": "Cette session a déjà une exécution. Le serveur refusera un nouvel enregistrement.",
+        "open": "Enregistrer l'exécution"
+      },
+      "supervision": {
+        "title": "Supervision de la session",
+        "submit": "Enregistrer la supervision",
+        "label": "Supervision de {{code}}",
+        "saved": "Supervision enregistrée.",
+        "date": "Date de supervision",
+        "prevDate": "Date du module précédent",
+        "beforeSession": "La supervision ne peut pas précéder la session.",
+        "notExecuted": "Cette session n'a pas encore d'exécution.",
+        "open": "Enregistrer la supervision"
+      }
     }
   },
   "school": {

@@ -985,6 +985,61 @@
       "saved_other": "{{count}} attendance records saved.",
       "partial": "{{saved}} of {{total}} records were saved; the rest stay marked.",
       "open": "Record attendance"
+    },
+    "tools": {
+      "who": "Who and where",
+      "none": "None",
+      "supervisor": "Supervisor",
+      "caregivers": "Caregivers present",
+      "caregiversHint": "{{count}} families marked present",
+      "participants": "Participants",
+      "range": {
+        "0": "None",
+        "1-5": "1 to 5",
+        "6-10": "6 to 10",
+        "15+": "More than 15"
+      },
+      "practices": "Practices and challenges",
+      "positive": "Positive practices observed",
+      "otherPositive": "Other positive practices",
+      "challenges": "Delivery challenges",
+      "otherChallenges": "Other challenges",
+      "selfAssessment": "Trainer self-assessment",
+      "strengths": "Strengths (1 to 5)",
+      "attention": "Points of attention (1 to 5)",
+      "describe": "Describe…",
+      "observed": "Observed?",
+      "score": "Score",
+      "confirm": {
+        "Sim": "Yes",
+        "Nao": "No",
+        "NA": "N/A"
+      },
+      "addItem": "Add",
+      "groupId": "Group identifier",
+      "observation": "Session observation",
+      "strategies": "Positive practices and strategies",
+      "feedback": "Feedback to the trainer",
+      "commitment": "Trainer commitment",
+      "execution": {
+        "title": "Execution report",
+        "submit": "Save execution",
+        "label": "Execution of {{code}}",
+        "saved": "Execution recorded.",
+        "already": "This session already has an execution. Saving again will be refused by the server.",
+        "open": "Record execution"
+      },
+      "supervision": {
+        "title": "Session supervision",
+        "submit": "Save supervision",
+        "label": "Supervision of {{code}}",
+        "saved": "Supervision recorded.",
+        "date": "Supervision date",
+        "prevDate": "Previous module date",
+        "beforeSession": "Supervision cannot be before the session.",
+        "notExecuted": "This session has no execution recorded yet.",
+        "open": "Record supervision"
+      }
     }
   },
   "school": {

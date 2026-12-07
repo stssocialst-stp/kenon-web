@@ -22,6 +22,8 @@ export const RIGHTS = {
   pepSessionCreate: 159021,
   pepSessionUpdate: 159022,
   pepAttendance: 159031,
+  pepExecution: 159041,
+  pepSupervision: 159051,
   pepFamilyGroup: 159071,
   pepDistrictReport: 159081,
   schoolAttendanceSearch: 159001,

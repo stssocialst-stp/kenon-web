@@ -99,11 +99,15 @@ Feito:
 
 Formulários: planear sessões PEP+ (várias de uma vez, código automático), registar presenças, nova folha de pagamento (assistente em 4 passos) e novo plano de benefícios (com regras de elegibilidade).
 
-Ainda por fazer: execução e supervisão de sessões PEP+; editar planos; criar e editar na configuração; utilizadores e perfis.
+Execução (Ferramenta 3) e supervisão (Ferramenta 4) das sessões PEP+.
+
+Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e perfis.
 
 ### A confirmar com o backend
 
 - Relatório "Atualização de dados": ainda não tem fonte no servidor.
+- Autoavaliação na execução: o modelo descreve `[{ descricao, avaliacao: 1-5 }]`, mas `validate_execucao_sessao` exige `descricao` e `confirmacao`. Enviamos as três chaves (`confirmacao` = a nota em texto) até se alinhar o validador.
+- Listas de práticas e desafios: o pep_plus não tem itens fixos, por isso o formulário deixa escrevê-los. Se houver uma lista oficial da Ferramenta 3/4, entra no formulário.
 
 ### Confirmado
 

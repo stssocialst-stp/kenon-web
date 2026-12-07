@@ -200,3 +200,15 @@ export const CreatePresencaSessaoMutation = graphql(`
     createPresencaSessao(input: $input) { clientMutationId internalId }
   }
 `)
+
+export const CreateExecucaoSessaoMutation = graphql(`
+  mutation CreateExecucaoSessao($input: CreateExecucaoSessaoMutationInput!) {
+    createExecucaoSessao(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const CreateSupervisaoSessaoMutation = graphql(`
+  mutation CreateSupervisaoSessao($input: CreateSupervisaoSessaoMutationInput!) {
+    createSupervisaoSessao(input: $input) { clientMutationId internalId }
+  }
+`)

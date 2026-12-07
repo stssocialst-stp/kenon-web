@@ -985,6 +985,61 @@
       "saved_other": "{{count}} presenças guardadas.",
       "partial": "{{saved}} de {{total}} presenças foram guardadas; as restantes continuam marcadas.",
       "open": "Registar presenças"
+    },
+    "tools": {
+      "who": "Quem e onde",
+      "none": "Nenhum",
+      "supervisor": "Supervisor",
+      "caregivers": "N.º de cuidadores presentes",
+      "caregiversHint": "{{count}} famílias marcadas como presentes",
+      "participants": "N.º de participantes",
+      "range": {
+        "0": "Nenhum",
+        "1-5": "1 a 5",
+        "6-10": "6 a 10",
+        "15+": "Mais de 15"
+      },
+      "practices": "Práticas e desafios",
+      "positive": "Práticas positivas observadas",
+      "otherPositive": "Outras práticas positivas",
+      "challenges": "Desafios na transmissão",
+      "otherChallenges": "Outros desafios",
+      "selfAssessment": "Autoavaliação do formador",
+      "strengths": "Pontos fortes (1 a 5)",
+      "attention": "Pontos de atenção (1 a 5)",
+      "describe": "Descreva…",
+      "observed": "Observado?",
+      "score": "Avaliação",
+      "confirm": {
+        "Sim": "Sim",
+        "Nao": "Não",
+        "NA": "N/A"
+      },
+      "addItem": "Adicionar",
+      "groupId": "Identificador do grupo",
+      "observation": "Observação da sessão",
+      "strategies": "Práticas e estratégias positivas",
+      "feedback": "Feedback ao formador",
+      "commitment": "Compromisso do formador",
+      "execution": {
+        "title": "Relatório de execução",
+        "submit": "Guardar execução",
+        "label": "Execução de {{code}}",
+        "saved": "Execução registada.",
+        "already": "Esta sessão já tem execução registada. Guardar de novo será recusado pelo servidor.",
+        "open": "Registar execução"
+      },
+      "supervision": {
+        "title": "Supervisão da sessão",
+        "submit": "Guardar supervisão",
+        "label": "Supervisão de {{code}}",
+        "saved": "Supervisão registada.",
+        "date": "Data da supervisão",
+        "prevDate": "Data do módulo anterior",
+        "beforeSession": "A supervisão não pode ser antes da sessão.",
+        "notExecuted": "Esta sessão ainda não tem execução registada.",
+        "open": "Registar supervisão"
+      }
     }
   },
   "school": {

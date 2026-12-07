@@ -81,6 +81,27 @@ export type CreateCommentMutationInput = {
   ticketId: string;
 };
 
+export type CreateExecucaoSessaoMutationInput = {
+  autoAvaliacaoPontosAtencao?: string | null | undefined;
+  autoAvaliacaoPontosFortes?: string | null | undefined;
+  avaliacaoMetodologia?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  desafiosTransmissao?: string | null | undefined;
+  formadorId: string;
+  localidadeId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  necessitaEncaminhamento?: boolean | null | undefined;
+  numeroCuidadores?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  outrasPraticasPositivas?: string | null | undefined;
+  outrosDesafios?: string | null | undefined;
+  praticasPositivas?: string | null | undefined;
+  sessaoId: string;
+  supervisorId?: string | null | undefined;
+};
+
 export type CreateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -151,6 +172,33 @@ export type CreateSessaoPepMutationInput = {
   temSupervisao?: boolean | null | undefined;
   tempoDeslocamento?: number | null | undefined;
   zona: string;
+};
+
+export type CreateSupervisaoSessaoMutationInput = {
+  autoAvaliacaoPontosAtencao?: string | null | undefined;
+  autoAvaliacaoPontosFortes?: string | null | undefined;
+  avaliacaoExecucaoMetodologia?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  compromissoFormador?: string | null | undefined;
+  dataModuloAnterior?: string | null | undefined;
+  dataSupervisao: string;
+  desafiosTransmissao?: string | null | undefined;
+  feedbackDesafios?: string | null | undefined;
+  feedbackPontosFortes?: string | null | undefined;
+  formadorId: string;
+  grupoId?: string | null | undefined;
+  identificadorGrupo: string;
+  localidadeId?: string | null | undefined;
+  metodologiaPassos?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  necessitaEncaminhamento?: boolean | null | undefined;
+  numeroParticipantes?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  praticasPositivasEstrategias?: string | null | undefined;
+  sessaoId: string;
+  supervisorId: string;
 };
 
 export type CreateTicketMutationInput = {
@@ -953,6 +1001,20 @@ export type CreatePresencaSessaoMutationVariables = Exact<{
 
 
 export type CreatePresencaSessaoMutation = { createPresencaSessao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateExecucaoSessaoMutationVariables = Exact<{
+  input: CreateExecucaoSessaoMutationInput;
+}>;
+
+
+export type CreateExecucaoSessaoMutation = { createExecucaoSessao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateSupervisaoSessaoMutationVariables = Exact<{
+  input: CreateSupervisaoSessaoMutationInput;
+}>;
+
+
+export type CreateSupervisaoSessaoMutation = { createSupervisaoSessao: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
@@ -2585,6 +2647,22 @@ export const CreatePresencaSessaoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreatePresencaSessaoMutation, CreatePresencaSessaoMutationVariables>;
+export const CreateExecucaoSessaoDocument = new TypedDocumentString(`
+    mutation CreateExecucaoSessao($input: CreateExecucaoSessaoMutationInput!) {
+  createExecucaoSessao(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateExecucaoSessaoMutation, CreateExecucaoSessaoMutationVariables>;
+export const CreateSupervisaoSessaoDocument = new TypedDocumentString(`
+    mutation CreateSupervisaoSessao($input: CreateSupervisaoSessaoMutationInput!) {
+  createSupervisaoSessao(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateSupervisaoSessaoMutation, CreateSupervisaoSessaoMutationVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {
