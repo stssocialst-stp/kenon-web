@@ -106,11 +106,11 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 ### A confirmar com o backend
 
 - Relatório "Atualização de dados": ainda não tem fonte no servidor.
-- Autoavaliação na execução: o modelo descreve `[{ descricao, avaliacao: 1-5 }]`, mas `validate_execucao_sessao` exige `descricao` e `confirmacao`. Enviamos as três chaves (`confirmacao` = a nota em texto) até se alinhar o validador.
-- Listas de práticas e desafios: o pep_plus não tem itens fixos, por isso o formulário deixa escrevê-los. Se houver uma lista oficial da Ferramenta 3/4, entra no formulário.
 
 ### Confirmado
 
+- Autoavaliação na execução: o modelo descreve `[{ descricao, avaliacao: 1-5 }]`, mas `validate_execucao_sessao` exige `descricao` e `confirmacao`. Enviamos as três chaves (`confirmacao` = a nota em texto) até se alinhar o validador.
+- Listas de práticas e desafios: o pep_plus não tem itens fixos, por isso o formulário deixa escrevê-los. Se houver uma lista oficial da Ferramenta 3/4, entra no formulário.
 - Presenças PEP+: `PresencaSessao.familia_id` é texto livre no pep_plus. Usamos o uuid do indivíduo chefe do agregado e "Família <apelido>" como nome.
 - Planear sessão: `modulo_id` não passa pelo `convert_ids_in_session_data`, por isso enviamos o id inteiro do módulo; os outros ids vão em Relay.
 - Regras de elegibilidade do plano: gravadas em `jsonExt.advanced_criteria.POTENTIAL` no formato `campo__operador__tipo=valor`, como o frontend legado. Os campos disponíveis (PMT, estado_pfv) são os do `jsonExt` do agregado.
