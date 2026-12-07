@@ -85,6 +85,22 @@ O schema em `schema/kenon.graphql` foi convertido de uma introspection com profu
 
 ## Estado
 
-Feito: login, recuperação e definição de palavra-passe, shell com as 13 áreas filtradas por direitos, pesquisa global (Ctrl/⌘ K), registo de atividades, início com indicadores e gráfico mensal, indivíduos (lista com filtros e paginação no servidor, ficha, inscrever, editar, eliminar, deteção de duplicados), agregados (lista, ficha com composição), perfil e alteração de palavra-passe.
+Feito:
 
-As restantes áreas do menu têm uma página "Em construção" e seguem os padrões já criados.
+- Login, recuperação e definição de palavra-passe, shell com as 13 áreas filtradas por direitos, pesquisa global (Ctrl/⌘ K), registo de atividades e perfil.
+- Início com indicadores, gráfico mensal e "As minhas tarefas".
+- Indivíduos (lista, ficha, inscrever, editar, eliminar, duplicados) e agregados (lista, ficha com composição).
+- Planos de benefícios (lista com estados, ficha com beneficiários e histórico).
+- Reclamações (lista com pré-visualização, ficha, nova queixa, resolver, comentários).
+- Folhas de pagamento (fases, aprovar e rejeitar em lote, ficha com benefícios), ciclos de pagamento, transferências e faturas, tarefas.
+- PEP+ (sessões e ficha com progresso, grupos familiares, encaminhamentos, relatórios bimensais) e assiduidade escolar.
+- Relatórios (indicadores por distrito e por estado, exportação CSV e impressão para PDF).
+- Configuração (índice com todas as entidades; localizações, módulos PEP+, escolas e listas das reclamações em só leitura).
+
+Ainda por fazer: formulários de planear sessão PEP+, registar presenças, criar folha de pagamento e novo plano; criar e editar na configuração; utilizadores e perfis.
+
+### A confirmar com o backend
+
+- Aprovação de folhas: feita por `resolveTask` com `businessStatus = {"<id do utilizador>": "APPROVED" | "FAILED"}`, como no `openimis-fe-individual_js`.
+- PEP+: `sessoesPep(distritoId)` recebe o id inteiro legado do distrito; `gruposFamiliares(distritoId)` recebe o id Relay. Se um dos dois mudar, ajustar `src/features/pep/`.
+- Relatórios "Atualização de dados" e "Analytics" ainda não têm fonte no servidor.

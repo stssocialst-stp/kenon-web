@@ -846,5 +846,114 @@
     "toCheck": "À vérifier",
     "countLabel_one": "élève",
     "countLabel_other": "élèves"
+  },
+  "reports": {
+    "subtitle": "Indicateurs par programme, district et statut.",
+    "exportPdf": "Exporter PDF",
+    "exportExcel": "Exporter Excel",
+    "total": "Total",
+    "tab": {
+      "individuals": "Individus",
+      "groups": "Ménages",
+      "beneficiaries": "Bénéficiaires",
+      "payments": "Paiements",
+      "invoices": "Facturation",
+      "grievances": "Plaintes",
+      "dataUpdate": "Mise à jour des données",
+      "analytics": "Analytics"
+    },
+    "col": {
+      "individuals": "Individus",
+      "women": "Femmes",
+      "children": "Enfants",
+      "idProblems": "Problèmes d'identification",
+      "groups": "Ménages",
+      "withChild": "Avec enfants",
+      "plan": "Programme",
+      "type": "Type",
+      "active": "Actifs",
+      "max": "Maximum",
+      "occupancy": "Occupation",
+      "payrolls": "Fiches de paie",
+      "invoices": "Factures",
+      "tickets": "Plaintes"
+    },
+    "soon": {
+      "dataUpdate": "Le rapport de mise à jour n'a pas encore de source côté serveur. En attendant, les demandes apparaissent dans",
+      "analytics": "Les tableaux de bord Analytics seront intégrés ici dès que le service sera disponible."
+    }
+  },
+  "settings": {
+    "subtitle": "Tout ce qui était dans Administration et Paramétrages, en un seul endroit, réservé aux administrateurs.",
+    "searchPlaceholder": "Chercher un paramètre",
+    "listSearch": "Code ou nom",
+    "readOnly": "Lecture seule dans cette version. Créer, modifier et désactiver arrivent ensuite.",
+    "active": "Actif",
+    "countLabel_one": "enregistrement",
+    "countLabel_other": "enregistrements",
+    "disabledModules": "Les modules d'assurance santé d'openIMIS non utilisés en protection sociale sont désactivés. Seuls les administrateurs peuvent les réactiver.",
+    "col": {
+      "code": "Code",
+      "name": "Nom",
+      "order": "Ordre",
+      "parent": "Catégorie parente"
+    },
+    "level": {
+      "R": "Régions",
+      "D": "Districts",
+      "W": "Municipalités",
+      "V": "Villages"
+    },
+    "group": {
+      "access": {
+        "title": "Personnes et accès",
+        "text": "Qui se connecte et ce qu’il peut faire."
+      },
+      "territory": {
+        "title": "Territoire",
+        "text": "Hiérarchie Région → District → Municipalité → Village."
+      },
+      "pep": {
+        "title": "Suivi PEP+",
+        "text": "Contenus et orientations des sessions."
+      },
+      "education": {
+        "title": "Éducation",
+        "text": "Base pour l'assiduité scolaire."
+      },
+      "grievances": {
+        "title": "Plaintes (MGP)",
+        "text": "Listes utilisées pour enregistrer une plainte."
+      },
+      "payments": {
+        "title": "Paiements",
+        "text": "Règles et partenaires de paiement."
+      },
+      "data": {
+        "title": "Données et intégration",
+        "text": "Import et indexation."
+      }
+    },
+    "item": {
+      "users": "Utilisateurs",
+      "roles": "Profils et permissions",
+      "taskGroups": "Groupes d'exécutants",
+      "locations": "Localisations",
+      "districtCoordinations": "Coordinations de district",
+      "pepModules": "Modules PEP+",
+      "referralTypes": "Types d'orientation",
+      "schools": "Écoles",
+      "grades": "Classes",
+      "subjects": "Matières",
+      "ticketCategories": "Catégories",
+      "ticketChannels": "Canaux",
+      "ticketFlags": "Signalements",
+      "ticketPriorities": "Priorités",
+      "paymentPlans": "Plans de paiement",
+      "contracts": "Contrats",
+      "paymentPoints": "Points de paiement",
+      "apiImport": "Importer des données (API)",
+      "opensearch": "Configuration OpenSearch"
+    }
   }
 }

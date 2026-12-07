@@ -846,5 +846,114 @@
     "toCheck": "To check",
     "countLabel_one": "student",
     "countLabel_other": "students"
+  },
+  "reports": {
+    "subtitle": "Indicators by programme, district and status.",
+    "exportPdf": "Export PDF",
+    "exportExcel": "Export Excel",
+    "total": "Total",
+    "tab": {
+      "individuals": "Individuals",
+      "groups": "Households",
+      "beneficiaries": "Beneficiaries",
+      "payments": "Payments",
+      "invoices": "Invoicing",
+      "grievances": "Grievances",
+      "dataUpdate": "Data updates",
+      "analytics": "Analytics"
+    },
+    "col": {
+      "individuals": "Individuals",
+      "women": "Women",
+      "children": "Children",
+      "idProblems": "ID problems",
+      "groups": "Households",
+      "withChild": "With children",
+      "plan": "Programme",
+      "type": "Type",
+      "active": "Active",
+      "max": "Maximum",
+      "occupancy": "Occupancy",
+      "payrolls": "Payrolls",
+      "invoices": "Invoices",
+      "tickets": "Grievances"
+    },
+    "soon": {
+      "dataUpdate": "The data update report has no server source yet. Meanwhile, update requests appear in",
+      "analytics": "Analytics dashboards will be embedded here once the service is available."
+    }
+  },
+  "settings": {
+    "subtitle": "Everything from Administration and Parameters, in one place, for administrators only.",
+    "searchPlaceholder": "Find a setting",
+    "listSearch": "Code or name",
+    "readOnly": "Read-only in this version. Create, edit and deactivate come next.",
+    "active": "Active",
+    "countLabel_one": "record",
+    "countLabel_other": "records",
+    "disabledModules": "openIMIS health insurance modules not used in social protection are disabled. Only administrators can re-enable them.",
+    "col": {
+      "code": "Code",
+      "name": "Name",
+      "order": "Order",
+      "parent": "Parent category"
+    },
+    "level": {
+      "R": "Regions",
+      "D": "Districts",
+      "W": "Municipalities",
+      "V": "Villages"
+    },
+    "group": {
+      "access": {
+        "title": "People and access",
+        "text": "Who can sign in and what they can do."
+      },
+      "territory": {
+        "title": "Territory",
+        "text": "Region → District → Municipality → Village hierarchy."
+      },
+      "pep": {
+        "title": "PEP+ follow-up",
+        "text": "Session contents and referrals."
+      },
+      "education": {
+        "title": "Education",
+        "text": "Basis for school attendance."
+      },
+      "grievances": {
+        "title": "Grievances (GRM)",
+        "text": "Lists used when recording a grievance."
+      },
+      "payments": {
+        "title": "Payments",
+        "text": "Payment rules and partners."
+      },
+      "data": {
+        "title": "Data and integration",
+        "text": "Import and indexing."
+      }
+    },
+    "item": {
+      "users": "Users",
+      "roles": "Roles and permissions",
+      "taskGroups": "Task executor groups",
+      "locations": "Locations",
+      "districtCoordinations": "District coordinations",
+      "pepModules": "PEP+ modules",
+      "referralTypes": "Referral types",
+      "schools": "Schools",
+      "grades": "Grades",
+      "subjects": "Subjects",
+      "ticketCategories": "Categories",
+      "ticketChannels": "Channels",
+      "ticketFlags": "Flags",
+      "ticketPriorities": "Priorities",
+      "paymentPlans": "Payment plans",
+      "contracts": "Contracts",
+      "paymentPoints": "Payment points",
+      "apiImport": "Import data (API)",
+      "opensearch": "OpenSearch configuration"
+    }
   }
 }

@@ -30,6 +30,9 @@ import { FamilyGroupsPage } from '../features/pep/FamilyGroupsPage'
 import { ReferralsPage } from '../features/pep/ReferralsPage'
 import { ReportsPage as PepReportsPage } from '../features/pep/ReportsPage'
 import { SchoolAttendancePage } from '../features/school/SchoolAttendancePage'
+import { ReportsPage } from '../features/reports/ReportsPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
+import { SettingsListPage } from '../features/settings/SettingsListPage'
 import { ComingSoonPage, ForbiddenPage, NotFoundPage } from '../features/common/ComingSoonPage'
 import { NAV } from './nav'
 
@@ -46,7 +49,7 @@ function Guard({ right, children }: { right: RightName; children: ReactNode }) {
   return can(right) ? <>{children}</> : <ForbiddenPage />
 }
 
-const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans', 'grievances', 'payrolls', 'paymentCycles', 'tasks', 'transfers', 'pep', 'school'])
+const BUILT = new Set(['home', 'individuals', 'groups', 'benefitPlans', 'grievances', 'payrolls', 'paymentCycles', 'tasks', 'transfers', 'pep', 'school', 'reports', 'settings'])
 const placeholders = NAV.filter((n) => !BUILT.has(n.key)).flatMap((n) => [
   { path: n.path, element: n.right ? <Guard right={n.right}><ComingSoonPage title={n.label} section={n.section && `nav.section.${n.section}`} /></Guard> : <ComingSoonPage title={n.label} /> },
   ...(n.children ?? []).filter((c) => c.path !== n.path).map((c) => ({
@@ -86,6 +89,9 @@ export const routes = [
           { path: '/pep/referrals', element: <Guard right="pepSearch"><ReferralsPage /></Guard> },
           { path: '/pep/reports', element: <Guard right="pepSearch"><PepReportsPage /></Guard> },
           { path: '/school-attendance', element: <Guard right="schoolAttendanceSearch"><SchoolAttendancePage /></Guard> },
+          { path: '/reports', element: <Guard right="reportsSearch"><ReportsPage /></Guard> },
+          { path: '/settings', element: <Guard right="settings"><SettingsPage /></Guard> },
+          { path: '/settings/:kind', element: <Guard right="settings"><SettingsListPage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
           { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },
           { path: '/profile', element: <ProfilePage /> },
