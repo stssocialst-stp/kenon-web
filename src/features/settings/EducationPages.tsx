@@ -22,12 +22,12 @@ import {
 } from './eduQueries'
 
 const errText = (e: unknown) => (e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message)
-const nodes = <T,>(c: { edges: ({ node?: T | null } | null)[] } | null | undefined): T[] => (c?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+export const nodes = <T,>(c: { edges: ({ node?: T | null } | null)[] } | null | undefined): T[] => (c?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
 const SUBJECT_LEVELS = ['BASICA', 'AVANCADA'] as const
 const GRADE_LEVELS = ['EP1', 'EP2', 'ESG1', 'ESG2', 'OUTRO'] as const
 
 /** Page shell shared by the three settings screens: header, search, table, edit + delete dialogs. */
-function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, search, form, remove, name }: {
+export function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, search, form, remove, name }: {
   kind: string; right: RightName; deleteRight?: RightName; queryKey: string; rows: R[]; query: { isLoading: boolean; isError: boolean; error: unknown; isFetching: boolean; refetch(): unknown }
   head: ReactNode[]; cells(r: R): ReactNode[]; search(r: R): string; name(r: R): string
   form(row: R | undefined, close: () => void): ReactNode; remove(r: R): Promise<unknown>
@@ -81,7 +81,7 @@ function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, r
 }
 
 /** Save dialog: validates, runs the mutation, refreshes `queryKey` and closes. */
-function SaveDialog({ title, queryKey, extraKeys = [], name, validate, save, onClose, children, wide }: {
+export function SaveDialog({ title, queryKey, extraKeys = [], name, validate, save, onClose, children, wide }: {
   title: string; queryKey: string; extraKeys?: string[]; name: string; validate(): string | undefined; save(): Promise<unknown>; onClose(): void; children: ReactNode; wide?: boolean
 }) {
   const { t } = useTranslation()
@@ -105,11 +105,11 @@ function SaveDialog({ title, queryKey, extraKeys = [], name, validate, save, onC
   )
 }
 
-const Active = ({ value, onChange }: { value: boolean; onChange(v: boolean): void }) => {
+export const Active = ({ value, onChange }: { value: boolean; onChange(v: boolean): void }) => {
   const { t } = useTranslation()
   return <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} /> {t('settings.active')}</label>
 }
-const activeBadge = (on: boolean, t: (k: string) => string) => <span className={`badge ${on ? 'badge-ok' : 'badge-neutral'}`}>{t(on ? 'settings.active' : 'settings.cat.inactive')}</span>
+export const activeBadge = (on: boolean, t: (k: string) => string) => <span className={`badge ${on ? 'badge-ok' : 'badge-neutral'}`}>{t(on ? 'settings.active' : 'settings.cat.inactive')}</span>
 const int = (v: string) => (v === '' ? null : Math.max(0, Math.trunc(Number(v))))
 
 /* ---------------- Subjects (disciplinas) ---------------- */

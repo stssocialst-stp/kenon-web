@@ -168,6 +168,15 @@ type Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": typeof types.SettingsPaymentPointsDocument,
+    "\n  query SettingsPaymentPlans {\n    paymentPlan(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id code name calculation benefitPlanId benefitPlanTypeName periodicity dateValidFrom dateValidTo jsonExt } }\n    }\n  }\n": typeof types.SettingsPaymentPlansDocument,
+    "\n  query CalculationRules {\n    calculationRules { calculationRules { uuid calculationClassName description status } }\n  }\n": typeof types.CalculationRulesDocument,
+    "\n  mutation CreatePaymentPointSet($input: CreatePaymentPointMutationInput!) { createPaymentPoint(input: $input) { clientMutationId internalId } }\n": typeof types.CreatePaymentPointSetDocument,
+    "\n  mutation UpdatePaymentPointSet($input: UpdatePaymentPointMutationInput!) { updatePaymentPoint(input: $input) { clientMutationId internalId } }\n": typeof types.UpdatePaymentPointSetDocument,
+    "\n  mutation DeletePaymentPointSet($input: DeletePaymentPointMutationInput!) { deletePaymentPoint(input: $input) { clientMutationId internalId } }\n": typeof types.DeletePaymentPointSetDocument,
+    "\n  mutation CreatePaymentPlanSet($input: CreatePaymentPlanMutationInput!) { createPaymentPlan(input: $input) { clientMutationId internalId } }\n": typeof types.CreatePaymentPlanSetDocument,
+    "\n  mutation UpdatePaymentPlanSet($input: UpdatePaymentPlanMutationInput!) { updatePaymentPlan(input: $input) { clientMutationId internalId } }\n": typeof types.UpdatePaymentPlanSetDocument,
+    "\n  mutation DeletePaymentPlanSet($input: DeletePaymentPlanMutationInput!) { deletePaymentPlan(input: $input) { clientMutationId internalId } }\n": typeof types.DeletePaymentPlanSetDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": typeof types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": typeof types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": typeof types.InvoiceListDocument,
@@ -330,6 +339,15 @@ const documents: Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": types.SettingsPaymentPointsDocument,
+    "\n  query SettingsPaymentPlans {\n    paymentPlan(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id code name calculation benefitPlanId benefitPlanTypeName periodicity dateValidFrom dateValidTo jsonExt } }\n    }\n  }\n": types.SettingsPaymentPlansDocument,
+    "\n  query CalculationRules {\n    calculationRules { calculationRules { uuid calculationClassName description status } }\n  }\n": types.CalculationRulesDocument,
+    "\n  mutation CreatePaymentPointSet($input: CreatePaymentPointMutationInput!) { createPaymentPoint(input: $input) { clientMutationId internalId } }\n": types.CreatePaymentPointSetDocument,
+    "\n  mutation UpdatePaymentPointSet($input: UpdatePaymentPointMutationInput!) { updatePaymentPoint(input: $input) { clientMutationId internalId } }\n": types.UpdatePaymentPointSetDocument,
+    "\n  mutation DeletePaymentPointSet($input: DeletePaymentPointMutationInput!) { deletePaymentPoint(input: $input) { clientMutationId internalId } }\n": types.DeletePaymentPointSetDocument,
+    "\n  mutation CreatePaymentPlanSet($input: CreatePaymentPlanMutationInput!) { createPaymentPlan(input: $input) { clientMutationId internalId } }\n": types.CreatePaymentPlanSetDocument,
+    "\n  mutation UpdatePaymentPlanSet($input: UpdatePaymentPlanMutationInput!) { updatePaymentPlan(input: $input) { clientMutationId internalId } }\n": types.UpdatePaymentPlanSetDocument,
+    "\n  mutation DeletePaymentPlanSet($input: DeletePaymentPlanMutationInput!) { deletePaymentPlan(input: $input) { clientMutationId internalId } }\n": types.DeletePaymentPlanSetDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": types.InvoiceListDocument,
@@ -951,6 +969,42 @@ export function graphql(source: "\n  mutation DeleteClasseSet($input: DeleteClas
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteCoordenacaoDistritalSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n"): typeof import('./graphql').SettingsPaymentPointsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsPaymentPlans {\n    paymentPlan(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id code name calculation benefitPlanId benefitPlanTypeName periodicity dateValidFrom dateValidTo jsonExt } }\n    }\n  }\n"): typeof import('./graphql').SettingsPaymentPlansDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CalculationRules {\n    calculationRules { calculationRules { uuid calculationClassName description status } }\n  }\n"): typeof import('./graphql').CalculationRulesDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreatePaymentPointSet($input: CreatePaymentPointMutationInput!) { createPaymentPoint(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreatePaymentPointSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdatePaymentPointSet($input: UpdatePaymentPointMutationInput!) { updatePaymentPoint(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdatePaymentPointSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeletePaymentPointSet($input: DeletePaymentPointMutationInput!) { deletePaymentPoint(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeletePaymentPointSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreatePaymentPlanSet($input: CreatePaymentPlanMutationInput!) { createPaymentPlan(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreatePaymentPlanSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdatePaymentPlanSet($input: UpdatePaymentPlanMutationInput!) { updatePaymentPlan(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdatePaymentPlanSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeletePaymentPlanSet($input: DeletePaymentPlanMutationInput!) { deletePaymentPlan(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeletePaymentPlanSetDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

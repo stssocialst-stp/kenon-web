@@ -36,6 +36,8 @@ export const RIGHTS = {
   districtCoordination: 159121,
   districtCoordinationDelete: 159122,
   ticketUpdate: 127002,
+  paymentPointManage: 201002,
+  paymentPlanManage: 157102,
   schoolAttendanceSearch: 159001,
   schoolManage: 159061,
   schoolDelete: 159062,

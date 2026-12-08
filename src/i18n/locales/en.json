@@ -1422,6 +1422,19 @@
       "limitHint": "Leave the limit empty to use the subject value.",
       "opTechs": "Field officers",
       "districtTaken": "This district already has an active coordination."
+    },
+    "pay": {
+      "location": "Location",
+      "manager": "Point manager",
+      "benefitPlan": "Programme",
+      "rule": "Calculation rule",
+      "periodicity": "Periodicity",
+      "validity": "Validity",
+      "from": "Valid from",
+      "to": "Valid to",
+      "params": "Calculation parameters (JSON)",
+      "badDates": "The end date must be after the start date.",
+      "badJson": "The calculation parameters are not valid JSON."
     }
   },
   "roles": {

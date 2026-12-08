@@ -1422,6 +1422,19 @@
       "limitHint": "Deixe o limite vazio para usar o valor da disciplina.",
       "opTechs": "Técnicos operacionais",
       "districtTaken": "Este distrito já tem uma coordenação ativa."
+    },
+    "pay": {
+      "location": "Localização",
+      "manager": "Responsável do ponto",
+      "benefitPlan": "Programa",
+      "rule": "Regra de cálculo",
+      "periodicity": "Periodicidade",
+      "validity": "Validade",
+      "from": "Válido desde",
+      "to": "Válido até",
+      "params": "Parâmetros do cálculo (JSON)",
+      "badDates": "A data final tem de ser depois da inicial.",
+      "badJson": "Os parâmetros do cálculo não são JSON válido."
     }
   },
   "roles": {

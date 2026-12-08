@@ -1422,6 +1422,19 @@
       "limitHint": "Laissez vide pour utiliser la valeur de la matière.",
       "opTechs": "Techniciens opérationnels",
       "districtTaken": "Ce district a déjà une coordination active."
+    },
+    "pay": {
+      "location": "Localisation",
+      "manager": "Responsable du point",
+      "benefitPlan": "Programme",
+      "rule": "Règle de calcul",
+      "periodicity": "Périodicité",
+      "validity": "Validité",
+      "from": "Valide depuis",
+      "to": "Valide jusqu’au",
+      "params": "Paramètres du calcul (JSON)",
+      "badDates": "La date de fin doit suivre la date de début.",
+      "badJson": "Les paramètres du calcul ne sont pas un JSON valide."
     }
   },
   "roles": {

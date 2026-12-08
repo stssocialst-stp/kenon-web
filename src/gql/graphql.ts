@@ -362,6 +362,33 @@ export type CreateModuloPepMutationInput = {
   ordem?: number | null | undefined;
 };
 
+export type CreatePaymentPlanMutationInput = {
+  benefitPlanId: string;
+  benefitPlanType_Model?: string | null | undefined;
+  calculation: string;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  id?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  periodicity: number;
+};
+
+export type CreatePaymentPointMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  locationId: number;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  ppmId: string;
+};
+
 export type CreatePayrollMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -720,6 +747,22 @@ export type DeleteModuloPepMutationInput = {
   clientMutationId?: string | null | undefined;
   clientMutationLabel?: string | null | undefined;
   id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeletePaymentPlanMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  uuids?: Array<string | null | undefined> | null | undefined;
+};
+
+export type DeletePaymentPointMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids: Array<unknown>;
   mutationExtensions?: string | null | undefined;
 };
 
@@ -1226,6 +1269,34 @@ export type UpdateModuloPepMutationInput = {
   mutationExtensions?: string | null | undefined;
   nome?: string | null | undefined;
   ordem?: number | null | undefined;
+};
+
+export type UpdatePaymentPlanMutationInput = {
+  benefitPlanId: string;
+  benefitPlanType_Model?: string | null | undefined;
+  calculation?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  id: string;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  name?: string | null | undefined;
+  periodicity?: number | null | undefined;
+};
+
+export type UpdatePaymentPointMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  locationId: number;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  ppmId: string;
 };
 
 export type UpdateRelatorioDistritalMutationInput = {
@@ -2566,6 +2637,63 @@ export type DeleteCoordenacaoDistritalSetMutationVariables = Exact<{
 
 
 export type DeleteCoordenacaoDistritalSetMutation = { deleteCoordenacaoDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type SettingsPaymentPointsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsPaymentPointsQuery = { paymentPoint: { edges: Array<{ node: { id: string, uuid: string | null, name: string, location: { id: string, uuid: string, name: string | null, type: string, parent: { id: string, uuid: string, name: string | null } | null }, ppm: { id: string, username: string } | null } | null } | null> } | null };
+
+export type SettingsPaymentPlansQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsPaymentPlansQuery = { paymentPlan: { edges: Array<{ node: { id: string, code: string | null, name: string | null, calculation: string, benefitPlanId: string | null, benefitPlanTypeName: string | null, periodicity: number, dateValidFrom: string, dateValidTo: string | null, jsonExt: string | null } | null } | null> } | null };
+
+export type CalculationRulesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CalculationRulesQuery = { calculationRules: { calculationRules: Array<{ uuid: string | null, calculationClassName: string | null, description: string | null, status: string | null } | null> | null } | null };
+
+export type CreatePaymentPointSetMutationVariables = Exact<{
+  input: CreatePaymentPointMutationInput;
+}>;
+
+
+export type CreatePaymentPointSetMutation = { createPaymentPoint: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdatePaymentPointSetMutationVariables = Exact<{
+  input: UpdatePaymentPointMutationInput;
+}>;
+
+
+export type UpdatePaymentPointSetMutation = { updatePaymentPoint: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeletePaymentPointSetMutationVariables = Exact<{
+  input: DeletePaymentPointMutationInput;
+}>;
+
+
+export type DeletePaymentPointSetMutation = { deletePaymentPoint: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreatePaymentPlanSetMutationVariables = Exact<{
+  input: CreatePaymentPlanMutationInput;
+}>;
+
+
+export type CreatePaymentPlanSetMutation = { createPaymentPlan: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdatePaymentPlanSetMutationVariables = Exact<{
+  input: UpdatePaymentPlanMutationInput;
+}>;
+
+
+export type UpdatePaymentPlanSetMutation = { updatePaymentPlan: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeletePaymentPlanSetMutationVariables = Exact<{
+  input: DeletePaymentPlanMutationInput;
+}>;
+
+
+export type DeletePaymentPlanSetMutation = { deletePaymentPlan: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type TaskListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -5468,6 +5596,114 @@ export const DeleteCoordenacaoDistritalSetDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteCoordenacaoDistritalSetMutation, DeleteCoordenacaoDistritalSetMutationVariables>;
+export const SettingsPaymentPointsDocument = new TypedDocumentString(`
+    query SettingsPaymentPoints {
+  paymentPoint(isDeleted: false, first: 100, orderBy: ["name"]) {
+    edges {
+      node {
+        id
+        uuid
+        name
+        location {
+          id
+          uuid
+          name
+          type
+          parent {
+            id
+            uuid
+            name
+          }
+        }
+        ppm {
+          id
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsPaymentPointsQuery, SettingsPaymentPointsQueryVariables>;
+export const SettingsPaymentPlansDocument = new TypedDocumentString(`
+    query SettingsPaymentPlans {
+  paymentPlan(isDeleted: false, first: 100, orderBy: ["code"]) {
+    edges {
+      node {
+        id
+        code
+        name
+        calculation
+        benefitPlanId
+        benefitPlanTypeName
+        periodicity
+        dateValidFrom
+        dateValidTo
+        jsonExt
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsPaymentPlansQuery, SettingsPaymentPlansQueryVariables>;
+export const CalculationRulesDocument = new TypedDocumentString(`
+    query CalculationRules {
+  calculationRules {
+    calculationRules {
+      uuid
+      calculationClassName
+      description
+      status
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<CalculationRulesQuery, CalculationRulesQueryVariables>;
+export const CreatePaymentPointSetDocument = new TypedDocumentString(`
+    mutation CreatePaymentPointSet($input: CreatePaymentPointMutationInput!) {
+  createPaymentPoint(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreatePaymentPointSetMutation, CreatePaymentPointSetMutationVariables>;
+export const UpdatePaymentPointSetDocument = new TypedDocumentString(`
+    mutation UpdatePaymentPointSet($input: UpdatePaymentPointMutationInput!) {
+  updatePaymentPoint(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdatePaymentPointSetMutation, UpdatePaymentPointSetMutationVariables>;
+export const DeletePaymentPointSetDocument = new TypedDocumentString(`
+    mutation DeletePaymentPointSet($input: DeletePaymentPointMutationInput!) {
+  deletePaymentPoint(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeletePaymentPointSetMutation, DeletePaymentPointSetMutationVariables>;
+export const CreatePaymentPlanSetDocument = new TypedDocumentString(`
+    mutation CreatePaymentPlanSet($input: CreatePaymentPlanMutationInput!) {
+  createPaymentPlan(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreatePaymentPlanSetMutation, CreatePaymentPlanSetMutationVariables>;
+export const UpdatePaymentPlanSetDocument = new TypedDocumentString(`
+    mutation UpdatePaymentPlanSet($input: UpdatePaymentPlanMutationInput!) {
+  updatePaymentPlan(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdatePaymentPlanSetMutation, UpdatePaymentPlanSetMutationVariables>;
+export const DeletePaymentPlanSetDocument = new TypedDocumentString(`
+    mutation DeletePaymentPlanSet($input: DeletePaymentPlanMutationInput!) {
+  deletePaymentPlan(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeletePaymentPlanSetMutation, DeletePaymentPlanSetMutationVariables>;
 export const TaskListDocument = new TypedDocumentString(`
     query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
   task(

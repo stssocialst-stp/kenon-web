@@ -592,6 +592,16 @@ function coordNode(c: Coord) {
     tecnicosOperacionais: (c.tecnicos ?? []).map((u) => ({ id: `${c.uuid}-${u}`, tecnico: userNode(u), coordenacao: null })) }
 }
 
+const CALC_RULES = [
+  { uuid: '32d96b58-898a-460a-b357-5fd4b95cd87c', calculationClassName: 'CalculationRule', description: 'Valor fixo por beneficiário', status: 'active', type: 'account_payable', subType: 'benefit_plan', classParam: '[]', dateValidFrom: '2024-01-01', dateValidTo: null, fromTo: '[]' },
+  { uuid: '4e4a6f3b-7c2d-4a1e-9d5b-2b8f6c1e0a11', calculationClassName: 'CalculationRuleHousehold', description: 'Valor por agregado e por membro', status: 'active', type: 'account_payable', subType: 'benefit_plan', classParam: '[]', dateValidFrom: '2024-01-01', dateValidTo: null, fromTo: '[]' },
+]
+type PayPlan = { id: string; code: string; name: string; calculation: string; benefitPlanId: string; periodicity: number; dateValidFrom: string; dateValidTo: string | null; jsonExt: string; isDeleted: boolean }
+type PayPoint = { id: string; name: string; locationId: number | null; ppm: string | null; isDeleted: boolean }
+const payStore = { plans: null as PayPlan[] | null, points: null as PayPoint[] | null }
+const payPlans = () => (payStore.plans ??= db.benefitPlans.map((p) => ({ id: `pp-${p.uuid}`, code: `PP-${p.code}`, name: `Pagamento ${p.name}`, calculation: CALC_RULES[0].uuid, benefitPlanId: p.uuid, periodicity: 1, dateValidFrom: p.dateValidFrom.slice(0, 10), dateValidTo: p.dateValidTo?.slice(0, 10) ?? null, jsonExt: '{"calculation_rule": {"fixed_batch": 1500}}', isDeleted: false })))
+const payPoints = () => (payStore.points ??= ['BISTP', 'Balcão de Água Grande', 'Balcão de Mé-Zóchi'].map((name, i) => ({ id: `pt-${i}`, name, locationId: db.locations.filter((l) => l.type === 'D')[i]?.legacyId ?? null, ppm: 'admin', isDeleted: false })))
+
 export const rootValue = {
   // ----- auth (public)
   tokenAuth: ({ username, password }: Args) => {
@@ -834,28 +844,71 @@ export const rootValue = {
     tk.status = value === 'APPROVED' ? 'COMPLETED' : 'FAILED'
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
+  calculationRules: () => ({ calculationRules: CALC_RULES }),
   paymentPlan: (args: Args) => {
     requireRight(202001)
-    const list = db.benefitPlans.filter((p) => !args.benefitPlanId || p.uuid === args.benefitPlanId)
-    return connection(list, args, (p) => ({ id: `pp-${p.uuid}`, code: `PP-${p.code}`, name: `Pagamento ${p.name}`, benefitPlanId: p.uuid, periodicity: 1, isDeleted: false }))
+    const list = payPlans().filter((p) => !p.isDeleted && (!args.benefitPlanId || p.benefitPlanId === args.benefitPlanId))
+    return connection(sortBy(list, args.orderBy, (p, f) => (p as unknown as Record<string, unknown>)[f]), args, (p) => ({ ...p, benefitPlanTypeName: 'benefit plan', version: 1, dateValidFrom: `${p.dateValidFrom}T00:00:00`, dateValidTo: p.dateValidTo ? `${p.dateValidTo}T00:00:00` : null }))
   },
   paymentPoint: (args: Args) => {
     requireRight(202001)
-    const pts = ['BISTP', 'Balcão de Água Grande', 'Balcão de Mé-Zóchi']
-    return connection(pts.map((name, i) => ({ id: `pt-${i}`, name, isDeleted: false, location: locationNode(db.locations.filter((l) => l.type === 'D')[i] ?? null) })), args, (x) => x)
+    return connection(sortBy(payPoints().filter((x) => !x.isDeleted), args.orderBy, (p, f) => (p as unknown as Record<string, unknown>)[f]), args, (x) => ({ ...x, uuid: x.id, location: locationNode(locById(x.locationId)), ppm: x.ppm ? userNode(x.ppm) : null, version: 1 }))
   },
+  createPaymentPoint: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(201002, 'criar pontos de pagamento')
+    if (payPoints().some((x) => !x.isDeleted && x.name === input.name)) throw new Error(`Já existe o ponto de pagamento ${String(input.name)}.`)
+    payPoints().push({ id: `pt-${crypto.randomUUID()}`, name: String(input.name), locationId: Number(input.locationId), ppm: pepUser(input.ppmId) ?? null, isDeleted: false })
+  }),
+  updatePaymentPoint: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(201003, 'editar pontos de pagamento')
+    const x = payPoints().find((p) => p.id === input.id || p.id === `pt-${String(input.id)}`)
+    if (!x) throw new Error('Ponto de pagamento não encontrado.')
+    Object.assign(x, { name: String(input.name), locationId: Number(input.locationId), ppm: pepUser(input.ppmId) ?? x.ppm })
+  }),
+  deletePaymentPoint: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(201004, 'eliminar pontos de pagamento')
+    for (const id of (input.ids as string[]) ?? []) {
+      const x = payPoints().find((p) => p.id === id || p.id === `pt-${id}`)
+      if (!x) throw new Error('Ponto de pagamento não encontrado.')
+      if (db.payrolls.some((pr) => !pr.isDeleted && pr.paymentPoint === x.name && pr.status !== 'RECONCILED')) throw new Error(`O ponto ${x.name} é usado em folhas em curso.`)
+      x.isDeleted = true
+    }
+  }),
+  createPaymentPlan: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(157102, 'criar planos de pagamento')
+    if (payPlans().some((p) => !p.isDeleted && p.code === input.code)) throw new Error(`Já existe um plano de pagamento com o código ${String(input.code)}.`)
+    if (!db.benefitPlans.some((b) => b.uuid === input.benefitPlanId)) throw new Error('Programa não encontrado.')
+    if (!CALC_RULES.some((r) => r.uuid === input.calculation)) throw new Error('Regra de cálculo desconhecida.')
+    payPlans().push({ id: `pp-${crypto.randomUUID()}`, code: String(input.code), name: String(input.name), calculation: String(input.calculation), benefitPlanId: String(input.benefitPlanId), periodicity: Number(input.periodicity),
+      dateValidFrom: String(input.dateValidFrom), dateValidTo: (input.dateValidTo as string) ?? null, jsonExt: (input.jsonExt as string) ?? '{}', isDeleted: false })
+  }),
+  updatePaymentPlan: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(157103, 'editar planos de pagamento')
+    const p = payPlans().find((x) => x.id === input.id || x.id === `pp-${String(input.id)}`)
+    if (!p) throw new Error('Plano de pagamento não encontrado.')
+    if (input.code && payPlans().some((x) => x !== p && !x.isDeleted && x.code === input.code)) throw new Error(`Já existe um plano de pagamento com o código ${String(input.code)}.`)
+    Object.assign(p, Object.fromEntries(['code', 'name', 'calculation', 'benefitPlanId', 'periodicity', 'dateValidFrom', 'dateValidTo', 'jsonExt'].filter((k) => k in input).map((k) => [k, input[k] ?? (k === 'jsonExt' ? '{}' : null)])))
+  }),
+  deletePaymentPlan: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(157104, 'eliminar planos de pagamento')
+    for (const id of (input.uuids as string[]) ?? []) {
+      const p = payPlans().find((x) => x.id === id || x.id === `pp-${id}`)
+      if (!p) throw new Error('Plano de pagamento não encontrado.')
+      p.isDeleted = true
+    }
+  }),
   createPayroll: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(202002)) throw new Error('Sem permissão para criar folhas.')
-    const planUuid = String(input.paymentPlanId).replace(/^pp-/, '')
+    const pplan = payPlans().find((x) => x.id === input.paymentPlanId || x.id === `pp-${String(input.paymentPlanId)}`)
+    const planUuid = pplan?.benefitPlanId ?? String(input.paymentPlanId).replace(/^pp-/, '')
     const plan = db.benefitPlans.find((p) => p.uuid === planUuid)
     if (!plan) throw new Error('Plano de pagamento não encontrado.')
     const cycle = db.paymentCycles.find((c) => c.uuid === input.paymentCycleId)
     if (!cycle) throw new Error('Ciclo de pagamento não encontrado.')
     if (db.payrolls.some((p) => p.name === input.name && !p.isDeleted)) throw new Error('Já existe uma folha com este nome.')
-    const pointNames = ['BISTP', 'Balcão de Água Grande', 'Balcão de Mé-Zóchi']
     const pr = {
       uuid: crypto.randomUUID(), name: String(input.name), planId: plan.uuid, cycleId: cycle.uuid, status: 'PENDING_APPROVAL' as const, paymentMethod: String(input.paymentMethod),
-      paymentPoint: input.paymentPointId ? pointNames[Number(String(input.paymentPointId).replace('pt-', ''))] ?? null : null, paymentDate: (input.paymentDate as string) ?? null,
+      paymentPoint: input.paymentPointId ? payPoints().find((x) => x.id === input.paymentPointId || x.id === `pt-${String(input.paymentPointId)}`)?.name ?? null : null, paymentDate: (input.paymentDate as string) ?? null,
       dateCreated: new Date().toISOString().slice(0, 19), userCreated: currentUser()!.username, isDeleted: false,
     }
     db.payrolls.unshift(pr)
