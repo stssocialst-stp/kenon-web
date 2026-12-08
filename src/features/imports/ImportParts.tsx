@@ -17,8 +17,8 @@ export type ImportKind = 'individual' | 'beneficiary'
 export const IMPORT_API = {
   individual: '/api/individual/import_individuals/',
   beneficiary: '/api/social_protection/import_beneficiaries/',
-  template: { individual: '/api/individual/download_template_file/', beneficiary: '/api/social_protection/download_template_file/' },
-  invalidItems: '/api/individual/download_invalid_items/',
+  template: { individual: '/api/individual/download_template_file/', beneficiary: '/api/social_protection/download_template_benefit_plan_file/' },
+  invalidItems: { individual: '/api/individual/download_invalid_items/', beneficiary: '/api/social_protection/download_invalid_items/' },
 }
 const WORKFLOW_GROUP: Record<ImportKind, string> = { individual: 'individual', beneficiary: 'socialProtection' }
 const ACTIVE = new Set(['PENDING', 'TRIGGERED', 'IN_PROGRESS'])
@@ -65,7 +65,7 @@ export function ImportDialog({ kind, planId, onClose, onDone }: { kind: ImportKi
     if (!workflow) return setError(t('imports.pickWorkflow'))
     setError(undefined); send.mutate()
   }
-  const template = () => restDownload(IMPORT_API.template[kind] + (planId ? `?benefit_plan_id=${encodeURIComponent(planId)}` : ''), `${kind}_template.csv`).catch((e: Error) => toast(e.message, 'error'))
+  const template = () => restDownload(IMPORT_API.template[kind] + (planId ? `?benefit_plan_uuid=${encodeURIComponent(planId)}` : ''), `${kind}_template.csv`).catch((e: Error) => toast(e.message, 'error'))
 
   return (
     <Dialog title={t(kind === 'individual' ? 'imports.titleIndividuals' : 'imports.titleBeneficiaries')} onClose={onClose} className="w-[min(600px,calc(100vw-32px))]"
@@ -118,7 +118,7 @@ export function UploadHistory({ kind, planId }: { kind: ImportKind; planId?: str
   const rows = q.data?.rows ?? []
   const total = q.data?.total ?? 0
   const download = (uploadId: string, name: string) =>
-    restDownload(`${IMPORT_API.invalidItems}?upload_id=${encodeURIComponent(uploadId)}`, `erros_${name}.csv`).catch((e: Error) => toast(e.message, 'error'))
+    restDownload(`${IMPORT_API.invalidItems[kind]}?upload_id=${encodeURIComponent(uploadId)}`, `erros_${name}.csv`).catch((e: Error) => toast(e.message, 'error'))
 
   return (
     <section className="card overflow-hidden" aria-label={t('imports.history')}>

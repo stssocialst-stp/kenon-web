@@ -112,7 +112,7 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - `/imports` (botão "Importar" em Indivíduos e Agregados, ligação nas Tarefas): envia CSV/XLSX/XLS para `POST /api/individual/import_individuals/` (`file`, `workflow_name`, `workflow_group`, `group_aggregation_column` opcional para criar agregados). Histórico por `individualDataUploadHistory`, atualizado a cada 3 s enquanto há importações a correr.
 - No plano, separador "Importações": `POST /api/social_protection/import_beneficiaries/` (`file`, `benefit_plan`, `workflow_name`, `workflow_group`) e histórico por `beneficiaryDataUploadHistory(benefitPlan_Id)`.
 - Os fluxos vêm de `workflow(group: "individual" | "socialProtection")`. Os "With Validation" ficam em "Aguarda validação" e a aprovação faz-se nas Tarefas.
-- A confirmar no servidor: os nomes dos campos do formulário acima, `download_template_file` (modelo) e `download_invalid_items?upload_id=` (linhas com erro), e onde o backend guarda as linhas com erro no `error` do upload (o frontend lê `error` e `invalid_rows`).
+- Confirmado em `individual/views.py` e `social_protection/views.py`: campos acima; modelos `GET /api/individual/download_template_file/` e `GET /api/social_protection/download_template_benefit_plan_file/?benefit_plan_uuid=`; linhas com erro `GET /api/<individual|social_protection>/download_invalid_items/?upload_id=`.
 - O mock simula os estados (na fila → a processar → concluída / com erros / falhou), valida as colunas `first_name`, `last_name`, `dob` e cria os indivíduos válidos. Não cria agregados nem beneficiários.
 
 ### Beneficiários no plano

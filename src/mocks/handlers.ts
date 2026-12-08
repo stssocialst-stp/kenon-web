@@ -43,8 +43,8 @@ export const handlers = [
   http.post('*/api/individual/import_individuals/', async ({ request }) => importFile(request, 'individual')),
   http.post('*/api/social_protection/import_beneficiaries/', async ({ request }) => importFile(request, 'beneficiary')),
   http.get('*/api/individual/download_template_file/', () => csvResponse('individual_template.csv', INDIVIDUAL_COLUMNS.join(',') + '\n')),
-  http.get('*/api/social_protection/download_template_file/', () => csvResponse('beneficiary_template.csv', INDIVIDUAL_COLUMNS.join(',') + '\n')),
-  http.get('*/api/individual/download_invalid_items/', ({ request }) => {
+  http.get('*/api/social_protection/download_template_benefit_plan_file/', () => csvResponse('beneficiary_template.csv', INDIVIDUAL_COLUMNS.join(',') + '\n')),
+  http.get('*/api/:module/download_invalid_items/', ({ request }) => {
     loadSession()
     const id = new URL(request.url).searchParams.get('upload_id')
     const u = db.uploads.find((x) => x.uuid === id)
