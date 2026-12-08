@@ -974,7 +974,11 @@
       "inactive": "Inactif",
       "onlyActive": "Actifs seulement",
       "countLabel_one": "groupe",
-      "countLabel_other": "groupes"
+      "countLabel_other": "groupes",
+      "new": "Nouveau groupe",
+      "deleted": "Groupe supprimé.",
+      "deleteTitle": "Supprimer {{name}} ?",
+      "deleteMsg": "Le groupe disparaît des listes et de la planification des sessions."
     },
     "referrals": {
       "title": "Orientations",
@@ -1224,6 +1228,18 @@
         "definicaoAcoesEncaminhamentos": "Actions et orientations",
         "encerramentoProximaReuniao": "Clôture et prochaine réunion"
       }
+    },
+    "sessionForm": {
+      "date": "Date de la session",
+      "time": "Heure",
+      "zone": "Zone",
+      "travel": "Temps de déplacement (min)",
+      "supervision": "Avec supervision",
+      "feedback": "Retour sur la documentation",
+      "notes": "Observations",
+      "deleted": "Session supprimée.",
+      "deleteTitle": "Supprimer {{code}} ?",
+      "deleteMsg": "La session et ses enregistrements (présences, exécution, supervision) ne seront plus affichés."
     }
   },
   "school": {

@@ -109,6 +109,11 @@ type Documents = {
     "\n  mutation UpdateRelatorioSupervisao($input: UpdateRelatorioSupervisaoMutationInput!) {\n    updateRelatorioSupervisao(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateRelatorioSupervisaoDocument,
     "\n  mutation CreateRoteiroReuniao($input: CreateRoteiroReuniaoMutationInput!) {\n    createRoteiroReuniao(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateRoteiroReuniaoDocument,
     "\n  mutation UpdateRoteiroReuniao($input: UpdateRoteiroReuniaoMutationInput!) {\n    updateRoteiroReuniao(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateRoteiroReuniaoDocument,
+    "\n  mutation CreateGrupoFamiliar($input: CreateGrupoFamiliarMutationInput!) { createGrupoFamiliar(input: $input) { clientMutationId internalId } }\n": typeof types.CreateGrupoFamiliarDocument,
+    "\n  mutation UpdateGrupoFamiliar($input: UpdateGrupoFamiliarMutationInput!) { updateGrupoFamiliar(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateGrupoFamiliarDocument,
+    "\n  mutation DeleteGrupoFamiliar($input: DeleteGrupoFamiliarMutationInput!) { deleteGrupoFamiliar(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteGrupoFamiliarDocument,
+    "\n  mutation UpdateSessaoPep($input: UpdateSessaoPEPMutationInput!) { updateSessaoPep(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateSessaoPepDocument,
+    "\n  mutation DeleteSessaoPep($input: DeleteSessaoPEPMutationInput!) { deleteSessaoPep(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteSessaoPepDocument,
     "\n  mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {\n    changePassword(input: $input) {\n      clientMutationId\n    }\n  }\n": typeof types.ChangeMyPasswordDocument,
     "\n  query RegistryIndicators($loc: String, $level: Int) {\n    individuals: individual(first: 1, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    women: individual(first: 1, sex: \"F\", parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    children: individual(first: 1, isChild: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    idProblems: individual(first: 1, isIdProblem: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    groups: group(first: 1, isDeleted: false, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    groupsWithChild: group(first: 1, isDeleted: false, hasChild: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    groupIdProblems: group(first: 1, isDeleted: false, isIdProblem: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n  }\n": typeof types.RegistryIndicatorsDocument,
     "\n  query InvoiceCounts {\n    draft: invoice(status: A_0, isDeleted: false, first: 1) { totalCount }\n    validated: invoice(status: A_1, isDeleted: false, first: 1) { totalCount }\n    paid: invoice(status: A_2, isDeleted: false, first: 1) { totalCount }\n    unpaid: invoice(status: A_6, isDeleted: false, first: 1) { totalCount }\n    reconciled: invoice(status: A_7, isDeleted: false, first: 1) { totalCount }\n    cancelled: invoice(status: A_3, isDeleted: false, first: 1) { totalCount }\n  }\n": typeof types.InvoiceCountsDocument,
@@ -309,6 +314,11 @@ const documents: Documents = {
     "\n  mutation UpdateRelatorioSupervisao($input: UpdateRelatorioSupervisaoMutationInput!) {\n    updateRelatorioSupervisao(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateRelatorioSupervisaoDocument,
     "\n  mutation CreateRoteiroReuniao($input: CreateRoteiroReuniaoMutationInput!) {\n    createRoteiroReuniao(input: $input) { clientMutationId internalId }\n  }\n": types.CreateRoteiroReuniaoDocument,
     "\n  mutation UpdateRoteiroReuniao($input: UpdateRoteiroReuniaoMutationInput!) {\n    updateRoteiroReuniao(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateRoteiroReuniaoDocument,
+    "\n  mutation CreateGrupoFamiliar($input: CreateGrupoFamiliarMutationInput!) { createGrupoFamiliar(input: $input) { clientMutationId internalId } }\n": types.CreateGrupoFamiliarDocument,
+    "\n  mutation UpdateGrupoFamiliar($input: UpdateGrupoFamiliarMutationInput!) { updateGrupoFamiliar(input: $input) { clientMutationId internalId } }\n": types.UpdateGrupoFamiliarDocument,
+    "\n  mutation DeleteGrupoFamiliar($input: DeleteGrupoFamiliarMutationInput!) { deleteGrupoFamiliar(input: $input) { clientMutationId internalId } }\n": types.DeleteGrupoFamiliarDocument,
+    "\n  mutation UpdateSessaoPep($input: UpdateSessaoPEPMutationInput!) { updateSessaoPep(input: $input) { clientMutationId internalId } }\n": types.UpdateSessaoPepDocument,
+    "\n  mutation DeleteSessaoPep($input: DeleteSessaoPEPMutationInput!) { deleteSessaoPep(input: $input) { clientMutationId internalId } }\n": types.DeleteSessaoPepDocument,
     "\n  mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {\n    changePassword(input: $input) {\n      clientMutationId\n    }\n  }\n": types.ChangeMyPasswordDocument,
     "\n  query RegistryIndicators($loc: String, $level: Int) {\n    individuals: individual(first: 1, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    women: individual(first: 1, sex: \"F\", parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    children: individual(first: 1, isChild: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    idProblems: individual(first: 1, isIdProblem: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    groups: group(first: 1, isDeleted: false, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    groupsWithChild: group(first: 1, isDeleted: false, hasChild: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n    groupIdProblems: group(first: 1, isDeleted: false, isIdProblem: true, parentLocation: $loc, parentLocationLevel: $level) { totalCount }\n  }\n": types.RegistryIndicatorsDocument,
     "\n  query InvoiceCounts {\n    draft: invoice(status: A_0, isDeleted: false, first: 1) { totalCount }\n    validated: invoice(status: A_1, isDeleted: false, first: 1) { totalCount }\n    paid: invoice(status: A_2, isDeleted: false, first: 1) { totalCount }\n    unpaid: invoice(status: A_6, isDeleted: false, first: 1) { totalCount }\n    reconciled: invoice(status: A_7, isDeleted: false, first: 1) { totalCount }\n    cancelled: invoice(status: A_3, isDeleted: false, first: 1) { totalCount }\n  }\n": types.InvoiceCountsDocument,
@@ -791,6 +801,26 @@ export function graphql(source: "\n  mutation CreateRoteiroReuniao($input: Creat
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateRoteiroReuniao($input: UpdateRoteiroReuniaoMutationInput!) {\n    updateRoteiroReuniao(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateRoteiroReuniaoDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateGrupoFamiliar($input: CreateGrupoFamiliarMutationInput!) { createGrupoFamiliar(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreateGrupoFamiliarDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateGrupoFamiliar($input: UpdateGrupoFamiliarMutationInput!) { updateGrupoFamiliar(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateGrupoFamiliarDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteGrupoFamiliar($input: DeleteGrupoFamiliarMutationInput!) { deleteGrupoFamiliar(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteGrupoFamiliarDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateSessaoPep($input: UpdateSessaoPEPMutationInput!) { updateSessaoPep(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateSessaoPepDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteSessaoPep($input: DeleteSessaoPEPMutationInput!) { deleteSessaoPep(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteSessaoPepDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

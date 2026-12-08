@@ -974,7 +974,11 @@
       "inactive": "Inativo",
       "onlyActive": "Só ativos",
       "countLabel_one": "grupo",
-      "countLabel_other": "grupos"
+      "countLabel_other": "grupos",
+      "new": "Novo grupo",
+      "deleted": "Grupo eliminado.",
+      "deleteTitle": "Eliminar {{name}}?",
+      "deleteMsg": "O grupo deixa de aparecer nas listas e no planeamento de sessões."
     },
     "referrals": {
       "title": "Encaminhamentos",
@@ -1224,6 +1228,18 @@
         "definicaoAcoesEncaminhamentos": "Definição de ações e encaminhamentos",
         "encerramentoProximaReuniao": "Encerramento e próxima reunião"
       }
+    },
+    "sessionForm": {
+      "date": "Data da sessão",
+      "time": "Hora",
+      "zone": "Zona",
+      "travel": "Tempo de deslocação (min)",
+      "supervision": "Com supervisão",
+      "feedback": "Feedback sobre a documentação",
+      "notes": "Observações",
+      "deleted": "Sessão eliminada.",
+      "deleteTitle": "Eliminar {{code}}?",
+      "deleteMsg": "A sessão e os registos associados (presenças, execução, supervisão) deixam de aparecer."
     }
   },
   "school": {

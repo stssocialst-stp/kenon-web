@@ -282,3 +282,23 @@ export const UpdateRoteiroReuniaoMutation = graphql(`
     updateRoteiroReuniao(input: $input) { clientMutationId internalId }
   }
 `)
+
+export const CreateGrupoFamiliarMutation = graphql(`
+  mutation CreateGrupoFamiliar($input: CreateGrupoFamiliarMutationInput!) { createGrupoFamiliar(input: $input) { clientMutationId internalId } }
+`)
+
+export const UpdateGrupoFamiliarMutation = graphql(`
+  mutation UpdateGrupoFamiliar($input: UpdateGrupoFamiliarMutationInput!) { updateGrupoFamiliar(input: $input) { clientMutationId internalId } }
+`)
+
+export const DeleteGrupoFamiliarMutation = graphql(`
+  mutation DeleteGrupoFamiliar($input: DeleteGrupoFamiliarMutationInput!) { deleteGrupoFamiliar(input: $input) { clientMutationId internalId } }
+`)
+
+export const UpdateSessaoPepMutation = graphql(`
+  mutation UpdateSessaoPep($input: UpdateSessaoPEPMutationInput!) { updateSessaoPep(input: $input) { clientMutationId internalId } }
+`)
+
+export const DeleteSessaoPepMutation = graphql(`
+  mutation DeleteSessaoPep($input: DeleteSessaoPEPMutationInput!) { deleteSessaoPep(input: $input) { clientMutationId internalId } }
+`)

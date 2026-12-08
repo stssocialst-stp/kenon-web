@@ -974,7 +974,11 @@
       "inactive": "Inactive",
       "onlyActive": "Active only",
       "countLabel_one": "group",
-      "countLabel_other": "groups"
+      "countLabel_other": "groups",
+      "new": "New group",
+      "deleted": "Group deleted.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteMsg": "The group is removed from lists and session planning."
     },
     "referrals": {
       "title": "Referrals",
@@ -1224,6 +1228,18 @@
         "definicaoAcoesEncaminhamentos": "Actions and referrals",
         "encerramentoProximaReuniao": "Closing and next meeting"
       }
+    },
+    "sessionForm": {
+      "date": "Session date",
+      "time": "Time",
+      "zone": "Zone",
+      "travel": "Travel time (min)",
+      "supervision": "With supervision",
+      "feedback": "Documentation feedback",
+      "notes": "Notes",
+      "deleted": "Session deleted.",
+      "deleteTitle": "Delete {{code}}?",
+      "deleteMsg": "The session and its records (attendance, execution, supervision) will no longer appear."
     }
   },
   "school": {

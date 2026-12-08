@@ -1219,6 +1219,16 @@ export const rootValue = {
     db.presencas.push({ uuid: crypto.randomUUID(), sessaoId: sessao.uuid, familiaId: String(input.familiaId), nomeFamilia: String(input.nomeFamilia ?? ''), estado, codigoEncaminhamento: (input.codigoEncaminhamento as string) ?? null })
     sessao.hasPresencas = true
   }),
+  updateSessaoPep: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159022)) throw new Error('Sem permissão para editar sessões.')
+    const x = db.sessoesPep.find((s) => s.uuid === input.id)
+    if (!x) throw new Error('Sessão não encontrada.')
+    for (const k of ['dataSessao', 'diaSemana', 'horaSessao', 'zona', 'numeroFamilias', 'tempoDeslocamento', 'temSupervisao', 'status', 'feedbackDocumentacao', 'observacoes'] as const) if (input[k] !== undefined) (x as Record<string, unknown>)[k] = input[k]
+  }),
+  deleteSessaoPep: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159022)) throw new Error('Sem permissão para eliminar sessões.')
+    db.sessoesPep = db.sessoesPep.filter((s) => s.uuid !== input.id)
+  }),
   sessaoPep: ({ id }: Args) => { requireRight(159001); const x = db.sessoesPep.find((s) => s.uuid === id); return x ? sessaoNode(x) : null },
   gruposFamiliares: (args: Args) => {
     requireRight(159001)
@@ -1228,6 +1238,24 @@ export const rootValue = {
     if (args.ativo != null) list = list.filter((g) => g.ativo === args.ativo)
     return connection(list, args, grupoNode)
   },
+  createGrupoFamiliar: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159071)) throw new Error('Sem permissão para gerir grupos.')
+    const d = db.locations.find((l) => l.legacyId === decodeLocationId(input.distritoId))
+    if (!d) throw new Error('Distrito não encontrado.')
+    const n = db.gruposFamiliares.filter((g) => g.distritoId === d.legacyId).length
+    db.gruposFamiliares.push({ uuid: crypto.randomUUID(), codigo: `${d.code}-G${String.fromCharCode(65 + n)}`, nome: String(input.nome), distritoId: d.legacyId, localidadeId: input.localidadeId ? decodeLocationId(input.localidadeId)! : d.legacyId, numeroFamilias: (input.numeroFamilias as number) ?? 0, ativo: input.ativo !== false })
+  }),
+  updateGrupoFamiliar: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159071)) throw new Error('Sem permissão para gerir grupos.')
+    const g = db.gruposFamiliares.find((x) => x.uuid === input.id)
+    if (!g) throw new Error('Grupo não encontrado.')
+    Object.assign(g, { nome: String(input.nome), distritoId: decodeLocationId(input.distritoId) ?? g.distritoId, localidadeId: input.localidadeId ? decodeLocationId(input.localidadeId) : g.distritoId, numeroFamilias: (input.numeroFamilias as number) ?? 0, ativo: input.ativo !== false })
+  }),
+  deleteGrupoFamiliar: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159071)) throw new Error('Sem permissão para gerir grupos.')
+    if (db.sessoesPep.some((s) => s.grupoId === input.id)) throw new Error('O grupo tem sessões associadas e não pode ser eliminado.')
+    db.gruposFamiliares = db.gruposFamiliares.filter((x) => x.uuid !== input.id)
+  }),
   encaminhamentosSessao: (args: Args) => {
     requireRight(159001)
     let list = [...db.encaminhamentos]

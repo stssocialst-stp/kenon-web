@@ -1,7 +1,12 @@
 import { rangeFromEnum } from './ToolFormParts'
 import { useAuth } from '../../auth/AuthContext'
-import { useQuery } from '@tanstack/react-query'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { runAsyncMutation } from '../../api/asyncMutation'
+import { ConfirmDialog } from '../../ui/Dialog'
+import { toast } from '../../ui/toast'
+import { SaveDialog } from '../settings/EducationPages'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
@@ -10,12 +15,43 @@ import { formatDate, formatDateTime } from '../../ui/format'
 import { Alert, BackLink, Card, Page } from '../../ui/layout'
 import { cn } from '../../ui/cn'
 import { DetailHeader, Tabs } from '../common/DetailParts'
-import { SessaoDetailQuery } from './queries'
+import { DeleteSessaoPepMutation, SessaoDetailQuery, UpdateSessaoPepMutation } from './queries'
 import { sessionProgress, STEP_KEYS } from './progress'
 
 const TABS = ['summary', 'attendance', 'execution', 'supervision'] as const
 type Tab = (typeof TABS)[number]
 const ESTADO_BADGE: Record<string, string> = { PRES: 'badge-ok', FALT: 'badge-danger', ENCA: 'badge-warn', MIGR: 'badge-neutral' }
+
+type Sessao = { uuid?: string | null; id: string; codigoSessao: string; dataSessao: string; horaSessao?: unknown; zona?: string | null; numeroFamilias: number; tempoDeslocamento?: number | null; temSupervisao: boolean; status: string; feedbackDocumentacao?: string | null; observacoes?: string | null }
+const DAYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB']
+
+function SessaoDialog({ s, onClose }: { s: Sessao; onClose(): void }) {
+  const { t } = useTranslation()
+  const [f, setF] = useState({ dataSessao: s.dataSessao, horaSessao: String(s.horaSessao ?? '').slice(0, 5), zona: s.zona ?? '', numeroFamilias: String(s.numeroFamilias ?? ''), tempoDeslocamento: s.tempoDeslocamento != null ? String(s.tempoDeslocamento) : '', temSupervisao: s.temSupervisao, status: s.status, feedbackDocumentacao: s.feedbackDocumentacao ?? '', observacoes: s.observacoes ?? '' })
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
+  const input = {
+    id: s.uuid ?? s.id, dataSessao: f.dataSessao, diaSemana: DAYS[new Date(f.dataSessao + 'T00:00:00').getDay()], horaSessao: f.horaSessao ? `${f.horaSessao}:00` : null,
+    zona: f.zona || null, numeroFamilias: f.numeroFamilias ? Number(f.numeroFamilias) : null, tempoDeslocamento: f.tempoDeslocamento ? Number(f.tempoDeslocamento) : null,
+    temSupervisao: f.temSupervisao, status: f.status, feedbackDocumentacao: f.feedbackDocumentacao || null, observacoes: f.observacoes || null,
+  }
+  return (
+    <SaveDialog wide title={s.codigoSessao} queryKey="pepSession" extraKeys={['pepSessions']} name={s.codigoSessao} onClose={onClose}
+      validate={() => (!f.dataSessao ? t('pep.forms.required') : [f.numeroFamilias, f.tempoDeslocamento].some((v) => v && !/^\d+$/.test(v)) ? t('benefitPlans.form.positive') : undefined)}
+      save={() => runAsyncMutation(UpdateSessaoPepMutation, input, s.codigoSessao)}>
+      <label className="field"><span>{t('pep.sessionForm.date')} *</span><input type="date" value={f.dataSessao} onChange={set('dataSessao')} /></label>
+      <label className="field"><span>{t('pep.sessionForm.time')}</span><input type="time" value={f.horaSessao} onChange={set('horaSessao')} /></label>
+      <label className="field"><span>{t('pep.sessionForm.zone')}</span><input value={f.zona} onChange={set('zona')} /></label>
+      <label className="field"><span>{t('fields.status')}</span>
+        <select value={f.status} onChange={set('status')}>{['PLAN', 'EXEC', 'CANC'].map((k) => <option key={k} value={k}>{t(`pep.sessions.status.${k}`)}</option>)}</select>
+      </label>
+      <label className="field"><span>{t('pep.groups.families')}</span><input inputMode="numeric" value={f.numeroFamilias} onChange={set('numeroFamilias')} /></label>
+      <label className="field"><span>{t('pep.sessionForm.travel')}</span><input inputMode="numeric" value={f.tempoDeslocamento} onChange={set('tempoDeslocamento')} /></label>
+      <label className="check sm:col-span-2"><input type="checkbox" checked={f.temSupervisao} onChange={(e) => setF({ ...f, temSupervisao: e.target.checked })} />{t('pep.sessionForm.supervision')}</label>
+      <label className="field sm:col-span-2"><span>{t('pep.sessionForm.feedback')}</span><textarea rows={2} value={f.feedbackDocumentacao} onChange={set('feedbackDocumentacao')} /></label>
+      <label className="field sm:col-span-2"><span>{t('pep.sessionForm.notes')}</span><textarea rows={2} value={f.observacoes} onChange={set('observacoes')} /></label>
+    </SaveDialog>
+  )
+}
 
 export function SessionDetailPage() {
   const { id = '' } = useParams()
@@ -26,6 +62,14 @@ export function SessionDetailPage() {
   const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'summary') as Tab
   const q = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id }) })
   const s = q.data?.sessaoPep
+  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const del = useMutation({
+    mutationFn: () => runAsyncMutation(DeleteSessaoPepMutation, { id: s!.uuid ?? s!.id }, s!.codigoSessao),
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['pepSessions'] }); toast(t('pep.sessionForm.deleted'), 'ok'); navigate('/pep/sessions', { replace: true }) },
+    onError: (e) => toast((e as Error).message, 'error'),
+  })
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.pep') }, { label: t('nav.pepSessions'), to: '/pep/sessions' }, { label: s?.codigoSessao ?? '…' }])
 
   if (q.isLoading) return <Spinner label={t('common.loading')} />
@@ -46,6 +90,10 @@ export function SessionDetailPage() {
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="font-mono text-[24px] leading-[34px] font-bold">{s.codigoSessao}</h1>
           <span className={`badge ${s.status === 'EXEC' ? 'badge-ok' : s.status === 'CANC' ? 'badge-neutral' : 'badge-info'}`}>{t(`pep.sessions.status.${s.status}`)}</span>
+          {can('pepSessionUpdate') && <div className="ml-auto flex gap-2">
+            <button type="button" className="btn" onClick={() => setDialog('edit')}>{t('pep.forms.edit')}</button>
+            <button type="button" className="btn btn-danger" onClick={() => setDialog('delete')}>{t('settings.cat.delete')}</button>
+          </div>}
         </div>
         <p className="mt-1 text-sm text-muted">{[s.modulo?.nome, s.distrito?.name, `${formatDate(s.dataSessao, lang)} ${String(s.horaSessao ?? '').slice(0, 5)}`].filter(Boolean).join(' · ')}</p>
         <ol className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
@@ -57,6 +105,8 @@ export function SessionDetailPage() {
           ))}
         </ol>
       </DetailHeader>
+      {dialog === 'edit' && <SessaoDialog s={s} onClose={() => setDialog(null)} />}
+      {dialog === 'delete' && <ConfirmDialog danger title={t('pep.sessionForm.deleteTitle', { code: s.codigoSessao })} message={t('pep.sessionForm.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate()} onCancel={() => setDialog(null)} />}
       <Page>
         {pr.next && (
           <Alert kind="info">

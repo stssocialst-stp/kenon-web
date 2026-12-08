@@ -343,6 +343,18 @@ export type CreateGroupMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type CreateGrupoFamiliarMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  distritoId: string;
+  localidadeId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+  numeroFamilias?: number | null | undefined;
+};
+
 export type CreateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -845,6 +857,14 @@ export type DeleteGroupMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteGrupoFamiliarMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -901,6 +921,14 @@ export type DeleteRoleMutationInput = {
   clientMutationLabel?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   uuids?: Array<string | null | undefined> | null | undefined;
+};
+
+export type DeleteSessaoPepMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
 };
 
 export type DeleteTaskGroupMutationInput = {
@@ -1442,6 +1470,20 @@ export type UpdateGroupMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type UpdateGrupoFamiliarMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  id: string;
+  localidadeId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome?: string | null | undefined;
+  numeroFamilias?: number | null | undefined;
+};
+
 export type UpdateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -1642,6 +1684,32 @@ export type UpdateRoteiroReuniaoMutationInput = {
   principaisDesafios?: string | null | undefined;
   proximaReuniao?: string | null | undefined;
   resumoDaAgenda?: string | null | undefined;
+};
+
+export type UpdateSessaoPepMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  coordenadorDistritalId?: string | null | undefined;
+  dataPlanejamento?: string | null | undefined;
+  dataSessao?: string | null | undefined;
+  diaSemana?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  feedbackDocumentacao?: string | null | undefined;
+  grupoFamiliaId?: string | null | undefined;
+  horaSessao?: unknown;
+  id: string;
+  mesModuloAnterior?: string | null | undefined;
+  moduloId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  numeroFamilias?: number | null | undefined;
+  observacoes?: string | null | undefined;
+  status?: string | null | undefined;
+  tecnicoSocialId?: string | null | undefined;
+  tecnicosFormadoresIds?: Array<string | null | undefined> | null | undefined;
+  temSupervisao?: boolean | null | undefined;
+  tempoDeslocamento?: number | null | undefined;
+  zona?: string | null | undefined;
 };
 
 export type UpdateTaskGroupMutationInput = {
@@ -2503,6 +2571,41 @@ export type UpdateRoteiroReuniaoMutationVariables = Exact<{
 
 
 export type UpdateRoteiroReuniaoMutation = { updateRoteiroReuniao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateGrupoFamiliarMutationVariables = Exact<{
+  input: CreateGrupoFamiliarMutationInput;
+}>;
+
+
+export type CreateGrupoFamiliarMutation = { createGrupoFamiliar: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateGrupoFamiliarMutationVariables = Exact<{
+  input: UpdateGrupoFamiliarMutationInput;
+}>;
+
+
+export type UpdateGrupoFamiliarMutation = { updateGrupoFamiliar: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteGrupoFamiliarMutationVariables = Exact<{
+  input: DeleteGrupoFamiliarMutationInput;
+}>;
+
+
+export type DeleteGrupoFamiliarMutation = { deleteGrupoFamiliar: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateSessaoPepMutationVariables = Exact<{
+  input: UpdateSessaoPepMutationInput;
+}>;
+
+
+export type UpdateSessaoPepMutation = { updateSessaoPep: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteSessaoPepMutationVariables = Exact<{
+  input: DeleteSessaoPepMutationInput;
+}>;
+
+
+export type DeleteSessaoPepMutation = { deleteSessaoPep: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
@@ -5127,6 +5230,46 @@ export const UpdateRoteiroReuniaoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<UpdateRoteiroReuniaoMutation, UpdateRoteiroReuniaoMutationVariables>;
+export const CreateGrupoFamiliarDocument = new TypedDocumentString(`
+    mutation CreateGrupoFamiliar($input: CreateGrupoFamiliarMutationInput!) {
+  createGrupoFamiliar(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateGrupoFamiliarMutation, CreateGrupoFamiliarMutationVariables>;
+export const UpdateGrupoFamiliarDocument = new TypedDocumentString(`
+    mutation UpdateGrupoFamiliar($input: UpdateGrupoFamiliarMutationInput!) {
+  updateGrupoFamiliar(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateGrupoFamiliarMutation, UpdateGrupoFamiliarMutationVariables>;
+export const DeleteGrupoFamiliarDocument = new TypedDocumentString(`
+    mutation DeleteGrupoFamiliar($input: DeleteGrupoFamiliarMutationInput!) {
+  deleteGrupoFamiliar(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteGrupoFamiliarMutation, DeleteGrupoFamiliarMutationVariables>;
+export const UpdateSessaoPepDocument = new TypedDocumentString(`
+    mutation UpdateSessaoPep($input: UpdateSessaoPEPMutationInput!) {
+  updateSessaoPep(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateSessaoPepMutation, UpdateSessaoPepMutationVariables>;
+export const DeleteSessaoPepDocument = new TypedDocumentString(`
+    mutation DeleteSessaoPep($input: DeleteSessaoPEPMutationInput!) {
+  deleteSessaoPep(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteSessaoPepMutation, DeleteSessaoPepMutationVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {
