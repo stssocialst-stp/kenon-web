@@ -178,6 +178,10 @@ type Documents = {
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteCoordenacaoDistritalSetDocument,
     "\n  query EtlServices { etlServicesByServiceName { etlServices { nameOfService } } }\n": typeof types.EtlServicesDocument,
     "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n": typeof types.RunEtlDocument,
+    "\n  query SettingsLocations($type: String, $parentUuid: String, $first: Int, $offset: Int) {\n    locations(type: $type, parent_Uuid: $parentUuid, orderBy: [\"code\"], first: $first, offset: $offset) {\n      pageInfo { hasNextPage }\n      edges { node { id uuid code name type malePopulation femalePopulation otherPopulation families parent { id uuid code name } } }\n    }\n  }\n": typeof types.SettingsLocationsDocument,
+    "\n  mutation CreateLocationSet($input: CreateLocationMutationInput!) { createLocation(input: $input) { clientMutationId internalId } }\n": typeof types.CreateLocationSetDocument,
+    "\n  mutation UpdateLocationSet($input: UpdateLocationMutationInput!) { updateLocation(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateLocationSetDocument,
+    "\n  mutation DeleteLocationSet($input: DeleteLocationMutationInput!) { deleteLocation(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteLocationSetDocument,
     "\n  query OpenSearchDashboards {\n    opensearchDashboard(first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name url synchDisabled dateUpdated } }\n    }\n  }\n": typeof types.OpenSearchDashboardsDocument,
     "\n  mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) { updateDashboard(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateDashboardSetDocument,
     "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": typeof types.SettingsPaymentPointsDocument,
@@ -365,6 +369,10 @@ const documents: Documents = {
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteCoordenacaoDistritalSetDocument,
     "\n  query EtlServices { etlServicesByServiceName { etlServices { nameOfService } } }\n": types.EtlServicesDocument,
     "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n": types.RunEtlDocument,
+    "\n  query SettingsLocations($type: String, $parentUuid: String, $first: Int, $offset: Int) {\n    locations(type: $type, parent_Uuid: $parentUuid, orderBy: [\"code\"], first: $first, offset: $offset) {\n      pageInfo { hasNextPage }\n      edges { node { id uuid code name type malePopulation femalePopulation otherPopulation families parent { id uuid code name } } }\n    }\n  }\n": types.SettingsLocationsDocument,
+    "\n  mutation CreateLocationSet($input: CreateLocationMutationInput!) { createLocation(input: $input) { clientMutationId internalId } }\n": types.CreateLocationSetDocument,
+    "\n  mutation UpdateLocationSet($input: UpdateLocationMutationInput!) { updateLocation(input: $input) { clientMutationId internalId } }\n": types.UpdateLocationSetDocument,
+    "\n  mutation DeleteLocationSet($input: DeleteLocationMutationInput!) { deleteLocation(input: $input) { clientMutationId internalId } }\n": types.DeleteLocationSetDocument,
     "\n  query OpenSearchDashboards {\n    opensearchDashboard(first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name url synchDisabled dateUpdated } }\n    }\n  }\n": types.OpenSearchDashboardsDocument,
     "\n  mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) { updateDashboard(input: $input) { clientMutationId internalId } }\n": types.UpdateDashboardSetDocument,
     "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": types.SettingsPaymentPointsDocument,
@@ -1041,6 +1049,22 @@ export function graphql(source: "\n  query EtlServices { etlServicesByServiceNam
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').RunEtlDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsLocations($type: String, $parentUuid: String, $first: Int, $offset: Int) {\n    locations(type: $type, parent_Uuid: $parentUuid, orderBy: [\"code\"], first: $first, offset: $offset) {\n      pageInfo { hasNextPage }\n      edges { node { id uuid code name type malePopulation femalePopulation otherPopulation families parent { id uuid code name } } }\n    }\n  }\n"): typeof import('./graphql').SettingsLocationsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateLocationSet($input: CreateLocationMutationInput!) { createLocation(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreateLocationSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateLocationSet($input: UpdateLocationMutationInput!) { updateLocation(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateLocationSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteLocationSet($input: DeleteLocationMutationInput!) { deleteLocation(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteLocationSetDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

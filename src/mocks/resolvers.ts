@@ -65,6 +65,8 @@ function locationNode(l: MockLocation | null): unknown {
     type: l.type,
     legacyId: l.legacyId,
     validityFrom: '2020-01-01T00:00:00',
+    malePopulation: (l as { malePopulation?: number }).malePopulation ?? null, femalePopulation: (l as { femalePopulation?: number }).femalePopulation ?? null,
+    otherPopulation: (l as { otherPopulation?: number }).otherPopulation ?? null, families: (l as { families?: number }).families ?? null,
     parent: () => locationNode(locById(l.parentId)),
   }
 }
@@ -622,6 +624,8 @@ type MockContract = { id: string; code: string; holderId: string; state: number;
 const contractFields = (input: Args) => ({ dateValidFrom: String(input.dateValidFrom ?? new Date().toISOString().slice(0, 10)), dateValidTo: (input.dateValidTo as string) ?? null, datePaymentDue: (input.datePaymentDue as string) ?? null, paymentReference: (input.paymentReference as string) ?? null })
 const CONTRACTS: MockContract[] = [{ id: crypto.randomUUID(), code: 'CT-2026-001', holderId: 'ph-1', state: 5, amountDue: 980000, amountNotified: 980000, amendment: 0, isDeleted: false, dateValidFrom: '2026-01-01', dateValidTo: '2026-12-31', datePaymentDue: '2026-02-15', paymentReference: 'BISTP-2026' }]
 
+const locPop = (input: Args) => Object.fromEntries(['malePopulation', 'femalePopulation', 'otherPopulation', 'families'].filter((k) => k in input).map((k) => [k, input[k] ?? null]))
+
 export const rootValue = {
   // ----- auth (public)
   tokenAuth: ({ username, password }: Args) => {
@@ -865,6 +869,31 @@ export const rootValue = {
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
   calculationRules: () => ({ calculationRules: CALC_RULES }),
+  createLocation: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(121902, 'criar localizações')
+    const type = String(input.type) as MockLocation['type']
+    if (db.locations.some((l) => l.code === input.code)) throw new Error(`Já existe uma localização com o código ${String(input.code)}.`)
+    const parent = input.parentUuid ? db.locations.find((l) => l.uuid === input.parentUuid) : null
+    const order = ['R', 'D', 'W', 'V']
+    if (type !== 'R' && (!parent || order.indexOf(parent.type) !== order.indexOf(type) - 1)) throw new Error('Escolha uma localização mãe do nível acima.')
+    db.locations.push({ legacyId: Math.max(...db.locations.map((l) => l.legacyId)) + 1, uuid: crypto.randomUUID(), code: String(input.code), name: String(input.name), type, parentId: parent?.legacyId ?? null, ...locPop(input) } as MockLocation)
+  }),
+  updateLocation: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(121903, 'editar localizações')
+    const l = db.locations.find((x) => x.uuid === input.uuid)
+    if (!l) throw new Error('Localização não encontrada.')
+    if (db.locations.some((x) => x !== l && x.code === input.code)) throw new Error(`Já existe uma localização com o código ${String(input.code)}.`)
+    const parent = input.parentUuid ? db.locations.find((x) => x.uuid === input.parentUuid) : null
+    Object.assign(l, { code: String(input.code), name: String(input.name), ...(parent ? { parentId: parent.legacyId } : {}), ...locPop(input) })
+  }),
+  deleteLocation: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(121904, 'eliminar localizações')
+    const l = db.locations.find((x) => x.uuid === input.uuid)
+    if (!l) throw new Error('Localização não encontrada.')
+    if (db.locations.some((x) => x.parentId === l.legacyId)) throw new Error(`${l.name} tem localizações dentro: elimine-as ou mova-as primeiro.`)
+    if (db.individuals.some((i) => !i.isDeleted && i.locationId === l.legacyId) || db.groups.some((g) => !g.isDeleted && g.locationId === l.legacyId)) throw new Error(`${l.name} está em uso por indivíduos ou agregados.`)
+    db.locations.splice(db.locations.indexOf(l), 1)
+  }),
   etlServicesByServiceName: (args: Args) => { requireRight(953001); return { etlServices: ['individuals_etl', 'beneficiaries_etl'].filter((n) => !args.nameOfService || n === args.nameOfService).map((nameOfService) => ({ nameOfService })) } },
   etlServiceMutation: ({ input }: { input: Args }) => startMutation(input, () => {
     needRight(953002, 'executar importações por API')

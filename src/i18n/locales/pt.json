@@ -1563,6 +1563,26 @@
       "confirmMsg": "O serviço vai buscar os dados à API externa e importá-los. Pode demorar alguns minutos.",
       "label": "Importação por API: {{name}}",
       "done": "{{name}} executado."
+    },
+    "loc": {
+      "subtitle": "Regiões, distritos, municípios e aldeias.",
+      "new": "Nova localização: {{level}}",
+      "view": "Ver",
+      "level": "Nível",
+      "population": "População",
+      "families": "Famílias",
+      "male": "Homens",
+      "female": "Mulheres",
+      "other": "Outros",
+      "codeTooLong": "O código tem no máximo 8 caracteres.",
+      "deleteMsg": "Só é possível eliminar localizações sem localizações dentro e sem indivíduos ou agregados.",
+      "one": {
+        "R": "Região",
+        "D": "Distrito",
+        "W": "Município",
+        "V": "Aldeia"
+      },
+      "parent": "Pertence a"
     }
   },
   "roles": {

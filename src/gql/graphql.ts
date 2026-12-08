@@ -356,6 +356,23 @@ export type CreateInvoicePaymentMutationInput = {
   status?: number | null | undefined;
 };
 
+export type CreateLocationMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: unknown;
+  families?: number | null | undefined;
+  femalePopulation?: number | null | undefined;
+  id?: number | null | undefined;
+  malePopulation?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  otherPopulation?: number | null | undefined;
+  parentUuid?: string | null | undefined;
+  type: string;
+  uuid?: string | null | undefined;
+};
+
 export type CreateModuloEducacionalMutationInput = {
   alunoId?: string | null | undefined;
   anoRegisto?: number | null | undefined;
@@ -786,6 +803,16 @@ export type DeleteIndividualMutationInput = {
   clientMutationLabel?: string | null | undefined;
   ids?: Array<string | null | undefined> | null | undefined;
   mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteLocationMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  newParentUuid?: string | null | undefined;
+  uuid?: string | null | undefined;
 };
 
 export type DeleteModuloEducacionalMutationInput = {
@@ -1334,6 +1361,23 @@ export type UpdateIndividualMutationInput = {
   locationId?: number | null | undefined;
   mutationExtensions?: string | null | undefined;
   nib?: string | null | undefined;
+};
+
+export type UpdateLocationMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: unknown;
+  families?: number | null | undefined;
+  femalePopulation?: number | null | undefined;
+  id?: number | null | undefined;
+  malePopulation?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  otherPopulation?: number | null | undefined;
+  parentUuid?: string | null | undefined;
+  type: string;
+  uuid?: string | null | undefined;
 };
 
 export type UpdateModuloEducacionalMutationInput = {
@@ -2832,6 +2876,37 @@ export type RunEtlMutationVariables = Exact<{
 
 
 export type RunEtlMutation = { etlServiceMutation: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type SettingsLocationsQueryVariables = Exact<{
+  type?: string | null | undefined;
+  parentUuid?: string | null | undefined;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type SettingsLocationsQuery = { locations: { pageInfo: { hasNextPage: boolean }, edges: Array<{ node: { id: string, uuid: string, code: string | null, name: string | null, type: string, malePopulation: number | null, femalePopulation: number | null, otherPopulation: number | null, families: number | null, parent: { id: string, uuid: string, code: string | null, name: string | null } | null } | null } | null> } | null };
+
+export type CreateLocationSetMutationVariables = Exact<{
+  input: CreateLocationMutationInput;
+}>;
+
+
+export type CreateLocationSetMutation = { createLocation: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateLocationSetMutationVariables = Exact<{
+  input: UpdateLocationMutationInput;
+}>;
+
+
+export type UpdateLocationSetMutation = { updateLocation: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteLocationSetMutationVariables = Exact<{
+  input: DeleteLocationMutationInput;
+}>;
+
+
+export type DeleteLocationSetMutation = { deleteLocation: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type OpenSearchDashboardsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5941,6 +6016,64 @@ export const RunEtlDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RunEtlMutation, RunEtlMutationVariables>;
+export const SettingsLocationsDocument = new TypedDocumentString(`
+    query SettingsLocations($type: String, $parentUuid: String, $first: Int, $offset: Int) {
+  locations(
+    type: $type
+    parent_Uuid: $parentUuid
+    orderBy: ["code"]
+    first: $first
+    offset: $offset
+  ) {
+    pageInfo {
+      hasNextPage
+    }
+    edges {
+      node {
+        id
+        uuid
+        code
+        name
+        type
+        malePopulation
+        femalePopulation
+        otherPopulation
+        families
+        parent {
+          id
+          uuid
+          code
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsLocationsQuery, SettingsLocationsQueryVariables>;
+export const CreateLocationSetDocument = new TypedDocumentString(`
+    mutation CreateLocationSet($input: CreateLocationMutationInput!) {
+  createLocation(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateLocationSetMutation, CreateLocationSetMutationVariables>;
+export const UpdateLocationSetDocument = new TypedDocumentString(`
+    mutation UpdateLocationSet($input: UpdateLocationMutationInput!) {
+  updateLocation(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateLocationSetMutation, UpdateLocationSetMutationVariables>;
+export const DeleteLocationSetDocument = new TypedDocumentString(`
+    mutation DeleteLocationSet($input: DeleteLocationMutationInput!) {
+  deleteLocation(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteLocationSetMutation, DeleteLocationSetMutationVariables>;
 export const OpenSearchDashboardsDocument = new TypedDocumentString(`
     query OpenSearchDashboards {
   opensearchDashboard(first: 100, orderBy: ["name"]) {

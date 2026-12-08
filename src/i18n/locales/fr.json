@@ -1563,6 +1563,26 @@
       "confirmMsg": "Le service récupère les données de l’API externe et les importe. Cela peut prendre quelques minutes.",
       "label": "Import API : {{name}}",
       "done": "{{name}} exécuté."
+    },
+    "loc": {
+      "subtitle": "Régions, districts, municipalités et villages.",
+      "new": "Nouvelle localisation : {{level}}",
+      "view": "Voir",
+      "level": "Niveau",
+      "population": "Population",
+      "families": "Familles",
+      "male": "Hommes",
+      "female": "Femmes",
+      "other": "Autres",
+      "codeTooLong": "Le code a au plus 8 caractères.",
+      "deleteMsg": "Seules les localisations sans sous-localisations, individus ni ménages peuvent être supprimées.",
+      "one": {
+        "R": "Région",
+        "D": "District",
+        "W": "Municipalité",
+        "V": "Village"
+      },
+      "parent": "Appartient à"
     }
   },
   "roles": {

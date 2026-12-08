@@ -1563,6 +1563,26 @@
       "confirmMsg": "The service fetches data from the external API and imports it. It may take a few minutes.",
       "label": "API import: {{name}}",
       "done": "{{name}} ran."
+    },
+    "loc": {
+      "subtitle": "Regions, districts, municipalities and villages.",
+      "new": "New location: {{level}}",
+      "view": "View",
+      "level": "Level",
+      "population": "Population",
+      "families": "Families",
+      "male": "Men",
+      "female": "Women",
+      "other": "Other",
+      "codeTooLong": "The code has at most 8 characters.",
+      "deleteMsg": "Only locations without sub-locations, individuals or households can be deleted.",
+      "one": {
+        "R": "Region",
+        "D": "District",
+        "W": "Municipality",
+        "V": "Village"
+      },
+      "parent": "Belongs to"
     }
   },
   "roles": {

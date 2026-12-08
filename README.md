@@ -176,3 +176,4 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - OpenSearch: lista dos painéis (`opensearchDashboard`), editar nome, endereço e sincronização (`updateDashboard`). Direitos 199001 (consultar) e 199003 (editar). Não há criação nem eliminação no schema.
 - Contratos (por prevenção, módulo contract do openIMIS; direitos 152101 consultar, 152102 criar, 152103 editar, 152104 eliminar, 152107 submeter, 152108 aprovar/contestar): lista, criar/editar rascunhos, submeter, aprovar, contestar, eliminar.
 - Importação por API (api_etl; direitos 953001 consultar, 953002 executar): lista os serviços (`etlServicesByServiceName`) e executa um (`etlServiceMutation`) com confirmação.
+- Localizações (direitos assumidos 121902 criar, 121903 editar, 121904 eliminar): por nível, filtro pelo nível acima, ver detalhe, criar, editar e eliminar.
