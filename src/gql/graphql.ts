@@ -435,6 +435,17 @@ export type CreateModuloPepMutationInput = {
   ordem?: number | null | undefined;
 };
 
+export type CreatePaymentCycleMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  endDate: string;
+  mutationExtensions?: string | null | undefined;
+  startDate: string;
+  status: PaymentCycleEnum;
+};
+
 export type CreatePaymentPlanMutationInput = {
   benefitPlanId: string;
   benefitPlanType_Model?: string | null | undefined;
@@ -1087,6 +1098,11 @@ export type ModuloEducacionalSexo =
   | 'I'
   | 'M';
 
+export type PaymentCycleEnum =
+  | 'ACTIVE'
+  | 'PENDING'
+  | 'SUSPENDED';
+
 export type PaymentCycleStatus =
   | 'ACTIVE'
   | 'PENDING'
@@ -1509,6 +1525,18 @@ export type UpdateOpenSearchDashboardMutationInput = {
   name: string;
   synchDisabled: boolean;
   url: string;
+};
+
+export type UpdatePaymentCycleMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  endDate: string;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  startDate: string;
+  status: PaymentCycleEnum;
 };
 
 export type UpdatePaymentPlanMutationInput = {
@@ -2298,6 +2326,20 @@ export type ReconciliationUploadsQueryVariables = Exact<{
 
 
 export type ReconciliationUploadsQuery = { csvReconciliationUpload: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, fileName: string | null, status: CsvReconciliationUploadStatus, error: string, jsonExt: string | null, dateCreated: string | null, userCreated: { username: string } } | null } | null> } | null };
+
+export type CreatePaymentCycleMutationVariables = Exact<{
+  input: CreatePaymentCycleMutationInput;
+}>;
+
+
+export type CreatePaymentCycleMutation = { createPaymentCycle: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdatePaymentCycleMutationVariables = Exact<{
+  input: UpdatePaymentCycleMutationInput;
+}>;
+
+
+export type UpdatePaymentCycleMutation = { updatePaymentCycle: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type PepLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4594,6 +4636,22 @@ export const ReconciliationUploadsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ReconciliationUploadsQuery, ReconciliationUploadsQueryVariables>;
+export const CreatePaymentCycleDocument = new TypedDocumentString(`
+    mutation CreatePaymentCycle($input: CreatePaymentCycleMutationInput!) {
+  createPaymentCycle(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreatePaymentCycleMutation, CreatePaymentCycleMutationVariables>;
+export const UpdatePaymentCycleDocument = new TypedDocumentString(`
+    mutation UpdatePaymentCycle($input: UpdatePaymentCycleMutationInput!) {
+  updatePaymentCycle(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdatePaymentCycleMutation, UpdatePaymentCycleMutationVariables>;
 export const PepLookupsDocument = new TypedDocumentString(`
     query PepLookups {
   modulosPep(ativo: true, orderBy: ["ordem"]) {

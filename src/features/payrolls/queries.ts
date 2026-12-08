@@ -176,3 +176,11 @@ export const ReconciliationUploadsQuery = graphql(`
     }
   }
 `)
+
+export const CreatePaymentCycleMutation = graphql(`
+  mutation CreatePaymentCycle($input: CreatePaymentCycleMutationInput!) { createPaymentCycle(input: $input) { clientMutationId internalId } }
+`)
+
+export const UpdatePaymentCycleMutation = graphql(`
+  mutation UpdatePaymentCycle($input: UpdatePaymentCycleMutationInput!) { updatePaymentCycle(input: $input) { clientMutationId internalId } }
+`)

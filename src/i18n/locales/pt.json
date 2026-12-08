@@ -793,7 +793,10 @@
     "countLabel_one": "ciclo",
     "countLabel_other": "ciclos",
     "searchPlaceholder": "Código do ciclo",
-    "payrolls": "Folhas"
+    "payrolls": "Folhas",
+    "new": "Novo ciclo",
+    "start": "Início",
+    "end": "Fim"
   },
   "tasks": {
     "subtitle": "Pedidos à espera da sua decisão.",

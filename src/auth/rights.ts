@@ -66,6 +66,8 @@ export const RIGHTS = {
   payrollSearch: 202001,
   payrollCreate: 202002,
   paymentCycleSearch: 200001,
+  paymentCycleCreate: 200002,
+  paymentCycleUpdate: 200003,
   invoiceSearch: 155101,
   invoicePaymentCreate: 155202,
   billPaymentCreate: 156202,

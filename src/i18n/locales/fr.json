@@ -793,7 +793,10 @@
     "countLabel_one": "cycle",
     "countLabel_other": "cycles",
     "searchPlaceholder": "Code du cycle",
-    "payrolls": "Listes"
+    "payrolls": "Listes",
+    "new": "Nouveau cycle",
+    "start": "Début",
+    "end": "Fin"
   },
   "tasks": {
     "subtitle": "Demandes en attente de votre décision.",

@@ -849,6 +849,17 @@ export const rootValue = {
     if (args.code_Icontains) list = list.filter((c) => c.code.includes(String(args.code_Icontains)))
     return connection(sortBy(list, args.orderBy, (c, f) => (c as unknown as Record<string, unknown>)[f]), args, cycleNode)
   },
+  createPaymentCycle: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(200002)) throw new Error('Sem permissão para criar ciclos.')
+    if (db.paymentCycles.some((c) => c.code === input.code)) throw new Error(`Já existe um ciclo com o código ${String(input.code)}.`)
+    db.paymentCycles.unshift({ ...db.paymentCycles[0], uuid: crypto.randomUUID(), code: String(input.code), startDate: String(input.startDate), endDate: String(input.endDate), status: input.status as never, dateCreated: new Date().toISOString().slice(0, 19) })
+  }),
+  updatePaymentCycle: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(200003)) throw new Error('Sem permissão para editar ciclos.')
+    const c = db.paymentCycles.find((x) => x.uuid === input.id)
+    if (!c) throw new Error('Ciclo não encontrado.')
+    Object.assign(c, { code: String(input.code), startDate: String(input.startDate), endDate: String(input.endDate), status: input.status })
+  }),
   payroll: (args: Args) => {
     requireRight(202001)
     let list = db.payrolls.filter((p) => !p.isDeleted)
