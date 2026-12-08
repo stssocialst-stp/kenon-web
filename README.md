@@ -110,7 +110,7 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 ### Beneficiários no plano
 
 - No separador Beneficiários do plano: adicionar um indivíduo ou agregado (`createBeneficiary` / `createGroupBeneficiary`) e mudar o estado de um ou vários (`updateBeneficiary` / `updateGroupBeneficiary`, 4 de cada vez, porque o backend não tem mutação em massa). Os que falham (por exemplo, plano cheio) são listados e os outros seguem.
-- Direitos assumidos do social_protection: 170001 consultar, 170002 criar, 170003 modificar. A confirmar no `social_protection/apps.py`.
+- Direitos confirmados no `social_protection/apps.py`: 170001 consultar, 170002 criar, 170003 modificar (170004 eliminar, não usado).
 - Não se adiciona a planos já terminados.
 
 ### Limite de 100 registos por pedido
