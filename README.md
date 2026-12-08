@@ -170,7 +170,7 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - Definições: catálogos editáveis (criar, editar, ativar/desativar, eliminar) para tipos de encaminhamento, módulos PEP+, categorias, canais, prioridades e sinalizações de reclamações. Direitos: 159014 (tipos de encaminhamento), 159011 (módulos PEP+), 127002 (catálogos de reclamações).
 - Classes e disciplinas (159013): criar, editar, eliminar; cada classe escolhe as suas disciplinas e o limite de faltas por disciplina.
 - Coordenações distritais (159121 gerir, 159122 eliminar): coordenador, técnico administrativo, técnicos operacionais; um distrito só pode ter uma coordenação ativa.
-- Pontos de pagamento (direitos assumidos 201002–201004): nome, distrito/localidade e responsável.
-- Planos de pagamento (direitos assumidos 157102–157104): código, nome, programa, regra de cálculo (`calculationRules`), periodicidade, validade e parâmetros JSON do cálculo.
-- Grupos de tarefas (direitos assumidos 190002–190004): nome, regra de conclusão, membros e tipos de tarefa que aprovam (`jsonExt.task_sources`).
-- OpenSearch: lista dos painéis (`opensearchDashboard`), editar nome, endereço e sincronização (`updateDashboard`). Não há criação nem eliminação no schema.
+- Pontos de pagamento (direitos 201001–201004): nome, distrito/localidade e responsável.
+- Planos de pagamento (direitos 157101–157104): código, nome, programa, regra de cálculo (`calculationRules`), periodicidade, validade e parâmetros JSON do cálculo.
+- Grupos de tarefas (direitos 190001–190004): nome, regra de conclusão, membros e tipos de tarefa que aprovam (`taskSources`: payroll, payroll_reject, payroll_delete, payroll_reconciliation, benefit_delete, BenefitPlanService, import_valid_items, import_group_valid_items).
+- OpenSearch: lista dos painéis (`opensearchDashboard`), editar nome, endereço e sincronização (`updateDashboard`). Direitos 199001 (consultar) e 199003 (editar). Não há criação nem eliminação no schema.

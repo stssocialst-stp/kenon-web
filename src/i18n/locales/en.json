@@ -1448,11 +1448,13 @@
       },
       "src": {
         "payroll": "Payrolls",
-        "benefit_plan_update": "Programme changes",
-        "beneficiary_import": "Beneficiary imports",
-        "individual_import": "Individual imports",
-        "individual_update": "Individual changes",
-        "group_update": "Household changes"
+        "payroll_reject": "Payroll rejection",
+        "payroll_delete": "Payroll deletion",
+        "payroll_reconciliation": "Payroll reconciliation",
+        "benefit_delete": "Benefit deletion",
+        "BenefitPlanService": "Programme changes",
+        "import_valid_items": "Individual and beneficiary imports",
+        "import_group_valid_items": "Household imports"
       }
     },
     "os": {

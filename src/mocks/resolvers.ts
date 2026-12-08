@@ -604,7 +604,7 @@ const payPoints = () => (payStore.points ??= ['BISTP', 'Balcão de Água Grande'
 
 type TaskGroup = { id: string; code: string; completionPolicy: string; users: string[]; sources: string[]; isDeleted: boolean }
 const tgStore = { list: null as TaskGroup[] | null }
-const taskGroups = () => (tgStore.list ??= [{ id: 'tg-1', code: 'Aprovadores', completionPolicy: 'ANY', users: ['admin'], sources: ['payroll', 'benefit_plan_update'], isDeleted: false }])
+const taskGroups = () => (tgStore.list ??= [{ id: 'tg-1', code: 'Aprovadores', completionPolicy: 'ANY', users: ['admin'], sources: ['payroll', 'BenefitPlanService'], isDeleted: false }])
 const tgUsers = (input: Args) => {
   const ids = (input.userIds as string[]) ?? []
   if (!ids.length) throw new Error('O grupo precisa de pelo menos um membro.')
@@ -858,9 +858,9 @@ export const rootValue = {
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
   calculationRules: () => ({ calculationRules: CALC_RULES }),
-  opensearchDashboard: (args: Args) => { requireRight(121701); return connection(DASHBOARDS, args, (d) => ({ ...d, uuid: d.id, isDeleted: false, version: 1 })) },
+  opensearchDashboard: (args: Args) => { requireRight(199001); return connection(DASHBOARDS, args, (d) => ({ ...d, uuid: d.id, isDeleted: false, version: 1 })) },
   updateDashboard: ({ input }: { input: Args }) => startMutation(input, () => {
-    needRight(121702, 'editar painéis')
+    needRight(199003, 'editar painéis')
     const d = DASHBOARDS.find((x) => x.id === input.id)
     if (!d) throw new Error('Painel não encontrado.')
     Object.assign(d, { name: String(input.name), url: String(input.url), synchDisabled: !!input.synchDisabled, dateUpdated: new Date().toISOString().slice(0, 19) })

@@ -24,7 +24,7 @@ export function PaymentPointsPage() {
   const q = useQuery({ queryKey: ['setPoints'], queryFn: () => gqlRequest(PaymentPointsQuery) })
   const rows = nodes<Point>(q.data?.paymentPoint as never)
   return (
-    <Shell<Point> kind="paymentPoints" right="paymentPointManage" queryKey="setPoints" rows={rows} query={q} name={(r) => r.name} search={(r) => `${r.name} ${r.location.name}`}
+    <Shell<Point> kind="paymentPoints" right="paymentPointManage" deleteRight="paymentPointDelete" queryKey="setPoints" rows={rows} query={q} name={(r) => r.name} search={(r) => `${r.name} ${r.location.name}`}
       head={[t('settings.col.name'), t('settings.pay.location'), t('settings.pay.manager')]}
       cells={(r) => [r.name, r.location.name, r.ppm?.username ?? '—']}
       remove={(r) => runAsyncMutation(DeletePaymentPointMutation, { ids: [toUuid(r.uuid ?? r.id)] }, r.name)}
@@ -87,7 +87,7 @@ export function PaymentPlansPage() {
   const rows = nodes<Plan>(q.data?.paymentPlan as never)
   const refs = useRefs()
   return (
-    <Shell<Plan> kind="paymentPlans" right="paymentPlanManage" queryKey="setPlans" rows={rows} query={q} name={(r) => r.name ?? r.code ?? ''} search={(r) => `${r.code} ${r.name}`}
+    <Shell<Plan> kind="paymentPlans" right="paymentPlanManage" deleteRight="paymentPlanDelete" queryKey="setPlans" rows={rows} query={q} name={(r) => r.name ?? r.code ?? ''} search={(r) => `${r.code} ${r.name}`}
       head={[t('settings.col.name'), t('settings.col.code'), t('settings.pay.benefitPlan'), t('settings.pay.rule'), t('settings.pay.periodicity'), t('settings.pay.validity')]}
       cells={(r) => [r.name ?? '—', r.code ?? '—', refs.plans.find((p) => p.id === r.benefitPlanId)?.label ?? '—', refs.rules.find((x) => x.uuid === r.calculation)?.label ?? '—', r.periodicity,
         `${formatDate(r.dateValidFrom, i18n.language)}${r.dateValidTo ? ` – ${formatDate(r.dateValidTo, i18n.language)}` : ''}`]}

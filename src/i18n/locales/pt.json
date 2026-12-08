@@ -1448,11 +1448,13 @@
       },
       "src": {
         "payroll": "Folhas de pagamento",
-        "benefit_plan_update": "Alterações de programas",
-        "beneficiary_import": "Importação de beneficiários",
-        "individual_import": "Importação de indivíduos",
-        "individual_update": "Alterações de indivíduos",
-        "group_update": "Alterações de agregados"
+        "payroll_reject": "Rejeição de folhas",
+        "payroll_delete": "Eliminação de folhas",
+        "payroll_reconciliation": "Reconciliação de folhas",
+        "benefit_delete": "Eliminação de benefícios",
+        "BenefitPlanService": "Alterações de programas",
+        "import_valid_items": "Importação de indivíduos e beneficiários",
+        "import_group_valid_items": "Importação de agregados"
       }
     },
     "os": {

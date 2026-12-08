@@ -1448,11 +1448,13 @@
       },
       "src": {
         "payroll": "Listes de paie",
-        "benefit_plan_update": "Modifications de programmes",
-        "beneficiary_import": "Imports de bénéficiaires",
-        "individual_import": "Imports d’individus",
-        "individual_update": "Modifications d’individus",
-        "group_update": "Modifications de ménages"
+        "payroll_reject": "Rejet de listes",
+        "payroll_delete": "Suppression de listes",
+        "payroll_reconciliation": "Rapprochement de listes",
+        "benefit_delete": "Suppression de prestations",
+        "BenefitPlanService": "Modifications de programmes",
+        "import_valid_items": "Imports d'individus et bénéficiaires",
+        "import_group_valid_items": "Imports de ménages"
       }
     },
     "os": {
