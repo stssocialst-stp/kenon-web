@@ -260,6 +260,19 @@ export type CreateEncaminhamentoMutationInput = {
   tipoEncaminhamentoId?: string | null | undefined;
 };
 
+export type CreateEscolaMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  localidadeId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nivel?: string | null | undefined;
+  nome: string;
+};
+
 export type CreateExecucaoSessaoMutationInput = {
   autoAvaliacaoPontosAtencao?: string | null | undefined;
   autoAvaliacaoPontosFortes?: string | null | undefined;
@@ -781,6 +794,14 @@ export type DeleteDisciplinaMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteEscolaMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteGroupIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -947,6 +968,13 @@ export type EncaminhamentoSessaoStatus =
   | 'CONC'
   | 'PEND'
   | 'PROC';
+
+export type EscolaNivel =
+  | 'EP1'
+  | 'EP2'
+  | 'ESG1'
+  | 'ESG2'
+  | 'OUTRO';
 
 export type ExecucaoSessaoNumeroCuidadores =
   | 'A_0'
@@ -1311,6 +1339,20 @@ export type UpdateEncaminhamentoMutationInput = {
   status?: string | null | undefined;
   tecnicoResponsavelId?: string | null | undefined;
   tipoEncaminhamentoId?: string | null | undefined;
+};
+
+export type UpdateEscolaMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  id: string;
+  localidadeId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nivel?: string | null | undefined;
+  nome?: string | null | undefined;
 };
 
 export type UpdateGroupBeneficiaryMutationInput = {
@@ -2864,6 +2906,35 @@ export type DeleteCoordenacaoDistritalSetMutationVariables = Exact<{
 
 
 export type DeleteCoordenacaoDistritalSetMutation = { deleteCoordenacaoDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type SettingsSchoolsQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type SettingsSchoolsQuery = { escolas: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, nome: string, codigo: string | null, nivel: EscolaNivel | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, uuid: string, name: string | null } | null } | null } | null> } | null };
+
+export type CreateEscolaSetMutationVariables = Exact<{
+  input: CreateEscolaMutationInput;
+}>;
+
+
+export type CreateEscolaSetMutation = { createEscola: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateEscolaSetMutationVariables = Exact<{
+  input: UpdateEscolaMutationInput;
+}>;
+
+
+export type UpdateEscolaSetMutation = { updateEscola: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteEscolaSetMutationVariables = Exact<{
+  input: DeleteEscolaMutationInput;
+}>;
+
+
+export type DeleteEscolaSetMutation = { deleteEscola: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type EtlServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5999,6 +6070,57 @@ export const DeleteCoordenacaoDistritalSetDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteCoordenacaoDistritalSetMutation, DeleteCoordenacaoDistritalSetMutationVariables>;
+export const SettingsSchoolsDocument = new TypedDocumentString(`
+    query SettingsSchools($first: Int, $offset: Int) {
+  escolas(first: $first, offset: $offset, orderBy: ["nome"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        nome
+        codigo
+        nivel
+        ativo
+        distrito {
+          id
+          uuid
+          name
+        }
+        localidade {
+          id
+          uuid
+          name
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsSchoolsQuery, SettingsSchoolsQueryVariables>;
+export const CreateEscolaSetDocument = new TypedDocumentString(`
+    mutation CreateEscolaSet($input: CreateEscolaMutationInput!) {
+  createEscola(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateEscolaSetMutation, CreateEscolaSetMutationVariables>;
+export const UpdateEscolaSetDocument = new TypedDocumentString(`
+    mutation UpdateEscolaSet($input: UpdateEscolaMutationInput!) {
+  updateEscola(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateEscolaSetMutation, UpdateEscolaSetMutationVariables>;
+export const DeleteEscolaSetDocument = new TypedDocumentString(`
+    mutation DeleteEscolaSet($input: DeleteEscolaMutationInput!) {
+  deleteEscola(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteEscolaSetMutation, DeleteEscolaSetMutationVariables>;
 export const EtlServicesDocument = new TypedDocumentString(`
     query EtlServices {
   etlServicesByServiceName {

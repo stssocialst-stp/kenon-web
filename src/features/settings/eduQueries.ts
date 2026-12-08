@@ -90,3 +90,21 @@ export const DeleteCoordenacaoDistritalMutation = graphql(`
     deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }
   }
 `)
+
+export const SchoolsQuery = graphql(`
+  query SettingsSchools($first: Int, $offset: Int) {
+    escolas(first: $first, offset: $offset, orderBy: ["nome"]) {
+      totalCount
+      edges { node { id uuid nome codigo nivel ativo distrito { id uuid name } localidade { id uuid name } } }
+    }
+  }
+`)
+export const CreateEscolaMutation = graphql(`
+  mutation CreateEscolaSet($input: CreateEscolaMutationInput!) { createEscola(input: $input) { clientMutationId internalId } }
+`)
+export const UpdateEscolaMutation = graphql(`
+  mutation UpdateEscolaSet($input: UpdateEscolaMutationInput!) { updateEscola(input: $input) { clientMutationId internalId } }
+`)
+export const DeleteEscolaMutation = graphql(`
+  mutation DeleteEscolaSet($input: DeleteEscolaMutationInput!) { deleteEscola(input: $input) { clientMutationId internalId } }
+`)

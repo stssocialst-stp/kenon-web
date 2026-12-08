@@ -431,7 +431,7 @@ const classeNode = (c: (typeof db.classes)[number]) => ({
     return { id: `${c.uuid}-${d.uuid}`, disciplina: disciplinaNode(d), quantidadeFaltasAceitaveis: lim ?? null, limiteFaltas: lim ?? d.quantidadeFaltasAceitaveis }
   }),
 })
-const escolaNode = (id: string | null) => { const e = db.escolas.find((x) => x.uuid === id); return e ? { ...pepBase, ...e, id: e.uuid, ativo: true, nivel: null, distrito: locNodeById(e.distritoId), localidade: null } : null }
+const escolaNode = (id: string | null) => { const e = db.escolas.find((x) => x.uuid === id); return e ? { ...pepBase, ativo: true, nivel: null, ...e, id: e.uuid, distrito: locNodeById(e.distritoId), localidade: (e as { localidadeId?: number }).localidadeId ? locNodeById((e as { localidadeId?: number }).localidadeId!) : null } : null }
 const classeById = (id: string | null) => { const c = db.classes.find((x) => x.uuid === id); return c ? classeNode(c) : null }
 function alunoNode(a: Aluno) {
   const ind = db.individuals.find((i) => i.uuid === a.individualId)
@@ -625,6 +625,9 @@ const contractFields = (input: Args) => ({ dateValidFrom: String(input.dateValid
 const CONTRACTS: MockContract[] = [{ id: crypto.randomUUID(), code: 'CT-2026-001', holderId: 'ph-1', state: 5, amountDue: 980000, amountNotified: 980000, amendment: 0, isDeleted: false, dateValidFrom: '2026-01-01', dateValidTo: '2026-12-31', datePaymentDue: '2026-02-15', paymentReference: 'BISTP-2026' }]
 
 const locPop = (input: Args) => Object.fromEntries(['malePopulation', 'femalePopulation', 'otherPopulation', 'families'].filter((k) => k in input).map((k) => [k, input[k] ?? null]))
+
+const escolaFields = (input: Args) => ({ nome: String(input.nome), codigo: (input.codigo as string) ?? '', nivel: (input.nivel as string) ?? null, ativo: input.ativo ?? true,
+  distritoId: decodeLocationId(input.distritoId) ?? null, localidadeId: input.localidadeId ? decodeLocationId(input.localidadeId) : null })
 
 export const rootValue = {
   // ----- auth (public)
@@ -1213,7 +1216,25 @@ export const rootValue = {
     const list = db.relatoriosSupervisao.filter((r) => !args.ano || r.ano === args.ano)
     return connection(list, args, (r) => ({ ...pepBase, supervisores: '[]', avaliacoesTecnicos: '[]', sessoesPep: '[]', modulosDificuldade: '[]', ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
   },
-  escolas: (args: Args) => { requireRight(159001); return connection(db.escolas, args, (e) => escolaNode(e.uuid)!) },
+  escolas: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.escolas, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, (e) => escolaNode(e.uuid)!) },
+  createEscola: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159012, 'gerir escolas')
+    if (input.codigo && db.escolas.some((e) => e.codigo === input.codigo)) throw new Error(`Já existe uma escola com o código ${String(input.codigo)}.`)
+    db.escolas.push({ uuid: crypto.randomUUID(), ...escolaFields(input) } as (typeof db.escolas)[number])
+  }),
+  updateEscola: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159012, 'gerir escolas')
+    const e = db.escolas.find((x) => x.uuid === input.id)
+    if (!e) throw new Error('Escola não encontrada.')
+    Object.assign(e, escolaFields(input))
+  }),
+  deleteEscola: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159012, 'eliminar escolas')
+    if (db.alunos.some((a) => !a.isDeleted && (a as { escolaId?: string }).escolaId === input.id)) throw new Error('Há alunos nesta escola: desative-a em vez de a eliminar.')
+    const i = db.escolas.findIndex((x) => x.uuid === input.id)
+    if (i < 0) throw new Error('Escola não encontrada.')
+    db.escolas.splice(i, 1)
+  }),
   classes: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.classes, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, classeNode) },
   createDisciplina: ({ input }: { input: Args }) => startMutation(input, () => {
     needRight(159013, 'gerir disciplinas')

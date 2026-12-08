@@ -176,6 +176,10 @@ type Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query SettingsSchools($first: Int, $offset: Int) {\n    escolas(first: $first, offset: $offset, orderBy: [\"nome\"]) {\n      totalCount\n      edges { node { id uuid nome codigo nivel ativo distrito { id uuid name } localidade { id uuid name } } }\n    }\n  }\n": typeof types.SettingsSchoolsDocument,
+    "\n  mutation CreateEscolaSet($input: CreateEscolaMutationInput!) { createEscola(input: $input) { clientMutationId internalId } }\n": typeof types.CreateEscolaSetDocument,
+    "\n  mutation UpdateEscolaSet($input: UpdateEscolaMutationInput!) { updateEscola(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateEscolaSetDocument,
+    "\n  mutation DeleteEscolaSet($input: DeleteEscolaMutationInput!) { deleteEscola(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteEscolaSetDocument,
     "\n  query EtlServices { etlServicesByServiceName { etlServices { nameOfService } } }\n": typeof types.EtlServicesDocument,
     "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n": typeof types.RunEtlDocument,
     "\n  query SettingsLocations($type: String, $parentUuid: String, $first: Int, $offset: Int) {\n    locations(type: $type, parent_Uuid: $parentUuid, orderBy: [\"code\"], first: $first, offset: $offset) {\n      pageInfo { hasNextPage }\n      edges { node { id uuid code name type malePopulation femalePopulation otherPopulation families parent { id uuid code name } } }\n    }\n  }\n": typeof types.SettingsLocationsDocument,
@@ -367,6 +371,10 @@ const documents: Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query SettingsSchools($first: Int, $offset: Int) {\n    escolas(first: $first, offset: $offset, orderBy: [\"nome\"]) {\n      totalCount\n      edges { node { id uuid nome codigo nivel ativo distrito { id uuid name } localidade { id uuid name } } }\n    }\n  }\n": types.SettingsSchoolsDocument,
+    "\n  mutation CreateEscolaSet($input: CreateEscolaMutationInput!) { createEscola(input: $input) { clientMutationId internalId } }\n": types.CreateEscolaSetDocument,
+    "\n  mutation UpdateEscolaSet($input: UpdateEscolaMutationInput!) { updateEscola(input: $input) { clientMutationId internalId } }\n": types.UpdateEscolaSetDocument,
+    "\n  mutation DeleteEscolaSet($input: DeleteEscolaMutationInput!) { deleteEscola(input: $input) { clientMutationId internalId } }\n": types.DeleteEscolaSetDocument,
     "\n  query EtlServices { etlServicesByServiceName { etlServices { nameOfService } } }\n": types.EtlServicesDocument,
     "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n": types.RunEtlDocument,
     "\n  query SettingsLocations($type: String, $parentUuid: String, $first: Int, $offset: Int) {\n    locations(type: $type, parent_Uuid: $parentUuid, orderBy: [\"code\"], first: $first, offset: $offset) {\n      pageInfo { hasNextPage }\n      edges { node { id uuid code name type malePopulation femalePopulation otherPopulation families parent { id uuid code name } } }\n    }\n  }\n": types.SettingsLocationsDocument,
@@ -1041,6 +1049,22 @@ export function graphql(source: "\n  mutation DeleteClasseSet($input: DeleteClas
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteCoordenacaoDistritalSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsSchools($first: Int, $offset: Int) {\n    escolas(first: $first, offset: $offset, orderBy: [\"nome\"]) {\n      totalCount\n      edges { node { id uuid nome codigo nivel ativo distrito { id uuid name } localidade { id uuid name } } }\n    }\n  }\n"): typeof import('./graphql').SettingsSchoolsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateEscolaSet($input: CreateEscolaMutationInput!) { createEscola(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreateEscolaSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateEscolaSet($input: UpdateEscolaMutationInput!) { updateEscola(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateEscolaSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteEscolaSet($input: DeleteEscolaMutationInput!) { deleteEscola(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteEscolaSetDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -17,7 +17,7 @@ import { useLocations } from '../common/locations'
 import { toUuid } from '../common/relayId'
 import { PepUsersQuery } from '../pep/queries'
 import {
-  CoordinationsQuery, CreateClasseMutation, CreateCoordenacaoDistritalMutation, CreateDisciplinaMutation, DeleteClasseMutation, DeleteCoordenacaoDistritalMutation,
+  CoordinationsQuery, CreateClasseMutation, CreateEscolaMutation, DeleteEscolaMutation, SchoolsQuery, UpdateEscolaMutation, CreateCoordenacaoDistritalMutation, CreateDisciplinaMutation, DeleteClasseMutation, DeleteCoordenacaoDistritalMutation,
   DeleteDisciplinaMutation, GradesQuery, SubjectsQuery, UpdateClasseMutation, UpdateCoordenacaoDistritalMutation, UpdateDisciplinaMutation,
 } from './eduQueries'
 
@@ -274,6 +274,57 @@ function CoordinationDialog({ row, taken, onClose }: { row?: Coord; taken: strin
         </div>
       </fieldset>
       <label className="field sm:col-span-2"><span>{t('pep.forms.notes')}</span><textarea rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+    </SaveDialog>
+  )
+}
+
+/* ---------------- Schools ---------------- */
+
+type School = { id: string; nome: string; codigo?: string | null; nivel?: string | null; ativo: boolean; distrito?: { id: string; uuid: string; name: string } | null; localidade?: { id: string; uuid: string; name: string } | null }
+
+export function SchoolsPage() {
+  const { t } = useTranslation()
+  const q = useQuery({ queryKey: ['setSchools'], queryFn: () => fetchAllNodes(SchoolsQuery, {}, (r) => r.escolas) })
+  const rows = (q.data?.nodes ?? []) as School[]
+  return (
+    <Shell<School> kind="schools" right="schoolsManage" queryKey="setSchools" rows={rows} query={q} name={(r) => r.nome} search={(r) => `${r.codigo ?? ''} ${r.nome} ${r.distrito?.name ?? ''}`}
+      head={[t('settings.col.name'), t('settings.col.code'), t('settings.edu.level'), t('fields.district'), t('groups.form.locality'), t('fields.status')]}
+      cells={(r) => [r.nome, r.codigo ?? '—', r.nivel ?? '—', r.distrito?.name ?? '—', r.localidade?.name ?? '—', activeBadge(r.ativo, t)]}
+      remove={(r) => runAsyncMutation(DeleteEscolaMutation, { id: toUuid(r.id) }, r.nome)}
+      form={(row, close) => <SchoolDialog row={row} onClose={close} />} />
+  )
+}
+
+function SchoolDialog({ row, onClose }: { row?: School; onClose(): void }) {
+  const { t } = useTranslation()
+  const districts = useLocations('D')
+  const [f, setF] = useState({ nome: row?.nome ?? '', codigo: row?.codigo ?? '', nivel: row?.nivel ?? 'EP1', district: row?.distrito?.uuid ?? '', locality: row?.localidade?.uuid ?? '', ativo: row?.ativo ?? true })
+  const localities = useLocations('W', f.district || null, !!f.district)
+  const district = districts.data?.find((d) => d.uuid === f.district)
+  const locality = localities.data?.find((d) => d.uuid === f.locality)
+  const input = { nome: f.nome.trim(), codigo: f.codigo.trim() || null, nivel: f.nivel, distritoId: district?.id ?? null, localidadeId: locality?.id ?? null, ativo: f.ativo }
+  return (
+    <SaveDialog title={row ? row.nome : `${t('settings.item.schools')}: ${t('settings.cat.new')}`} queryKey="setSchools" extraKeys={['schoolLookups']} name={input.nome} onClose={onClose}
+      validate={() => (!input.nome || !f.district ? t('pep.forms.required') : undefined)}
+      save={() => row ? runAsyncMutation(UpdateEscolaMutation, { id: toUuid(row.id), ...input }, input.nome) : runAsyncMutation(CreateEscolaMutation, input, input.nome)}>
+      <label className="field sm:col-span-2"><span>{t('settings.col.name')} *</span><input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></label>
+      <label className="field"><span>{t('settings.col.code')}</span><input value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></label>
+      <label className="field"><span>{t('settings.edu.level')}</span>
+        <select value={f.nivel} onChange={(e) => setF({ ...f, nivel: e.target.value })}>{GRADE_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}</select>
+      </label>
+      <label className="field"><span>{t('fields.district')} *</span>
+        <select value={f.district} onChange={(e) => setF({ ...f, district: e.target.value, locality: '' })}>
+          <option value="">{t('pep.forms.choose')}</option>
+          {(districts.data ?? []).map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
+        </select>
+      </label>
+      <label className="field"><span>{t('groups.form.locality')}</span>
+        <select value={f.locality} disabled={!f.district} onChange={(e) => setF({ ...f, locality: e.target.value })}>
+          <option value="">—</option>
+          {(localities.data ?? []).map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
+        </select>
+      </label>
+      <Active value={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} />
     </SaveDialog>
   )
 }
