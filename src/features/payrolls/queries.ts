@@ -184,3 +184,7 @@ export const CreatePaymentCycleMutation = graphql(`
 export const UpdatePaymentCycleMutation = graphql(`
   mutation UpdatePaymentCycle($input: UpdatePaymentCycleMutationInput!) { updatePaymentCycle(input: $input) { clientMutationId internalId } }
 `)
+
+export const DeletePayrollMutation = graphql(`
+  mutation DeletePayroll($input: DeletePayrollMutationInput!) { deletePayroll(input: $input) { clientMutationId internalId } }
+`)

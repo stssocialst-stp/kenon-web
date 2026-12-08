@@ -779,7 +779,11 @@
       "message": "Les prestations approuvées de « {{name}} » seront envoyées au paiement (BISTP).",
       "label": "Envoyer {{name}} au paiement",
       "done": "Liste envoyée au paiement."
-    }
+    },
+    "deleteLabel": "Supprimer la paie {{name}}",
+    "deleted": "Demande de suppression enregistrée.",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "deleteMessage": "La suppression suit le circuit d'approbation (tâche « payroll_delete ») ; la paie quitte les listes une fois approuvée."
   },
   "paymentCycles": {
     "subtitle": "Périodes de paiement utilisées pour générer les listes.",

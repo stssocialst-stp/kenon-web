@@ -1,7 +1,7 @@
 import { PaymentFiles } from './PaymentFiles'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
@@ -30,6 +30,7 @@ export function PayrollDetailPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const { can } = useAuth()
+  const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('included')
   const [confirm, setConfirm] = useState<PayrollAction | null>(null)
   const actions = usePayrollActions()
@@ -56,8 +57,9 @@ export function PayrollDetailPage() {
   ]
   const doConfirm = async () => {
     if (!confirm) return
-    await actions.run(confirm, [ref])
+    const ok = await actions.run(confirm, [ref])
     setConfirm(null)
+    if (ok && confirm === 'delete') navigate('/payrolls', { replace: true })
   }
   const kpi = (label: string, value: React.ReactNode) => (
     <div className="card p-4">
@@ -85,6 +87,7 @@ export function PayrollDetailPage() {
               <button className="btn" onClick={() => setConfirm('reject')}>{t('payrolls.reject')}</button>
               <button className="btn btn-primary" onClick={() => setConfirm('close')}>{t('payrolls.close')}</button>
             </>}
+            {(pending || p.status === 'REJECTED') && can('payrollDelete') && <button className="btn btn-danger" onClick={() => setConfirm('delete')}>{t('settings.cat.delete')}</button>}
           </div>
         </div>
       </DetailHeader>
@@ -136,10 +139,10 @@ export function PayrollDetailPage() {
       </Page>
       {confirm && (
         <ConfirmDialog
-          title={confirm === 'close' ? t('payrolls.closeTitle') : t(confirm === 'approve' ? 'payrolls.approveTitle' : 'payrolls.rejectTitle', { count: 1 })}
-          message={confirm === 'close' ? t('payrolls.closeMessage') : confirm === 'approve' ? t('payrolls.approveMessage', { n: formatNumber(s?.total, lang) }) : t('payrolls.rejectMessage')}
-          confirmLabel={confirm === 'close' ? t('payrolls.close') : confirm === 'approve' ? t('payrolls.approve') : t('payrolls.reject')}
-          danger={confirm === 'reject'}
+          title={confirm === 'delete' ? t('payrolls.deleteTitle', { name: p.name }) : confirm === 'close' ? t('payrolls.closeTitle') : t(confirm === 'approve' ? 'payrolls.approveTitle' : 'payrolls.rejectTitle', { count: 1 })}
+          message={confirm === 'delete' ? t('payrolls.deleteMessage') : confirm === 'close' ? t('payrolls.closeMessage') : confirm === 'approve' ? t('payrolls.approveMessage', { n: formatNumber(s?.total, lang) }) : t('payrolls.rejectMessage')}
+          confirmLabel={confirm === 'delete' ? t('settings.cat.delete') : confirm === 'close' ? t('payrolls.close') : confirm === 'approve' ? t('payrolls.approve') : t('payrolls.reject')}
+          danger={confirm === 'reject' || confirm === 'delete'}
           busy={actions.busy}
           onConfirm={() => void doConfirm()}
           onCancel={() => setConfirm(null)}

@@ -779,7 +779,11 @@
       "message": "Os benefícios aprovados de \"{{name}}\" vão ser enviados para pagamento (BISTP).",
       "label": "Enviar {{name}} para pagamento",
       "done": "Folha enviada para pagamento."
-    }
+    },
+    "deleteLabel": "Eliminar folha {{name}}",
+    "deleted": "Pedido de eliminação registado.",
+    "deleteTitle": "Eliminar {{name}}?",
+    "deleteMessage": "A eliminação segue o fluxo de aprovação (tarefa \"payroll_delete\") e a folha sai das listas quando for aprovada."
   },
   "paymentCycles": {
     "subtitle": "Períodos de pagamento usados para gerar as folhas.",

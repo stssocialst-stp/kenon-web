@@ -6,10 +6,10 @@ import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../
 import { useAuth } from '../../auth/AuthContext'
 import { toast } from '../../ui/toast'
 import { businessStatusFor, ResolveTaskMutation, TaskListQuery } from '../tasks/queries'
-import { ClosePayrollMutation, RejectPayrollMutation } from './queries'
+import { ClosePayrollMutation, DeletePayrollMutation, RejectPayrollMutation } from './queries'
 
 export interface PayrollRef { uuid: string; name: string; status: string }
-export type PayrollAction = 'approve' | 'reject' | 'close'
+export type PayrollAction = 'approve' | 'reject' | 'close' | 'delete'
 
 /**
  * Payroll decisions as the openIMIS backend expects them:
@@ -40,6 +40,7 @@ export function usePayrollActions() {
         if (action === 'approve') await viaTask(p, 'APPROVED')
         else if (action === 'reject' && p.status === 'PENDING_APPROVAL') await viaTask(p, 'FAILED')
         else if (action === 'reject') await runAsyncMutation(RejectPayrollMutation, { ids: [p.uuid] }, t('payrolls.rejectLabel', { name: p.name }))
+        else if (action === 'delete') await runAsyncMutation(DeletePayrollMutation, { ids: [p.uuid] }, t('payrolls.deleteLabel', { name: p.name }))
         else await runAsyncMutation(ClosePayrollMutation, { ids: [p.uuid] }, t('payrolls.closeLabel', { name: p.name }))
       } catch (e) {
         const msg = e instanceof MutationFailedError ? (e.details.join(' ') || e.message) : e instanceof MutationTimeoutError ? t('errors.stillProcessing') : (e as Error).message
@@ -49,7 +50,7 @@ export function usePayrollActions() {
     await Promise.all(['payrolls', 'payrollCounts', 'payroll', 'payrollBenefits', 'payrollSummary', 'tasks'].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
     setBusy(false)
     if (failed.length) { setErrors(failed); return false }
-    toast(t(action === 'approve' ? 'payrolls.approved' : action === 'reject' ? 'payrolls.rejected' : 'payrolls.closed'), 'ok')
+    toast(t(action === 'approve' ? 'payrolls.approved' : action === 'reject' ? 'payrolls.rejected' : action === 'delete' ? 'payrolls.deleted' : 'payrolls.closed'), 'ok')
     return true
   }
   return { run, busy, errors, clearErrors: () => setErrors(null) }

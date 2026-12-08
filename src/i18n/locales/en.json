@@ -779,7 +779,11 @@
       "message": "The approved benefits of \"{{name}}\" will be sent for payment (BISTP).",
       "label": "Send {{name}} for payment",
       "done": "Payroll sent for payment."
-    }
+    },
+    "deleteLabel": "Delete payroll {{name}}",
+    "deleted": "Deletion request registered.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Deletion follows the approval flow (\"payroll_delete\" task); the payroll leaves the lists once approved."
   },
   "paymentCycles": {
     "subtitle": "Payment periods used to generate payrolls.",

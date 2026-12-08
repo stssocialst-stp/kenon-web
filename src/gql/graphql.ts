@@ -915,6 +915,14 @@ export type DeletePaymentPointMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeletePayrollMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids: Array<unknown>;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteRoleMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -2408,6 +2416,13 @@ export type UpdatePaymentCycleMutationVariables = Exact<{
 
 
 export type UpdatePaymentCycleMutation = { updatePaymentCycle: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeletePayrollMutationVariables = Exact<{
+  input: DeletePayrollMutationInput;
+}>;
+
+
+export type DeletePayrollMutation = { deletePayroll: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type PepLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4755,6 +4770,14 @@ export const UpdatePaymentCycleDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<UpdatePaymentCycleMutation, UpdatePaymentCycleMutationVariables>;
+export const DeletePayrollDocument = new TypedDocumentString(`
+    mutation DeletePayroll($input: DeletePayrollMutationInput!) {
+  deletePayroll(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeletePayrollMutation, DeletePayrollMutationVariables>;
 export const PepLookupsDocument = new TypedDocumentString(`
     query PepLookups {
   modulosPep(ativo: true, orderBy: ["ordem"]) {

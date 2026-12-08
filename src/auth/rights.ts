@@ -65,6 +65,7 @@ export const RIGHTS = {
   ticketCreate: 127001,
   payrollSearch: 202001,
   payrollCreate: 202002,
+  payrollDelete: 202004,
   paymentCycleSearch: 200001,
   paymentCycleCreate: 200002,
   paymentCycleUpdate: 200003,

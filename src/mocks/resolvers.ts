@@ -1103,6 +1103,13 @@ export const rootValue = {
     requireRight(202001)
     return connection(db.reconUploads.filter((r) => !args.payroll_Id || r.payrollId === args.payroll_Id), args, reconNode)
   },
+  deletePayroll: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(202004)) throw new Error('Sem permissão para eliminar folhas.')
+    for (const p of db.payrolls.filter((x) => (input.ids as string[]).includes(x.uuid))) {
+      if (!['PENDING_APPROVAL', 'REJECTED'].includes(p.status)) throw new Error(`A folha ${p.name} já foi aprovada e não pode ser eliminada.`)
+      p.isDeleted = true
+    }
+  }),
   closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
   createInvoicePayment: ({ input }: { input: Args }) => startMutation(input, () => payInvoice('invoice', String(input.invoiceId ?? ''), input)),
   createBillPayment: ({ input }: { input: Args }) => startMutation(input, () => payInvoice('bill', String(input.billId ?? ''), input)),
