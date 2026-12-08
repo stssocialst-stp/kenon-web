@@ -71,10 +71,12 @@ export const GroupDetailQuery = graphql(`
           dateUpdated
           location {
             id
+            uuid
             name
             type
             parent {
               id
+              uuid
               name
               type
             }
@@ -89,5 +91,41 @@ export const GroupDetailQuery = graphql(`
         }
       }
     }
+  }
+`)
+
+export const CreateGroupMutation = graphql(`
+  mutation CreateGroup($input: CreateGroupMutationInput!) {
+    createGroup(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const UpdateGroupMutation = graphql(`
+  mutation UpdateGroup($input: UpdateGroupMutationInput!) {
+    updateGroup(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const DeleteGroupMutation = graphql(`
+  mutation DeleteGroup($input: DeleteGroupMutationInput!) {
+    deleteGroup(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const AddIndividualToGroupMutation = graphql(`
+  mutation AddIndividualToGroup($input: CreateGroupIndividualMutationInput!) {
+    addIndividualToGroup(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const EditIndividualInGroupMutation = graphql(`
+  mutation EditIndividualInGroup($input: UpdateGroupIndividualMutationInput!) {
+    editIndividualInGroup(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const RemoveIndividualFromGroupMutation = graphql(`
+  mutation RemoveIndividualFromGroup($input: DeleteGroupIndividualMutationInput!) {
+    removeIndividualFromGroup(input: $input) { clientMutationId internalId }
   }
 `)

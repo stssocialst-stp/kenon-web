@@ -144,6 +144,11 @@ function filterIndividuals(args: Args) {
 }
 
 // ---------------------------------------------------------------- groups
+/** Demote the current head (to OTHER_RELATIVE) so `individualId` can take the role. */
+const setHead = (groupId: string, individualId: string) => {
+  if (db.memberships.some((m) => m.individualId === individualId && m.role === 'HEAD' && !m.isDeleted && m.groupId !== groupId)) throw new Error('Esta pessoa já é chefe de outro agregado.')
+  db.memberships.filter((m) => m.groupId === groupId && m.role === 'HEAD' && !m.isDeleted).forEach((m) => { m.role = 'OTHER_RELATIVE' as typeof m.role })
+}
 const groupById = (uuid: string) => db.groups.find((g) => g.uuid === uuid)
 const headOf = (groupId: string) => {
   const m = db.memberships.find((x) => x.groupId === groupId && x.role === 'HEAD' && !x.isDeleted)
@@ -1211,6 +1216,62 @@ export const rootValue = {
       pushHistory(ind)
     })
   },
+  createGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(180002)) throw new Error('Sem permissão para criar agregados.')
+    const code = String(input.code).trim()
+    if (db.groups.some((g) => g.code === code && !g.isDeleted)) throw new Error(`Já existe um agregado com o código ${code}.`)
+    const now = new Date().toISOString().slice(0, 19)
+    const g = { uuid: crypto.randomUUID(), code, locationId: (input.locationId as number) ?? null, isDeleted: false, dateCreated: now, dateUpdated: now, jsonExt: {}, clientMutationId: String(input.clientMutationId) }
+    for (const d of (input.individualsData as Args[]) ?? []) {
+      if (d.role === 'HEAD' && memberships(String(d.individualId)).some((m) => m.role === 'HEAD')) throw new Error('Esta pessoa já é chefe de outro agregado.')
+    }
+    db.groups.unshift(g)
+    for (const d of (input.individualsData as Args[]) ?? []) db.memberships.push({ uuid: crypto.randomUUID(), groupId: g.uuid, individualId: String(d.individualId), role: String(d.role ?? 'OTHER_RELATIVE'), recipientType: (d.recipientType as 'PRIMARY') ?? null, jsonExt: {}, isDeleted: false } as (typeof db.memberships)[number])
+  }),
+  updateGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(180003)) throw new Error('Sem permissão para editar agregados.')
+    const g = db.groups.find((x) => x.uuid === input.id && !x.isDeleted)
+    if (!g) throw new Error('Agregado não encontrado.')
+    if (input.code && db.groups.some((x) => x !== g && x.code === input.code && !x.isDeleted)) throw new Error(`Já existe um agregado com o código ${String(input.code)}.`)
+    if (input.code) g.code = String(input.code)
+    if (input.locationId != null) g.locationId = Number(input.locationId)
+    g.dateUpdated = new Date().toISOString().slice(0, 19)
+  }),
+  deleteGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(180004)) throw new Error('Sem permissão para eliminar agregados.')
+    for (const id of (input.ids as string[]) ?? []) {
+      const g = db.groups.find((x) => x.uuid === id)
+      if (!g) throw new Error('Agregado não encontrado.')
+      g.isDeleted = true
+      db.memberships.filter((m) => m.groupId === id).forEach((m) => { m.isDeleted = true })
+    }
+  }),
+  addIndividualToGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(180003)) throw new Error('Sem permissão para editar agregados.')
+    const gid = String(input.groupId), iid = String(input.individualId)
+    if (!db.groups.some((g) => g.uuid === gid && !g.isDeleted)) throw new Error('Agregado não encontrado.')
+    if (memberships(iid).some((m) => m.groupId === gid)) throw new Error('Esta pessoa já pertence a este agregado.')
+    if (input.role === 'HEAD') setHead(gid, iid)
+    db.memberships.push({ uuid: crypto.randomUUID(), groupId: gid, individualId: iid, role: String(input.role ?? 'OTHER_RELATIVE'), recipientType: (input.recipientType as 'PRIMARY') ?? null, jsonExt: {}, isDeleted: false } as (typeof db.memberships)[number])
+  }),
+  editIndividualInGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(180003)) throw new Error('Sem permissão para editar agregados.')
+    const m = db.memberships.find((x) => x.uuid === input.id && !x.isDeleted)
+    if (!m) throw new Error('Membro não encontrado.')
+    if (m.role === 'HEAD' && input.role !== 'HEAD') throw new Error('O agregado ficaria sem chefe: escolha primeiro outro chefe.')
+    if (input.role === 'HEAD' && m.role !== 'HEAD') setHead(m.groupId, m.individualId)
+    m.role = String(input.role ?? m.role) as typeof m.role
+    m.recipientType = ((input.recipientType as string) ?? null) as typeof m.recipientType
+  }),
+  removeIndividualFromGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(180003)) throw new Error('Sem permissão para editar agregados.')
+    for (const id of (input.ids as string[]) ?? []) {
+      const m = db.memberships.find((x) => x.uuid === id && !x.isDeleted)
+      if (!m) throw new Error('Membro não encontrado.')
+      if (m.role === 'HEAD') throw new Error('Não é possível retirar o chefe do agregado: escolha primeiro outro chefe.')
+      m.isDeleted = true
+    }
+  }),
   deleteIndividual: ({ input }: { input: Args }) => {
     requireRight(159004)
     return startMutation(input, () => {

@@ -347,7 +347,37 @@
     "titleWithCode": "Household",
     "composition": "Household composition",
     "validated": "Validated",
-    "toValidate": "To validate"
+    "toValidate": "To validate",
+    "form": {
+      "new": "New household",
+      "edit": "Edit household {{code}}",
+      "newLabel": "Create household {{code}}",
+      "editLabel": "Edit household {{code}}",
+      "code": "Household code",
+      "locality": "Locality",
+      "individual": "Person",
+      "headHint": "The chosen person becomes head of household and primary recipient.",
+      "saved": "Household saved.",
+      "delete": "Delete household",
+      "deleteTitle": "Delete household {{code}}?",
+      "deleteMsg": "The household disappears from lists. Its people stay registered.",
+      "deleteLabel": "Delete household {{code}}",
+      "deleted": "Household {{code}} deleted."
+    },
+    "members": {
+      "add": "Add member",
+      "edit": "Edit {{name}}",
+      "addLabel": "Add {{name}} to household",
+      "editLabel": "Edit {{name}} in household",
+      "saved": "{{name}} saved in household.",
+      "headSwap": "The current head becomes \"Other relative\".",
+      "remove": "Remove",
+      "removeTitle": "Remove {{name}} from household?",
+      "removeMsg": "The person stays registered, only leaves this household.",
+      "removeHead": "This person is head of household. Pick another head before removing them.",
+      "removeLabel": "Remove {{name}} from household",
+      "removed": "{{name}} removed from household."
+    }
   },
   "benefitPlans": {
     "subtitle": "Transfer programmes and their beneficiaries.",

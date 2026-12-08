@@ -16,6 +16,8 @@ import { sortIndicator, toggleSort, useListParams } from '../common/useListParam
 import { readIndividual } from '../individuals/mapping'
 import { pfvBadge, readGroup } from './mapping'
 import { GroupListQuery } from './queries'
+import { useAuth } from '../../auth/AuthContext'
+import { GroupDialog } from './GroupForms'
 
 const FILTERS = ['q', 'district', 'sex', 'child', 'idProblem'] as const
 
@@ -39,6 +41,8 @@ export function GroupsListPage() {
     hasChild: filters.child === '1' ? true : undefined,
     isIdProblem: filters.idProblem === '1' ? true : undefined,
   }
+  const { can } = useAuth()
+  const [creating, setCreating] = useState(false)
   const list = useQuery({ queryKey: ['groups', variables], queryFn: () => gqlRequest(GroupListQuery, variables), placeholderData: keepPreviousData })
   const rows = (list.data?.group?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const total = list.data?.group?.totalCount ?? 0
@@ -59,7 +63,8 @@ export function GroupsListPage() {
 
   return (
     <Page>
-      <PageHeader title={t('nav.groups')} subtitle={t('groups.subtitle')} actions={<ImportButton />} />
+      <PageHeader title={t('nav.groups')} subtitle={t('groups.subtitle')} actions={<><ImportButton />{can('groupCreate') && <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>{t('groups.form.new')}</button>}</>} />
+      {creating && <GroupDialog onClose={() => setCreating(false)} onCreated={(code) => { setSearch(code); update({ q: code, page: null }) }} />}
 
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, sex: null, child: null, idProblem: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('groups.searchPlaceholder')} />

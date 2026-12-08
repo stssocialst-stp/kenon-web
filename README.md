@@ -160,6 +160,6 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 
 ## PEP+: relatórios bimestrais e encaminhamentos
 
-- Encaminhamentos: criar (sessão → família da lista de presenças) e editar tipo, estado, técnico e observações (`createEncaminhamento` / `updateEncaminhamento`). Direito assumido: 159031.
-- Relatórios: distrital (`create/updateRelatorioDistrital`, percentagens e médias calculadas no cliente), supervisão (`create/updateRelatorioSupervisao`) e roteiros de reunião (`create/updateRoteiroReuniao`). Direito assumido: 159081 para os três.
+- Encaminhamentos: criar (sessão → família da lista de presenças) e editar tipo, estado, técnico e observações (`createEncaminhamento` / `updateEncaminhamento`). Direito: 159031 (confirmado).
+- Relatórios: distrital (`create/updateRelatorioDistrital`, percentagens e médias calculadas no cliente), supervisão (`create/updateRelatorioSupervisao`) e roteiros de reunião (`create/updateRoteiroReuniao`). Direito: 159081 para os três (confirmado).
 - Os campos JSON (dados técnicos, avaliações, participantes, agenda) ainda não são editados.

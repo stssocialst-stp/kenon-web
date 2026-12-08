@@ -215,6 +215,34 @@ export type CreateGroupBeneficiaryMutationInput = {
   status: BeneficiaryStatusEnum;
 };
 
+export type CreateGroupIndividualInputTypeInputObjectType = {
+  groupId?: string | null | undefined;
+  individualId: string;
+  recipientType?: RecipientType | null | undefined;
+  role?: Role | null | undefined;
+};
+
+export type CreateGroupIndividualMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  groupId?: string | null | undefined;
+  individualId: string;
+  mutationExtensions?: string | null | undefined;
+  recipientType?: RecipientType | null | undefined;
+  role?: Role | null | undefined;
+};
+
+export type CreateGroupMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  individualsData?: Array<CreateGroupIndividualInputTypeInputObjectType | null | undefined> | null | undefined;
+  locationId?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type CreateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -518,6 +546,22 @@ export type DeleteAlunoMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteGroupIndividualMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteGroupMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -697,6 +741,10 @@ export type PresencaSessaoEstado =
   | 'MIGR'
   | 'PRES';
 
+export type RecipientType =
+  | 'PRIMARY'
+  | 'SECONDARY';
+
 export type RejectPayrollMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -735,6 +783,22 @@ export type ResolveTaskMutationInput = {
   id: string;
   mutationExtensions?: string | null | undefined;
 };
+
+export type Role =
+  | 'BROTHER'
+  | 'DAUGHTER'
+  | 'FATHER'
+  | 'GRANDDAUGHTER'
+  | 'GRANDFATHER'
+  | 'GRANDMOTHER'
+  | 'GRANDSON'
+  | 'HEAD'
+  | 'MOTHER'
+  | 'NOT_RELATED'
+  | 'OTHER_RELATIVE'
+  | 'SISTER'
+  | 'SON'
+  | 'SPOUSE';
 
 export type SessaoPepDiaSemana =
   | 'DOM'
@@ -856,6 +920,29 @@ export type UpdateGroupBeneficiaryMutationInput = {
   jsonExt?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   status: BeneficiaryStatusEnum;
+};
+
+export type UpdateGroupIndividualMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  groupId?: string | null | undefined;
+  id: string;
+  individualId: string;
+  mutationExtensions?: string | null | undefined;
+  recipientType?: RecipientType | null | undefined;
+  role?: Role | null | undefined;
+};
+
+export type UpdateGroupMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code?: string | null | undefined;
+  id: string;
+  individualsData?: Array<CreateGroupIndividualInputTypeInputObjectType | null | undefined> | null | undefined;
+  locationId?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
 };
 
 export type UpdateIndividualMutationInput = {
@@ -1311,7 +1398,49 @@ export type GroupDetailQueryVariables = Exact<{
 }>;
 
 
-export type GroupDetailQuery = { group: { edges: Array<{ node: { id: string, uuid: string | null, code: string, jsonExt: string, dateCreated: string | null, dateUpdated: string | null, location: { id: string, name: string | null, type: string, parent: { id: string, name: string | null, type: string } | null } | null, head: { id: string, uuid: string | null, firstName: string, lastName: string, jsonExt: string } | null } | null } | null> } | null };
+export type GroupDetailQuery = { group: { edges: Array<{ node: { id: string, uuid: string | null, code: string, jsonExt: string, dateCreated: string | null, dateUpdated: string | null, location: { id: string, uuid: string, name: string | null, type: string, parent: { id: string, uuid: string, name: string | null, type: string } | null } | null, head: { id: string, uuid: string | null, firstName: string, lastName: string, jsonExt: string } | null } | null } | null> } | null };
+
+export type CreateGroupMutationVariables = Exact<{
+  input: CreateGroupMutationInput;
+}>;
+
+
+export type CreateGroupMutation = { createGroup: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateGroupMutationVariables = Exact<{
+  input: UpdateGroupMutationInput;
+}>;
+
+
+export type UpdateGroupMutation = { updateGroup: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteGroupMutationVariables = Exact<{
+  input: DeleteGroupMutationInput;
+}>;
+
+
+export type DeleteGroupMutation = { deleteGroup: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type AddIndividualToGroupMutationVariables = Exact<{
+  input: CreateGroupIndividualMutationInput;
+}>;
+
+
+export type AddIndividualToGroupMutation = { addIndividualToGroup: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type EditIndividualInGroupMutationVariables = Exact<{
+  input: UpdateGroupIndividualMutationInput;
+}>;
+
+
+export type EditIndividualInGroupMutation = { editIndividualInGroup: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type RemoveIndividualFromGroupMutationVariables = Exact<{
+  input: DeleteGroupIndividualMutationInput;
+}>;
+
+
+export type RemoveIndividualFromGroupMutation = { removeIndividualFromGroup: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type HomeSummaryQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -1391,7 +1520,7 @@ export type GroupMembersQueryVariables = Exact<{
 }>;
 
 
-export type GroupMembersQuery = { groupIndividual: { totalCount: number | null, edges: Array<{ node: { id: string, role: GroupIndividualRole | null, recipientType: GroupIndividualRecipientType | null, jsonExt: string, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, sexo: string | null, jsonExt: string } } | null } | null> } | null };
+export type GroupMembersQuery = { groupIndividual: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, role: GroupIndividualRole | null, recipientType: GroupIndividualRecipientType | null, jsonExt: string, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, sexo: string | null, jsonExt: string } } | null } | null> } | null };
 
 export type CreateIndividualMutationVariables = Exact<{
   input: CreateIndividualMutationInput;
@@ -2680,10 +2809,12 @@ export const GroupDetailDocument = new TypedDocumentString(`
         dateUpdated
         location {
           id
+          uuid
           name
           type
           parent {
             id
+            uuid
             name
             type
           }
@@ -2700,6 +2831,54 @@ export const GroupDetailDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<GroupDetailQuery, GroupDetailQueryVariables>;
+export const CreateGroupDocument = new TypedDocumentString(`
+    mutation CreateGroup($input: CreateGroupMutationInput!) {
+  createGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateGroupMutation, CreateGroupMutationVariables>;
+export const UpdateGroupDocument = new TypedDocumentString(`
+    mutation UpdateGroup($input: UpdateGroupMutationInput!) {
+  updateGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateGroupMutation, UpdateGroupMutationVariables>;
+export const DeleteGroupDocument = new TypedDocumentString(`
+    mutation DeleteGroup($input: DeleteGroupMutationInput!) {
+  deleteGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteGroupMutation, DeleteGroupMutationVariables>;
+export const AddIndividualToGroupDocument = new TypedDocumentString(`
+    mutation AddIndividualToGroup($input: CreateGroupIndividualMutationInput!) {
+  addIndividualToGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<AddIndividualToGroupMutation, AddIndividualToGroupMutationVariables>;
+export const EditIndividualInGroupDocument = new TypedDocumentString(`
+    mutation EditIndividualInGroup($input: UpdateGroupIndividualMutationInput!) {
+  editIndividualInGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<EditIndividualInGroupMutation, EditIndividualInGroupMutationVariables>;
+export const RemoveIndividualFromGroupDocument = new TypedDocumentString(`
+    mutation RemoveIndividualFromGroup($input: DeleteGroupIndividualMutationInput!) {
+  removeIndividualFromGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<RemoveIndividualFromGroupMutation, RemoveIndividualFromGroupMutationVariables>;
 export const HomeSummaryDocument = new TypedDocumentString(`
     query HomeSummary {
   dashboardSummary {
@@ -2942,6 +3121,7 @@ export const GroupMembersDocument = new TypedDocumentString(`
     edges {
       node {
         id
+        uuid
         role
         recipientType
         jsonExt

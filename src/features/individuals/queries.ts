@@ -144,6 +144,7 @@ export const GroupMembersQuery = graphql(`
       edges {
         node {
           id
+          uuid
           role
           recipientType
           jsonExt

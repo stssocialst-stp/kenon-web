@@ -347,7 +347,37 @@
     "titleWithCode": "Agregado",
     "composition": "Composição familiar",
     "validated": "Validado",
-    "toValidate": "Por validar"
+    "toValidate": "Por validar",
+    "form": {
+      "new": "Novo agregado",
+      "edit": "Editar agregado {{code}}",
+      "newLabel": "Criar agregado {{code}}",
+      "editLabel": "Editar agregado {{code}}",
+      "code": "Código do agregado",
+      "locality": "Localidade",
+      "individual": "Pessoa",
+      "headHint": "A pessoa escolhida fica como chefe do agregado e destinatária principal.",
+      "saved": "Agregado guardado.",
+      "delete": "Eliminar agregado",
+      "deleteTitle": "Eliminar o agregado {{code}}?",
+      "deleteMsg": "O agregado deixa de aparecer nas listas. As pessoas continuam registadas.",
+      "deleteLabel": "Eliminar agregado {{code}}",
+      "deleted": "Agregado {{code}} eliminado."
+    },
+    "members": {
+      "add": "Adicionar membro",
+      "edit": "Editar {{name}}",
+      "addLabel": "Adicionar {{name}} ao agregado",
+      "editLabel": "Editar {{name}} no agregado",
+      "saved": "{{name}} guardado no agregado.",
+      "headSwap": "O chefe atual passa a \"Outro familiar\".",
+      "remove": "Retirar",
+      "removeTitle": "Retirar {{name}} do agregado?",
+      "removeMsg": "A pessoa continua registada, só deixa de pertencer a este agregado.",
+      "removeHead": "Esta pessoa é o chefe do agregado. Escolha outro chefe antes de a retirar.",
+      "removeLabel": "Retirar {{name}} do agregado",
+      "removed": "{{name}} retirado do agregado."
+    }
   },
   "benefitPlans": {
     "subtitle": "Programas de transferência e os seus beneficiários.",

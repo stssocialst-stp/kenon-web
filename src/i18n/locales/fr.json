@@ -347,7 +347,37 @@
     "titleWithCode": "Ménage",
     "composition": "Composition du ménage",
     "validated": "Validé",
-    "toValidate": "À valider"
+    "toValidate": "À valider",
+    "form": {
+      "new": "Nouveau ménage",
+      "edit": "Modifier le ménage {{code}}",
+      "newLabel": "Créer le ménage {{code}}",
+      "editLabel": "Modifier le ménage {{code}}",
+      "code": "Code du ménage",
+      "locality": "Localité",
+      "individual": "Personne",
+      "headHint": "La personne choisie devient chef de ménage et destinataire principal.",
+      "saved": "Ménage enregistré.",
+      "delete": "Supprimer le ménage",
+      "deleteTitle": "Supprimer le ménage {{code}} ?",
+      "deleteMsg": "Le ménage disparaît des listes. Ses membres restent enregistrés.",
+      "deleteLabel": "Supprimer le ménage {{code}}",
+      "deleted": "Ménage {{code}} supprimé."
+    },
+    "members": {
+      "add": "Ajouter un membre",
+      "edit": "Modifier {{name}}",
+      "addLabel": "Ajouter {{name}} au ménage",
+      "editLabel": "Modifier {{name}} dans le ménage",
+      "saved": "{{name}} enregistré dans le ménage.",
+      "headSwap": "Le chef actuel devient « Autre parent ».",
+      "remove": "Retirer",
+      "removeTitle": "Retirer {{name}} du ménage ?",
+      "removeMsg": "La personne reste enregistrée, elle quitte seulement ce ménage.",
+      "removeHead": "Cette personne est chef de ménage. Choisissez un autre chef avant de la retirer.",
+      "removeLabel": "Retirer {{name}} du ménage",
+      "removed": "{{name}} retiré du ménage."
+    }
   },
   "benefitPlans": {
     "subtitle": "Programmes de transferts et leurs bénéficiaires.",
