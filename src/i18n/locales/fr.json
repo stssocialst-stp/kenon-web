@@ -1096,6 +1096,48 @@
         "notExecuted": "Cette session n'a pas encore d'exécution.",
         "open": "Enregistrer la supervision"
       }
+    },
+    "forms": {
+      "save": "Enregistrer",
+      "saved": "Enregistré.",
+      "edit": "Modifier",
+      "choose": "Choisir…",
+      "required": "Remplissez les champs obligatoires.",
+      "notes": "Observations",
+      "referralNew": "Nouvelle orientation",
+      "referralEdit": "Modifier l'orientation {{code}}",
+      "findSession": "Chercher une séance",
+      "noFamilies": "Séance sans présences enregistrées",
+      "districtTitle": "Rapport bimestriel de district",
+      "supervisionTitle": "Rapport bimestriel de supervision",
+      "meetingTitle": "Compte rendu de réunion bimestrielle",
+      "new": {
+        "district": "Nouveau rapport de district",
+        "supervision": "Nouveau rapport de supervision",
+        "meetings": "Nouveau compte rendu"
+      },
+      "fixedOnEdit": "District, période et coordinateur ne peuvent plus changer après la création.",
+      "adminTech": "Technicien administratif",
+      "nationalCoordinator": "Coordinateur national",
+      "overExpected": "Les valeurs réalisées ne peuvent dépasser les prévues.",
+      "nextAfter": "La prochaine réunion doit être après celle-ci.",
+      "computed": "Séances : {{s}} % · Familles : {{f}} %",
+      "f": {
+        "numeroLocalidadesAtendidas": "Localités desservies",
+        "numeroFamiliasAtendidas": "Familles desservies",
+        "numeroTecnicosFormadores": "Formateurs",
+        "numeroSessoesConduzidas": "Séances tenues",
+        "numeroSessoesEsperadas": "Séances prévues",
+        "numeroFamiliasPresentes": "Familles présentes",
+        "numeroFamiliasEsperadas": "Familles prévues",
+        "numeroFamiliasMigraram": "Familles ayant migré",
+        "numeroSessoesPerdidas": "Séances manquées",
+        "principaisDesafios": "Principaux défis",
+        "oportunidadesMelhoria": "Pistes d'amélioration",
+        "apreciacaoRelatorios": "Appréciation des rapports",
+        "planoAcao": "Plan d'action",
+        "proximaReuniao": "Ordre du jour suivant"
+      }
     }
   },
   "school": {

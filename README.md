@@ -157,3 +157,9 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - Folha aprovada: "Enviar para pagamento" (`makePaymentForPayroll`), exportar ficheiro de pagamento e importar ficheiro de retorno.
 - Endpoint único `/api/payroll/csv_reconciliation/`: `GET ?payroll_id=&blank=true` (ficheiro da folha), `GET ?payroll_id=&payroll_file_name=` (resultado), `POST ?payroll_id=` com `file` (retorno). `makePaymentForPayroll` dispara o envio para o BISTP.
 - Transferências/faturas pendentes: "Registar pagamento" (`createBillPayment` / `createInvoicePayment`), direitos assumidos 156202 / 155202. Pagamentos parciais são rejeitados.
+
+## PEP+: relatórios bimestrais e encaminhamentos
+
+- Encaminhamentos: criar (sessão → família da lista de presenças) e editar tipo, estado, técnico e observações (`createEncaminhamento` / `updateEncaminhamento`). Direito assumido: 159031.
+- Relatórios: distrital (`create/updateRelatorioDistrital`, percentagens e médias calculadas no cliente), supervisão (`create/updateRelatorioSupervisao`) e roteiros de reunião (`create/updateRoteiroReuniao`). Direito assumido: 159081 para os três.
+- Os campos JSON (dados técnicos, avaliações, participantes, agenda) ainda não são editados.

@@ -1,0 +1,233 @@
+import { useState, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { gqlRequest } from '../../api/client'
+import { fetchAllNodes } from '../../api/fetchAll'
+import { MutationFailedError, runAsyncMutation } from '../../api/asyncMutation'
+import { Dialog } from '../../ui/Dialog'
+import { toast } from '../../ui/toast'
+import { useLocations } from '../common/locations'
+import { toUuid } from '../common/relayId'
+import type { EncaminhamentoListQuery as RefQ, RelatoriosDistritaisQuery as DistQ, RelatoriosSupervisaoQuery as SupQ, RoteirosQuery as RoterosQueryAlias } from '../../gql/graphql'
+import {
+  CreateEncaminhamentoMutation, CreateRelatorioDistritalMutation, CreateRelatorioSupervisaoMutation, CreateRoteiroReuniaoMutation,
+  PepLookupsQuery, PepUsersQuery, SessaoDetailQuery, SessaoListQuery,
+  UpdateEncaminhamentoMutation, UpdateRelatorioDistritalMutation, UpdateRelatorioSupervisaoMutation, UpdateRoteiroReuniaoMutation,
+} from './queries'
+
+type Node<C> = C extends { edges: (infer E)[] } ? NonNullable<NonNullable<E> extends { node?: infer N } ? N : never> : never
+export type ReferralRow = Node<NonNullable<RefQ['encaminhamentosSessao']>>
+export type DistrictRow = Node<NonNullable<DistQ['relatoriosDistritais']>>
+export type SupervisionRow = Node<NonNullable<SupQ['relatoriosSupervisaoBimestral']>>
+export type MeetingRow = Node<NonNullable<RoterosQueryAlias['roteirosReuniaoBimestral']>>
+
+export const BIM = ['BIM1', 'BIM2', 'BIM3', 'BIM4', 'BIM5', 'BIM6'] as const
+export const SUP_PERIODS = ['JAN_FEV', 'MAR_ABR', 'MAI_JUN', 'JUL_AGO', 'SET_OUT', 'NOV_DEZ'] as const
+const STATUSES = ['PEND', 'PROC', 'CONC', 'CANC'] as const
+const thisYear = new Date().getFullYear()
+const YEARS = [thisYear, thisYear - 1, thisYear - 2]
+const errText = (e: unknown) => (e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message)
+
+function usePepUsers() {
+  const q = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
+  return (q.data?.nodes ?? []).map((u) => ({ id: u.id, label: u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username }))
+}
+
+/** Shared dialog shell: runs `save`, invalidates `queryKey`, toasts and closes. */
+function FormDialog({ title, queryKey, save, validate, onClose, children, wide }: {
+  title: string; queryKey: string[]; save(): Promise<unknown>; validate?(): string | undefined; onClose(): void; children: ReactNode; wide?: boolean
+}) {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const [error, setError] = useState<string>()
+  const m = useMutation({
+    mutationFn: save,
+    onSuccess: async () => { await Promise.all(queryKey.map((k) => qc.invalidateQueries({ queryKey: [k] }))); toast(t('pep.forms.saved'), 'ok'); onClose() },
+    onError: (e) => setError(errText(e)),
+  })
+  const submit = () => { const v = validate?.(); if (v) return setError(v); setError(undefined); m.mutate() }
+  return (
+    <Dialog title={title} onClose={onClose} className={wide ? 'w-[min(760px,calc(100vw-32px))]' : undefined}
+      actions={<>
+        <button type="button" className="btn" onClick={onClose}>{t('school.cancelBtn')}</button>
+        <button type="button" className="btn btn-primary" disabled={m.isPending} onClick={submit}>{m.isPending ? t('school.saving') : t('pep.forms.save')}</button>
+      </>}>
+      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+      {error && <p className="field-error mt-3" role="alert">{error}</p>}
+    </Dialog>
+  )
+}
+
+const Text = ({ label, value, onChange, area, full }: { label: string; value: string; onChange(v: string): void; area?: boolean; full?: boolean }) => (
+  <label className={`field ${area || full ? 'sm:col-span-2' : ''}`}><span>{label}</span>
+    {area ? <textarea rows={3} value={value} onChange={(e) => onChange(e.target.value)} /> : <input value={value} onChange={(e) => onChange(e.target.value)} />}
+  </label>
+)
+const Num = ({ label, value, onChange }: { label: string; value: string; onChange(v: string): void }) => (
+  <label className="field"><span>{label}</span><input type="number" min={0} inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} /></label>
+)
+function Select({ label, value, onChange, options, empty }: { label: string; value: string; onChange(v: string): void; options: { value: string; label: string | null }[]; empty?: string }) {
+  return (
+    <label className="field"><span>{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {empty !== undefined && <option value="">{empty}</option>}
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label ?? o.value}</option>)}
+      </select>
+    </label>
+  )
+}
+const intOrNull = (v: string) => (v === '' ? null : Math.max(0, Math.trunc(Number(v))))
+
+/* ---------------- Referrals ---------------- */
+
+export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose(): void }) {
+  const { t } = useTranslation()
+  const users = usePepUsers()
+  const lookups = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), staleTime: 300_000 })
+  const types = (lookups.data?.tiposEncaminhamento?.edges ?? []).flatMap((e) => (e?.node ? [{ value: e.node.id, label: e.node.nome }] : []))
+  const [f, setF] = useState({
+    session: '', family: '', code: `ENC-${String(Math.floor(1000 + Math.random() * 9000))}`, reason: '',
+    type: row?.tipoEncaminhamento?.id ?? '', status: row?.status ?? 'PEND', tech: row?.tecnicoResponsavel?.id ?? '', notes: row?.observacoes ?? '',
+  })
+  const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v, ...(k === 'session' ? { family: '' } : {}) }))
+  const [sessionQ, setSessionQ] = useState('')
+  const sessions = useQuery({ queryKey: ['pepRefSessions', sessionQ], queryFn: () => gqlRequest(SessaoListQuery, { first: 20, offset: 0, codigo: sessionQ || undefined }), enabled: !row })
+  const detail = useQuery({ queryKey: ['pepSession', f.session], queryFn: () => gqlRequest(SessaoDetailQuery, { id: f.session }), enabled: !row && !!f.session })
+  const families = (detail.data?.sessaoPep?.presencas.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const fam = families.find((x) => x.familiaId === f.family)
+  const common = { tipoEncaminhamentoId: f.type || null, status: f.status, tecnicoResponsavelId: f.tech ? toUuid(f.tech) : null, observacoes: f.notes.trim() || null }
+  return (
+    <FormDialog title={row ? t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }) : t('pep.forms.referralNew')} queryKey={['pepReferrals']} onClose={onClose}
+      validate={() => (!row && (!f.session || !fam || !f.code.trim() || !f.reason.trim()) ? t('pep.forms.required') : undefined)}
+      save={() => row
+        ? runAsyncMutation(UpdateEncaminhamentoMutation, { id: toUuid(row.id), ...common }, t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }))
+        : runAsyncMutation(CreateEncaminhamentoMutation, { sessaoId: toUuid(f.session), familiaId: fam!.familiaId, nomeFamilia: fam!.nomeFamilia ?? "", codigoEncaminhamento: f.code.trim(), descricao: f.reason.trim(), ...common }, t('pep.forms.referralNew'))}>
+      {row ? (
+        <p className="text-ink-2 sm:col-span-2"><b className="text-ink">{row.nomeFamilia}</b> · {row.descricao}{row.sessao ? ` · ${row.sessao.codigoSessao}` : ''}</p>
+      ) : (<>
+        <label className="field"><span>{t('pep.forms.findSession')}</span><input value={sessionQ} onChange={(e) => setSessionQ(e.target.value)} placeholder={t('pep.referrals.session')} /></label>
+        <Select label={t('pep.referrals.session')} value={f.session} onChange={set('session')} empty={t('pep.forms.choose')}
+          options={(sessions.data?.sessoesPep?.edges ?? []).flatMap((e) => (e?.node ? [{ value: e.node.id, label: `${e.node.codigoSessao} · ${e.node.grupoFamilia?.nome ?? ''}` }] : []))} />
+        <Select label={t('pep.referrals.family')} value={f.family} onChange={set('family')} empty={f.session && !families.length && !detail.isLoading ? t('pep.forms.noFamilies') : t('pep.forms.choose')}
+          options={families.map((x) => ({ value: x.familiaId, label: x.nomeFamilia ?? x.familiaId }))} />
+        <Text label={t('pep.referrals.code')} value={f.code} onChange={set('code')} />
+        <Text label={t('pep.referrals.reason')} value={f.reason} onChange={set('reason')} full />
+      </>)}
+      <Select label={t('pep.referrals.type')} value={f.type} onChange={set('type')} empty="—" options={types} />
+      <Select label={t('fields.status')} value={f.status} onChange={set('status')} options={STATUSES.map((s) => ({ value: s, label: t(`pep.referrals.status.${s}`) }))} />
+      <Select label={t('pep.referrals.responsible')} value={f.tech} onChange={set('tech')} empty="—" options={users.map((u) => ({ value: u.id, label: u.label }))} />
+      <Text label={t('pep.forms.notes')} value={f.notes} onChange={set('notes')} area />
+    </FormDialog>
+  )
+}
+
+/* ---------------- District bimonthly report ---------------- */
+
+const DIST_NUMS = ['numeroLocalidadesAtendidas', 'numeroFamiliasAtendidas', 'numeroTecnicosFormadores', 'numeroSessoesConduzidas', 'numeroSessoesEsperadas', 'numeroFamiliasPresentes', 'numeroFamiliasEsperadas', 'numeroFamiliasMigraram', 'numeroSessoesPerdidas'] as const
+
+export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onClose(): void }) {
+  const { t } = useTranslation()
+  const users = usePepUsers()
+  const districts = useLocations('D')
+  const [f, setF] = useState<Record<string, string>>(() => ({
+    district: row?.distrito.id ?? '', period: row?.periodo ?? 'BIM1', year: String(row?.ano ?? thisYear),
+    coordinator: row?.coordenadorDistrital.id ?? '', admin: row?.tecnicoAdministrativo?.id ?? '', notes: row?.observacoes ?? '',
+    ...Object.fromEntries(DIST_NUMS.map((k) => [k, row ? String(row[k]) : ''])),
+  }))
+  const set = (k: string) => (v: string) => setF((s) => ({ ...s, [k]: v }))
+  const n = (k: string) => intOrNull(f[k]) ?? 0
+  const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0)
+  const metrics = {
+    ...Object.fromEntries(DIST_NUMS.map((k) => [k, n(k)])),
+    percentualSessoes: pct(n('numeroSessoesConduzidas'), n('numeroSessoesEsperadas')),
+    percentualFamilias: pct(n('numeroFamiliasPresentes'), n('numeroFamiliasEsperadas')),
+    mediaFamiliaPresente: n('numeroSessoesConduzidas') ? Math.round((n('numeroFamiliasPresentes') / n('numeroSessoesConduzidas')) * 10) / 10 : 0,
+    mediaFamiliaEsperada: n('numeroSessoesEsperadas') ? Math.round((n('numeroFamiliasEsperadas') / n('numeroSessoesEsperadas')) * 10) / 10 : 0,
+    observacoes: f.notes.trim() || null,
+  }
+  const label = t('pep.forms.districtTitle')
+  return (
+    <FormDialog wide title={row ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepDistrict']} onClose={onClose}
+      validate={() => {
+        if (!row && (!f.district || !f.coordinator)) return t('pep.forms.required')
+        if (n('numeroSessoesConduzidas') > n('numeroSessoesEsperadas') || n('numeroFamiliasPresentes') > n('numeroFamiliasEsperadas')) return t('pep.forms.overExpected')
+      }}
+      save={() => row
+        ? runAsyncMutation(UpdateRelatorioDistritalMutation, { id: toUuid(row.id), ...metrics }, label)
+        : runAsyncMutation(CreateRelatorioDistritalMutation, { distritoId: f.district, periodo: f.period, ano: Number(f.year), coordenadorDistritalId: toUuid(f.coordinator), tecnicoAdministrativoId: f.admin ? toUuid(f.admin) : null, ...metrics }, label)}>
+      <Select label={t('fields.district')} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
+      <div className="grid grid-cols-2 gap-3">
+        <Select label={t('pep.reports.period')} value={f.period} onChange={set('period')} options={BIM.map((p) => ({ value: p, label: t(`pep.reports.periods.${p}`) }))} />
+        <Select label={t('pep.reports.year')} value={f.year} onChange={set('year')} options={YEARS.map((y) => ({ value: String(y), label: String(y) }))} />
+      </div>
+      {row ? <p className="text-ink-2 sm:col-span-2">{t('pep.forms.fixedOnEdit')}</p> : (<>
+        <Select label={t('pep.reports.coordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
+        <Select label={t('pep.forms.adminTech')} value={f.admin} onChange={set('admin')} empty="—" options={users.map((u) => ({ value: u.id, label: u.label }))} />
+      </>)}
+      {DIST_NUMS.map((k) => <Num key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} />)}
+      <p className="text-ink-2 sm:col-span-2">{t('pep.forms.computed', { s: metrics.percentualSessoes, f: metrics.percentualFamilias })}</p>
+      <Text label={t('pep.forms.notes')} value={f.notes} onChange={set('notes')} area />
+    </FormDialog>
+  )
+}
+
+/* ---------------- Supervision bimonthly report ---------------- */
+
+export function SupervisionReportDialog({ row, onClose }: { row?: SupervisionRow; onClose(): void }) {
+  const { t } = useTranslation()
+  const districts = useLocations('D')
+  const [f, setF] = useState({
+    district: row?.distrito?.id ?? '', period: row?.periodo ?? 'JAN_FEV', year: String(row?.ano ?? thisYear),
+    sessions: row ? String(row.numeroSessoes) : '', trainers: row ? String(row.numeroTecnicosFormadores) : '', notes: row?.observacoes ?? '',
+  })
+  const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }))
+  const label = t('pep.forms.supervisionTitle')
+  const input = { distritoId: f.district, periodo: f.period, ano: Number(f.year), numeroSessoes: intOrNull(f.sessions) ?? 0, numeroTecnicosFormadores: intOrNull(f.trainers) ?? 0, observacoes: f.notes.trim() || null }
+  return (
+    <FormDialog title={row?.distrito ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepSup']} onClose={onClose}
+      validate={() => (!f.district || f.sessions === '' || f.trainers === '' ? t('pep.forms.required') : undefined)}
+      save={() => row ? runAsyncMutation(UpdateRelatorioSupervisaoMutation, { id: toUuid(row.id), ...input }, label) : runAsyncMutation(CreateRelatorioSupervisaoMutation, input, label)}>
+      <Select label={t('fields.district')} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
+      <div className="grid grid-cols-2 gap-3">
+        <Select label={t('pep.reports.period')} value={f.period} onChange={set('period')} options={SUP_PERIODS.map((p) => ({ value: p, label: t(`pep.reports.periods.${p}`) }))} />
+        <Select label={t('pep.reports.year')} value={f.year} onChange={set('year')} options={YEARS.map((y) => ({ value: String(y), label: String(y) }))} />
+      </div>
+      <Num label={t('pep.reports.sessions')} value={f.sessions} onChange={set('sessions')} />
+      <Num label={t('pep.reports.trainers')} value={f.trainers} onChange={set('trainers')} />
+      <Text label={t('pep.forms.notes')} value={f.notes} onChange={set('notes')} area />
+    </FormDialog>
+  )
+}
+
+/* ---------------- Bimonthly meeting minutes ---------------- */
+
+const MEET_TEXT = ['principaisDesafios', 'oportunidadesMelhoria', 'apreciacaoRelatorios', 'planoAcao', 'proximaReuniao'] as const
+
+export function MeetingDialog({ row, onClose }: { row?: MeetingRow; onClose(): void }) {
+  const { t } = useTranslation()
+  const users = usePepUsers()
+  const [f, setF] = useState<Record<string, string>>(() => ({
+    date: row?.dataReuniao ?? new Date().toISOString().slice(0, 10), time: String(row?.horario ?? '10:00').slice(0, 5),
+    coordinator: row?.coordenadorNacional?.id ?? '', next: row?.dataProximaReuniao ?? '',
+    ...Object.fromEntries(MEET_TEXT.map((k) => [k, row?.[k] ?? ''])),
+  }))
+  const set = (k: string) => (v: string) => setF((s) => ({ ...s, [k]: v }))
+  const label = t('pep.forms.meetingTitle')
+  const input = {
+    dataReuniao: f.date, horario: `${f.time}:00`, coordenadorNacionalId: f.coordinator ? toUuid(f.coordinator) : '', dataProximaReuniao: f.next || null,
+    ...Object.fromEntries(MEET_TEXT.map((k) => [k, f[k].trim() || null])),
+  }
+  return (
+    <FormDialog wide title={label} queryKey={['pepRepMeet']} onClose={onClose}
+      validate={() => (!f.date || !f.time || !f.coordinator ? t('pep.forms.required') : f.next && f.next <= f.date ? t('pep.forms.nextAfter') : undefined)}
+      save={() => row ? runAsyncMutation(UpdateRoteiroReuniaoMutation, { id: toUuid(row.id), ...input }, label) : runAsyncMutation(CreateRoteiroReuniaoMutation, input, label)}>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="field"><span>{t('pep.reports.meetingDate')}</span><input type="date" value={f.date} onChange={(e) => set('date')(e.target.value)} /></label>
+        <label className="field"><span>{t('pep.reports.time')}</span><input type="time" value={f.time} onChange={(e) => set('time')(e.target.value)} /></label>
+      </div>
+      <Select label={t('pep.forms.nationalCoordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
+      {MEET_TEXT.map((k) => <Text key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} area />)}
+      <label className="field"><span>{t('pep.reports.nextMeeting')}</span><input type="date" value={f.next} onChange={(e) => set('next')(e.target.value)} /></label>
+    </FormDialog>
+  )
+}

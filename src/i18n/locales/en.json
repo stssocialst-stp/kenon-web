@@ -1096,6 +1096,48 @@
         "notExecuted": "This session has no execution recorded yet.",
         "open": "Record supervision"
       }
+    },
+    "forms": {
+      "save": "Save",
+      "saved": "Saved.",
+      "edit": "Edit",
+      "choose": "Choose…",
+      "required": "Fill in the required fields.",
+      "notes": "Notes",
+      "referralNew": "New referral",
+      "referralEdit": "Edit referral {{code}}",
+      "findSession": "Find session",
+      "noFamilies": "Session has no attendance recorded",
+      "districtTitle": "District bimonthly report",
+      "supervisionTitle": "Supervision bimonthly report",
+      "meetingTitle": "Bimonthly meeting minutes",
+      "new": {
+        "district": "New district report",
+        "supervision": "New supervision report",
+        "meetings": "New meeting minutes"
+      },
+      "fixedOnEdit": "District, period and coordinator cannot change once the report exists.",
+      "adminTech": "Administrative officer",
+      "nationalCoordinator": "National coordinator",
+      "overExpected": "Achieved values cannot exceed expected ones.",
+      "nextAfter": "The next meeting must be after this one.",
+      "computed": "Sessions: {{s}}% · Families: {{f}}%",
+      "f": {
+        "numeroLocalidadesAtendidas": "Localities served",
+        "numeroFamiliasAtendidas": "Families served",
+        "numeroTecnicosFormadores": "Trainers",
+        "numeroSessoesConduzidas": "Sessions held",
+        "numeroSessoesEsperadas": "Sessions expected",
+        "numeroFamiliasPresentes": "Families present",
+        "numeroFamiliasEsperadas": "Families expected",
+        "numeroFamiliasMigraram": "Families migrated",
+        "numeroSessoesPerdidas": "Sessions missed",
+        "principaisDesafios": "Main challenges",
+        "oportunidadesMelhoria": "Improvement opportunities",
+        "apreciacaoRelatorios": "Report review",
+        "planoAcao": "Action plan",
+        "proximaReuniao": "Next meeting agenda"
+      }
     }
   },
   "school": {

@@ -165,6 +165,22 @@ export type CreateCommentMutationInput = {
   ticketId: string;
 };
 
+export type CreateEncaminhamentoMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigoEncaminhamento: string;
+  descricao: string;
+  familiaId: string;
+  mutationExtensions?: string | null | undefined;
+  nomeFamilia: string;
+  observacoes?: string | null | undefined;
+  sessaoId: string;
+  status?: string | null | undefined;
+  tecnicoResponsavelId?: string | null | undefined;
+  tipoEncaminhamentoId?: string | null | undefined;
+};
+
 export type CreateExecucaoSessaoMutationInput = {
   autoAvaliacaoPontosAtencao?: string | null | undefined;
   autoAvaliacaoPontosFortes?: string | null | undefined;
@@ -294,6 +310,51 @@ export type CreatePresencaSessaoMutationInput = {
   tipoEncaminhamentoId?: string | null | undefined;
 };
 
+export type CreateRelatorioDistritalMutationInput = {
+  ano: number;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  coordenadorDistritalId?: string | null | undefined;
+  dadosEncaminhamentos?: string | null | undefined;
+  dadosTecnicos?: string | null | undefined;
+  distritoId: string;
+  mediaFamiliaEsperada?: number | null | undefined;
+  mediaFamiliaPresente?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  numeroFamiliasAtendidas?: number | null | undefined;
+  numeroFamiliasEsperadas?: number | null | undefined;
+  numeroFamiliasMigraram?: number | null | undefined;
+  numeroFamiliasPresentes?: number | null | undefined;
+  numeroLocalidadesAtendidas?: number | null | undefined;
+  numeroSessoesConduzidas?: number | null | undefined;
+  numeroSessoesEsperadas?: number | null | undefined;
+  numeroSessoesPerdidas?: number | null | undefined;
+  numeroTecnicosFormadores?: number | null | undefined;
+  observacoes?: string | null | undefined;
+  percentualFamilias?: number | null | undefined;
+  percentualSessoes?: number | null | undefined;
+  periodo: string;
+  tecnicoAdministrativoId?: string | null | undefined;
+};
+
+export type CreateRelatorioSupervisaoMutationInput = {
+  ano: number;
+  avaliacoesTecnicos?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  distritoId: string;
+  modulosDificuldade?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  numeroSessoes: number;
+  numeroTecnicosFormadores: number;
+  observacoes?: string | null | undefined;
+  periodo: string;
+  sessoesPep?: string | null | undefined;
+  supervisores?: string | null | undefined;
+};
+
 export type CreateRoleMutationInput = {
   altLanguage?: string | null | undefined;
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
@@ -307,6 +368,25 @@ export type CreateRoleMutationInput = {
   rightsId?: Array<number | null | undefined> | null | undefined;
   systemRoleId?: number | null | undefined;
   uuid?: string | null | undefined;
+};
+
+export type CreateRoteiroReuniaoMutationInput = {
+  apreciacaoRelatorios?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  coordenadorNacionalId: string;
+  dataProximaReuniao?: string | null | undefined;
+  dataReuniao: string;
+  horario: unknown;
+  mutationExtensions?: string | null | undefined;
+  oportunidadesMelhoria?: string | null | undefined;
+  participantes?: string | null | undefined;
+  participantesManuais?: string | null | undefined;
+  planoAcao?: string | null | undefined;
+  principaisDesafios?: string | null | undefined;
+  proximaReuniao?: string | null | undefined;
+  resumoDaAgenda?: string | null | undefined;
 };
 
 export type CreateSessaoPepMutationInput = {
@@ -753,6 +833,18 @@ export type UpdateBeneficiaryMutationInput = {
   status: BeneficiaryStatusEnum;
 };
 
+export type UpdateEncaminhamentoMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  status?: string | null | undefined;
+  tecnicoResponsavelId?: string | null | undefined;
+  tipoEncaminhamentoId?: string | null | undefined;
+};
+
 export type UpdateGroupBeneficiaryMutationInput = {
   benefitPlanId?: string | null | undefined;
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
@@ -809,6 +901,48 @@ export type UpdateModuloEducacionalMutationInput = {
   sexo?: string | null | undefined;
 };
 
+export type UpdateRelatorioDistritalMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dadosEncaminhamentos?: string | null | undefined;
+  dadosTecnicos?: string | null | undefined;
+  id: string;
+  mediaFamiliaEsperada?: number | null | undefined;
+  mediaFamiliaPresente?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  numeroFamiliasAtendidas?: number | null | undefined;
+  numeroFamiliasEsperadas?: number | null | undefined;
+  numeroFamiliasMigraram?: number | null | undefined;
+  numeroFamiliasPresentes?: number | null | undefined;
+  numeroLocalidadesAtendidas?: number | null | undefined;
+  numeroSessoesConduzidas?: number | null | undefined;
+  numeroSessoesEsperadas?: number | null | undefined;
+  numeroSessoesPerdidas?: number | null | undefined;
+  numeroTecnicosFormadores?: number | null | undefined;
+  observacoes?: string | null | undefined;
+  percentualFamilias?: number | null | undefined;
+  percentualSessoes?: number | null | undefined;
+};
+
+export type UpdateRelatorioSupervisaoMutationInput = {
+  ano?: number | null | undefined;
+  avaliacoesTecnicos?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  id: string;
+  modulosDificuldade?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  numeroSessoes?: number | null | undefined;
+  numeroTecnicosFormadores?: number | null | undefined;
+  observacoes?: string | null | undefined;
+  periodo?: string | null | undefined;
+  sessoesPep?: string | null | undefined;
+  supervisores?: string | null | undefined;
+};
+
 export type UpdateRoleMutationInput = {
   altLanguage?: string | null | undefined;
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
@@ -822,6 +956,26 @@ export type UpdateRoleMutationInput = {
   rightsId?: Array<number | null | undefined> | null | undefined;
   systemRoleId?: number | null | undefined;
   uuid?: string | null | undefined;
+};
+
+export type UpdateRoteiroReuniaoMutationInput = {
+  apreciacaoRelatorios?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  coordenadorNacionalId?: string | null | undefined;
+  dataProximaReuniao?: string | null | undefined;
+  dataReuniao?: string | null | undefined;
+  horario?: unknown;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  oportunidadesMelhoria?: string | null | undefined;
+  participantes?: string | null | undefined;
+  participantesManuais?: string | null | undefined;
+  planoAcao?: string | null | undefined;
+  principaisDesafios?: string | null | undefined;
+  proximaReuniao?: string | null | undefined;
+  resumoDaAgenda?: string | null | undefined;
 };
 
 export type UpdateTicketMutationInput = {
@@ -1414,7 +1568,7 @@ export type EncaminhamentoListQueryVariables = Exact<{
 }>;
 
 
-export type EncaminhamentoListQuery = { encaminhamentosSessao: { totalCount: number | null, edges: Array<{ node: { id: string, codigoEncaminhamento: string, nomeFamilia: string, familiaId: string, descricao: string, status: EncaminhamentoSessaoStatus, dataEncaminhamento: string, dataConclusao: string | null, tipoEncaminhamento: { id: string, nome: string } | null, tecnicoResponsavel: { username: string } | null, sessao: { id: string, codigoSessao: string } | null } | null } | null> } | null };
+export type EncaminhamentoListQuery = { encaminhamentosSessao: { totalCount: number | null, edges: Array<{ node: { id: string, codigoEncaminhamento: string, nomeFamilia: string, familiaId: string, descricao: string, status: EncaminhamentoSessaoStatus, dataEncaminhamento: string, dataConclusao: string | null, observacoes: string | null, tipoEncaminhamento: { id: string, nome: string } | null, tecnicoResponsavel: { id: string, username: string } | null, sessao: { id: string, codigoSessao: string } | null } | null } | null> } | null };
 
 export type RelatoriosDistritaisQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -1423,7 +1577,7 @@ export type RelatoriosDistritaisQueryVariables = Exact<{
 }>;
 
 
-export type RelatoriosDistritaisQuery = { relatoriosDistritais: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioDistritalBimestralPeriodo, ano: number, periodoInicio: string, periodoFim: string, numeroSessoesConduzidas: number, numeroSessoesEsperadas: number, numeroFamiliasPresentes: number, numeroFamiliasEsperadas: number, percentualSessoes: string, percentualFamilias: string, distrito: { id: string, name: string | null }, coordenadorDistrital: { username: string } } | null } | null> } | null };
+export type RelatoriosDistritaisQuery = { relatoriosDistritais: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioDistritalBimestralPeriodo, ano: number, periodoInicio: string, periodoFim: string, numeroSessoesConduzidas: number, numeroSessoesEsperadas: number, numeroFamiliasPresentes: number, numeroFamiliasEsperadas: number, percentualSessoes: string, percentualFamilias: string, numeroLocalidadesAtendidas: number, numeroFamiliasAtendidas: number, numeroTecnicosFormadores: number, numeroFamiliasMigraram: number, numeroSessoesPerdidas: number, observacoes: string | null, distrito: { id: string, uuid: string, name: string | null }, coordenadorDistrital: { id: string, username: string }, tecnicoAdministrativo: { id: string, username: string } | null } | null } | null> } | null };
 
 export type RoteirosQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -1431,7 +1585,7 @@ export type RoteirosQueryVariables = Exact<{
 }>;
 
 
-export type RoteirosQuery = { roteirosReuniaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, dataReuniao: string, horario: unknown, principaisDesafios: string | null, dataProximaReuniao: string | null, coordenadorNacional: { username: string } | null } | null } | null> } | null };
+export type RoteirosQuery = { roteirosReuniaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, dataReuniao: string, horario: unknown, principaisDesafios: string | null, oportunidadesMelhoria: string | null, apreciacaoRelatorios: string | null, planoAcao: string | null, proximaReuniao: string | null, dataProximaReuniao: string | null, coordenadorNacional: { id: string, username: string } | null } | null } | null> } | null };
 
 export type RelatoriosSupervisaoQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -1440,7 +1594,7 @@ export type RelatoriosSupervisaoQueryVariables = Exact<{
 }>;
 
 
-export type RelatoriosSupervisaoQuery = { relatoriosSupervisaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioSupervisaoBimestralPeriodo, ano: number, numeroSessoes: number, numeroTecnicosFormadores: number, observacoes: string | null, distrito: { id: string, name: string | null } | null } | null } | null> } | null };
+export type RelatoriosSupervisaoQuery = { relatoriosSupervisaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioSupervisaoBimestralPeriodo, ano: number, numeroSessoes: number, numeroTecnicosFormadores: number, observacoes: string | null, distrito: { id: string, uuid: string, name: string | null } | null } | null } | null> } | null };
 
 export type PepUsersQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -1477,6 +1631,62 @@ export type CreateSupervisaoSessaoMutationVariables = Exact<{
 
 
 export type CreateSupervisaoSessaoMutation = { createSupervisaoSessao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateEncaminhamentoMutationVariables = Exact<{
+  input: CreateEncaminhamentoMutationInput;
+}>;
+
+
+export type CreateEncaminhamentoMutation = { createEncaminhamento: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateEncaminhamentoMutationVariables = Exact<{
+  input: UpdateEncaminhamentoMutationInput;
+}>;
+
+
+export type UpdateEncaminhamentoMutation = { updateEncaminhamento: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateRelatorioDistritalMutationVariables = Exact<{
+  input: CreateRelatorioDistritalMutationInput;
+}>;
+
+
+export type CreateRelatorioDistritalMutation = { createRelatorioDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateRelatorioDistritalMutationVariables = Exact<{
+  input: UpdateRelatorioDistritalMutationInput;
+}>;
+
+
+export type UpdateRelatorioDistritalMutation = { updateRelatorioDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateRelatorioSupervisaoMutationVariables = Exact<{
+  input: CreateRelatorioSupervisaoMutationInput;
+}>;
+
+
+export type CreateRelatorioSupervisaoMutation = { createRelatorioSupervisao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateRelatorioSupervisaoMutationVariables = Exact<{
+  input: UpdateRelatorioSupervisaoMutationInput;
+}>;
+
+
+export type UpdateRelatorioSupervisaoMutation = { updateRelatorioSupervisao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateRoteiroReuniaoMutationVariables = Exact<{
+  input: CreateRoteiroReuniaoMutationInput;
+}>;
+
+
+export type CreateRoteiroReuniaoMutation = { createRoteiroReuniao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateRoteiroReuniaoMutationVariables = Exact<{
+  input: UpdateRoteiroReuniaoMutationInput;
+}>;
+
+
+export type UpdateRoteiroReuniaoMutation = { updateRoteiroReuniao: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
@@ -3321,8 +3531,10 @@ export const EncaminhamentoListDocument = new TypedDocumentString(`
           nome
         }
         tecnicoResponsavel {
+          id
           username
         }
+        observacoes
         sessao {
           id
           codigoSessao
@@ -3354,11 +3566,23 @@ export const RelatoriosDistritaisDocument = new TypedDocumentString(`
         numeroFamiliasEsperadas
         percentualSessoes
         percentualFamilias
+        numeroLocalidadesAtendidas
+        numeroFamiliasAtendidas
+        numeroTecnicosFormadores
+        numeroFamiliasMigraram
+        numeroSessoesPerdidas
+        observacoes
         distrito {
           id
+          uuid
           name
         }
         coordenadorDistrital {
+          id
+          username
+        }
+        tecnicoAdministrativo {
+          id
           username
         }
       }
@@ -3380,8 +3604,13 @@ export const RoteirosDocument = new TypedDocumentString(`
         dataReuniao
         horario
         principaisDesafios
+        oportunidadesMelhoria
+        apreciacaoRelatorios
+        planoAcao
+        proximaReuniao
         dataProximaReuniao
         coordenadorNacional {
+          id
           username
         }
       }
@@ -3408,6 +3637,7 @@ export const RelatoriosSupervisaoDocument = new TypedDocumentString(`
         observacoes
         distrito {
           id
+          uuid
           name
         }
       }
@@ -3464,6 +3694,70 @@ export const CreateSupervisaoSessaoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreateSupervisaoSessaoMutation, CreateSupervisaoSessaoMutationVariables>;
+export const CreateEncaminhamentoDocument = new TypedDocumentString(`
+    mutation CreateEncaminhamento($input: CreateEncaminhamentoMutationInput!) {
+  createEncaminhamento(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateEncaminhamentoMutation, CreateEncaminhamentoMutationVariables>;
+export const UpdateEncaminhamentoDocument = new TypedDocumentString(`
+    mutation UpdateEncaminhamento($input: UpdateEncaminhamentoMutationInput!) {
+  updateEncaminhamento(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateEncaminhamentoMutation, UpdateEncaminhamentoMutationVariables>;
+export const CreateRelatorioDistritalDocument = new TypedDocumentString(`
+    mutation CreateRelatorioDistrital($input: CreateRelatorioDistritalMutationInput!) {
+  createRelatorioDistrital(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateRelatorioDistritalMutation, CreateRelatorioDistritalMutationVariables>;
+export const UpdateRelatorioDistritalDocument = new TypedDocumentString(`
+    mutation UpdateRelatorioDistrital($input: UpdateRelatorioDistritalMutationInput!) {
+  updateRelatorioDistrital(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateRelatorioDistritalMutation, UpdateRelatorioDistritalMutationVariables>;
+export const CreateRelatorioSupervisaoDocument = new TypedDocumentString(`
+    mutation CreateRelatorioSupervisao($input: CreateRelatorioSupervisaoMutationInput!) {
+  createRelatorioSupervisao(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateRelatorioSupervisaoMutation, CreateRelatorioSupervisaoMutationVariables>;
+export const UpdateRelatorioSupervisaoDocument = new TypedDocumentString(`
+    mutation UpdateRelatorioSupervisao($input: UpdateRelatorioSupervisaoMutationInput!) {
+  updateRelatorioSupervisao(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateRelatorioSupervisaoMutation, UpdateRelatorioSupervisaoMutationVariables>;
+export const CreateRoteiroReuniaoDocument = new TypedDocumentString(`
+    mutation CreateRoteiroReuniao($input: CreateRoteiroReuniaoMutationInput!) {
+  createRoteiroReuniao(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateRoteiroReuniaoMutation, CreateRoteiroReuniaoMutationVariables>;
+export const UpdateRoteiroReuniaoDocument = new TypedDocumentString(`
+    mutation UpdateRoteiroReuniao($input: UpdateRoteiroReuniaoMutationInput!) {
+  updateRoteiroReuniao(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateRoteiroReuniaoMutation, UpdateRoteiroReuniaoMutationVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {

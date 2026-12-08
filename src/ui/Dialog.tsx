@@ -4,7 +4,7 @@ import { cn } from './cn'
 
 export function Overlay({ children, onClose }: { children: ReactNode; onClose(): void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/45 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/45 pt-[12vh] pb-[6vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       {children}
     </div>
   )
@@ -25,7 +25,7 @@ export function Dialog({ title, children, onClose, actions, className }: { title
   }, [onClose])
   return (
     <Overlay onClose={onClose}>
-      <div className={cn('flex w-[min(520px,calc(100vw-32px))] flex-col gap-3.5 rounded-[10px] bg-white p-[22px] shadow-2xl', className)} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+      <div className={cn('flex flex-col', !className?.includes('w-[') && 'w-[min(520px,calc(100vw-32px))]', 'gap-3.5 rounded-[10px] bg-white p-[22px] shadow-2xl', className)} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <h2 className="text-lg font-bold">{title}</h2>
         {children}
         {actions && <div className="flex justify-end gap-2">{actions}</div>}

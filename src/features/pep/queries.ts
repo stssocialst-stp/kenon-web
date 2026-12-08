@@ -111,7 +111,8 @@ export const EncaminhamentoListQuery = graphql(`
           dataEncaminhamento
           dataConclusao
           tipoEncaminhamento { id nome }
-          tecnicoResponsavel { username }
+          tecnicoResponsavel { id username }
+          observacoes
           sessao { id codigoSessao }
         }
       }
@@ -136,8 +137,15 @@ export const RelatoriosDistritaisQuery = graphql(`
           numeroFamiliasEsperadas
           percentualSessoes
           percentualFamilias
-          distrito { id name }
-          coordenadorDistrital { username }
+          numeroLocalidadesAtendidas
+          numeroFamiliasAtendidas
+          numeroTecnicosFormadores
+          numeroFamiliasMigraram
+          numeroSessoesPerdidas
+          observacoes
+          distrito { id uuid name }
+          coordenadorDistrital { id username }
+          tecnicoAdministrativo { id username }
         }
       }
     }
@@ -154,8 +162,12 @@ export const RoteirosQuery = graphql(`
           dataReuniao
           horario
           principaisDesafios
+          oportunidadesMelhoria
+          apreciacaoRelatorios
+          planoAcao
+          proximaReuniao
           dataProximaReuniao
-          coordenadorNacional { username }
+          coordenadorNacional { id username }
         }
       }
     }
@@ -174,7 +186,7 @@ export const RelatoriosSupervisaoQuery = graphql(`
           numeroSessoes
           numeroTecnicosFormadores
           observacoes
-          distrito { id name }
+          distrito { id uuid name }
         }
       }
     }
@@ -211,5 +223,53 @@ export const CreateExecucaoSessaoMutation = graphql(`
 export const CreateSupervisaoSessaoMutation = graphql(`
   mutation CreateSupervisaoSessao($input: CreateSupervisaoSessaoMutationInput!) {
     createSupervisaoSessao(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const CreateEncaminhamentoMutation = graphql(`
+  mutation CreateEncaminhamento($input: CreateEncaminhamentoMutationInput!) {
+    createEncaminhamento(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const UpdateEncaminhamentoMutation = graphql(`
+  mutation UpdateEncaminhamento($input: UpdateEncaminhamentoMutationInput!) {
+    updateEncaminhamento(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const CreateRelatorioDistritalMutation = graphql(`
+  mutation CreateRelatorioDistrital($input: CreateRelatorioDistritalMutationInput!) {
+    createRelatorioDistrital(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const UpdateRelatorioDistritalMutation = graphql(`
+  mutation UpdateRelatorioDistrital($input: UpdateRelatorioDistritalMutationInput!) {
+    updateRelatorioDistrital(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const CreateRelatorioSupervisaoMutation = graphql(`
+  mutation CreateRelatorioSupervisao($input: CreateRelatorioSupervisaoMutationInput!) {
+    createRelatorioSupervisao(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const UpdateRelatorioSupervisaoMutation = graphql(`
+  mutation UpdateRelatorioSupervisao($input: UpdateRelatorioSupervisaoMutationInput!) {
+    updateRelatorioSupervisao(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const CreateRoteiroReuniaoMutation = graphql(`
+  mutation CreateRoteiroReuniao($input: CreateRoteiroReuniaoMutationInput!) {
+    createRoteiroReuniao(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const UpdateRoteiroReuniaoMutation = graphql(`
+  mutation UpdateRoteiroReuniao($input: UpdateRoteiroReuniaoMutationInput!) {
+    updateRoteiroReuniao(input: $input) { clientMutationId internalId }
   }
 `)

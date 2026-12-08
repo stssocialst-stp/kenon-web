@@ -12,6 +12,8 @@ import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useListParams } from '../common/useListParams'
 import type { EncaminhamentoSessaoStatus } from '../../gql/graphql'
 import { EncaminhamentoListQuery } from './queries'
+import { useAuth } from '../../auth/AuthContext'
+import { ReferralDialog, type ReferralRow } from './PepForms'
 
 const FILTERS = ['q', 'status'] as const
 const STATUSES: EncaminhamentoSessaoStatus[] = ['PEND', 'PROC', 'CONC', 'CANC']
@@ -27,6 +29,9 @@ export function ReferralsPage() {
   const list = useQuery({ queryKey: ['pepReferrals', vars], queryFn: () => gqlRequest(EncaminhamentoListQuery, vars), placeholderData: keepPreviousData })
   const rows = (list.data?.encaminhamentosSessao?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const total = list.data?.encaminhamentosSessao?.totalCount ?? 0
+  const { can } = useAuth()
+  const canEdit = can('pepAttendance')
+  const [editing, setEditing] = useState<ReferralRow | 'new' | null>(null)
   const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
   const chips = [
     filters.q && { key: 'q', label: `${t('common.search')}: ${filters.q}`, onRemove: () => { setSearch(''); update({ q: null }) } },
@@ -35,7 +40,9 @@ export function ReferralsPage() {
 
   return (
     <Page>
-      <PageHeader title={t('pep.referrals.title')} subtitle={t('pep.referrals.subtitle')} />
+      <PageHeader title={t('pep.referrals.title')} subtitle={t('pep.referrals.subtitle')}
+        actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>{t('pep.forms.referralNew')}</button>} />
+      {editing && <ReferralDialog row={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, status: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.referrals.searchPlaceholder')} />
         <label className="field w-44">
@@ -53,9 +60,9 @@ export function ReferralsPage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('pep.referrals.code')}</th><th>{t('pep.referrals.family')}</th><th>{t('pep.referrals.type')}</th><th>{t('pep.referrals.reason')}</th><th>{t('pep.referrals.session')}</th><th>{t('pep.referrals.date')}</th><th>{t('fields.status')}</th></tr></thead>
+          <thead><tr><th>{t('pep.referrals.code')}</th><th>{t('pep.referrals.family')}</th><th>{t('pep.referrals.type')}</th><th>{t('pep.referrals.reason')}</th><th>{t('pep.referrals.session')}</th><th>{t('pep.referrals.date')}</th><th>{t('fields.status')}</th>{canEdit && <th />}</tr></thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={7} />}
+            {list.isLoading && <SkeletonRows cols={canEdit ? 8 : 7} />}
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="font-mono text-[13px]">{r.codigoEncaminhamento}</td>
@@ -64,7 +71,8 @@ export function ReferralsPage() {
                 <td className="text-ink-2">{r.descricao}</td>
                 <td>{r.sessao ? <Link to={`/pep/sessions/${r.sessao.id}`} className="font-mono text-[13px] text-primary">{r.sessao.codigoSessao}</Link> : '—'}</td>
                 <td className="whitespace-nowrap tabular-nums">{formatDate(r.dataEncaminhamento, lang)}</td>
-                <td><span className={`badge ${BADGE[r.status]}`}>{t(`pep.referrals.status.${r.status}`)}</span></td>
+                <td><span className={`badge ${BADGE[r.status]}`}>{t(`pep.referrals.status.${r.status}`)}</span>{r.tecnicoResponsavel && <div className="text-[12px] text-ink-3">{r.tecnicoResponsavel.username}</div>}</td>
+                {canEdit && <td className="text-right"><button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button></td>}
               </tr>
             ))}
           </tbody>

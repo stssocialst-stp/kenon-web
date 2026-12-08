@@ -1096,6 +1096,48 @@
         "notExecuted": "Esta sessão ainda não tem execução registada.",
         "open": "Registar supervisão"
       }
+    },
+    "forms": {
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "edit": "Editar",
+      "choose": "Escolher…",
+      "required": "Preencha os campos obrigatórios.",
+      "notes": "Observações",
+      "referralNew": "Novo encaminhamento",
+      "referralEdit": "Editar encaminhamento {{code}}",
+      "findSession": "Procurar sessão",
+      "noFamilies": "Sessão sem presenças registadas",
+      "districtTitle": "Relatório distrital bimestral",
+      "supervisionTitle": "Relatório de supervisão bimestral",
+      "meetingTitle": "Roteiro da reunião bimestral",
+      "new": {
+        "district": "Novo relatório distrital",
+        "supervision": "Novo relatório de supervisão",
+        "meetings": "Novo roteiro de reunião"
+      },
+      "fixedOnEdit": "Distrito, período e coordenador não podem ser alterados depois de criado o relatório.",
+      "adminTech": "Técnico administrativo",
+      "nationalCoordinator": "Coordenador nacional",
+      "overExpected": "Os valores realizados não podem ser maiores que os esperados.",
+      "nextAfter": "A próxima reunião tem de ser depois desta.",
+      "computed": "Sessões: {{s}}% · Famílias: {{f}}%",
+      "f": {
+        "numeroLocalidadesAtendidas": "Localidades atendidas",
+        "numeroFamiliasAtendidas": "Famílias atendidas",
+        "numeroTecnicosFormadores": "Técnicos formadores",
+        "numeroSessoesConduzidas": "Sessões conduzidas",
+        "numeroSessoesEsperadas": "Sessões esperadas",
+        "numeroFamiliasPresentes": "Famílias presentes",
+        "numeroFamiliasEsperadas": "Famílias esperadas",
+        "numeroFamiliasMigraram": "Famílias que migraram",
+        "numeroSessoesPerdidas": "Sessões perdidas",
+        "principaisDesafios": "Principais desafios",
+        "oportunidadesMelhoria": "Oportunidades de melhoria",
+        "apreciacaoRelatorios": "Apreciação dos relatórios",
+        "planoAcao": "Plano de ação",
+        "proximaReuniao": "Agenda da próxima reunião"
+      }
     }
   },
   "school": {

@@ -9,6 +9,9 @@ import { Page, PageHeader } from '../../ui/layout'
 import { FilterBar, ResultsCard } from '../common/ListParts'
 import { Tabs } from '../common/DetailParts'
 import { useListParams } from '../common/useListParams'
+import { useState } from 'react'
+import { useAuth } from '../../auth/AuthContext'
+import { DistrictReportDialog, MeetingDialog, SupervisionReportDialog, type DistrictRow, type MeetingRow, type SupervisionRow } from './PepForms'
 import { RelatoriosDistritaisQuery, RelatoriosSupervisaoQuery, RoteirosQuery } from './queries'
 
 const FILTERS = ['tab', 'year'] as const
@@ -36,11 +39,19 @@ export function ReportsPage() {
   const conn = tab === 'district' ? district.data?.relatoriosDistritais : tab === 'supervision' ? supervision.data?.relatoriosSupervisaoBimestral : meetings.data?.roteirosReuniaoBimestral
   const total = conn?.totalCount ?? 0
   const count = (conn?.edges ?? []).filter((e) => e?.node).length
+  const { can } = useAuth()
+  const canEdit = can('pepDistrictReport')
+  const [editing, setEditing] = useState<{ tab: Tab; row?: unknown } | null>(null)
+  const editBtn = (row: unknown) => canEdit && <td className="text-right"><button type="button" className="btn btn-sm" onClick={() => setEditing({ tab, row })}>{t('pep.forms.edit')}</button></td>
   const period = (p: string, y: number) => `${t(`pep.reports.periods.${p}`, { defaultValue: p })} ${y}`
 
   return (
     <Page>
-      <PageHeader title={t('pep.reports.title')} subtitle={t('pep.reports.subtitle')} />
+      <PageHeader title={t('pep.reports.title')} subtitle={t('pep.reports.subtitle')}
+        actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing({ tab })}>{t(`pep.forms.new.${tab}`)}</button>} />
+      {editing?.tab === 'district' && <DistrictReportDialog row={editing.row as DistrictRow | undefined} onClose={() => setEditing(null)} />}
+      {editing?.tab === 'supervision' && <SupervisionReportDialog row={editing.row as SupervisionRow | undefined} onClose={() => setEditing(null)} />}
+      {editing?.tab === 'meetings' && <MeetingDialog row={editing.row as MeetingRow | undefined} onClose={() => setEditing(null)} />}
       <div className="mb-4 border-b border-line">
         <Tabs label={t('pep.reports.title')} active={tab} onChange={(k) => update({ tab: k === 'district' ? null : k, page: null })}
           tabs={TABS.map((k) => ({ key: k, label: t(`pep.reports.tab.${k}`) }))} />
@@ -64,7 +75,7 @@ export function ReportsPage() {
         </>}>
         {tab === 'district' && (
           <table className="table">
-            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.families')}</th><th>{t('pep.reports.coordinator')}</th></tr></thead>
+            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.families')}</th><th>{t('pep.reports.coordinator')}</th>{canEdit && <th />}</tr></thead>
             <tbody>
               {district.isLoading && <SkeletonRows cols={5} />}
               {(district.data?.relatoriosDistritais?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => {
@@ -76,6 +87,7 @@ export function ReportsPage() {
                     <td className="num">{formatNumber(r.numeroSessoesConduzidas, lang)} / {formatNumber(r.numeroSessoesEsperadas, lang)} <span className={`badge ml-1 whitespace-nowrap ${pctBadge(ps)}`}>{formatNumber(ps, lang)}%</span></td>
                     <td className="num">{formatNumber(r.numeroFamiliasPresentes, lang)} / {formatNumber(r.numeroFamiliasEsperadas, lang)} <span className={`badge ml-1 whitespace-nowrap ${pctBadge(pf)}`}>{formatNumber(pf, lang)}%</span></td>
                     <td className="text-ink-2">{r.coordenadorDistrital.username}</td>
+                    {editBtn(r)}
                   </tr>
                 )
               })}
@@ -84,7 +96,7 @@ export function ReportsPage() {
         )}
         {tab === 'supervision' && (
           <table className="table">
-            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.trainers')}</th><th>{t('common.notes', { defaultValue: 'Observações' })}</th></tr></thead>
+            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.trainers')}</th><th>{t('common.notes', { defaultValue: 'Observações' })}</th>{canEdit && <th />}</tr></thead>
             <tbody>
               {supervision.isLoading && <SkeletonRows cols={5} />}
               {(supervision.data?.relatoriosSupervisaoBimestral?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => (
@@ -94,6 +106,7 @@ export function ReportsPage() {
                   <td className="num">{formatNumber(r.numeroSessoes, lang)}</td>
                   <td className="num">{formatNumber(r.numeroTecnicosFormadores, lang)}</td>
                   <td className="text-ink-2">{r.observacoes || '—'}</td>
+                  {editBtn(r)}
                 </tr>
               ))}
             </tbody>
@@ -101,7 +114,7 @@ export function ReportsPage() {
         )}
         {tab === 'meetings' && (
           <table className="table">
-            <thead><tr><th>{t('pep.reports.meetingDate')}</th><th>{t('pep.reports.time')}</th><th>{t('pep.reports.challenges')}</th><th>{t('pep.reports.nextMeeting')}</th><th>{t('pep.reports.coordinator')}</th></tr></thead>
+            <thead><tr><th>{t('pep.reports.meetingDate')}</th><th>{t('pep.reports.time')}</th><th>{t('pep.reports.challenges')}</th><th>{t('pep.reports.nextMeeting')}</th><th>{t('pep.reports.coordinator')}</th>{canEdit && <th />}</tr></thead>
             <tbody>
               {meetings.isLoading && <SkeletonRows cols={5} />}
               {(meetings.data?.roteirosReuniaoBimestral?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => (
@@ -111,6 +124,7 @@ export function ReportsPage() {
                   <td className="text-ink-2">{r.principaisDesafios}</td>
                   <td className="whitespace-nowrap tabular-nums">{r.dataProximaReuniao ? formatDate(r.dataProximaReuniao, lang) : '—'}</td>
                   <td className="text-ink-2">{r.coordenadorNacional?.username ?? '—'}</td>
+                  {editBtn(r)}
                 </tr>
               ))}
             </tbody>
