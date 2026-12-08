@@ -18,9 +18,9 @@ import { toast } from '../../ui/toast'
 import { LOCATION_LEVEL, useLocations } from '../common/locations'
 import { sortIndicator, toggleSort, useListParams } from '../common/useListParams'
 import { readIndividual } from './mapping'
-import { DeleteIndividualMutation, IndividualListQuery } from './queries'
+import { DeleteIndividualMutation, UndoDeleteIndividualMutation, IndividualListQuery } from './queries'
 
-const FILTERS = ['q', 'district', 'sex', 'idProblem', 'child'] as const
+const FILTERS = ['q', 'district', 'sex', 'idProblem', 'child', 'deleted'] as const
 
 export function IndividualsListPage() {
   const { t } = useTranslation()
@@ -44,6 +44,7 @@ export function IndividualsListPage() {
     parentLocationLevel: filters.district ? LOCATION_LEVEL.D : undefined,
     isIdProblem: filters.idProblem === '1' ? true : undefined,
     isChild: filters.child === '1' ? true : undefined,
+    isDeleted: filters.deleted === '1',
   }
   const list = useQuery({
     queryKey: ['individuals', variables],
@@ -56,6 +57,20 @@ export function IndividualsListPage() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     update({ q: search.trim() })
+  }
+
+  const [restoring, setRestoring] = useState<string | null>(null)
+  const restore = async (uuid: string, name: string) => {
+    setRestoring(uuid)
+    try {
+      await runAsyncMutation(UndoDeleteIndividualMutation, { ids: [uuid] }, t('individuals.restoreLabel', { name }))
+      toast(t('individuals.restored', { name }), 'ok')
+      await queryClient.invalidateQueries({ queryKey: ['individuals'] })
+    } catch (e) {
+      toast(t('errors.actionFailed', { message: (e as Error).message }), 'error')
+    } finally {
+      setRestoring(null)
+    }
   }
 
   const confirmDelete = async () => {
@@ -81,6 +96,7 @@ export function IndividualsListPage() {
     filters.sex && chip('sex', `${t('fields.sex')}: ${t(`sex.${filters.sex}`)}`),
     filters.idProblem && chip('idProblem', t('individuals.filter.idProblem')),
     filters.child && chip('child', t('individuals.filter.child')),
+    filters.deleted && chip('deleted', t('individuals.filter.deleted')),
   ].filter((c) => !!c)
 
   const th = (field: string, label: string, right = false) => (
@@ -97,7 +113,7 @@ export function IndividualsListPage() {
         actions={can('individualCreate') && <div className="flex gap-2"><ImportButton /><Link to="/individuals/new" className="btn btn-primary"><Icon name="plus" />{t('individuals.enrol')}</Link></div>}
       />
 
-      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, sex: null, idProblem: null, child: null }) }}>
+      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, sex: null, idProblem: null, child: null, deleted: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('individuals.searchPlaceholder')} />
         <label className="field w-44">
           {t('fields.district')}
@@ -122,6 +138,10 @@ export function IndividualsListPage() {
           <input type="checkbox" checked={filters.child === '1'} onChange={(e) => update({ child: e.target.checked ? '1' : null })} />
           {t('individuals.filter.child')}
         </label>
+        {can('individualDelete') && <label className="check h-10">
+          <input type="checkbox" checked={filters.deleted === '1'} onChange={(e) => update({ deleted: e.target.checked ? '1' : null })} />
+          {t('individuals.filter.deleted')}
+        </label>}
       </FilterBar>
 
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
@@ -168,7 +188,9 @@ export function IndividualsListPage() {
                     <div className="flex justify-end gap-0.5">
                       <button className="icon-btn icon-btn-sm" aria-label={t('common.view', { name: v.fullName })} title={t('common.viewShort')} onClick={() => navigate(`/individuals/${uuid}`)}><Icon name="eye" size={16} /></button>
                       {can('individualUpdate') && <button className="icon-btn icon-btn-sm" aria-label={t('common.edit', { name: v.fullName })} title={t('common.editShort')} onClick={() => navigate(`/individuals/${uuid}/edit`)}><Icon name="pencil" size={16} /></button>}
+                      {filters.deleted === '1' ? can('individualDelete') && <button className="btn btn-sm" disabled={restoring === uuid} onClick={() => void restore(uuid, v.fullName)}>{t('individuals.restore')}</button> : <>
                       {can('individualDelete') && <button className="icon-btn icon-btn-sm" aria-label={t('common.delete', { name: v.fullName })} title={t('common.deleteShort')} onClick={() => setToDelete({ uuid, name: v.fullName })}><Icon name="trash" size={16} /></button>}
+                      </>}
                     </div>
                   </td>
                 </tr>

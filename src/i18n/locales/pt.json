@@ -273,7 +273,8 @@
     "countLabel_other": "indivíduos",
     "filter": {
       "idProblem": "Sem n.º de identidade",
-      "child": "Só crianças (< 18)"
+      "child": "Só crianças (< 18)",
+      "deleted": "Só eliminados"
     },
     "estimatedAge": "Idade declarada (aproximada)",
     "deleteTitle": "Eliminar indivíduo?",
@@ -328,7 +329,10 @@
     "createLabel": "Inscrever {{name}}",
     "updateLabel": "Atualizar {{name}}",
     "created": "{{name}} foi inscrito(a).",
-    "updated": "Dados de {{name}} atualizados."
+    "updated": "Dados de {{name}} atualizados.",
+    "restore": "Restaurar",
+    "restoreLabel": "Restaurar {{name}}",
+    "restored": "{{name}} restaurado."
   },
   "groups": {
     "subtitle": "Agregados do Cadastro Social Único, com chefe, composição e pontuação PMT.",

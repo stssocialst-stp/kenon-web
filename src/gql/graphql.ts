@@ -1301,6 +1301,14 @@ export type TicketStatusEnum =
   | 'REJECTED'
   | 'RESOLVED';
 
+export type UndoDeleteIndividualMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type UpdateAlunoMutationInput = {
   ativo?: boolean | null | undefined;
   classeId?: string | null | undefined;
@@ -2237,6 +2245,7 @@ export type IndividualListQueryVariables = Exact<{
   parentLocationLevel?: number | null | undefined;
   isIdProblem?: boolean | null | undefined;
   isChild?: boolean | null | undefined;
+  isDeleted?: boolean | null | undefined;
 }>;
 
 
@@ -2299,6 +2308,13 @@ export type DuplicateCandidatesQueryVariables = Exact<{
 
 
 export type DuplicateCandidatesQuery = { individual: { edges: Array<{ node: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, location: { name: string | null } | null } | null } | null> } | null };
+
+export type UndoDeleteIndividualMutationVariables = Exact<{
+  input: UndoDeleteIndividualMutationInput;
+}>;
+
+
+export type UndoDeleteIndividualMutation = { undoDeleteIndividual: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type PayrollListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -4274,7 +4290,7 @@ export const BeneficiaryUploadHistoryDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<BeneficiaryUploadHistoryQuery, BeneficiaryUploadHistoryQueryVariables>;
 export const IndividualListDocument = new TypedDocumentString(`
-    query IndividualList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $isIdProblem: Boolean, $isChild: Boolean) {
+    query IndividualList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $isIdProblem: Boolean, $isChild: Boolean, $isDeleted: Boolean = false) {
   individual(
     first: $first
     offset: $offset
@@ -4285,7 +4301,7 @@ export const IndividualListDocument = new TypedDocumentString(`
     parentLocationLevel: $parentLocationLevel
     isIdProblem: $isIdProblem
     isChild: $isChild
-    isDeleted: false
+    isDeleted: $isDeleted
   ) {
     totalCount
     edges {
@@ -4463,6 +4479,14 @@ export const DuplicateCandidatesDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DuplicateCandidatesQuery, DuplicateCandidatesQueryVariables>;
+export const UndoDeleteIndividualDocument = new TypedDocumentString(`
+    mutation UndoDeleteIndividual($input: UndoDeleteIndividualMutationInput!) {
+  undoDeleteIndividual(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UndoDeleteIndividualMutation, UndoDeleteIndividualMutationVariables>;
 export const PayrollListDocument = new TypedDocumentString(`
     query PayrollList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [PayrollStatus], $cycle: ID, $plan: ID, $method: String) {
   payroll(

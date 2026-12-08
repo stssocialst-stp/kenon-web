@@ -273,7 +273,8 @@
     "countLabel_other": "individus",
     "filter": {
       "idProblem": "Sans n° d'identité",
-      "child": "Enfants uniquement (< 18)"
+      "child": "Enfants uniquement (< 18)",
+      "deleted": "Supprimés uniquement"
     },
     "estimatedAge": "Âge déclaré (approximatif)",
     "deleteTitle": "Supprimer l'individu ?",
@@ -328,7 +329,10 @@
     "createLabel": "Inscrire {{name}}",
     "updateLabel": "Mettre à jour {{name}}",
     "created": "{{name}} a été inscrit(e).",
-    "updated": "Données de {{name}} mises à jour."
+    "updated": "Données de {{name}} mises à jour.",
+    "restore": "Restaurer",
+    "restoreLabel": "Restaurer {{name}}",
+    "restored": "{{name}} restauré."
   },
   "groups": {
     "subtitle": "Ménages du Registre social unique, avec chef, composition et score PMT.",

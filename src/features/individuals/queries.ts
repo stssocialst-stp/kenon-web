@@ -11,6 +11,7 @@ export const IndividualListQuery = graphql(`
     $parentLocationLevel: Int
     $isIdProblem: Boolean
     $isChild: Boolean
+    $isDeleted: Boolean = false
   ) {
     individual(
       first: $first
@@ -22,7 +23,7 @@ export const IndividualListQuery = graphql(`
       parentLocationLevel: $parentLocationLevel
       isIdProblem: $isIdProblem
       isChild: $isChild
-      isDeleted: false
+      isDeleted: $isDeleted
     ) {
       totalCount
       edges {
@@ -207,4 +208,8 @@ export const DuplicateCandidatesQuery = graphql(`
       }
     }
   }
+`)
+
+export const UndoDeleteIndividualMutation = graphql(`
+  mutation UndoDeleteIndividual($input: UndoDeleteIndividualMutationInput!) { undoDeleteIndividual(input: $input) { clientMutationId internalId } }
 `)

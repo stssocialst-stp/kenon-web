@@ -273,7 +273,8 @@
     "countLabel_other": "individuals",
     "filter": {
       "idProblem": "No ID number",
-      "child": "Children only (< 18)"
+      "child": "Children only (< 18)",
+      "deleted": "Deleted only"
     },
     "estimatedAge": "Declared age (approximate)",
     "deleteTitle": "Delete individual?",
@@ -328,7 +329,10 @@
     "createLabel": "Enrol {{name}}",
     "updateLabel": "Update {{name}}",
     "created": "{{name}} was enrolled.",
-    "updated": "{{name}}'s data updated."
+    "updated": "{{name}}'s data updated.",
+    "restore": "Restore",
+    "restoreLabel": "Restore {{name}}",
+    "restored": "{{name}} restored."
   },
   "groups": {
     "subtitle": "Households in the Single Social Registry, with head, composition and PMT score.",

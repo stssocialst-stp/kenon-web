@@ -1687,6 +1687,16 @@ export const rootValue = {
       }
     })
   },
+  undoDeleteIndividual: ({ input }: { input: Args }) => {
+    requireRight(159004)
+    return startMutation(input, () => {
+      for (const id of (input.ids as string[]) ?? []) {
+        const ind = db.individuals.find((i) => i.uuid === id)
+        if (!ind) throw new Error('Indivíduo não encontrado.')
+        ind.isDeleted = false
+      }
+    })
+  },
 }
 
 /** Dev helper: simulate an expired access token (the refresh cookie stays valid). */
