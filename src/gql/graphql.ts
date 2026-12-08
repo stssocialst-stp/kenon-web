@@ -23,6 +23,12 @@ export type BeneficiaryStatus =
   | 'POTENTIAL'
   | 'SUSPENDED';
 
+export type BeneficiaryStatusEnum =
+  | 'ACTIVE'
+  | 'GRADUATED'
+  | 'POTENTIAL'
+  | 'SUSPENDED';
+
 export type BenefitConsumptionStatus =
   | 'ACCEPTED'
   | 'APPROVE_FOR_PAYMENT'
@@ -96,6 +102,19 @@ export type CreateAlunoMutationInput = {
   sexo?: string | null | undefined;
 };
 
+export type CreateBeneficiaryMutationInput = {
+  benefitPlanId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  individualId?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  status: BeneficiaryStatusEnum;
+};
+
 export type CreateBenefitPlanMutationInput = {
   beneficiaryDataSchema?: string | null | undefined;
   ceilingPerBeneficiary?: string | null | undefined;
@@ -144,6 +163,19 @@ export type CreateExecucaoSessaoMutationInput = {
   praticasPositivas?: string | null | undefined;
   sessaoId: string;
   supervisorId?: string | null | undefined;
+};
+
+export type CreateGroupBeneficiaryMutationInput = {
+  benefitPlanId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  groupId?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  status: BeneficiaryStatusEnum;
 };
 
 export type CreateIndividualMutationInput = {
@@ -641,6 +673,32 @@ export type UpdateAlunoMutationInput = {
   sexo?: string | null | undefined;
 };
 
+export type UpdateBeneficiaryMutationInput = {
+  benefitPlanId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  id: string;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  status: BeneficiaryStatusEnum;
+};
+
+export type UpdateGroupBeneficiaryMutationInput = {
+  benefitPlanId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  id: string;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  status: BeneficiaryStatusEnum;
+};
+
 export type UpdateIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -909,6 +967,34 @@ export type BenefitPlanCodeQueryVariables = Exact<{
 
 
 export type BenefitPlanCodeQuery = { benefitPlan: { totalCount: number | null } | null };
+
+export type CreateBeneficiaryMutationVariables = Exact<{
+  input: CreateBeneficiaryMutationInput;
+}>;
+
+
+export type CreateBeneficiaryMutation = { createBeneficiary: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateBeneficiaryMutationVariables = Exact<{
+  input: UpdateBeneficiaryMutationInput;
+}>;
+
+
+export type UpdateBeneficiaryMutation = { updateBeneficiary: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateGroupBeneficiaryMutationVariables = Exact<{
+  input: CreateGroupBeneficiaryMutationInput;
+}>;
+
+
+export type CreateGroupBeneficiaryMutation = { createGroupBeneficiary: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateGroupBeneficiaryMutationVariables = Exact<{
+  input: UpdateGroupBeneficiaryMutationInput;
+}>;
+
+
+export type UpdateGroupBeneficiaryMutation = { updateGroupBeneficiary: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type LocationsQueryVariables = Exact<{
   type?: string | null | undefined;
@@ -1932,6 +2018,38 @@ export const BenefitPlanCodeDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<BenefitPlanCodeQuery, BenefitPlanCodeQueryVariables>;
+export const CreateBeneficiaryDocument = new TypedDocumentString(`
+    mutation CreateBeneficiary($input: CreateBeneficiaryMutationInput!) {
+  createBeneficiary(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateBeneficiaryMutation, CreateBeneficiaryMutationVariables>;
+export const UpdateBeneficiaryDocument = new TypedDocumentString(`
+    mutation UpdateBeneficiary($input: UpdateBeneficiaryMutationInput!) {
+  updateBeneficiary(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateBeneficiaryMutation, UpdateBeneficiaryMutationVariables>;
+export const CreateGroupBeneficiaryDocument = new TypedDocumentString(`
+    mutation CreateGroupBeneficiary($input: CreateGroupBeneficiaryMutationInput!) {
+  createGroupBeneficiary(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateGroupBeneficiaryMutation, CreateGroupBeneficiaryMutationVariables>;
+export const UpdateGroupBeneficiaryDocument = new TypedDocumentString(`
+    mutation UpdateGroupBeneficiary($input: UpdateGroupBeneficiaryMutationInput!) {
+  updateGroupBeneficiary(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateGroupBeneficiaryMutation, UpdateGroupBeneficiaryMutationVariables>;
 export const LocationsDocument = new TypedDocumentString(`
     query Locations($type: String, $parentUuid: String) {
   locations(type: $type, parent_Uuid: $parentUuid, orderBy: ["name"]) {

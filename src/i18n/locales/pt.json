@@ -468,6 +468,31 @@
       "createLabel": "Criar plano {{name}}",
       "created": "Plano criado.",
       "code": "Código"
+    },
+    "ben": {
+      "addIndividual": "Adicionar beneficiário",
+      "addGroup": "Adicionar agregado",
+      "add": "Adicionar",
+      "individual": "Indivíduo",
+      "group": "Agregado (código ou chefe)",
+      "from": "Data de início",
+      "addLabel": "Adicionar {{name}} ao plano",
+      "added": "{{name}} adicionado ao plano.",
+      "bulk": "Ações em massa",
+      "selected_one": "{{count}} selecionado",
+      "selected_other": "{{count}} selecionados",
+      "changeTo": "Mudar estado para",
+      "apply": "Aplicar",
+      "clear": "Limpar seleção",
+      "progress": "A aplicar {{done}} de {{total}}…",
+      "selectPage": "Selecionar todos desta página",
+      "selectRow": "Selecionar {{name}}",
+      "statusOf": "Estado de {{name}}",
+      "statusLabel": "{{name}}: estado para {{status}}",
+      "statusDone_one": "{{count}} beneficiário passou a {{status}}.",
+      "statusDone_other": "{{count}} beneficiários passaram a {{status}}.",
+      "statusFailed_one": "{{count}} não foi alterado:",
+      "statusFailed_other": "{{count}} não foram alterados:"
     }
   },
   "grievances": {

@@ -13,6 +13,8 @@ import { DetailHeader, Tabs } from '../common/DetailParts'
 import { LOCATION_LEVEL, useLocations } from '../common/locations'
 import { toUuid } from '../common/relayId'
 import { readIndividual } from '../individuals/mapping'
+import { useAuth } from '../../auth/AuthContext'
+import { AddBeneficiaryDialog, BENEFICIARY_STATUSES, useChangeStatus, type BeneficiaryStatusValue } from './BeneficiaryActions'
 import { isTestPlan, nowIso, planState, STATE_BADGE } from './mapping'
 import {
   BenefitPlanDetailQuery,
@@ -86,7 +88,7 @@ export function BenefitPlanDetailPage() {
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
             {tab === 'beneficiaries'
-              ? <Beneficiaries planId={id} isGroup={isGroup} counts={c as Record<Status, { totalCount?: number | null } | null> | undefined} />
+              ? <Beneficiaries planId={id} isGroup={isGroup} planOpen={planState(p, nowIso()) !== 'ended'} counts={c as Record<Status, { totalCount?: number | null } | null> | undefined} />
               : <History planId={id} />}
           </div>
           <Card title={t('benefitPlans.details')} as="aside">
@@ -107,7 +109,7 @@ export function BenefitPlanDetailPage() {
   )
 }
 
-function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: boolean; counts?: Record<Status, { totalCount?: number | null } | null> }) {
+function Beneficiaries({ planId, isGroup, planOpen, counts }: { planId: string; isGroup: boolean; planOpen: boolean; counts?: Record<Status, { totalCount?: number | null } | null> }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const [params, setParams] = useSearchParams()
@@ -117,6 +119,13 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
   const page = Math.max(1, Number(params.get('page') ?? 1) || 1)
   const [search, setSearch] = useState(term)
   const districts = useLocations('D')
+  const { can } = useAuth()
+  const canAdd = can('beneficiaryCreate') && planOpen
+  const canChange = can('beneficiaryUpdate')
+  const [adding, setAdding] = useState(false)
+  const [selected, setSelected] = useState<Map<string, { uuid: string; name: string; dateValidFrom?: string | null }>>(new Map())
+  const [bulkStatus, setBulkStatus] = useState<BeneficiaryStatusValue>('ACTIVE')
+  const change = useChangeStatus(planId, isGroup)
   const set = (patch: Record<string, string | null>) => setParams((prev) => {
     const next = new URLSearchParams(prev)
     for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k) }
@@ -144,7 +153,7 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
             const h = b.group.head ? readIndividual(b.group.head) : null
             const loc = b.group.location
             return {
-              id: b.id, status: b.status, code: b.group.code, to: `/groups/${b.group.uuid ?? b.group.id}`,
+              id: b.id, uuid: b.uuid ?? toUuid(b.id), dateValidFrom: b.dateValidFrom, status: b.status, code: b.group.code, to: `/groups/${b.group.uuid ?? b.group.id}`,
               name: h?.fullName ?? null, nickname: h?.nickname ?? null, idNumber: h?.idNumber ?? null, sex: h?.sex ?? null, dob: b.group.head?.dob ?? null,
               district: (loc?.type === 'D' ? loc.name : loc?.parent?.type === 'D' ? loc.parent.name : loc?.name) ?? null,
             }
@@ -157,7 +166,7 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
         rows: (r.beneficiary?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((b) => {
           const v = readIndividual(b.individual)
           return {
-            id: b.id, status: b.status, code: null, to: `/individuals/${b.individual.uuid ?? b.individual.id}`,
+            id: b.id, uuid: b.uuid ?? toUuid(b.id), dateValidFrom: b.dateValidFrom, status: b.status, code: null, to: `/individuals/${b.individual.uuid ?? b.individual.id}`,
             name: v.fullName, nickname: v.nickname, idNumber: v.idNumber, sex: v.sex, dob: b.individual.dob,
             district: b.individual.distrito ?? v.legacyDistrict,
           }
@@ -168,6 +177,12 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
   const rows = list.data?.rows ?? []
   const total = list.data?.total ?? 0
   const submit = (e: FormEvent) => { e.preventDefault(); set({ q: search.trim() || null }) }
+  const rowName = (r: (typeof rows)[number]) => (isGroup ? r.code ?? '' : r.name ?? '')
+  const allOnPage = rows.length > 0 && rows.every((r) => selected.has(r.uuid))
+  const toggleRow = (r: (typeof rows)[number], on: boolean) => setSelected((prev) => {
+    const n = new Map(prev); if (on) n.set(r.uuid, { uuid: r.uuid, name: rowName(r), dateValidFrom: r.dateValidFrom }); else n.delete(r.uuid); return n
+  })
+  const applyBulk = async () => { if (await change.run([...selected.values()], bulkStatus)) setSelected(new Map()) }
 
   return (
     <section className="card overflow-hidden" aria-label={t('benefitPlans.tabs.beneficiaries')}>
@@ -201,12 +216,28 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
             </select>
           </label>
           <button type="submit" className="btn">{t('common.search')}</button>
+          {canAdd && <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ {t(isGroup ? 'benefitPlans.ben.addGroup' : 'benefitPlans.ben.addIndividual')}</button>}
         </form>
       </div>
+      {canChange && selected.size > 0 && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-line bg-primary-soft px-4 py-2.5 text-sm" role="region" aria-label={t('benefitPlans.ben.bulk')}>
+          <span className="font-semibold">{t('benefitPlans.ben.selected', { count: selected.size })}</span>
+          <label className="flex items-center gap-2">{t('benefitPlans.ben.changeTo')}
+            <select className="h-8 rounded-md border border-line bg-white px-2" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as BeneficiaryStatusValue)}>
+              {BENEFICIARY_STATUSES.map((s) => <option key={s} value={s}>{t(`benefitPlans.status.${s}`)}</option>)}
+            </select>
+          </label>
+          <button type="button" className="btn btn-sm btn-primary" disabled={!!change.progress} onClick={() => void applyBulk()}>
+            {change.progress ? t('benefitPlans.ben.progress', change.progress) : t('benefitPlans.ben.apply')}
+          </button>
+          <button type="button" className="btn btn-sm ml-auto" disabled={!!change.progress} onClick={() => setSelected(new Map())}>{t('benefitPlans.ben.clear')}</button>
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="table">
           <thead>
             <tr>
+              {canChange && <th className="w-1"><input type="checkbox" aria-label={t('benefitPlans.ben.selectPage')} checked={allOnPage} onChange={(e) => { for (const row of rows) toggleRow(row, e.target.checked) }} /></th>}
               {isGroup && <th>{t('fields.code')}</th>}
               <th>{isGroup ? t('groups.head') : t('fields.name')}</th>
               <th>{t('fields.district')}</th>
@@ -217,9 +248,10 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
             </tr>
           </thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={isGroup ? 7 : 6} />}
+            {list.isLoading && <SkeletonRows cols={(isGroup ? 7 : 6) + (canChange ? 1 : 0)} />}
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} className={selected.has(r.uuid) ? 'bg-primary-soft/40' : undefined}>
+                {canChange && <td><input type="checkbox" aria-label={t('benefitPlans.ben.selectRow', { name: rowName(r) })} checked={selected.has(r.uuid)} onChange={(e) => toggleRow(r, e.target.checked)} /></td>}
                 {isGroup && <td className="font-mono text-[13px]"><Link to={r.to} className="text-primary">{r.code}</Link></td>}
                 <td>
                   {r.name ? (isGroup ? <span className="font-semibold">{r.name}</span> : <Link to={r.to} className="font-semibold text-ink no-underline hover:underline">{r.name}</Link>) : <span className="missing">{t('groups.noHead')}</span>}
@@ -229,7 +261,14 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
                 <td className={r.idNumber ? 'text-muted' : 'missing'}>{r.idNumber ?? '—'}</td>
                 <td className="tabular-nums">{formatDate(r.dob, lang)}</td>
                 <td>{r.sex ?? '—'}</td>
-                <td><span className={`badge ${r.status === 'ACTIVE' ? 'badge-ok' : r.status === 'SUSPENDED' ? 'badge-warn' : 'badge-neutral'}`}>{t(`benefitPlans.status.${r.status}`)}</span></td>
+                <td>
+                  {canChange
+                    ? <select className="h-8 rounded-md border border-line bg-white px-2 text-[13px]" aria-label={t('benefitPlans.ben.statusOf', { name: rowName(r) })} value={r.status} disabled={!!change.progress}
+                        onChange={(e) => void change.run([{ uuid: r.uuid, name: rowName(r), dateValidFrom: r.dateValidFrom }], e.target.value as BeneficiaryStatusValue)}>
+                        {BENEFICIARY_STATUSES.map((s) => <option key={s} value={s}>{t(`benefitPlans.status.${s}`)}</option>)}
+                      </select>
+                    : <span className={`badge ${r.status === 'ACTIVE' ? 'badge-ok' : r.status === 'SUSPENDED' ? 'badge-warn' : 'badge-neutral'}`}>{t(`benefitPlans.status.${r.status}`)}</span>}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -238,6 +277,7 @@ function Beneficiaries({ planId, isGroup, counts }: { planId: string; isGroup: b
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
       {!list.isLoading && !list.isError && rows.length === 0 && <EmptyState icon="people" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}
       {total > PAGE_SIZE && <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPage={(n) => set({ page: String(n) })} />}
+      {adding && <AddBeneficiaryDialog planId={planId} isGroup={isGroup} onClose={() => setAdding(false)} />}
     </section>
   )
 }

@@ -468,6 +468,31 @@
       "createLabel": "Create plan {{name}}",
       "created": "Plan created.",
       "code": "Code"
+    },
+    "ben": {
+      "addIndividual": "Add beneficiary",
+      "addGroup": "Add household",
+      "add": "Add",
+      "individual": "Individual",
+      "group": "Household (code or head)",
+      "from": "Start date",
+      "addLabel": "Add {{name}} to the plan",
+      "added": "{{name}} added to the plan.",
+      "bulk": "Bulk actions",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "changeTo": "Change status to",
+      "apply": "Apply",
+      "clear": "Clear selection",
+      "progress": "Applying {{done}} of {{total}}…",
+      "selectPage": "Select all on this page",
+      "selectRow": "Select {{name}}",
+      "statusOf": "Status of {{name}}",
+      "statusLabel": "{{name}}: status to {{status}}",
+      "statusDone_one": "{{count}} beneficiary is now {{status}}.",
+      "statusDone_other": "{{count}} beneficiaries are now {{status}}.",
+      "statusFailed_one": "{{count}} was not changed:",
+      "statusFailed_other": "{{count}} were not changed:"
     }
   },
   "grievances": {

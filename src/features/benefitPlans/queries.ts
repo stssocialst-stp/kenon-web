@@ -258,3 +258,16 @@ export const BenefitPlanCodeQuery = graphql(`
     benefitPlan(code: $code, isDeleted: false, first: 1) { totalCount }
   }
 `)
+
+export const CreateBeneficiaryMutation = graphql(`
+  mutation CreateBeneficiary($input: CreateBeneficiaryMutationInput!) { createBeneficiary(input: $input) { clientMutationId internalId } }
+`)
+export const UpdateBeneficiaryMutation = graphql(`
+  mutation UpdateBeneficiary($input: UpdateBeneficiaryMutationInput!) { updateBeneficiary(input: $input) { clientMutationId internalId } }
+`)
+export const CreateGroupBeneficiaryMutation = graphql(`
+  mutation CreateGroupBeneficiary($input: CreateGroupBeneficiaryMutationInput!) { createGroupBeneficiary(input: $input) { clientMutationId internalId } }
+`)
+export const UpdateGroupBeneficiaryMutation = graphql(`
+  mutation UpdateGroupBeneficiary($input: UpdateGroupBeneficiaryMutationInput!) { updateGroupBeneficiary(input: $input) { clientMutationId internalId } }
+`)

@@ -233,6 +233,33 @@ function planNode(p: Plan): Record<string, unknown> {
     groupbeneficiarySet: (args: Args) => connection(filterBeneficiaries({ ...args, benefitPlan_Id: p.uuid }, 'GROUP'), args, beneficiaryNode),
   }
 }
+function checkCapacity(planId: string, adding: number) {
+  const p = db.benefitPlans.find((x) => x.uuid === planId)!
+  const active = db.beneficiaries.filter((b) => b.planId === planId && !b.isDeleted && b.status === 'ACTIVE').length
+  if (p.maxBeneficiaries != null && active + adding > p.maxBeneficiaries) throw new Error(`O plano ${p.code} já tem ${active} de ${p.maxBeneficiaries} beneficiários ativos.`)
+}
+function addBeneficiary(input: Args, kind: 'GROUP' | 'INDIVIDUAL', subjectId: string) {
+  if (!currentUser()?.rights.includes(170002)) throw new Error('Sem permissão para adicionar beneficiários.')
+  const p = db.benefitPlans.find((x) => x.uuid === input.benefitPlanId && !x.isDeleted)
+  if (!p) throw new Error('Plano não encontrado.')
+  if (p.type !== kind) throw new Error(kind === 'GROUP' ? 'Este plano é para indivíduos.' : 'Este plano é para agregados.')
+  const exists = kind === 'GROUP' ? !!groupById(subjectId) : db.individuals.some((i) => i.uuid === subjectId && !i.isDeleted)
+  if (!exists) throw new Error(kind === 'GROUP' ? 'Agregado não encontrado.' : 'Indivíduo não encontrado.')
+  if (db.beneficiaries.some((b) => b.planId === p.uuid && b.subjectId === subjectId && !b.isDeleted)) throw new Error('Já é beneficiário deste plano.')
+  const status = String(input.status ?? 'POTENTIAL') as Ben['status']
+  if (status === 'ACTIVE') checkCapacity(p.uuid, 1)
+  db.beneficiaries.push({ uuid: crypto.randomUUID(), planId: p.uuid, subjectId, status, dateValidFrom: String(input.dateValidFrom ?? new Date().toISOString().slice(0, 10)), isDeleted: false })
+}
+function changeBeneficiary(input: Args) {
+  if (!currentUser()?.rights.includes(170003)) throw new Error('Sem permissão para alterar beneficiários.')
+  const b = db.beneficiaries.find((x) => x.uuid === input.id && !x.isDeleted)
+  if (!b) throw new Error('Beneficiário não encontrado.')
+  const status = String(input.status) as Ben['status']
+  if (status === 'ACTIVE' && b.status !== 'ACTIVE') checkCapacity(b.planId, 1)
+  b.status = status
+  if (input.dateValidFrom) b.dateValidFrom = String(input.dateValidFrom)
+}
+
 function beneficiaryNode(b: Ben) {
   const p = db.benefitPlans.find((x) => x.uuid === b.planId)!
   const base = { id: b.uuid, uuid: b.uuid, status: b.status, dateValidFrom: b.dateValidFrom, dateValidTo: null, isDeleted: false, version: 1, jsonExt: '{}', isEligible: true, benefitPlan: () => planNode(p) }
@@ -603,6 +630,10 @@ export const rootValue = {
     requireRight(160001)
     return connection(filterBeneficiaries(args, 'INDIVIDUAL'), args, beneficiaryNode)
   },
+  createBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => addBeneficiary(input, 'INDIVIDUAL', String(input.individualId ?? ''))),
+  createGroupBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => addBeneficiary(input, 'GROUP', String(input.groupId ?? ''))),
+  updateBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => changeBeneficiary(input)),
+  updateGroupBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => changeBeneficiary(input)),
   ticketPriorities: (args: Args) => { requireRight(127000); return connection(db.ticketPriorities, args, lookupNode) },
   ticketCategories: (args: Args) => { requireRight(127000); return connection(sortBy(db.ticketCategories, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
   ticketChannels: (args: Args) => { requireRight(127000); return connection(sortBy(db.ticketChannels, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },

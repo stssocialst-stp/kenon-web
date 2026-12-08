@@ -468,6 +468,31 @@
       "createLabel": "Créer le plan {{name}}",
       "created": "Plan créé.",
       "code": "Code"
+    },
+    "ben": {
+      "addIndividual": "Ajouter un bénéficiaire",
+      "addGroup": "Ajouter un ménage",
+      "add": "Ajouter",
+      "individual": "Individu",
+      "group": "Ménage (code ou chef)",
+      "from": "Date de début",
+      "addLabel": "Ajouter {{name}} au plan",
+      "added": "{{name}} ajouté au plan.",
+      "bulk": "Actions groupées",
+      "selected_one": "{{count}} sélectionné",
+      "selected_other": "{{count}} sélectionnés",
+      "changeTo": "Changer le statut en",
+      "apply": "Appliquer",
+      "clear": "Vider la sélection",
+      "progress": "Application {{done}} sur {{total}}…",
+      "selectPage": "Tout sélectionner sur cette page",
+      "selectRow": "Sélectionner {{name}}",
+      "statusOf": "Statut de {{name}}",
+      "statusLabel": "{{name}} : statut en {{status}}",
+      "statusDone_one": "{{count}} bénéficiaire est maintenant {{status}}.",
+      "statusDone_other": "{{count}} bénéficiaires sont maintenant {{status}}.",
+      "statusFailed_one": "{{count}} n'a pas été modifié :",
+      "statusFailed_other": "{{count}} n'ont pas été modifiés :"
     }
   },
   "grievances": {
