@@ -1454,6 +1454,16 @@
         "individual_update": "Individual changes",
         "group_update": "Household changes"
       }
+    },
+    "os": {
+      "subtitle": "OpenSearch dashboards created by the backend: change name, address or sync.",
+      "empty": "The backend has not created dashboards yet.",
+      "url": "Address",
+      "sync": "Sync",
+      "on": "On",
+      "off": "Off",
+      "syncLabel": "Sync data to OpenSearch",
+      "badUrl": "The address must start with http:// or https://."
     }
   },
   "roles": {

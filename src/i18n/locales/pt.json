@@ -1454,6 +1454,16 @@
         "individual_update": "Alterações de indivíduos",
         "group_update": "Alterações de agregados"
       }
+    },
+    "os": {
+      "subtitle": "Painéis do OpenSearch criados pelo backend: mude o nome, o endereço ou a sincronização.",
+      "empty": "O backend ainda não criou painéis.",
+      "url": "Endereço",
+      "sync": "Sincronização",
+      "on": "Ativa",
+      "off": "Desligada",
+      "syncLabel": "Sincronizar dados com o OpenSearch",
+      "badUrl": "O endereço tem de começar por http:// ou https://."
     }
   },
   "roles": {

@@ -168,6 +168,8 @@ type Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query OpenSearchDashboards {\n    opensearchDashboard(first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name url synchDisabled dateUpdated } }\n    }\n  }\n": typeof types.OpenSearchDashboardsDocument,
+    "\n  mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) { updateDashboard(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateDashboardSetDocument,
     "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": typeof types.SettingsPaymentPointsDocument,
     "\n  query SettingsPaymentPlans {\n    paymentPlan(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id code name calculation benefitPlanId benefitPlanTypeName periodicity dateValidFrom dateValidTo jsonExt } }\n    }\n  }\n": typeof types.SettingsPaymentPlansDocument,
     "\n  query CalculationRules {\n    calculationRules { calculationRules { uuid calculationClassName description status } }\n  }\n": typeof types.CalculationRulesDocument,
@@ -343,6 +345,8 @@ const documents: Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query OpenSearchDashboards {\n    opensearchDashboard(first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name url synchDisabled dateUpdated } }\n    }\n  }\n": types.OpenSearchDashboardsDocument,
+    "\n  mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) { updateDashboard(input: $input) { clientMutationId internalId } }\n": types.UpdateDashboardSetDocument,
     "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": types.SettingsPaymentPointsDocument,
     "\n  query SettingsPaymentPlans {\n    paymentPlan(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id code name calculation benefitPlanId benefitPlanTypeName periodicity dateValidFrom dateValidTo jsonExt } }\n    }\n  }\n": types.SettingsPaymentPlansDocument,
     "\n  query CalculationRules {\n    calculationRules { calculationRules { uuid calculationClassName description status } }\n  }\n": types.CalculationRulesDocument,
@@ -977,6 +981,14 @@ export function graphql(source: "\n  mutation DeleteClasseSet($input: DeleteClas
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteCoordenacaoDistritalSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query OpenSearchDashboards {\n    opensearchDashboard(first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name url synchDisabled dateUpdated } }\n    }\n  }\n"): typeof import('./graphql').OpenSearchDashboardsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) { updateDashboard(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateDashboardSetDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

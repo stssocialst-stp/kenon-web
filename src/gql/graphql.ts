@@ -1300,6 +1300,17 @@ export type UpdateModuloPepMutationInput = {
   ordem?: number | null | undefined;
 };
 
+export type UpdateOpenSearchDashboardMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  synchDisabled: boolean;
+  url: string;
+};
+
 export type UpdatePaymentPlanMutationInput = {
   benefitPlanId: string;
   benefitPlanType_Model?: string | null | undefined;
@@ -2678,6 +2689,18 @@ export type DeleteCoordenacaoDistritalSetMutationVariables = Exact<{
 
 
 export type DeleteCoordenacaoDistritalSetMutation = { deleteCoordenacaoDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type OpenSearchDashboardsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type OpenSearchDashboardsQuery = { opensearchDashboard: { edges: Array<{ node: { id: string, uuid: string | null, name: string, url: string, synchDisabled: boolean, dateUpdated: string | null } | null } | null> } | null };
+
+export type UpdateDashboardSetMutationVariables = Exact<{
+  input: UpdateOpenSearchDashboardMutationInput;
+}>;
+
+
+export type UpdateDashboardSetMutation = { updateDashboard: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type SettingsPaymentPointsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5663,6 +5686,30 @@ export const DeleteCoordenacaoDistritalSetDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteCoordenacaoDistritalSetMutation, DeleteCoordenacaoDistritalSetMutationVariables>;
+export const OpenSearchDashboardsDocument = new TypedDocumentString(`
+    query OpenSearchDashboards {
+  opensearchDashboard(first: 100, orderBy: ["name"]) {
+    edges {
+      node {
+        id
+        uuid
+        name
+        url
+        synchDisabled
+        dateUpdated
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<OpenSearchDashboardsQuery, OpenSearchDashboardsQueryVariables>;
+export const UpdateDashboardSetDocument = new TypedDocumentString(`
+    mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) {
+  updateDashboard(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateDashboardSetMutation, UpdateDashboardSetMutationVariables>;
 export const SettingsPaymentPointsDocument = new TypedDocumentString(`
     query SettingsPaymentPoints {
   paymentPoint(isDeleted: false, first: 100, orderBy: ["name"]) {

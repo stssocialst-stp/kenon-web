@@ -611,6 +611,10 @@ const tgUsers = (input: Args) => {
   return ids.map((id) => pepUser(id) ?? (USERS.find((u) => u.id === id)?.username) ?? 'admin')
 }
 
+const DASHBOARDS = ['Individuals', 'Households', 'Beneficiaries', 'Payments', 'Grievances'].map((name, i) => ({
+  id: `dash-${i + 1}`, name, url: `https://opensearch.kenon.st/app/dashboards#/view/${name.toLowerCase()}`, synchDisabled: i === 4, dateUpdated: '2026-11-20T09:00:00',
+}))
+
 export const rootValue = {
   // ----- auth (public)
   tokenAuth: ({ username, password }: Args) => {
@@ -854,6 +858,13 @@ export const rootValue = {
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
   calculationRules: () => ({ calculationRules: CALC_RULES }),
+  opensearchDashboard: (args: Args) => { requireRight(121701); return connection(DASHBOARDS, args, (d) => ({ ...d, uuid: d.id, isDeleted: false, version: 1 })) },
+  updateDashboard: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(121702, 'editar painéis')
+    const d = DASHBOARDS.find((x) => x.id === input.id)
+    if (!d) throw new Error('Painel não encontrado.')
+    Object.assign(d, { name: String(input.name), url: String(input.url), synchDisabled: !!input.synchDisabled, dateUpdated: new Date().toISOString().slice(0, 19) })
+  }),
   taskGroup: (args: Args) => {
     requireRight(190001)
     return connection(sortBy(taskGroups().filter((g) => !g.isDeleted), args.orderBy, (g, f) => (g as unknown as Record<string, unknown>)[f]), args, (g) => ({

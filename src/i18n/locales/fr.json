@@ -1454,6 +1454,16 @@
         "individual_update": "Modifications d’individus",
         "group_update": "Modifications de ménages"
       }
+    },
+    "os": {
+      "subtitle": "Tableaux OpenSearch créés par le backend : nom, adresse ou synchronisation.",
+      "empty": "Le backend n’a pas encore créé de tableaux.",
+      "url": "Adresse",
+      "sync": "Synchronisation",
+      "on": "Active",
+      "off": "Désactivée",
+      "syncLabel": "Synchroniser les données vers OpenSearch",
+      "badUrl": "L’adresse doit commencer par http:// ou https://."
     }
   },
   "roles": {
