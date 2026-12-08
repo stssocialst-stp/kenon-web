@@ -38,6 +38,9 @@ type Documents = {
     "\n  mutation UpdateBeneficiary($input: UpdateBeneficiaryMutationInput!) { updateBeneficiary(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateBeneficiaryDocument,
     "\n  mutation CreateGroupBeneficiary($input: CreateGroupBeneficiaryMutationInput!) { createGroupBeneficiary(input: $input) { clientMutationId internalId } }\n": typeof types.CreateGroupBeneficiaryDocument,
     "\n  mutation UpdateGroupBeneficiary($input: UpdateGroupBeneficiaryMutationInput!) { updateGroupBeneficiary(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateGroupBeneficiaryDocument,
+    "\n  mutation UpdateBenefitPlan($input: UpdateBenefitPlanMutationInput!) { updateBenefitPlan(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateBenefitPlanDocument,
+    "\n  mutation DeleteBenefitPlan($input: DeleteBenefitPlanMutationInput!) { deleteBenefitPlan(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteBenefitPlanDocument,
+    "\n  mutation CloseBenefitPlan($input: CloseBenefitPlanMutationInput!) { closeBenefitPlan(input: $input) { clientMutationId internalId } }\n": typeof types.CloseBenefitPlanDocument,
     "\n  query Locations($type: String, $parentUuid: String) {\n    locations(type: $type, parent_Uuid: $parentUuid, orderBy: [\"name\"]) {\n      edges {\n        node {\n          id\n          uuid\n          code\n          name\n          type\n        }\n      }\n    }\n  }\n": typeof types.LocationsDocument,
     "\n  query TicketLookups {\n    ticketPriorities(ativo: true, orderBy: [\"ordem\"]) {\n      edges { node { id uuid codigo nome ordem } }\n    }\n    ticketCategories(ativo: true, orderBy: [\"nome\"]) {\n      edges { node { id uuid codigo nome parent { id uuid } } }\n    }\n    ticketChannels(ativo: true, orderBy: [\"nome\"]) {\n      edges { node { id uuid codigo nome } }\n    }\n  }\n": typeof types.TicketLookupsDocument,
     "\n  query TicketList(\n    $first: Int\n    $offset: Int\n    $orderBy: [String]\n    $search: String\n    $statusIn: [TicketStatus]\n    $priorityId: ID\n    $categoryId: ID\n    $channelId: ID\n  ) {\n    tickets(\n      first: $first\n      offset: $offset\n      orderBy: $orderBy\n      search: $search\n      status_In: $statusIn\n      priorityId: $priorityId\n      categoryId: $categoryId\n      channelId: $channelId\n    ) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          title\n          description\n          status\n          dateCreated\n          dueDate\n          isAnonymous\n          reporterName\n          reporterFirstName\n          reporterLastName\n          priority { id uuid codigo nome ordem }\n          category { id uuid nome }\n          channel { id uuid nome }\n          attendingStaff { id username }\n        }\n      }\n    }\n  }\n": typeof types.TicketListDocument,
@@ -233,6 +236,9 @@ const documents: Documents = {
     "\n  mutation UpdateBeneficiary($input: UpdateBeneficiaryMutationInput!) { updateBeneficiary(input: $input) { clientMutationId internalId } }\n": types.UpdateBeneficiaryDocument,
     "\n  mutation CreateGroupBeneficiary($input: CreateGroupBeneficiaryMutationInput!) { createGroupBeneficiary(input: $input) { clientMutationId internalId } }\n": types.CreateGroupBeneficiaryDocument,
     "\n  mutation UpdateGroupBeneficiary($input: UpdateGroupBeneficiaryMutationInput!) { updateGroupBeneficiary(input: $input) { clientMutationId internalId } }\n": types.UpdateGroupBeneficiaryDocument,
+    "\n  mutation UpdateBenefitPlan($input: UpdateBenefitPlanMutationInput!) { updateBenefitPlan(input: $input) { clientMutationId internalId } }\n": types.UpdateBenefitPlanDocument,
+    "\n  mutation DeleteBenefitPlan($input: DeleteBenefitPlanMutationInput!) { deleteBenefitPlan(input: $input) { clientMutationId internalId } }\n": types.DeleteBenefitPlanDocument,
+    "\n  mutation CloseBenefitPlan($input: CloseBenefitPlanMutationInput!) { closeBenefitPlan(input: $input) { clientMutationId internalId } }\n": types.CloseBenefitPlanDocument,
     "\n  query Locations($type: String, $parentUuid: String) {\n    locations(type: $type, parent_Uuid: $parentUuid, orderBy: [\"name\"]) {\n      edges {\n        node {\n          id\n          uuid\n          code\n          name\n          type\n        }\n      }\n    }\n  }\n": types.LocationsDocument,
     "\n  query TicketLookups {\n    ticketPriorities(ativo: true, orderBy: [\"ordem\"]) {\n      edges { node { id uuid codigo nome ordem } }\n    }\n    ticketCategories(ativo: true, orderBy: [\"nome\"]) {\n      edges { node { id uuid codigo nome parent { id uuid } } }\n    }\n    ticketChannels(ativo: true, orderBy: [\"nome\"]) {\n      edges { node { id uuid codigo nome } }\n    }\n  }\n": types.TicketLookupsDocument,
     "\n  query TicketList(\n    $first: Int\n    $offset: Int\n    $orderBy: [String]\n    $search: String\n    $statusIn: [TicketStatus]\n    $priorityId: ID\n    $categoryId: ID\n    $channelId: ID\n  ) {\n    tickets(\n      first: $first\n      offset: $offset\n      orderBy: $orderBy\n      search: $search\n      status_In: $statusIn\n      priorityId: $priorityId\n      categoryId: $categoryId\n      channelId: $channelId\n    ) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          title\n          description\n          status\n          dateCreated\n          dueDate\n          isAnonymous\n          reporterName\n          reporterFirstName\n          reporterLastName\n          priority { id uuid codigo nome ordem }\n          category { id uuid nome }\n          channel { id uuid nome }\n          attendingStaff { id username }\n        }\n      }\n    }\n  }\n": types.TicketListDocument,
@@ -497,6 +503,18 @@ export function graphql(source: "\n  mutation CreateGroupBeneficiary($input: Cre
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateGroupBeneficiary($input: UpdateGroupBeneficiaryMutationInput!) { updateGroupBeneficiary(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateGroupBeneficiaryDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateBenefitPlan($input: UpdateBenefitPlanMutationInput!) { updateBenefitPlan(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateBenefitPlanDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteBenefitPlan($input: DeleteBenefitPlanMutationInput!) { deleteBenefitPlan(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteBenefitPlanDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CloseBenefitPlan($input: CloseBenefitPlanMutationInput!) { closeBenefitPlan(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CloseBenefitPlanDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

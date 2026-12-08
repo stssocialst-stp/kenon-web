@@ -497,7 +497,10 @@
       "submit": "Create plan",
       "createLabel": "Create plan {{name}}",
       "created": "Plan created.",
-      "code": "Code"
+      "code": "Code",
+      "editTitle": "Edit programme",
+      "updateLabel": "Update programme {{name}}",
+      "updated": "Programme updated."
     },
     "ben": {
       "addIndividual": "Add beneficiary",
@@ -523,6 +526,18 @@
       "statusDone_other": "{{count}} beneficiaries are now {{status}}.",
       "statusFailed_one": "{{count}} was not changed:",
       "statusFailed_other": "{{count}} were not changed:"
+    },
+    "actions": {
+      "close": "Close programme",
+      "delete": "Delete",
+      "closeTitle": "Close {{name}}?",
+      "deleteTitle": "Delete {{name}}?",
+      "closeMsg": "The programme stops accepting new beneficiaries and its end date becomes today.",
+      "deleteMsg": "The programme is removed from lists. This cannot be undone here.",
+      "closeLabel": "Close programme {{name}}",
+      "deleteLabel": "Delete programme {{name}}",
+      "closed": "Programme closed.",
+      "deleted": "Programme deleted."
     }
   },
   "grievances": {

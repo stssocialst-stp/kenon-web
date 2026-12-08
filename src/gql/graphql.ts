@@ -83,6 +83,14 @@ export type ClasseNivel =
   | 'ESG2'
   | 'OUTRO';
 
+export type CloseBenefitPlanMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type ClosePayrollMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -762,6 +770,14 @@ export type DeleteAlunoMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteBenefitPlanMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteClasseMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -1266,6 +1282,25 @@ export type UpdateBeneficiaryMutationInput = {
   jsonExt?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   status: BeneficiaryStatusEnum;
+};
+
+export type UpdateBenefitPlanMutationInput = {
+  beneficiaryDataSchema?: string | null | undefined;
+  ceilingPerBeneficiary?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  dateValidFrom: string;
+  dateValidTo: string;
+  description?: string | null | undefined;
+  id: string;
+  institution?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  maxBeneficiaries?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  name: string;
+  type: BenefitPlanTypeEnum;
 };
 
 export type UpdateClasseMutationInput = {
@@ -1892,6 +1927,27 @@ export type UpdateGroupBeneficiaryMutationVariables = Exact<{
 
 
 export type UpdateGroupBeneficiaryMutation = { updateGroupBeneficiary: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateBenefitPlanMutationVariables = Exact<{
+  input: UpdateBenefitPlanMutationInput;
+}>;
+
+
+export type UpdateBenefitPlanMutation = { updateBenefitPlan: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteBenefitPlanMutationVariables = Exact<{
+  input: DeleteBenefitPlanMutationInput;
+}>;
+
+
+export type DeleteBenefitPlanMutation = { deleteBenefitPlan: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CloseBenefitPlanMutationVariables = Exact<{
+  input: CloseBenefitPlanMutationInput;
+}>;
+
+
+export type CloseBenefitPlanMutation = { closeBenefitPlan: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type LocationsQueryVariables = Exact<{
   type?: string | null | undefined;
@@ -3552,6 +3608,30 @@ export const UpdateGroupBeneficiaryDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<UpdateGroupBeneficiaryMutation, UpdateGroupBeneficiaryMutationVariables>;
+export const UpdateBenefitPlanDocument = new TypedDocumentString(`
+    mutation UpdateBenefitPlan($input: UpdateBenefitPlanMutationInput!) {
+  updateBenefitPlan(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateBenefitPlanMutation, UpdateBenefitPlanMutationVariables>;
+export const DeleteBenefitPlanDocument = new TypedDocumentString(`
+    mutation DeleteBenefitPlan($input: DeleteBenefitPlanMutationInput!) {
+  deleteBenefitPlan(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteBenefitPlanMutation, DeleteBenefitPlanMutationVariables>;
+export const CloseBenefitPlanDocument = new TypedDocumentString(`
+    mutation CloseBenefitPlan($input: CloseBenefitPlanMutationInput!) {
+  closeBenefitPlan(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CloseBenefitPlanMutation, CloseBenefitPlanMutationVariables>;
 export const LocationsDocument = new TypedDocumentString(`
     query Locations($type: String, $parentUuid: String) {
   locations(type: $type, parent_Uuid: $parentUuid, orderBy: ["name"]) {

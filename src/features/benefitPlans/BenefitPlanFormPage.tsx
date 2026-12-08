@@ -1,6 +1,7 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate, useParams } from 'react-router'
+import { toUuid } from '../common/relayId'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
@@ -10,7 +11,7 @@ import { formatDate, formatNumber } from '../../ui/format'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { cn } from '../../ui/cn'
 import { criteriaJsonExt, RULE_FIELDS, type Rule } from './criteria'
-import { BenefitPlanByMutationQuery, BenefitPlanCodeQuery, CreateBenefitPlanMutation } from './queries'
+import { BenefitPlanByMutationQuery, BenefitPlanCodeQuery, BenefitPlanDetailQuery, CreateBenefitPlanMutation, UpdateBenefitPlanMutation } from './queries'
 
 type Form = { code: string; name: string; type: 'GROUP' | 'INDIVIDUAL'; description: string; from: string; to: string; max: string; ceiling: string; institution: string }
 const INITIAL: Form = { code: '', name: '', type: 'GROUP', description: '', from: '', to: '', max: '', ceiling: '', institution: '' }
@@ -21,12 +22,20 @@ export function BenefitPlanFormPage() {
   const lang = i18n.language
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.benefitPlans'), to: '/benefit-plans' }, { label: t('benefitPlans.form.title') }])
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.benefitPlans'), to: '/benefit-plans' }, { label: t(useParams().id ? 'benefitPlans.form.editTitle' : 'benefitPlans.form.title') }])
   const [form, setForm] = useState<Form>(INITIAL)
   const [rules, setRules] = useState<Rule[]>([])
   const [errors, setErrors] = useState<Errors>({})
   const [submitError, setSubmitError] = useState<string[] | null>(null)
   const [saving, setSaving] = useState(false)
+  const { id: rawId } = useParams()
+  const editId = rawId ? toUuid(rawId) : null
+  const existing = useQuery({ queryKey: ['benefitPlan', editId], enabled: !!editId, queryFn: () => gqlRequest(BenefitPlanDetailQuery, { id: editId! }) })
+  const orig = existing.data?.benefitPlan?.edges[0]?.node
+  useEffect(() => {
+    if (!orig) return
+    setForm({ code: orig.code, name: orig.name, type: orig.type as Form['type'], description: orig.description ?? '', from: String(orig.dateValidFrom).slice(0, 10), to: orig.dateValidTo ? String(orig.dateValidTo).slice(0, 10) : '', max: orig.maxBeneficiaries != null ? String(orig.maxBeneficiaries) : '', ceiling: orig.ceilingPerBeneficiary != null ? String(orig.ceilingPerBeneficiary) : '', institution: orig.institution ?? '' })
+  }, [orig])
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })) }
 
   const validate = () => {
@@ -50,14 +59,25 @@ export function BenefitPlanFormPage() {
     setSaving(true)
     try {
       const code = form.code.trim().toUpperCase()
-      const dup = await gqlRequest(BenefitPlanCodeQuery, { code })
-      if ((dup.benefitPlan?.totalCount ?? 0) > 0) { setErrors({ code: 'benefitPlans.form.codeTaken' }); setSaving(false); return }
-      const cmid = await runAsyncMutation(CreateBenefitPlanMutation, {
-        code, name: form.name.trim(), type: form.type, description: form.description.trim() || null,
+      const base = { code, name: form.name.trim(), type: form.type, description: form.description.trim() || null,
         dateValidFrom: form.from, dateValidTo: form.to,
         maxBeneficiaries: form.max ? Number(form.max) : null, ceilingPerBeneficiary: form.ceiling || null,
-        institution: form.institution.trim() || null, jsonExt: criteriaJsonExt(rules),
-      }, t('benefitPlans.form.createLabel', { name: form.name.trim() }))
+        institution: form.institution.trim() || null }
+      if (editId && orig) {
+        if (code !== orig.code) {
+          const d = await gqlRequest(BenefitPlanCodeQuery, { code })
+          if ((d.benefitPlan?.totalCount ?? 0) > 0) { setErrors({ code: 'benefitPlans.form.codeTaken' }); setSaving(false); return }
+        }
+        await runAsyncMutation(UpdateBenefitPlanMutation, { id: editId, ...base }, t('benefitPlans.form.updateLabel', { name: base.name }))
+        await queryClient.invalidateQueries({ queryKey: ['benefitPlans'] })
+        await queryClient.invalidateQueries({ queryKey: ['benefitPlan', editId] })
+        toast(t('benefitPlans.form.updated'), 'ok')
+        navigate(`/benefit-plans/${rawId}`, { replace: true })
+        return
+      }
+      const dup = await gqlRequest(BenefitPlanCodeQuery, { code })
+      if ((dup.benefitPlan?.totalCount ?? 0) > 0) { setErrors({ code: 'benefitPlans.form.codeTaken' }); setSaving(false); return }
+      const cmid = await runAsyncMutation(CreateBenefitPlanMutation, { ...base, jsonExt: criteriaJsonExt(rules) }, t('benefitPlans.form.createLabel', { name: form.name.trim() }))
       const created = await gqlRequest(BenefitPlanByMutationQuery, { clientMutationId: cmid })
       await queryClient.invalidateQueries({ queryKey: ['benefitPlans'] })
       toast(t('benefitPlans.form.created'), 'ok')
@@ -84,7 +104,7 @@ export function BenefitPlanFormPage() {
   return (
     <Page className="max-w-[1100px]!">
       <BackLink to="/benefit-plans">{t('nav.benefitPlans')}</BackLink>
-      <PageHeader title={t('benefitPlans.form.title')} subtitle={t('individuals.requiredHint')} />
+      <PageHeader title={t(editId ? 'benefitPlans.form.editTitle' : 'benefitPlans.form.title')} subtitle={t('individuals.requiredHint')} />
       <form onSubmit={submit} noValidate className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex flex-col gap-4">
           <Card title={`1. ${t('benefitPlans.form.identification')}`}>
@@ -116,7 +136,7 @@ export function BenefitPlanFormPage() {
             </div>
           </Card>
 
-          <Card title={<>3. {t('benefitPlans.form.rules')} <span className="font-normal text-muted">({t('common.optional')})</span></>}>
+          {!editId && <Card title={<>3. {t('benefitPlans.form.rules')} <span className="font-normal text-muted">({t('common.optional')})</span></>}>
             <p className="mb-3 text-sm text-muted">{t('benefitPlans.form.rulesHint')}</p>
             <div className="flex flex-col gap-2">
               {rules.map((r, i) => {
@@ -137,11 +157,11 @@ export function BenefitPlanFormPage() {
               })}
               <button type="button" className="btn self-start" onClick={() => setRules((rs) => [...rs, { field: 'PMT', op: 'lt', value: '' }])}>+ {t('benefitPlans.form.addRule')}</button>
             </div>
-          </Card>
+          </Card>}
           {submitError && <Alert kind="error"><ul>{submitError.map((m) => <li key={m}>{m}</li>)}</ul></Alert>}
           <div className="flex justify-end gap-2">
             <button type="button" className="btn" onClick={() => navigate('/benefit-plans')}>{t('common.cancel')}</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>{saving && <span className="spinner size-4" aria-hidden="true" />}{t('benefitPlans.form.submit')}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{saving && <span className="spinner size-4" aria-hidden="true" />}{t(editId ? 'common.save' : 'benefitPlans.form.submit')}</button>
           </div>
         </div>
         <aside className="lg:sticky lg:top-[calc(var(--spacing-topbar,64px)+16px)] lg:self-start">

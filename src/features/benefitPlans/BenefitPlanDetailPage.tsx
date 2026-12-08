@@ -1,6 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { runAsyncMutation } from '../../api/asyncMutation'
+import { ConfirmDialog } from '../../ui/Dialog'
+import { toast } from '../../ui/toast'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
@@ -19,6 +22,8 @@ import { AddBeneficiaryDialog, BENEFICIARY_STATUSES, useChangeStatus, type Benef
 import { isTestPlan, nowIso, planState, STATE_BADGE } from './mapping'
 import {
   BenefitPlanDetailQuery,
+  CloseBenefitPlanMutation,
+  DeleteBenefitPlanMutation,
   BenefitPlanHistoryQuery,
   GroupBeneficiaryCountsQuery,
   GroupBeneficiaryListQuery,
@@ -48,6 +53,24 @@ export function BenefitPlanDetailPage() {
     queryFn: () => (isGroup ? gqlRequest(GroupBeneficiaryCountsQuery, { plan: id }) : gqlRequest(IndividualBeneficiaryCountsQuery, { plan: id })),
   })
   const now = useMemo(() => nowIso(), [])
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const [dialog, setDialog] = useState<'close' | 'delete' | null>(null)
+  const act = useMutation({
+    mutationFn: async (kind: 'close' | 'delete') => {
+      if (kind === 'close') await runAsyncMutation(CloseBenefitPlanMutation, { ids: [id] }, t('benefitPlans.actions.closeLabel', { name: p?.name }))
+      else await runAsyncMutation(DeleteBenefitPlanMutation, { ids: [id] }, t('benefitPlans.actions.deleteLabel', { name: p?.name }))
+      return kind
+    },
+    onSuccess: async (kind) => {
+      setDialog(null)
+      await qc.invalidateQueries({ queryKey: ['benefitPlans'] })
+      await qc.invalidateQueries({ queryKey: ['benefitPlan', id] })
+      toast(t(`benefitPlans.actions.${kind}d`), 'ok')
+      if (kind === 'delete') navigate('/benefit-plans', { replace: true })
+    },
+    onError: (e) => toast((e as Error).message, 'error'),
+  })
 
   if (q.isLoading) return <Spinner label={t('common.loading')} />
   if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
@@ -73,11 +96,17 @@ export function BenefitPlanDetailPage() {
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="text-[26px] leading-[34px] font-bold">{p.name}</h1>
           <span className={`badge ${STATE_BADGE[state]}`}>{t(`benefitPlans.state.${state}`)}</span>
+          <div className="ml-auto flex gap-2">
+            {can('benefitPlanUpdate') && <Link className="btn" to={`/benefit-plans/${rawId}/edit`}>{t('pep.forms.edit')}</Link>}
+            {can('benefitPlanClose') && state !== 'ended' && <button type="button" className="btn" onClick={() => setDialog('close')}>{t('benefitPlans.actions.close')}</button>}
+            {can('benefitPlanDelete') && <button type="button" className="btn btn-danger" onClick={() => setDialog('delete')}>{t('benefitPlans.actions.delete')}</button>}
+          </div>
         </div>
         <p className="mt-1 text-sm text-muted">
           <span className="font-mono">{p.code}</span> · {t('benefitPlans.beneficiaryLabel', { type: t(`benefitPlans.type.${p.type}`).toLowerCase() })} · {period}
         </p>
       </DetailHeader>
+      {dialog && <ConfirmDialog danger={dialog === 'delete'} title={t(`benefitPlans.actions.${dialog}Title`, { name: p.name })} message={t(`benefitPlans.actions.${dialog}Msg`)} confirmLabel={t(`benefitPlans.actions.${dialog}`)} busy={act.isPending} onConfirm={() => act.mutate(dialog)} onCancel={() => setDialog(null)} />}
       <Page>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpi(t('benefitPlans.occupancy'), active, p.maxBeneficiaries ? <span className="text-base font-medium text-muted"> / {formatNumber(p.maxBeneficiaries, lang)}</span> : null)}

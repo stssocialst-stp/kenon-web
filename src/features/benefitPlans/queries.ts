@@ -271,3 +271,15 @@ export const CreateGroupBeneficiaryMutation = graphql(`
 export const UpdateGroupBeneficiaryMutation = graphql(`
   mutation UpdateGroupBeneficiary($input: UpdateGroupBeneficiaryMutationInput!) { updateGroupBeneficiary(input: $input) { clientMutationId internalId } }
 `)
+
+export const UpdateBenefitPlanMutation = graphql(`
+  mutation UpdateBenefitPlan($input: UpdateBenefitPlanMutationInput!) { updateBenefitPlan(input: $input) { clientMutationId internalId } }
+`)
+
+export const DeleteBenefitPlanMutation = graphql(`
+  mutation DeleteBenefitPlan($input: DeleteBenefitPlanMutationInput!) { deleteBenefitPlan(input: $input) { clientMutationId internalId } }
+`)
+
+export const CloseBenefitPlanMutation = graphql(`
+  mutation CloseBenefitPlan($input: CloseBenefitPlanMutationInput!) { closeBenefitPlan(input: $input) { clientMutationId internalId } }
+`)

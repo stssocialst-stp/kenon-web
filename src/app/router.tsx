@@ -127,6 +127,7 @@ export const routes = [
           { path: '/settings/:kind', element: <Guard right="settings"><SettingsListPage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
           { path: '/benefit-plans/new', element: <Guard right="benefitPlanCreate"><BenefitPlanFormPage /></Guard> },
+          { path: '/benefit-plans/:id/edit', element: <Guard right="benefitPlanUpdate"><BenefitPlanFormPage /></Guard> },
           { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/profile/password', element: <ProfilePage focusPassword /> },

@@ -497,7 +497,10 @@
       "submit": "Créer le plan",
       "createLabel": "Créer le plan {{name}}",
       "created": "Plan créé.",
-      "code": "Code"
+      "code": "Code",
+      "editTitle": "Modifier le programme",
+      "updateLabel": "Mettre à jour le programme {{name}}",
+      "updated": "Programme mis à jour."
     },
     "ben": {
       "addIndividual": "Ajouter un bénéficiaire",
@@ -523,6 +526,18 @@
       "statusDone_other": "{{count}} bénéficiaires sont maintenant {{status}}.",
       "statusFailed_one": "{{count}} n'a pas été modifié :",
       "statusFailed_other": "{{count}} n'ont pas été modifiés :"
+    },
+    "actions": {
+      "close": "Clôturer le programme",
+      "delete": "Supprimer",
+      "closeTitle": "Clôturer {{name}} ?",
+      "deleteTitle": "Supprimer {{name}} ?",
+      "closeMsg": "Le programme n'accepte plus de nouveaux bénéficiaires et sa date de fin devient aujourd'hui.",
+      "deleteMsg": "Le programme disparaît des listes. Action irréversible ici.",
+      "closeLabel": "Clôturer le programme {{name}}",
+      "deleteLabel": "Supprimer le programme {{name}}",
+      "closed": "Programme clôturé.",
+      "deleted": "Programme supprimé."
     }
   },
   "grievances": {

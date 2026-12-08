@@ -754,6 +754,28 @@ export const rootValue = {
       isDeleted: false, version: 1, dateCreated: now, dateUpdated: now, userUpdated: currentUser()!.username, clientMutationId: String(input.clientMutationId),
     })
   }),
+  updateBenefitPlan: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(160003)) throw new Error('Sem permissão para editar planos.')
+    const p = db.benefitPlans.find((x) => x.uuid === input.id && !x.isDeleted)
+    if (!p) throw new Error('Plano não encontrado.')
+    if (db.benefitPlans.some((x) => x !== p && x.code === input.code && !x.isDeleted)) throw new Error(`Já existe um plano com o código ${String(input.code)}.`)
+    Object.assign(p, {
+      code: String(input.code), name: String(input.name), type: input.type as 'GROUP' | 'INDIVIDUAL',
+      dateValidFrom: `${String(input.dateValidFrom)}T00:00:00`, dateValidTo: `${String(input.dateValidTo)}T00:00:00`,
+      maxBeneficiaries: (input.maxBeneficiaries as number) ?? null, ceilingPerBeneficiary: (input.ceilingPerBeneficiary as string) ?? null,
+      institution: (input.institution as string) ?? null, description: (input.description as string) ?? null,
+      version: p.version + 1, dateUpdated: new Date().toISOString().slice(0, 19), userUpdated: currentUser()!.username,
+    })
+  }),
+  closeBenefitPlan: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(160005)) throw new Error('Sem permissão para fechar planos.')
+    const today = new Date().toISOString().slice(0, 10)
+    for (const p of db.benefitPlans.filter((x) => (input.ids as string[]).includes(x.uuid))) Object.assign(p, { dateValidTo: `${today}T00:00:00`, version: p.version + 1 })
+  }),
+  deleteBenefitPlan: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(160004)) throw new Error('Sem permissão para eliminar planos.')
+    for (const p of db.benefitPlans.filter((x) => (input.ids as string[]).includes(x.uuid))) p.isDeleted = true
+  }),
   benefitPlanHistory: (args: Args) => {
     requireRight(160001)
     const p = db.benefitPlans.find((x) => x.uuid === args.id)
