@@ -14,9 +14,7 @@ import { MakePaymentMutation, ReconciliationUploadsQuery } from './queries'
 
 /** openIMIS payroll REST endpoints for the CSV payment / reconciliation file. */
 export const RECON_API = {
-  export: '/api/payroll/csv_reconciliation/export/',
-  import: '/api/payroll/csv_reconciliation/import/',
-  download: '/api/payroll/csv_reconciliation/download/',
+  base: '/api/payroll/csv_reconciliation/',
 }
 const ACTIVE = new Set(['TRIGGERED', 'IN_PROGRESS'])
 const BADGE: Record<string, string> = { TRIGGERED: 'badge-neutral', IN_PROGRESS: 'badge-info', SUCCESS: 'badge-ok', PARTIAL_SUCCESS: 'badge-warn', WAITING_FOR_VERIFICATION: 'badge-warn', FAIL: 'badge-danger' }
@@ -53,7 +51,7 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
     onError: (e) => { setConfirmPay(false); toast(e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message, 'error') },
   })
   const upload = useMutation({
-    mutationFn: (file: File) => { const f = new FormData(); f.append('file', file); f.append('payroll_id', payroll.uuid); return restUpload(RECON_API.import, f) },
+    mutationFn: (file: File) => { const f = new FormData(); f.append('file', file); return restUpload(`${RECON_API.base}?payroll_id=${encodeURIComponent(payroll.uuid)}`, f) },
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['reconUploads', payroll.uuid] }); toast(t('payrolls.recon.sent'), 'ok') },
     onError: (e) => toast((e as Error).message, 'error'),
     onSettled: () => { if (fileRef.current) fileRef.current.value = '' },
@@ -66,7 +64,7 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
         {approved && canManage && <button type="button" className="btn btn-primary justify-center" onClick={() => setConfirmPay(true)} disabled={pay.isPending}>
           <Icon name="transfer" size={16} />{payroll.paymentDate ? t('payrolls.pay.again') : t('payrolls.pay.send')}
         </button>}
-        <button type="button" className="btn justify-center" onClick={() => void download(`${RECON_API.export}?payroll_id=${encodeURIComponent(payroll.uuid)}`, `${payroll.name}.csv`)}>
+        <button type="button" className="btn justify-center" onClick={() => void download(`${RECON_API.base}?payroll_id=${encodeURIComponent(payroll.uuid)}&blank=true`, `${payroll.name}.csv`)}>
           <Icon name="download" size={16} />{t('payrolls.recon.export')}
         </button>
         {approved && canManage && <>
@@ -91,7 +89,7 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
                 <div className="text-ink-3">{r.userCreated.username} · {formatDateTime(r.dateCreated, i18n.language)}</div>
                 {typeof ext.reconciled === 'number' && <div>{t('payrolls.recon.result', { reconciled: ext.reconciled, rows: ext.rows })}</div>}
                 {typeof err.error === 'string' && <div className="text-danger">{err.error}</div>}
-                {invalid > 0 && r.fileName && <button type="button" className="mt-1 cursor-pointer border-0 bg-transparent p-0 text-primary underline" onClick={() => void download(`${RECON_API.download}?filename=${encodeURIComponent(r.fileName!)}`, `resultado_${r.fileName}`)}>{t('imports.invalidRows', { count: invalid })}</button>}
+                {invalid > 0 && r.fileName && <button type="button" className="mt-1 cursor-pointer border-0 bg-transparent p-0 text-primary underline" onClick={() => void download(`${RECON_API.base}?payroll_id=${encodeURIComponent(payroll.uuid)}&payroll_file_name=${encodeURIComponent(r.fileName!)}`, `resultado_${r.fileName}`)}>{t('imports.invalidRows', { count: invalid })}</button>}
               </li>
             )
           })}

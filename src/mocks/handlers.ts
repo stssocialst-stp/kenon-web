@@ -44,8 +44,14 @@ export const handlers = [
   http.post('*/api/social_protection/import_beneficiaries/', async ({ request }) => importFile(request, 'beneficiary')),
   http.get('*/api/individual/download_template_file/', () => csvResponse('individual_template.csv', INDIVIDUAL_COLUMNS.join(',') + '\n')),
   http.get('*/api/social_protection/download_template_benefit_plan_file/', () => csvResponse('beneficiary_template.csv', INDIVIDUAL_COLUMNS.join(',') + '\n')),
-  http.get('*/api/payroll/csv_reconciliation/export/', ({ request }) => {
+  http.get('*/api/payroll/csv_reconciliation/', ({ request }) => {
     loadSession()
+    const fileName = new URL(request.url).searchParams.get('payroll_file_name')
+    if (fileName) {
+      const rec = db.reconUploads.find((r) => r.fileName === fileName)
+      if (!rec) return HttpResponse.json({ success: false, error: 'Ficheiro não encontrado.' }, { status: 404 })
+      return csvResponse(`resultado_${fileName}`, 'linha,erro\n' + rec.errors.map((e) => `${e.row},"${e.error}"`).join('\n') + '\n')
+    }
     if (!currentUser()?.rights.includes(202001)) return HttpResponse.json({ detail: 'Sem permissão.' }, { status: 403 })
     const pr = db.payrolls.find((p) => p.uuid === new URL(request.url).searchParams.get('payroll_id'))
     if (!pr) return HttpResponse.json({ success: false, error: 'Folha não encontrada.' }, { status: 404 })
@@ -55,13 +61,13 @@ export const handlers = [
     })
     return csvResponse(`${pr.name.replace(/[^\w-]+/g, '_')}.csv`, RECON_COLUMNS.join(',') + '\n' + lines.join('\n') + '\n')
   }),
-  http.post('*/api/payroll/csv_reconciliation/import/', async ({ request }) => {
+  http.post('*/api/payroll/csv_reconciliation/', async ({ request }) => {
     loadSession(); await delay(mockConfig.latencyMs)
     const u = currentUser()
     if (!u?.rights.includes(202002)) return HttpResponse.json({ success: false, error: 'Sem permissão para reconciliar.' }, { status: 403 })
     const form = await request.formData()
     const file = form.get('file')
-    const pr = db.payrolls.find((p) => p.uuid === String(form.get('payroll_id') ?? ''))
+    const pr = db.payrolls.find((p) => p.uuid === new URL(request.url).searchParams.get('payroll_id'))
     if (!pr) return HttpResponse.json({ success: false, error: 'Folha não encontrada.' }, { status: 400 })
     if (!(file instanceof File) || !/\.csv$/i.test(file.name)) return HttpResponse.json({ success: false, error: 'Envie o CSV de reconciliação.' }, { status: 400 })
     const rec = { uuid: crypto.randomUUID(), payrollId: pr.uuid, fileName: file.name, createdAt: Date.now(), username: u.username, rows: 0, reconciled: 0, errors: [] as { row: number; error: string }[], fatal: null as string | null }
@@ -81,13 +87,6 @@ export const handlers = [
     })
     db.reconUploads.unshift(rec)
     return HttpResponse.json({ success: true, data: { upload_uuid: rec.uuid } })
-  }),
-  http.get('*/api/payroll/csv_reconciliation/download/', ({ request }) => {
-    loadSession()
-    const name = new URL(request.url).searchParams.get('filename') ?? ''
-    const rec = db.reconUploads.find((r) => r.fileName === name)
-    if (!rec) return HttpResponse.json({ success: false, error: 'Ficheiro não encontrado.' }, { status: 404 })
-    return csvResponse(`resultado_${name}`, 'linha,erro\n' + rec.errors.map((e) => `${e.row},"${e.error}"`).join('\n') + '\n')
   }),
   http.get('*/api/:module/download_invalid_items/', ({ request }) => {
     loadSession()

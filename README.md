@@ -155,5 +155,5 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 ## Pagamentos e reconciliação
 
 - Folha aprovada: "Enviar para pagamento" (`makePaymentForPayroll`), exportar ficheiro de pagamento e importar ficheiro de retorno.
-- Endpoints assumidos (a confirmar): `GET /api/payroll/csv_reconciliation/export/?payroll_id=`, `POST /api/payroll/csv_reconciliation/import/` (`file`, `payroll_id`), `GET /api/payroll/csv_reconciliation/download/?filename=`.
+- Endpoint único `/api/payroll/csv_reconciliation/`: `GET ?payroll_id=&blank=true` (ficheiro da folha), `GET ?payroll_id=&payroll_file_name=` (resultado), `POST ?payroll_id=` com `file` (retorno). `makePaymentForPayroll` dispara o envio para o BISTP.
 - Transferências/faturas pendentes: "Registar pagamento" (`createBillPayment` / `createInvoicePayment`), direitos assumidos 156202 / 155202. Pagamentos parciais são rejeitados.
