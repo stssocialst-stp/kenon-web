@@ -177,6 +177,10 @@ type Documents = {
     "\n  mutation CreatePaymentPlanSet($input: CreatePaymentPlanMutationInput!) { createPaymentPlan(input: $input) { clientMutationId internalId } }\n": typeof types.CreatePaymentPlanSetDocument,
     "\n  mutation UpdatePaymentPlanSet($input: UpdatePaymentPlanMutationInput!) { updatePaymentPlan(input: $input) { clientMutationId internalId } }\n": typeof types.UpdatePaymentPlanSetDocument,
     "\n  mutation DeletePaymentPlanSet($input: DeletePaymentPlanMutationInput!) { deletePaymentPlan(input: $input) { clientMutationId internalId } }\n": typeof types.DeletePaymentPlanSetDocument,
+    "\n  query SettingsTaskGroups {\n    taskGroup(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id uuid code completionPolicy jsonExt taskexecutorSet(isDeleted: false, first: 100) { edges { node { id user { id username } } } } } }\n    }\n  }\n": typeof types.SettingsTaskGroupsDocument,
+    "\n  mutation CreateTaskGroupSet($input: CreateTaskGroupMutationInput!) { createTaskGroup(input: $input) { clientMutationId internalId } }\n": typeof types.CreateTaskGroupSetDocument,
+    "\n  mutation UpdateTaskGroupSet($input: UpdateTaskGroupMutationInput!) { updateTaskGroup(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateTaskGroupSetDocument,
+    "\n  mutation DeleteTaskGroupSet($input: DeleteTaskGroupMutationInput!) { deleteTaskGroup(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteTaskGroupSetDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": typeof types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": typeof types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": typeof types.InvoiceListDocument,
@@ -348,6 +352,10 @@ const documents: Documents = {
     "\n  mutation CreatePaymentPlanSet($input: CreatePaymentPlanMutationInput!) { createPaymentPlan(input: $input) { clientMutationId internalId } }\n": types.CreatePaymentPlanSetDocument,
     "\n  mutation UpdatePaymentPlanSet($input: UpdatePaymentPlanMutationInput!) { updatePaymentPlan(input: $input) { clientMutationId internalId } }\n": types.UpdatePaymentPlanSetDocument,
     "\n  mutation DeletePaymentPlanSet($input: DeletePaymentPlanMutationInput!) { deletePaymentPlan(input: $input) { clientMutationId internalId } }\n": types.DeletePaymentPlanSetDocument,
+    "\n  query SettingsTaskGroups {\n    taskGroup(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id uuid code completionPolicy jsonExt taskexecutorSet(isDeleted: false, first: 100) { edges { node { id user { id username } } } } } }\n    }\n  }\n": types.SettingsTaskGroupsDocument,
+    "\n  mutation CreateTaskGroupSet($input: CreateTaskGroupMutationInput!) { createTaskGroup(input: $input) { clientMutationId internalId } }\n": types.CreateTaskGroupSetDocument,
+    "\n  mutation UpdateTaskGroupSet($input: UpdateTaskGroupMutationInput!) { updateTaskGroup(input: $input) { clientMutationId internalId } }\n": types.UpdateTaskGroupSetDocument,
+    "\n  mutation DeleteTaskGroupSet($input: DeleteTaskGroupMutationInput!) { deleteTaskGroup(input: $input) { clientMutationId internalId } }\n": types.DeleteTaskGroupSetDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": types.InvoiceListDocument,
@@ -1005,6 +1013,22 @@ export function graphql(source: "\n  mutation UpdatePaymentPlanSet($input: Updat
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeletePaymentPlanSet($input: DeletePaymentPlanMutationInput!) { deletePaymentPlan(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeletePaymentPlanSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsTaskGroups {\n    taskGroup(isDeleted: false, first: 100, orderBy: [\"code\"]) {\n      edges { node { id uuid code completionPolicy jsonExt taskexecutorSet(isDeleted: false, first: 100) { edges { node { id user { id username } } } } } }\n    }\n  }\n"): typeof import('./graphql').SettingsTaskGroupsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTaskGroupSet($input: CreateTaskGroupMutationInput!) { createTaskGroup(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreateTaskGroupSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTaskGroupSet($input: UpdateTaskGroupMutationInput!) { updateTaskGroup(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateTaskGroupSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTaskGroupSet($input: DeleteTaskGroupMutationInput!) { deleteTaskGroup(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteTaskGroupSetDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

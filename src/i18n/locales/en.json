@@ -1435,6 +1435,25 @@
       "params": "Calculation parameters (JSON)",
       "badDates": "The end date must be after the start date.",
       "badJson": "The calculation parameters are not valid JSON."
+    },
+    "tg": {
+      "policy": "Completion",
+      "members": "Members",
+      "sources": "Tasks this group approves",
+      "needMember": "Pick at least one member.",
+      "policies": {
+        "ALL": "Everyone must approve",
+        "ANY": "Any one approval",
+        "N": "N approvals"
+      },
+      "src": {
+        "payroll": "Payrolls",
+        "benefit_plan_update": "Programme changes",
+        "beneficiary_import": "Beneficiary imports",
+        "individual_import": "Individual imports",
+        "individual_update": "Individual changes",
+        "group_update": "Household changes"
+      }
     }
   },
   "roles": {

@@ -172,3 +172,4 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - Coordenações distritais (159121 gerir, 159122 eliminar): coordenador, técnico administrativo, técnicos operacionais; um distrito só pode ter uma coordenação ativa.
 - Pontos de pagamento (direitos assumidos 201002–201004): nome, distrito/localidade e responsável.
 - Planos de pagamento (direitos assumidos 157102–157104): código, nome, programa, regra de cálculo (`calculationRules`), periodicidade, validade e parâmetros JSON do cálculo.
+- Grupos de tarefas (direitos assumidos 190002–190004): nome, regra de conclusão, membros e tipos de tarefa que aprovam (`jsonExt.task_sources`).

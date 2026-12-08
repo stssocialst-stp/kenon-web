@@ -16,6 +16,7 @@ import { SchoolLookupsQuery } from '../school/queries'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { CATALOG_KINDS, CatalogPage } from './CatalogPage'
 import { PaymentPlansPage, PaymentPointsPage } from './PaymentPages'
+import { TaskGroupsPage } from './TaskGroupsPage'
 import { CoordinationsPage, GradesPage, SubjectsPage } from './EducationPages'
 
 type Row = { id: string; code: string | null; name: string; extra?: string | null }
@@ -28,6 +29,7 @@ const nodes = <T,>(c: { edges: ({ node: T | null } | null)[] } | null | undefine
 
 export function SettingsListPage() {
   const { kind } = useParams()
+  if (kind === 'taskGroups') return <TaskGroupsPage />
   if (kind === 'paymentPoints') return <PaymentPointsPage />
   if (kind === 'paymentPlans') return <PaymentPlansPage />
   if (kind === 'subjects') return <SubjectsPage />

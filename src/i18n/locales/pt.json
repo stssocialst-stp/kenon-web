@@ -1435,6 +1435,25 @@
       "params": "Parâmetros do cálculo (JSON)",
       "badDates": "A data final tem de ser depois da inicial.",
       "badJson": "Os parâmetros do cálculo não são JSON válido."
+    },
+    "tg": {
+      "policy": "Conclusão",
+      "members": "Membros",
+      "sources": "Tarefas que o grupo aprova",
+      "needMember": "Escolha pelo menos um membro.",
+      "policies": {
+        "ALL": "Todos têm de aprovar",
+        "ANY": "Basta um aprovar",
+        "N": "N aprovações"
+      },
+      "src": {
+        "payroll": "Folhas de pagamento",
+        "benefit_plan_update": "Alterações de programas",
+        "beneficiary_import": "Importação de beneficiários",
+        "individual_import": "Importação de indivíduos",
+        "individual_update": "Alterações de indivíduos",
+        "group_update": "Alterações de agregados"
+      }
     }
   },
   "roles": {

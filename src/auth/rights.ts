@@ -38,6 +38,7 @@ export const RIGHTS = {
   ticketUpdate: 127002,
   paymentPointManage: 201002,
   paymentPlanManage: 157102,
+  taskGroupManage: 190002,
   schoolAttendanceSearch: 159001,
   schoolManage: 159061,
   schoolDelete: 159062,

@@ -87,7 +87,7 @@ const ageOf = (dob: string) => {
   if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--
   return a
 }
-const userNode = (username: string) => ({ id: relayId('UserGQLType', username), username })
+const userNode = (username: string) => ({ id: relayId('UserGQLType', db.adminUsers.find((u) => u.username === username)?.uuid ?? username), username })
 const memberships = (individualId: string) => db.memberships.filter((m) => m.individualId === individualId && !m.isDeleted)
 
 function individualNode(i: MockIndividual) {
@@ -338,7 +338,7 @@ function benefitNode(b: (typeof db.benefits)[number]) {
   return { ...b, id: b.uuid, individual: () => individualNode(db.individuals.find((i) => i.uuid === b.individualId)!) }
 }
 function taskNode(tk: (typeof db.tasks)[number]) {
-  return { ...tk, id: tk.uuid, isDeleted: false, version: 1, businessStatus: JSON.stringify(tk.businessStatus), businessData: JSON.stringify(tk.businessData), data: '{}', userCreated: userNode(tk.userCreated), taskGroup: { id: 'tg-1', uuid: 'tg-1', code: 'Aprovadores' } }
+  return { ...tk, id: tk.uuid, isDeleted: false, version: 1, businessStatus: JSON.stringify(tk.businessStatus), businessData: JSON.stringify(tk.businessData), data: '{}', userCreated: userNode(tk.userCreated), taskGroup: (() => { const g = taskGroups().find((x) => !x.isDeleted && x.sources.includes(tk.source)) ?? taskGroups()[0]; return { id: g.id, uuid: g.id, code: g.code } })() }
 }
 function reconNode(r: MockRecon) {
   const age = Date.now() - r.createdAt
@@ -602,6 +602,15 @@ const payStore = { plans: null as PayPlan[] | null, points: null as PayPoint[] |
 const payPlans = () => (payStore.plans ??= db.benefitPlans.map((p) => ({ id: `pp-${p.uuid}`, code: `PP-${p.code}`, name: `Pagamento ${p.name}`, calculation: CALC_RULES[0].uuid, benefitPlanId: p.uuid, periodicity: 1, dateValidFrom: p.dateValidFrom.slice(0, 10), dateValidTo: p.dateValidTo?.slice(0, 10) ?? null, jsonExt: '{"calculation_rule": {"fixed_batch": 1500}}', isDeleted: false })))
 const payPoints = () => (payStore.points ??= ['BISTP', 'Balcão de Água Grande', 'Balcão de Mé-Zóchi'].map((name, i) => ({ id: `pt-${i}`, name, locationId: db.locations.filter((l) => l.type === 'D')[i]?.legacyId ?? null, ppm: 'admin', isDeleted: false })))
 
+type TaskGroup = { id: string; code: string; completionPolicy: string; users: string[]; sources: string[]; isDeleted: boolean }
+const tgStore = { list: null as TaskGroup[] | null }
+const taskGroups = () => (tgStore.list ??= [{ id: 'tg-1', code: 'Aprovadores', completionPolicy: 'ANY', users: ['admin'], sources: ['payroll', 'benefit_plan_update'], isDeleted: false }])
+const tgUsers = (input: Args) => {
+  const ids = (input.userIds as string[]) ?? []
+  if (!ids.length) throw new Error('O grupo precisa de pelo menos um membro.')
+  return ids.map((id) => pepUser(id) ?? (USERS.find((u) => u.id === id)?.username) ?? 'admin')
+}
+
 export const rootValue = {
   // ----- auth (public)
   tokenAuth: ({ username, password }: Args) => {
@@ -845,6 +854,33 @@ export const rootValue = {
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
   calculationRules: () => ({ calculationRules: CALC_RULES }),
+  taskGroup: (args: Args) => {
+    requireRight(190001)
+    return connection(sortBy(taskGroups().filter((g) => !g.isDeleted), args.orderBy, (g, f) => (g as unknown as Record<string, unknown>)[f]), args, (g) => ({
+      ...g, uuid: g.id, isDeleted: false, version: 1, jsonExt: JSON.stringify({ task_sources: g.sources }), user: g.users.map(userNode),
+      taskexecutorSet: (a: Args) => connection(g.users, a, (u) => ({ id: `${g.id}-${u}`, user: userNode(u), isDeleted: false })),
+    }))
+  },
+  createTaskGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(190002, 'criar grupos de tarefas')
+    if (taskGroups().some((g) => !g.isDeleted && g.code === input.code)) throw new Error(`Já existe o grupo ${String(input.code)}.`)
+    taskGroups().push({ id: crypto.randomUUID(), code: String(input.code), completionPolicy: String(input.completionPolicy), users: tgUsers(input), sources: (input.taskSources as string[]) ?? [], isDeleted: false })
+  }),
+  updateTaskGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(190003, 'editar grupos de tarefas')
+    const g = taskGroups().find((x) => x.id === input.id)
+    if (!g) throw new Error('Grupo de tarefas não encontrado.')
+    if (taskGroups().some((x) => x !== g && !x.isDeleted && x.code === input.code)) throw new Error(`Já existe o grupo ${String(input.code)}.`)
+    Object.assign(g, { code: String(input.code), completionPolicy: String(input.completionPolicy), users: tgUsers(input), sources: (input.taskSources as string[]) ?? g.sources })
+  }),
+  deleteTaskGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(190004, 'eliminar grupos de tarefas')
+    for (const id of (input.ids as string[]) ?? []) {
+      const g = taskGroups().find((x) => x.id === id)
+      if (!g) throw new Error('Grupo de tarefas não encontrado.')
+      g.isDeleted = true
+    }
+  }),
   paymentPlan: (args: Args) => {
     requireRight(202001)
     const list = payPlans().filter((p) => !p.isDeleted && (!args.benefitPlanId || p.benefitPlanId === args.benefitPlanId))

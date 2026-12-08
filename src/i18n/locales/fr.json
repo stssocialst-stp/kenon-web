@@ -1435,6 +1435,25 @@
       "params": "Paramètres du calcul (JSON)",
       "badDates": "La date de fin doit suivre la date de début.",
       "badJson": "Les paramètres du calcul ne sont pas un JSON valide."
+    },
+    "tg": {
+      "policy": "Validation",
+      "members": "Membres",
+      "sources": "Tâches approuvées par le groupe",
+      "needMember": "Choisissez au moins un membre.",
+      "policies": {
+        "ALL": "Tous doivent approuver",
+        "ANY": "Une seule approbation",
+        "N": "N approbations"
+      },
+      "src": {
+        "payroll": "Listes de paie",
+        "benefit_plan_update": "Modifications de programmes",
+        "beneficiary_import": "Imports de bénéficiaires",
+        "individual_import": "Imports d’individus",
+        "individual_update": "Modifications d’individus",
+        "group_update": "Modifications de ménages"
+      }
     }
   },
   "roles": {

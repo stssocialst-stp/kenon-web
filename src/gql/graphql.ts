@@ -554,6 +554,17 @@ export type CreateSupervisaoSessaoMutationInput = {
   supervisorId: string;
 };
 
+export type CreateTaskGroupMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  completionPolicy: TaskGroupCompletionPolicyEnum;
+  mutationExtensions?: string | null | undefined;
+  taskSources?: Array<string | null | undefined> | null | undefined;
+  userIds?: Array<string | null | undefined> | null | undefined;
+};
+
 export type CreateTicketCategoryMutationInput = {
   ativo?: boolean | null | undefined;
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
@@ -772,6 +783,14 @@ export type DeleteRoleMutationInput = {
   clientMutationLabel?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   uuids?: Array<string | null | undefined> | null | undefined;
+};
+
+export type DeleteTaskGroupMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
 };
 
 export type DeleteTicketCategoryMutationInput = {
@@ -1054,6 +1073,16 @@ export type SupervisaoSessaoNumeroParticipantes =
   | 'A_1_5'
   | 'A_6_10'
   | 'A_15_';
+
+export type TaskGroupCompletionPolicy =
+  | 'ALL'
+  | 'ANY'
+  | 'N';
+
+export type TaskGroupCompletionPolicyEnum =
+  | 'ALL'
+  | 'ANY'
+  | 'N';
 
 export type TaskStatus =
   | 'ACCEPTED'
@@ -1374,6 +1403,18 @@ export type UpdateRoteiroReuniaoMutationInput = {
   principaisDesafios?: string | null | undefined;
   proximaReuniao?: string | null | undefined;
   resumoDaAgenda?: string | null | undefined;
+};
+
+export type UpdateTaskGroupMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  completionPolicy: TaskGroupCompletionPolicyEnum;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  taskSources?: Array<string | null | undefined> | null | undefined;
+  userIds?: Array<string | null | undefined> | null | undefined;
 };
 
 export type UpdateTicketCategoryMutationInput = {
@@ -2694,6 +2735,32 @@ export type DeletePaymentPlanSetMutationVariables = Exact<{
 
 
 export type DeletePaymentPlanSetMutation = { deletePaymentPlan: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type SettingsTaskGroupsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsTaskGroupsQuery = { taskGroup: { edges: Array<{ node: { id: string, uuid: string | null, code: string, completionPolicy: TaskGroupCompletionPolicy, jsonExt: string | null, taskexecutorSet: { edges: Array<{ node: { id: string, user: { id: string, username: string } } | null } | null> } } | null } | null> } | null };
+
+export type CreateTaskGroupSetMutationVariables = Exact<{
+  input: CreateTaskGroupMutationInput;
+}>;
+
+
+export type CreateTaskGroupSetMutation = { createTaskGroup: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTaskGroupSetMutationVariables = Exact<{
+  input: UpdateTaskGroupMutationInput;
+}>;
+
+
+export type UpdateTaskGroupSetMutation = { updateTaskGroup: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTaskGroupSetMutationVariables = Exact<{
+  input: DeleteTaskGroupMutationInput;
+}>;
+
+
+export type DeleteTaskGroupSetMutation = { deleteTaskGroup: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type TaskListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -5704,6 +5771,56 @@ export const DeletePaymentPlanSetDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeletePaymentPlanSetMutation, DeletePaymentPlanSetMutationVariables>;
+export const SettingsTaskGroupsDocument = new TypedDocumentString(`
+    query SettingsTaskGroups {
+  taskGroup(isDeleted: false, first: 100, orderBy: ["code"]) {
+    edges {
+      node {
+        id
+        uuid
+        code
+        completionPolicy
+        jsonExt
+        taskexecutorSet(isDeleted: false, first: 100) {
+          edges {
+            node {
+              id
+              user {
+                id
+                username
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsTaskGroupsQuery, SettingsTaskGroupsQueryVariables>;
+export const CreateTaskGroupSetDocument = new TypedDocumentString(`
+    mutation CreateTaskGroupSet($input: CreateTaskGroupMutationInput!) {
+  createTaskGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTaskGroupSetMutation, CreateTaskGroupSetMutationVariables>;
+export const UpdateTaskGroupSetDocument = new TypedDocumentString(`
+    mutation UpdateTaskGroupSet($input: UpdateTaskGroupMutationInput!) {
+  updateTaskGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTaskGroupSetMutation, UpdateTaskGroupSetMutationVariables>;
+export const DeleteTaskGroupSetDocument = new TypedDocumentString(`
+    mutation DeleteTaskGroupSet($input: DeleteTaskGroupMutationInput!) {
+  deleteTaskGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTaskGroupSetMutation, DeleteTaskGroupSetMutationVariables>;
 export const TaskListDocument = new TypedDocumentString(`
     query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
   task(
