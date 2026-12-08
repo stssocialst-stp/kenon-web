@@ -167,4 +167,6 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 ## Agregados e Definições
 
 - Agregados: criar (código, distrito/localidade e chefe), editar, eliminar; membros: adicionar, mudar parentesco/destinatário, passar a chefe (o anterior passa a "Outro familiar") e retirar (`createGroup`, `updateGroup`, `deleteGroup`, `addIndividualToGroup`, `editIndividualInGroup`, `removeIndividualFromGroup`). Direitos 180002–180004.
-- Definições: catálogos editáveis (criar, editar, ativar/desativar, eliminar) para tipos de encaminhamento, módulos PEP+, categorias, canais, prioridades e sinalizações de reclamações. Os botões aparecem a quem acede às Definições; a permissão fina fica a cargo do backend.
+- Definições: catálogos editáveis (criar, editar, ativar/desativar, eliminar) para tipos de encaminhamento, módulos PEP+, categorias, canais, prioridades e sinalizações de reclamações. Direitos: 159014 (tipos de encaminhamento), 159011 (módulos PEP+), 127002 (catálogos de reclamações).
+- Classes e disciplinas (159013): criar, editar, eliminar; cada classe escolhe as suas disciplinas e o limite de faltas por disciplina.
+- Coordenações distritais (159121 gerir, 159122 eliminar): coordenador, técnico administrativo, técnicos operacionais; um distrito só pode ter uma coordenação ativa.

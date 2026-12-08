@@ -421,10 +421,13 @@ const alunoName = (a: Aluno) => {
   const ind = db.individuals.find((i) => i.uuid === a.individualId)
   return ind ? `${ind.firstName} ${ind.lastName}` : `${a.firstName ?? ''} ${a.lastName ?? ''}`.trim()
 }
-const disciplinaNode = (d: (typeof db.disciplinas)[number]) => ({ ...pepBase, ...d, id: d.uuid, ativo: true, faixaFaltasAceitaveis: null })
+const disciplinaNode = (d: (typeof db.disciplinas)[number]) => ({ ...pepBase, ativo: true, faixaFaltasAceitaveis: null, ...d, id: d.uuid })
 const classeNode = (c: (typeof db.classes)[number]) => ({
-  ...pepBase, ...c, id: c.uuid, ativo: true,
-  disciplinasAssociadas: (args: Args) => connection(c.disciplinas.map((id) => db.disciplinas.find((d) => d.uuid === id)!), args, (d) => ({ id: `${c.uuid}-${d.uuid}`, disciplina: disciplinaNode(d), quantidadeFaltasAceitaveis: d.quantidadeFaltasAceitaveis, limiteFaltas: d.quantidadeFaltasAceitaveis })),
+  ...pepBase, ativo: true, ...c, id: c.uuid,
+  disciplinasAssociadas: (args: Args) => connection(c.disciplinas.flatMap((id) => db.disciplinas.filter((d) => d.uuid === id)), args, (d) => {
+    const lim = (c as { limites?: Record<string, number | null> }).limites?.[d.uuid]
+    return { id: `${c.uuid}-${d.uuid}`, disciplina: disciplinaNode(d), quantidadeFaltasAceitaveis: lim ?? null, limiteFaltas: lim ?? d.quantidadeFaltasAceitaveis }
+  }),
 })
 const escolaNode = (id: string | null) => { const e = db.escolas.find((x) => x.uuid === id); return e ? { ...pepBase, ...e, id: e.uuid, ativo: true, nivel: null, distrito: locNodeById(e.distritoId), localidade: null } : null }
 const classeById = (id: string | null) => { const c = db.classes.find((x) => x.uuid === id); return c ? classeNode(c) : null }
@@ -539,23 +542,26 @@ const TICKET_FLAGS: { uuid: string; codigo: string; nome: string; descricao: str
 type CatRow = { uuid: string; id?: string; codigo: string; nome: string; ativo?: boolean } & Record<string, unknown>
 const CAT_FIELDS = ['codigo', 'nome', 'descricao', 'ordem', 'duracaoSemanas', 'ativo']
 /** Generic create/update/delete for code+name catalogs (settings screens). */
-function catalogCrud(list: () => CatRow[], label: string) {
+function catalogCrud(list: () => CatRow[], label: string, right: number) {
   const find = (id: unknown) => list().find((x) => x.uuid === id || x.id === id)
   const dup = (codigo: unknown, self?: CatRow) => list().some((x) => x !== self && x.codigo === codigo)
   const pick = (input: Args) => Object.fromEntries(CAT_FIELDS.filter((k) => k in input && !(k === 'ordem' && input[k] == null)).map((k) => [k, input[k]]))
   return {
     create: ({ input }: { input: Args }) => startMutation(input, () => {
+      needRight(right, 'gerir esta lista')
       if (dup(input.codigo)) throw new Error(`Já existe ${label} com o código ${String(input.codigo)}.`)
       const uuid = crypto.randomUUID()
       list().push({ ativo: true, descricao: null, ordem: list().length + 1, ...pick(input), uuid, id: uuid } as unknown as CatRow)
     }),
     update: ({ input }: { input: Args }) => startMutation(input, () => {
+      needRight(right, 'gerir esta lista')
       const r = find(input.id)
       if (!r) throw new Error(`${label} não encontrado.`)
       if (input.codigo && dup(input.codigo, r)) throw new Error(`Já existe ${label} com o código ${String(input.codigo)}.`)
       Object.assign(r, pick(input))
     }),
     del: ({ input }: { input: Args }) => startMutation(input, () => {
+      needRight(right, 'gerir esta lista')
       const i = list().findIndex((x) => x.uuid === input.id || x.id === input.id)
       if (i < 0) throw new Error(`${label} não encontrado.`)
       list().splice(i, 1)
@@ -567,6 +573,24 @@ const pepUser = (id: unknown) => (id ? db.adminUsers.find((u) => relayId('UserGQ
 const DIST_NUMS = ['numeroLocalidadesAtendidas', 'numeroFamiliasAtendidas', 'numeroTecnicosFormadores', 'numeroSessoesConduzidas', 'numeroSessoesEsperadas', 'numeroFamiliasPresentes', 'numeroFamiliasEsperadas', 'numeroFamiliasMigraram', 'numeroSessoesPerdidas']
 const pickNums = (input: Args) => Object.fromEntries(DIST_NUMS.filter((k) => input[k] != null).map((k) => [k, Number(input[k])]))
 const roteiroFields = (input: Args) => Object.fromEntries(['dataReuniao', 'horario', 'principaisDesafios', 'oportunidadesMelhoria', 'apreciacaoRelatorios', 'planoAcao', 'proximaReuniao', 'dataProximaReuniao'].filter((k) => k in input).map((k) => [k, input[k] ?? null]))
+
+const needRight = (code: number, what: string) => { if (!currentUser()?.rights.includes(code)) throw new Error(`Sem permissão para ${what}.`) }
+const classeLinks = (input: Args) => {
+  const ds = ((input.disciplinas as Args[] | undefined) ?? (input.disciplinasIds as string[] | undefined)?.map((id): Args => ({ disciplinaId: id })) ?? [])
+  return { disciplinas: ds.map((d) => String(d.disciplinaId)), limites: Object.fromEntries(ds.map((d) => [String(d.disciplinaId), (d.quantidadeFaltasAceitaveis as number) ?? null])) }
+}
+type Coord = { uuid: string; distritoId: number; coordenador: string; tecnicoAdm: string | null; tecnicos: string[]; ativo: boolean; observacoes: string | null }
+const COORDS: Coord[] = []
+const coordFields = (input: Args) => ({
+  ...('coordenadorId' in input && input.coordenadorId ? { coordenador: pepUser(input.coordenadorId) ?? 'admin' } : {}),
+  ...('tecnicoAdministrativoId' in input ? { tecnicoAdm: pepUser(input.tecnicoAdministrativoId) ?? null } : {}),
+  ...('tecnicosOperacionaisIds' in input ? { tecnicos: ((input.tecnicosOperacionaisIds as string[]) ?? []).map((x) => pepUser(x)).filter((x): x is string => !!x) } : {}),
+  ...('observacoes' in input ? { observacoes: (input.observacoes as string) ?? null } : {}),
+})
+function coordNode(c: Coord) {
+  return { ...pepBase, ...c, id: c.uuid, distrito: locNodeById(c.distritoId), coordenador: userNode(c.coordenador), tecnicoAdministrativo: c.tecnicoAdm ? userNode(c.tecnicoAdm) : null,
+    tecnicosOperacionais: (c.tecnicos ?? []).map((u) => ({ id: `${c.uuid}-${u}`, tecnico: userNode(u), coordenacao: null })) }
+}
 
 export const rootValue = {
   // ----- auth (public)
@@ -1004,7 +1028,65 @@ export const rootValue = {
     return connection(list, args, (r) => ({ ...pepBase, ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
   },
   escolas: (args: Args) => { requireRight(159001); return connection(db.escolas, args, (e) => escolaNode(e.uuid)!) },
-  classes: (args: Args) => { requireRight(159001); return connection(db.classes, args, classeNode) },
+  classes: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.classes, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, classeNode) },
+  createDisciplina: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159013, 'gerir disciplinas')
+    if (db.disciplinas.some((d) => norm(d.nome) === norm(String(input.nome)))) throw new Error(`Já existe a disciplina ${String(input.nome)}.`)
+    db.disciplinas.push({ uuid: crypto.randomUUID(), nome: String(input.nome), nivel: input.nivel as 'BASICA', quantidadeFaltasAceitaveis: (input.quantidadeFaltasAceitaveis as number) ?? 0, ativo: input.ativo ?? true } as (typeof db.disciplinas)[number])
+  }),
+  updateDisciplina: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159013, 'gerir disciplinas')
+    const d = db.disciplinas.find((x) => x.uuid === input.id)
+    if (!d) throw new Error('Disciplina não encontrada.')
+    Object.assign(d, Object.fromEntries(['nome', 'nivel', 'ativo', 'quantidadeFaltasAceitaveis'].filter((k) => k in input).map((k) => [k, input[k]])))
+  }),
+  deleteDisciplina: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159013, 'gerir disciplinas')
+    if (db.classes.some((c) => c.disciplinas.includes(String(input.id)))) throw new Error('A disciplina está associada a classes: retire-a primeiro das classes ou desative-a.')
+    const i = db.disciplinas.findIndex((x) => x.uuid === input.id)
+    if (i < 0) throw new Error('Disciplina não encontrada.')
+    db.disciplinas.splice(i, 1)
+  }),
+  createClasse: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159013, 'gerir classes')
+    if (db.classes.some((c) => c.codigo === input.codigo)) throw new Error(`Já existe uma classe com o código ${String(input.codigo)}.`)
+    db.classes.push({ uuid: crypto.randomUUID(), codigo: String(input.codigo), nome: String(input.nome), nivel: String(input.nivel ?? 'OUTRO'), ordem: Number(input.ordem ?? db.classes.length + 1), ativo: input.ativo ?? true, ...classeLinks(input) } as (typeof db.classes)[number])
+  }),
+  updateClasse: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159013, 'gerir classes')
+    const c = db.classes.find((x) => x.uuid === input.id)
+    if (!c) throw new Error('Classe não encontrada.')
+    if (input.codigo && db.classes.some((x) => x !== c && x.codigo === input.codigo)) throw new Error(`Já existe uma classe com o código ${String(input.codigo)}.`)
+    Object.assign(c, Object.fromEntries(['codigo', 'nome', 'nivel', 'ordem', 'ativo'].filter((k) => k in input && input[k] != null).map((k) => [k, input[k]])), input.disciplinas ? classeLinks(input) : {})
+  }),
+  deleteClasse: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159013, 'gerir classes')
+    if (db.alunos.some((a) => !a.isDeleted && (a as { classeId?: string }).classeId === input.id)) throw new Error('Há alunos nesta classe: desative-a em vez de a eliminar.')
+    const i = db.classes.findIndex((x) => x.uuid === input.id)
+    if (i < 0) throw new Error('Classe não encontrada.')
+    db.classes.splice(i, 1)
+  }),
+  coordenacoesDistritais: (args: Args) => { requireRight(159001); return connection(activeOnly(COORDS, args), args, coordNode) },
+  coordenacaoDistrital: ({ id }: Args) => { requireRight(159001); const c = COORDS.find((x) => x.uuid === id); return c ? coordNode(c) : null },
+  createCoordenacaoDistrital: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159121, 'gerir coordenações distritais')
+    const distritoId = decodeLocationId(input.distritoId)!
+    if ((input.ativo ?? true) && COORDS.some((c) => c.ativo && c.distritoId === distritoId)) throw new Error('Este distrito já tem uma coordenação ativa.')
+    COORDS.push({ uuid: crypto.randomUUID(), distritoId, ...coordFields(input), ativo: (input.ativo as boolean) ?? true } as Coord)
+  }),
+  updateCoordenacaoDistrital: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159121, 'gerir coordenações distritais')
+    const c = COORDS.find((x) => x.uuid === input.id)
+    if (!c) throw new Error('Coordenação não encontrada.')
+    if (input.ativo && !c.ativo && COORDS.some((x) => x.ativo && x.distritoId === c.distritoId)) throw new Error('Este distrito já tem uma coordenação ativa.')
+    Object.assign(c, coordFields(input), 'ativo' in input ? { ativo: input.ativo } : {})
+  }),
+  deleteCoordenacaoDistrital: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(159122, 'eliminar coordenações distritais')
+    const i = COORDS.findIndex((x) => x.uuid === input.id)
+    if (i < 0) throw new Error('Coordenação não encontrada.')
+    COORDS.splice(i, 1)
+  }),
   disciplinas: (args: Args) => {
     requireRight(159001)
     return connection(db.disciplinas.filter((d) => !args.nivel || d.nivel === args.nivel), args, disciplinaNode)
@@ -1245,24 +1327,24 @@ export const rootValue = {
       pushHistory(ind)
     })
   },
-  createTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento').create(a),
-  updateTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento').update(a),
-  deleteTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento').del(a),
-  createTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização').create(a),
-  updateTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização').update(a),
-  deleteTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização').del(a),
-  createTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria').create(a),
-  updateTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria').update(a),
-  deleteTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria').del(a),
-  createTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal').create(a),
-  updateTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal').update(a),
-  deleteTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal').del(a),
-  createTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade').create(a),
-  updateTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade').update(a),
-  deleteTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade').del(a),
-  createModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo').create(a),
-  updateModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo').update(a),
-  deleteModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo').del(a),
+  createTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento', 159014).create(a),
+  updateTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento', 159014).update(a),
+  deleteTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento', 159014).del(a),
+  createTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização', 127002).create(a),
+  updateTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização', 127002).update(a),
+  deleteTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização', 127002).del(a),
+  createTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria', 127002).create(a),
+  updateTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria', 127002).update(a),
+  deleteTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria', 127002).del(a),
+  createTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal', 127002).create(a),
+  updateTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal', 127002).update(a),
+  deleteTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal', 127002).del(a),
+  createTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade', 127002).create(a),
+  updateTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade', 127002).update(a),
+  deleteTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade', 127002).del(a),
+  createModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo', 159011).create(a),
+  updateModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo', 159011).update(a),
+  deleteModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo', 159011).del(a),
   createGroup: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(180002)) throw new Error('Sem permissão para criar agregados.')
     const code = String(input.code).trim()

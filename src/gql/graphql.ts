@@ -63,6 +63,11 @@ export type ChangePasswordMutationInput = {
   username?: string | null | undefined;
 };
 
+export type ClasseDisciplinaLimiteInput = {
+  disciplinaId: string | number;
+  quantidadeFaltasAceitaveis?: number | null | undefined;
+};
+
 export type ClasseNivel =
   | 'EP1'
   | 'EP2'
@@ -154,6 +159,20 @@ export type CreateBillPaymentMutationInput = {
   status?: number | null | undefined;
 };
 
+export type CreateClasseMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  disciplinas?: Array<ClasseDisciplinaLimiteInput | null | undefined> | null | undefined;
+  disciplinasIds?: Array<string | null | undefined> | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nivel?: string | null | undefined;
+  nome: string;
+  ordem?: number | null | undefined;
+};
+
 export type CreateCommentMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -163,6 +182,31 @@ export type CreateCommentMutationInput = {
   commenterType?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   ticketId: string;
+};
+
+export type CreateCoordenacaoDistritalMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  coordenadorId: string;
+  distritoId: string;
+  mutationExtensions?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  tecnicoAdministrativoId?: string | null | undefined;
+  tecnicosOperacionaisIds?: Array<string | null | undefined> | null | undefined;
+};
+
+export type CreateDisciplinaMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  faixaFaltasAceitaveis?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nivel: string;
+  nome: string;
+  quantidadeFaltasAceitaveis?: number | null | undefined;
 };
 
 export type CreateEncaminhamentoMutationInput = {
@@ -615,6 +659,30 @@ export type DeleteAlunoMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteClasseMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteCoordenacaoDistritalMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteDisciplinaMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteGroupIndividualMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -1012,6 +1080,47 @@ export type UpdateBeneficiaryMutationInput = {
   jsonExt?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   status: BeneficiaryStatusEnum;
+};
+
+export type UpdateClasseMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo?: string | null | undefined;
+  disciplinas?: Array<ClasseDisciplinaLimiteInput | null | undefined> | null | undefined;
+  disciplinasIds?: Array<string | null | undefined> | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nivel?: string | null | undefined;
+  nome?: string | null | undefined;
+  ordem?: number | null | undefined;
+};
+
+export type UpdateCoordenacaoDistritalMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  coordenadorId?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  tecnicoAdministrativoId?: string | null | undefined;
+  tecnicosOperacionaisIds?: Array<string | null | undefined> | null | undefined;
+};
+
+export type UpdateDisciplinaMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  faixaFaltasAceitaveis?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nivel?: string | null | undefined;
+  nome?: string | null | undefined;
+  quantidadeFaltasAceitaveis?: number | null | undefined;
 };
 
 export type UpdateEncaminhamentoMutationInput = {
@@ -2379,6 +2488,84 @@ export type DeleteModuloPepCatMutationVariables = Exact<{
 
 
 export type DeleteModuloPepCatMutation = { deleteModuloPep: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type SettingsSubjectsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsSubjectsQuery = { disciplinas: { edges: Array<{ node: { id: string, uuid: string, nome: string, nivel: DisciplinaNivel, ativo: boolean, quantidadeFaltasAceitaveis: number | null } | null } | null> } | null };
+
+export type SettingsGradesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsGradesQuery = { classes: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, nivel: ClasseNivel | null, ordem: number | null, ativo: boolean, disciplinasAssociadas: { edges: Array<{ node: { id: string, quantidadeFaltasAceitaveis: number | null, disciplina: { id: string, nome: string } | null } | null } | null> } } | null } | null> } | null };
+
+export type SettingsCoordinationsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsCoordinationsQuery = { coordenacoesDistritais: { edges: Array<{ node: { id: string, uuid: string, ativo: boolean, observacoes: string | null, distrito: { id: string, uuid: string, name: string | null } | null, coordenador: { id: string, username: string } | null, tecnicoAdministrativo: { id: string, username: string } | null, tecnicosOperacionais: Array<{ id: string, tecnico: { id: string, username: string } | null } | null> | null } | null } | null> } | null };
+
+export type CreateDisciplinaSetMutationVariables = Exact<{
+  input: CreateDisciplinaMutationInput;
+}>;
+
+
+export type CreateDisciplinaSetMutation = { createDisciplina: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateClasseSetMutationVariables = Exact<{
+  input: CreateClasseMutationInput;
+}>;
+
+
+export type CreateClasseSetMutation = { createClasse: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateCoordenacaoDistritalSetMutationVariables = Exact<{
+  input: CreateCoordenacaoDistritalMutationInput;
+}>;
+
+
+export type CreateCoordenacaoDistritalSetMutation = { createCoordenacaoDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateDisciplinaSetMutationVariables = Exact<{
+  input: UpdateDisciplinaMutationInput;
+}>;
+
+
+export type UpdateDisciplinaSetMutation = { updateDisciplina: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateClasseSetMutationVariables = Exact<{
+  input: UpdateClasseMutationInput;
+}>;
+
+
+export type UpdateClasseSetMutation = { updateClasse: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateCoordenacaoDistritalSetMutationVariables = Exact<{
+  input: UpdateCoordenacaoDistritalMutationInput;
+}>;
+
+
+export type UpdateCoordenacaoDistritalSetMutation = { updateCoordenacaoDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteDisciplinaSetMutationVariables = Exact<{
+  input: DeleteDisciplinaMutationInput;
+}>;
+
+
+export type DeleteDisciplinaSetMutation = { deleteDisciplina: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteClasseSetMutationVariables = Exact<{
+  input: DeleteClasseMutationInput;
+}>;
+
+
+export type DeleteClasseSetMutation = { deleteClasse: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteCoordenacaoDistritalSetMutationVariables = Exact<{
+  input: DeleteCoordenacaoDistritalMutationInput;
+}>;
+
+
+export type DeleteCoordenacaoDistritalSetMutation = { deleteCoordenacaoDistrital: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type TaskListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -5130,6 +5317,157 @@ export const DeleteModuloPepCatDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteModuloPepCatMutation, DeleteModuloPepCatMutationVariables>;
+export const SettingsSubjectsDocument = new TypedDocumentString(`
+    query SettingsSubjects {
+  disciplinas(first: 100, orderBy: ["nome"]) {
+    edges {
+      node {
+        id
+        uuid
+        nome
+        nivel
+        ativo
+        quantidadeFaltasAceitaveis
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsSubjectsQuery, SettingsSubjectsQueryVariables>;
+export const SettingsGradesDocument = new TypedDocumentString(`
+    query SettingsGrades {
+  classes(first: 100, orderBy: ["ordem"]) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        nivel
+        ordem
+        ativo
+        disciplinasAssociadas(first: 100) {
+          edges {
+            node {
+              id
+              quantidadeFaltasAceitaveis
+              disciplina {
+                id
+                nome
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsGradesQuery, SettingsGradesQueryVariables>;
+export const SettingsCoordinationsDocument = new TypedDocumentString(`
+    query SettingsCoordinations {
+  coordenacoesDistritais(first: 100) {
+    edges {
+      node {
+        id
+        uuid
+        ativo
+        observacoes
+        distrito {
+          id
+          uuid
+          name
+        }
+        coordenador {
+          id
+          username
+        }
+        tecnicoAdministrativo {
+          id
+          username
+        }
+        tecnicosOperacionais {
+          id
+          tecnico {
+            id
+            username
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsCoordinationsQuery, SettingsCoordinationsQueryVariables>;
+export const CreateDisciplinaSetDocument = new TypedDocumentString(`
+    mutation CreateDisciplinaSet($input: CreateDisciplinaMutationInput!) {
+  createDisciplina(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateDisciplinaSetMutation, CreateDisciplinaSetMutationVariables>;
+export const CreateClasseSetDocument = new TypedDocumentString(`
+    mutation CreateClasseSet($input: CreateClasseMutationInput!) {
+  createClasse(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateClasseSetMutation, CreateClasseSetMutationVariables>;
+export const CreateCoordenacaoDistritalSetDocument = new TypedDocumentString(`
+    mutation CreateCoordenacaoDistritalSet($input: CreateCoordenacaoDistritalMutationInput!) {
+  createCoordenacaoDistrital(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateCoordenacaoDistritalSetMutation, CreateCoordenacaoDistritalSetMutationVariables>;
+export const UpdateDisciplinaSetDocument = new TypedDocumentString(`
+    mutation UpdateDisciplinaSet($input: UpdateDisciplinaMutationInput!) {
+  updateDisciplina(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateDisciplinaSetMutation, UpdateDisciplinaSetMutationVariables>;
+export const UpdateClasseSetDocument = new TypedDocumentString(`
+    mutation UpdateClasseSet($input: UpdateClasseMutationInput!) {
+  updateClasse(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateClasseSetMutation, UpdateClasseSetMutationVariables>;
+export const UpdateCoordenacaoDistritalSetDocument = new TypedDocumentString(`
+    mutation UpdateCoordenacaoDistritalSet($input: UpdateCoordenacaoDistritalMutationInput!) {
+  updateCoordenacaoDistrital(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateCoordenacaoDistritalSetMutation, UpdateCoordenacaoDistritalSetMutationVariables>;
+export const DeleteDisciplinaSetDocument = new TypedDocumentString(`
+    mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {
+  deleteDisciplina(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteDisciplinaSetMutation, DeleteDisciplinaSetMutationVariables>;
+export const DeleteClasseSetDocument = new TypedDocumentString(`
+    mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {
+  deleteClasse(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteClasseSetMutation, DeleteClasseSetMutationVariables>;
+export const DeleteCoordenacaoDistritalSetDocument = new TypedDocumentString(`
+    mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {
+  deleteCoordenacaoDistrital(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteCoordenacaoDistritalSetMutation, DeleteCoordenacaoDistritalSetMutationVariables>;
 export const TaskListDocument = new TypedDocumentString(`
     query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
   task(

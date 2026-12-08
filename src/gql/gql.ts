@@ -156,6 +156,18 @@ type Documents = {
     "\n  mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {\n    createModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateModuloPepCatDocument,
     "\n  mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {\n    updateModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateModuloPepCatDocument,
     "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteModuloPepCatDocument,
+    "\n  query SettingsSubjects {\n    disciplinas(first: 100, orderBy: [\"nome\"]) {\n      edges { node { id uuid nome nivel ativo quantidadeFaltasAceitaveis } }\n    }\n  }\n": typeof types.SettingsSubjectsDocument,
+    "\n  query SettingsGrades {\n    classes(first: 100, orderBy: [\"ordem\"]) {\n      edges {\n        node {\n          id uuid codigo nome nivel ordem ativo\n          disciplinasAssociadas(first: 100) { edges { node { id quantidadeFaltasAceitaveis disciplina { id nome } } } }\n        }\n      }\n    }\n  }\n": typeof types.SettingsGradesDocument,
+    "\n  query SettingsCoordinations {\n    coordenacoesDistritais(first: 100) {\n      edges {\n        node {\n          id uuid ativo observacoes\n          distrito { id uuid name }\n          coordenador { id username }\n          tecnicoAdministrativo { id username }\n          tecnicosOperacionais { id tecnico { id username } }\n        }\n      }\n    }\n  }\n": typeof types.SettingsCoordinationsDocument,
+    "\n  mutation CreateDisciplinaSet($input: CreateDisciplinaMutationInput!) {\n    createDisciplina(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateDisciplinaSetDocument,
+    "\n  mutation CreateClasseSet($input: CreateClasseMutationInput!) {\n    createClasse(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateClasseSetDocument,
+    "\n  mutation CreateCoordenacaoDistritalSet($input: CreateCoordenacaoDistritalMutationInput!) {\n    createCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateCoordenacaoDistritalSetDocument,
+    "\n  mutation UpdateDisciplinaSet($input: UpdateDisciplinaMutationInput!) {\n    updateDisciplina(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateDisciplinaSetDocument,
+    "\n  mutation UpdateClasseSet($input: UpdateClasseMutationInput!) {\n    updateClasse(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateClasseSetDocument,
+    "\n  mutation UpdateCoordenacaoDistritalSet($input: UpdateCoordenacaoDistritalMutationInput!) {\n    updateCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateCoordenacaoDistritalSetDocument,
+    "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteDisciplinaSetDocument,
+    "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteClasseSetDocument,
+    "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteCoordenacaoDistritalSetDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": typeof types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": typeof types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": typeof types.InvoiceListDocument,
@@ -306,6 +318,18 @@ const documents: Documents = {
     "\n  mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {\n    createModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.CreateModuloPepCatDocument,
     "\n  mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {\n    updateModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateModuloPepCatDocument,
     "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteModuloPepCatDocument,
+    "\n  query SettingsSubjects {\n    disciplinas(first: 100, orderBy: [\"nome\"]) {\n      edges { node { id uuid nome nivel ativo quantidadeFaltasAceitaveis } }\n    }\n  }\n": types.SettingsSubjectsDocument,
+    "\n  query SettingsGrades {\n    classes(first: 100, orderBy: [\"ordem\"]) {\n      edges {\n        node {\n          id uuid codigo nome nivel ordem ativo\n          disciplinasAssociadas(first: 100) { edges { node { id quantidadeFaltasAceitaveis disciplina { id nome } } } }\n        }\n      }\n    }\n  }\n": types.SettingsGradesDocument,
+    "\n  query SettingsCoordinations {\n    coordenacoesDistritais(first: 100) {\n      edges {\n        node {\n          id uuid ativo observacoes\n          distrito { id uuid name }\n          coordenador { id username }\n          tecnicoAdministrativo { id username }\n          tecnicosOperacionais { id tecnico { id username } }\n        }\n      }\n    }\n  }\n": types.SettingsCoordinationsDocument,
+    "\n  mutation CreateDisciplinaSet($input: CreateDisciplinaMutationInput!) {\n    createDisciplina(input: $input) { clientMutationId internalId }\n  }\n": types.CreateDisciplinaSetDocument,
+    "\n  mutation CreateClasseSet($input: CreateClasseMutationInput!) {\n    createClasse(input: $input) { clientMutationId internalId }\n  }\n": types.CreateClasseSetDocument,
+    "\n  mutation CreateCoordenacaoDistritalSet($input: CreateCoordenacaoDistritalMutationInput!) {\n    createCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.CreateCoordenacaoDistritalSetDocument,
+    "\n  mutation UpdateDisciplinaSet($input: UpdateDisciplinaMutationInput!) {\n    updateDisciplina(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateDisciplinaSetDocument,
+    "\n  mutation UpdateClasseSet($input: UpdateClasseMutationInput!) {\n    updateClasse(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateClasseSetDocument,
+    "\n  mutation UpdateCoordenacaoDistritalSet($input: UpdateCoordenacaoDistritalMutationInput!) {\n    updateCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateCoordenacaoDistritalSetDocument,
+    "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteDisciplinaSetDocument,
+    "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteClasseSetDocument,
+    "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteCoordenacaoDistritalSetDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": types.InvoiceListDocument,
@@ -879,6 +903,54 @@ export function graphql(source: "\n  mutation UpdateModuloPepCat($input: UpdateM
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteModuloPepCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsSubjects {\n    disciplinas(first: 100, orderBy: [\"nome\"]) {\n      edges { node { id uuid nome nivel ativo quantidadeFaltasAceitaveis } }\n    }\n  }\n"): typeof import('./graphql').SettingsSubjectsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsGrades {\n    classes(first: 100, orderBy: [\"ordem\"]) {\n      edges {\n        node {\n          id uuid codigo nome nivel ordem ativo\n          disciplinasAssociadas(first: 100) { edges { node { id quantidadeFaltasAceitaveis disciplina { id nome } } } }\n        }\n      }\n    }\n  }\n"): typeof import('./graphql').SettingsGradesDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsCoordinations {\n    coordenacoesDistritais(first: 100) {\n      edges {\n        node {\n          id uuid ativo observacoes\n          distrito { id uuid name }\n          coordenador { id username }\n          tecnicoAdministrativo { id username }\n          tecnicosOperacionais { id tecnico { id username } }\n        }\n      }\n    }\n  }\n"): typeof import('./graphql').SettingsCoordinationsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateDisciplinaSet($input: CreateDisciplinaMutationInput!) {\n    createDisciplina(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateDisciplinaSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateClasseSet($input: CreateClasseMutationInput!) {\n    createClasse(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateClasseSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateCoordenacaoDistritalSet($input: CreateCoordenacaoDistritalMutationInput!) {\n    createCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateCoordenacaoDistritalSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateDisciplinaSet($input: UpdateDisciplinaMutationInput!) {\n    updateDisciplina(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateDisciplinaSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateClasseSet($input: UpdateClasseMutationInput!) {\n    updateClasse(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateClasseSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateCoordenacaoDistritalSet($input: UpdateCoordenacaoDistritalMutationInput!) {\n    updateCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateCoordenacaoDistritalSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteDisciplinaSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteClasseSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteCoordenacaoDistritalSetDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

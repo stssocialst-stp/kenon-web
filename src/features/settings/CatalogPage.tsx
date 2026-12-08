@@ -13,19 +13,21 @@ import { Page, PageHeader } from '../../ui/layout'
 import { ResultsCard, SearchField } from '../common/ListParts'
 import { toUuid } from '../common/relayId'
 import * as Q from './catalogQueries'
+import { useAuth } from '../../auth/AuthContext'
+import type { RightName as Right } from '../../auth/rights'
 
 type Item = { id: string; uuid: string; codigo: string; nome: string; ativo: boolean; descricao?: string | null; ordem?: number | null; duracaoSemanas?: number | null; parent?: { id: string } | null }
 type Doc = TypedDocumentString<unknown, { input: unknown }>
-type Conf = { list: TypedDocumentString<unknown, {}>; field: string; create: Doc; update: Doc; del: Doc; extra: ('descricao' | 'ordem' | 'duracaoSemanas')[]; lookups: string[] }
+type Conf = { list: TypedDocumentString<unknown, {}>; field: string; create: Doc; update: Doc; del: Doc; extra: ('descricao' | 'ordem' | 'duracaoSemanas')[]; lookups: string[]; right: Right }
 
 const d = (x: unknown) => x as Doc
 const CONF = {
-  referralTypes: { list: Q.ReferralTypesCatalogQuery, field: 'tiposEncaminhamento', create: d(Q.CreateTipoEncaminhamentoMutation), update: d(Q.UpdateTipoEncaminhamentoMutation), del: d(Q.DeleteTipoEncaminhamentoMutation), extra: ['descricao'], lookups: ['pepLookups'] },
-  ticketFlags: { list: Q.TicketFlagsCatalogQuery, field: 'ticketFlags', create: d(Q.CreateTicketFlagMutation), update: d(Q.UpdateTicketFlagMutation), del: d(Q.DeleteTicketFlagMutation), extra: ['descricao'], lookups: [] },
-  ticketCategories: { list: Q.TicketCategoriesCatalogQuery, field: 'ticketCategories', create: d(Q.CreateTicketCategoryMutation), update: d(Q.UpdateTicketCategoryMutation), del: d(Q.DeleteTicketCategoryMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
-  ticketChannels: { list: Q.TicketChannelsCatalogQuery, field: 'ticketChannels', create: d(Q.CreateTicketChannelMutation), update: d(Q.UpdateTicketChannelMutation), del: d(Q.DeleteTicketChannelMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
-  ticketPriorities: { list: Q.TicketPrioritiesCatalogQuery, field: 'ticketPriorities', create: d(Q.CreateTicketPriorityMutation), update: d(Q.UpdateTicketPriorityMutation), del: d(Q.DeleteTicketPriorityMutation), extra: ['ordem'], lookups: ['ticketLookups'] },
-  pepModules: { list: Q.PepModulesCatalogQuery, field: 'modulosPep', create: d(Q.CreateModuloPepMutation), update: d(Q.UpdateModuloPepMutation), del: d(Q.DeleteModuloPepMutation), extra: ['descricao', 'ordem', 'duracaoSemanas'], lookups: ['pepLookups'] },
+  referralTypes: { right: 'referralTypes', list: Q.ReferralTypesCatalogQuery, field: 'tiposEncaminhamento', create: d(Q.CreateTipoEncaminhamentoMutation), update: d(Q.UpdateTipoEncaminhamentoMutation), del: d(Q.DeleteTipoEncaminhamentoMutation), extra: ['descricao'], lookups: ['pepLookups'] },
+  ticketFlags: { right: 'ticketUpdate', list: Q.TicketFlagsCatalogQuery, field: 'ticketFlags', create: d(Q.CreateTicketFlagMutation), update: d(Q.UpdateTicketFlagMutation), del: d(Q.DeleteTicketFlagMutation), extra: ['descricao'], lookups: [] },
+  ticketCategories: { right: 'ticketUpdate', list: Q.TicketCategoriesCatalogQuery, field: 'ticketCategories', create: d(Q.CreateTicketCategoryMutation), update: d(Q.UpdateTicketCategoryMutation), del: d(Q.DeleteTicketCategoryMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
+  ticketChannels: { right: 'ticketUpdate', list: Q.TicketChannelsCatalogQuery, field: 'ticketChannels', create: d(Q.CreateTicketChannelMutation), update: d(Q.UpdateTicketChannelMutation), del: d(Q.DeleteTicketChannelMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
+  ticketPriorities: { right: 'ticketUpdate', list: Q.TicketPrioritiesCatalogQuery, field: 'ticketPriorities', create: d(Q.CreateTicketPriorityMutation), update: d(Q.UpdateTicketPriorityMutation), del: d(Q.DeleteTicketPriorityMutation), extra: ['ordem'], lookups: ['ticketLookups'] },
+  pepModules: { right: 'pepModules', list: Q.PepModulesCatalogQuery, field: 'modulosPep', create: d(Q.CreateModuloPepMutation), update: d(Q.UpdateModuloPepMutation), del: d(Q.DeleteModuloPepMutation), extra: ['descricao', 'ordem', 'duracaoSemanas'], lookups: ['pepLookups'] },
 } as unknown as Record<string, Conf>
 export const CATALOG_KINDS = Object.keys(CONF)
 
@@ -37,6 +39,8 @@ export function CatalogPage({ kind }: { kind: string }) {
   const qc = useQueryClient()
   const title = t(`settings.item.${kind}`)
   useBreadcrumbs([{ label: t('nav.settings'), to: '/settings' }, { label: title }])
+  const { can } = useAuth()
+  const canEdit = can(c.right)
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Item | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Item | null>(null)
@@ -64,15 +68,15 @@ export function CatalogPage({ kind }: { kind: string }) {
 
   return (
     <Page>
-      <PageHeader eyebrow={<Link to="/settings">{t('nav.settings')}</Link>} title={title} subtitle={t('settings.cat.subtitle')}
-        actions={<button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>{t('settings.cat.new')}</button>} />
+      <PageHeader eyebrow={<Link to="/settings">{t('nav.settings')}</Link>} title={title} subtitle={canEdit ? t('settings.cat.subtitle') : t('settings.readOnly')}
+        actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>{t('settings.cat.new')}</button>} />
       <div className="mt-4 max-w-md"><SearchField value={q} onChange={setQ} placeholder={t('settings.listSearch')} /></div>
       {list.isError && <div className="mt-4"><ErrorState error={list.error} onRetry={() => void list.refetch()} /></div>}
       <div className="mt-4">
         <ResultsCard total={shown.length} label={t('settings.countLabel', { count: shown.length })} fetching={list.isFetching && !list.isLoading}
           footer={!list.isLoading && shown.length === 0 && !list.isError && <EmptyState icon="settings" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}>
           <table className="table">
-            <thead><tr><th>{t('settings.col.code')}</th><th>{t('settings.col.name')}</th><th>{t(`settings.cat.f.${extraCol}`)}</th><th>{t('fields.status')}</th><th /></tr></thead>
+            <thead><tr><th>{t('settings.col.code')}</th><th>{t('settings.col.name')}</th><th>{t(`settings.cat.f.${extraCol}`)}</th><th>{t('fields.status')}</th>{canEdit && <th />}</tr></thead>
             <tbody>
               {list.isLoading && <SkeletonRows cols={5} />}
               {shown.map((r) => (
@@ -81,11 +85,11 @@ export function CatalogPage({ kind }: { kind: string }) {
                   <td className="font-semibold">{r.nome}</td>
                   <td className="text-ink-2">{r[extraCol] ?? '—'}</td>
                   <td><span className={`badge ${r.ativo ? 'badge-ok' : 'badge-neutral'}`}>{t(r.ativo ? 'settings.active' : 'settings.cat.inactive')}</span></td>
-                  <td className="whitespace-nowrap text-right">
+                  {canEdit && <td className="whitespace-nowrap text-right">
                     <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>{' '}
                     <button type="button" className="btn btn-sm" disabled={toggle.isPending} onClick={() => toggle.mutate(r)}>{t(r.ativo ? 'settings.cat.deactivate' : 'settings.cat.activate')}</button>{' '}
                     <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button>
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>

@@ -1409,6 +1409,19 @@
         "ordem": "Ordre",
         "duracaoSemanas": "Durée (semaines)"
       }
+    },
+    "edu": {
+      "level": "Niveau",
+      "absences": "Absences acceptables",
+      "levels": {
+        "BASICA": "Basique",
+        "AVANCADA": "Avancé"
+      },
+      "subjectsOfGrade": "Matières de la classe et limite d’absences",
+      "limitFor": "Limite d’absences pour {{name}}",
+      "limitHint": "Laissez vide pour utiliser la valeur de la matière.",
+      "opTechs": "Techniciens opérationnels",
+      "districtTaken": "Ce district a déjà une coordination active."
     }
   },
   "roles": {

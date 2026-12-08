@@ -1409,6 +1409,19 @@
         "ordem": "Ordem",
         "duracaoSemanas": "Duração (semanas)"
       }
+    },
+    "edu": {
+      "level": "Nível",
+      "absences": "Faltas aceitáveis",
+      "levels": {
+        "BASICA": "Básica",
+        "AVANCADA": "Avançada"
+      },
+      "subjectsOfGrade": "Disciplinas da classe e limite de faltas",
+      "limitFor": "Limite de faltas de {{name}}",
+      "limitHint": "Deixe o limite vazio para usar o valor da disciplina.",
+      "opTechs": "Técnicos operacionais",
+      "districtTaken": "Este distrito já tem uma coordenação ativa."
     }
   },
   "roles": {

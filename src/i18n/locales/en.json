@@ -1409,6 +1409,19 @@
         "ordem": "Order",
         "duracaoSemanas": "Duration (weeks)"
       }
+    },
+    "edu": {
+      "level": "Level",
+      "absences": "Acceptable absences",
+      "levels": {
+        "BASICA": "Basic",
+        "AVANCADA": "Advanced"
+      },
+      "subjectsOfGrade": "Grade subjects and absence limit",
+      "limitFor": "Absence limit for {{name}}",
+      "limitHint": "Leave the limit empty to use the subject value.",
+      "opTechs": "Field officers",
+      "districtTaken": "This district already has an active coordination."
     }
   },
   "roles": {
