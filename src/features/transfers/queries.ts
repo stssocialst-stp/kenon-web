@@ -51,3 +51,10 @@ export const BillListQuery = graphql(`
     }
   }
 `)
+
+export const CreateInvoicePaymentMutation = graphql(`
+  mutation CreateInvoicePayment($input: CreateInvoicePaymentMutationInput!) { createInvoicePayment(input: $input) { clientMutationId internalId } }
+`)
+export const CreateBillPaymentMutation = graphql(`
+  mutation CreateBillPayment($input: CreateBillPaymentMutationInput!) { createBillPayment(input: $input) { clientMutationId internalId } }
+`)

@@ -161,3 +161,18 @@ export const CreatePayrollMutation = graphql(`
     createPayroll(input: $input) { clientMutationId internalId }
   }
 `)
+
+export const MakePaymentMutation = graphql(`
+  mutation MakePaymentForPayroll($input: MakePaymentForPayrollMutationInput!) {
+    makePaymentForPayroll(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const ReconciliationUploadsQuery = graphql(`
+  query ReconciliationUploads($payroll: ID, $first: Int, $offset: Int) {
+    csvReconciliationUpload(payroll_Id: $payroll, first: $first, offset: $offset, orderBy: ["-dateCreated"]) {
+      totalCount
+      edges { node { id uuid fileName status error jsonExt dateCreated userCreated { username } } }
+    }
+  }
+`)

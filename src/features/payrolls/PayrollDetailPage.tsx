@@ -1,3 +1,4 @@
+import { PaymentFiles } from './PaymentFiles'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
@@ -123,6 +124,7 @@ export function PayrollDetailPage() {
                 <dt>{t('payrolls.createdBy')}</dt><dd>{p.userCreated?.username ?? '—'} · {formatDateTime(p.dateCreated, lang)}</dd>
               </dl>
             </Card>
+            {(approved || p.status === 'RECONCILED') && <PaymentFiles payroll={{ uuid: ref.uuid, name: p.name, status: p.status, paymentDate: p.paymentDate }} />}
             {pending && (
               <div className="rounded-lg border border-warn-line bg-warn-softer p-4 text-sm text-warn-strong">
                 <p className="font-semibold">{t('payrolls.pendingHintTitle')}</p>

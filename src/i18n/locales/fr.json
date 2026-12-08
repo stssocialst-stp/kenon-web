@@ -717,6 +717,23 @@
       "StrategyBistpPayment": "Envoi automatique à la banque BISTP ; NIB requis.",
       "StrategyOnlinePayment": "Via un partenaire de paiement en ligne.",
       "StrategyOfflinePayment": "Paiement en personne, rapprochement manuel."
+    },
+    "recon": {
+      "title": "Paiement et rapprochement",
+      "export": "Télécharger le fichier de paiement",
+      "import": "Importer le fichier retour",
+      "sent": "Fichier retour envoyé. Le rapprochement tourne en arrière-plan.",
+      "hint": "Téléchargez le CSV, remplissez les colonnes « paid » (oui/non) et « receipt » avec le retour de la banque et réimportez-le.",
+      "hintClosed": "Liste clôturée : vous pouvez seulement télécharger le fichier.",
+      "result": "{{reconciled}} rapprochés sur {{rows}} lignes"
+    },
+    "pay": {
+      "send": "Envoyer au paiement",
+      "again": "Renvoyer au paiement",
+      "title": "Envoyer au paiement ?",
+      "message": "Les prestations approuvées de « {{name}} » seront envoyées au paiement (BISTP).",
+      "label": "Envoyer {{name}} au paiement",
+      "done": "Liste envoyée au paiement."
     }
   },
   "paymentCycles": {
@@ -791,7 +808,19 @@
       "7": "Rapprochée"
     },
     "countLabel_one": "enregistrement",
-    "countLabel_other": "enregistrements"
+    "countLabel_other": "enregistrements",
+    "pay": {
+      "button": "Enregistrer le paiement",
+      "title": "Enregistrer le paiement de {{code}}",
+      "amount": "Montant reçu",
+      "date": "Date du paiement",
+      "receipt": "N° de reçu / référence",
+      "origin": "Origine du paiement",
+      "confirm": "Enregistrer",
+      "label": "Paiement de {{code}}",
+      "done": "Paiement de {{code}} enregistré.",
+      "badAmount": "Saisissez un montant supérieur à zéro."
+    }
   },
   "pep": {
     "sessions": {

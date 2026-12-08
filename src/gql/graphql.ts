@@ -133,6 +133,27 @@ export type CreateBenefitPlanMutationInput = {
   type: BenefitPlanTypeEnum;
 };
 
+export type CreateBillPaymentMutationInput = {
+  amountPayed?: string | null | undefined;
+  amountReceived?: string | null | undefined;
+  billId?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codeExt?: string | null | undefined;
+  codeReceipt?: string | null | undefined;
+  codeTp?: string | null | undefined;
+  datePayment?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  fees?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  label?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  paymentOrigin?: string | null | undefined;
+  status?: number | null | undefined;
+};
+
 export type CreateCommentMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -189,6 +210,27 @@ export type CreateIndividualMutationInput = {
   locationId?: number | null | undefined;
   mutationExtensions?: string | null | undefined;
   nib?: string | null | undefined;
+};
+
+export type CreateInvoicePaymentMutationInput = {
+  amountPayed?: string | null | undefined;
+  amountReceived?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codeExt?: string | null | undefined;
+  codeReceipt?: string | null | undefined;
+  codeTp?: string | null | undefined;
+  datePayment?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  fees?: string | null | undefined;
+  invoiceId?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  label?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  paymentOrigin?: string | null | undefined;
+  status?: number | null | undefined;
 };
 
 export type CreateModuloEducacionalMutationInput = {
@@ -380,6 +422,14 @@ export type CreateUserMutationInput = {
   worksTo?: string | null | undefined;
 };
 
+export type CsvReconciliationUploadStatus =
+  | 'FAIL'
+  | 'IN_PROGRESS'
+  | 'PARTIAL_SUCCESS'
+  | 'SUCCESS'
+  | 'TRIGGERED'
+  | 'WAITING_FOR_VERIFICATION';
+
 export type DeleteAlunoMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -499,6 +549,14 @@ export type InvoiceStatus =
   | 'A_5'
   | 'A_6'
   | 'A_7';
+
+export type MakePaymentForPayrollMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids: Array<unknown>;
+  mutationExtensions?: string | null | undefined;
+};
 
 export type ModuloEducacionalAproveitamentoPrimeiroTrimestre =
   | 'A_0'
@@ -1297,6 +1355,22 @@ export type CreatePayrollMutationVariables = Exact<{
 
 export type CreatePayrollMutation = { createPayroll: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type MakePaymentForPayrollMutationVariables = Exact<{
+  input: MakePaymentForPayrollMutationInput;
+}>;
+
+
+export type MakePaymentForPayrollMutation = { makePaymentForPayroll: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type ReconciliationUploadsQueryVariables = Exact<{
+  payroll?: string | number | null | undefined;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type ReconciliationUploadsQuery = { csvReconciliationUpload: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, fileName: string | null, status: CsvReconciliationUploadStatus, error: string, jsonExt: string | null, dateCreated: string | null, userCreated: { username: string } } | null } | null> } | null };
+
 export type PepLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1657,6 +1731,20 @@ export type BillListQueryVariables = Exact<{
 
 
 export type BillListQuery = { bill: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, codeExt: string | null, dateBill: string | null, dateDue: string | null, datePayed: string | null, amountTotal: string, currencyCode: string, status: BillStatus, subjectTypeName: string | null, subject: string | null, thirdpartyTypeName: string | null, thirdparty: string | null, paymentReference: string | null } | null } | null> } | null };
+
+export type CreateInvoicePaymentMutationVariables = Exact<{
+  input: CreateInvoicePaymentMutationInput;
+}>;
+
+
+export type CreateInvoicePaymentMutation = { createInvoicePayment: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CreateBillPaymentMutationVariables = Exact<{
+  input: CreateBillPaymentMutationInput;
+}>;
+
+
+export type CreateBillPaymentMutation = { createBillPayment: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type GlobalSearchQueryVariables = Exact<{
   term: string;
@@ -2960,6 +3048,40 @@ export const CreatePayrollDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreatePayrollMutation, CreatePayrollMutationVariables>;
+export const MakePaymentForPayrollDocument = new TypedDocumentString(`
+    mutation MakePaymentForPayroll($input: MakePaymentForPayrollMutationInput!) {
+  makePaymentForPayroll(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<MakePaymentForPayrollMutation, MakePaymentForPayrollMutationVariables>;
+export const ReconciliationUploadsDocument = new TypedDocumentString(`
+    query ReconciliationUploads($payroll: ID, $first: Int, $offset: Int) {
+  csvReconciliationUpload(
+    payroll_Id: $payroll
+    first: $first
+    offset: $offset
+    orderBy: ["-dateCreated"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        fileName
+        status
+        error
+        jsonExt
+        dateCreated
+        userCreated {
+          username
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ReconciliationUploadsQuery, ReconciliationUploadsQueryVariables>;
 export const PepLookupsDocument = new TypedDocumentString(`
     query PepLookups {
   modulosPep(ativo: true, orderBy: ["ordem"]) {
@@ -4045,6 +4167,22 @@ export const BillListDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<BillListQuery, BillListQueryVariables>;
+export const CreateInvoicePaymentDocument = new TypedDocumentString(`
+    mutation CreateInvoicePayment($input: CreateInvoicePaymentMutationInput!) {
+  createInvoicePayment(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateInvoicePaymentMutation, CreateInvoicePaymentMutationVariables>;
+export const CreateBillPaymentDocument = new TypedDocumentString(`
+    mutation CreateBillPayment($input: CreateBillPaymentMutationInput!) {
+  createBillPayment(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateBillPaymentMutation, CreateBillPaymentMutationVariables>;
 export const GlobalSearchDocument = new TypedDocumentString(`
     query GlobalSearch($term: String!, $first: Int) {
   globalSearch(term: $term, first: $first) {

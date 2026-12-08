@@ -1,5 +1,5 @@
 import { createAdminUsers, createRoles } from './roles'
-import type { MockUpload } from './uploads'
+import type { MockRecon, MockUpload } from './uploads'
 /**
  * Deterministic fake data for the mock backend. Names and places are typical
  * of São Tomé e Príncipe; no real person's data is used.
@@ -435,5 +435,5 @@ export function createSeed(seed = 20261207) {
     }
   }
 
-  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks, invoices, modulosPep, gruposFamiliares, sessoesPep, presencas, encaminhamentos, relatoriosDistritais, roteiros, relatoriosSupervisao, escolas, modulosEducacionais, alunos, classes, disciplinas, roles: createRoles(), adminUsers: createAdminUsers(districts.map((x) => x.d.legacyId)), uploads: [] as MockUpload[] }
+  return { locations, individuals, groups, memberships, months, benefitPlans, beneficiaries, ticketPriorities, ticketCategories, ticketChannels, tickets, comments, paymentCycles, payrolls, benefits, tasks, invoices, modulosPep, gruposFamiliares, sessoesPep, presencas, encaminhamentos, relatoriosDistritais, roteiros, relatoriosSupervisao, escolas, modulosEducacionais, alunos, classes, disciplinas, roles: createRoles(), adminUsers: createAdminUsers(districts.map((x) => x.d.legacyId)), uploads: [] as MockUpload[], reconUploads: [] as MockRecon[] }
 }

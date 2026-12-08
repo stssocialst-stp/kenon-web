@@ -39,6 +39,8 @@ export const RIGHTS = {
   payrollCreate: 202002,
   paymentCycleSearch: 200001,
   invoiceSearch: 155101,
+  invoicePaymentCreate: 155202,
+  billPaymentCreate: 156202,
   reportsSearch: 131200,
   tasksSearch: 190001,
   settings: 121701, // users/roles admin

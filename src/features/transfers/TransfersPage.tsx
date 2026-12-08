@@ -1,3 +1,6 @@
+import { useAuth } from '../../auth/AuthContext'
+import { toUuid } from '../common/relayId'
+import { PaymentDialog } from './PaymentDialog'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -32,6 +35,9 @@ export function TransfersPage() {
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: '-date' })
   const [search, setSearch] = useState(filters.q)
   const tab = filters.tab === 'invoices' ? 'invoices' : 'bills'
+  const { can } = useAuth()
+  const canPay = can(tab === 'bills' ? 'billPaymentCreate' : 'invoicePaymentCreate')
+  const [paying, setPaying] = useState<{ uuid: string; code: string; amountTotal: string | number | null; currencyCode?: string | null } | null>(null)
   const vars = { first: pageSize, offset, code: filters.q || undefined, status: filters.status ? `A_${filters.status}` : undefined }
   const list = useQuery({
     queryKey: ['transfers', tab, vars],
@@ -88,11 +94,11 @@ export function TransfersPage() {
           <thead>
             <tr>
               <th>{t('transfers.code')}</th><th>{t('transfers.subject')}</th><th>{t('transfers.thirdparty')}</th>
-              <th>{t('transfers.date')}</th><th>{t('transfers.due')}</th><th className="text-right">{t('transfers.total')}</th><th>{t('fields.status')}</th>
+              <th>{t('transfers.date')}</th><th>{t('transfers.due')}</th><th className="text-right">{t('transfers.total')}</th><th>{t('fields.status')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th>
             </tr>
           </thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={7} />}
+            {list.isLoading && <SkeletonRows cols={8} />}
             {rows.map((r) => {
               const subject = nameOf(r.subject)
               const subjectId = parseJsonExt(typeof r.subject === 'string' ? r.subject : null).id as string | undefined
@@ -105,13 +111,15 @@ export function TransfersPage() {
                   <td className="tabular-nums">{formatDate(r.date, lang)}</td>
                   <td className="tabular-nums">{formatDate(r.dateDue, lang)}</td>
                   <td className="num whitespace-nowrap">{formatAmount(r.amountTotal, lang)} <span className="text-muted">{r.currencyCode}</span></td>
-                  <td><span className={`badge ${BADGE[st] ?? 'badge-neutral'}`}>{t(`transfers.status.${st}`, { defaultValue: st })}</span></td>
+                  <td><span className={`badge ${BADGE[st] ?? 'badge-neutral'}`}>{t(`transfers.status.${st}`, { defaultValue: st })}</span>{r.datePayed && <div className="text-xs text-muted-2">{formatDate(r.datePayed, lang)}</div>}</td>
+                  <td>{canPay && (st === '1' || st === '6') && <button type="button" className="btn btn-sm whitespace-nowrap" onClick={() => setPaying({ uuid: toUuid(r.id), code: r.code, amountTotal: r.amountTotal, currencyCode: r.currencyCode })}>{t('transfers.pay.button')}</button>}</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </ResultsCard>
+      {paying && <PaymentDialog kind={tab} row={paying} onClose={() => setPaying(null)} />}
     </Page>
   )
 }

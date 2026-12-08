@@ -39,3 +39,7 @@ export function uploadStatus(u: MockUpload, now = Date.now()) {
   if (u.workflow.includes('Validation')) return 'WAITING_FOR_VERIFICATION'
   return u.invalid.length ? 'PARTIAL_SUCCESS' : 'SUCCESS'
 }
+
+export interface MockRecon { uuid: string; payrollId: string; fileName: string; createdAt: number; username: string; rows: number; reconciled: number; errors: { row: number; error: string }[]; fatal: string | null }
+
+export const RECON_COLUMNS = ['code', 'beneficiary', 'nib', 'amount', 'status', 'paid', 'receipt', 'payment_date']

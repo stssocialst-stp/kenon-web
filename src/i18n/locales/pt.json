@@ -717,6 +717,23 @@
       "StrategyBistpPayment": "Envio automático para o banco BISTP; exige NIB.",
       "StrategyOnlinePayment": "Através de um parceiro de pagamento online.",
       "StrategyOfflinePayment": "Pagamento presencial com reconciliação manual."
+    },
+    "recon": {
+      "title": "Pagamento e reconciliação",
+      "export": "Descarregar ficheiro de pagamento",
+      "import": "Importar ficheiro de retorno",
+      "sent": "Ficheiro de retorno enviado. A reconciliação corre em segundo plano.",
+      "hint": "Descarregue o CSV, preencha as colunas \"paid\" (sim/não) e \"receipt\" com o retorno do banco e volte a importá-lo.",
+      "hintClosed": "Folha fechada: só pode descarregar o ficheiro.",
+      "result": "{{reconciled}} reconciliados de {{rows}} linhas"
+    },
+    "pay": {
+      "send": "Enviar para pagamento",
+      "again": "Reenviar para pagamento",
+      "title": "Enviar para pagamento?",
+      "message": "Os benefícios aprovados de \"{{name}}\" vão ser enviados para pagamento (BISTP).",
+      "label": "Enviar {{name}} para pagamento",
+      "done": "Folha enviada para pagamento."
     }
   },
   "paymentCycles": {
@@ -791,7 +808,19 @@
       "7": "Reconciliada"
     },
     "countLabel_one": "registo",
-    "countLabel_other": "registos"
+    "countLabel_other": "registos",
+    "pay": {
+      "button": "Registar pagamento",
+      "title": "Registar pagamento de {{code}}",
+      "amount": "Valor recebido",
+      "date": "Data do pagamento",
+      "receipt": "N.º do recibo / referência",
+      "origin": "Origem do pagamento",
+      "confirm": "Registar",
+      "label": "Pagamento de {{code}}",
+      "done": "Pagamento de {{code}} registado.",
+      "badAmount": "Indique um valor maior que zero."
+    }
   },
   "pep": {
     "sessions": {

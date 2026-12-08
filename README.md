@@ -151,3 +151,9 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - Aprovação de folhas: `resolveTask` com `businessStatus = {"<id do utilizador>": "APPROVED" | "FAILED"}`, como no `openimis-fe-individual_js`.
 - PEP+: `sessoesPep(distritoId)` recebe o id inteiro legado do distrito (filtro do django-filter); `gruposFamiliares(distritoId)` recebe o id Relay (`decode_id`).
 - Analytics: abre o Superset em `VITE_SUPERSET_URL` (por omissão `/superset`, servido pelo nginx no mesmo domínio; em dev, `https://dev-protecaosocial.gov.st/superset`).
+
+## Pagamentos e reconciliação
+
+- Folha aprovada: "Enviar para pagamento" (`makePaymentForPayroll`), exportar ficheiro de pagamento e importar ficheiro de retorno.
+- Endpoints assumidos (a confirmar): `GET /api/payroll/csv_reconciliation/export/?payroll_id=`, `POST /api/payroll/csv_reconciliation/import/` (`file`, `payroll_id`), `GET /api/payroll/csv_reconciliation/download/?filename=`.
+- Transferências/faturas pendentes: "Registar pagamento" (`createBillPayment` / `createInvoicePayment`), direitos assumidos 156202 / 155202. Pagamentos parciais são rejeitados.

@@ -6,7 +6,7 @@
 import { GraphQLError } from 'graphql'
 import { currentUser, db, mockConfig, saveSession, USERS, type MockIndividual, type MockMutationLog } from './store'
 import type { MockLocation } from './seed'
-import { uploadStatus, WORKFLOWS, type MockUpload } from './uploads'
+import { uploadStatus, WORKFLOWS, type MockRecon, type MockUpload } from './uploads'
 import { MODULE_PERMISSIONS, type MockAdminUser, type MockRole } from './roles'
 
 type Args = Record<string, unknown>
@@ -335,6 +335,16 @@ function benefitNode(b: (typeof db.benefits)[number]) {
 function taskNode(tk: (typeof db.tasks)[number]) {
   return { ...tk, id: tk.uuid, isDeleted: false, version: 1, businessStatus: JSON.stringify(tk.businessStatus), businessData: JSON.stringify(tk.businessData), data: '{}', userCreated: userNode(tk.userCreated), taskGroup: { id: 'tg-1', uuid: 'tg-1', code: 'Aprovadores' } }
 }
+function reconNode(r: MockRecon) {
+  const age = Date.now() - r.createdAt
+  const status = age < 1500 ? 'TRIGGERED' : age < 3500 ? 'IN_PROGRESS' : r.fatal || r.reconciled === 0 ? 'FAIL' : r.errors.length ? 'PARTIAL_SUCCESS' : 'SUCCESS'
+  const done = status !== 'TRIGGERED' && status !== 'IN_PROGRESS'
+  return {
+    id: r.uuid, uuid: r.uuid, fileName: r.fileName, status, dateCreated: new Date(r.createdAt).toISOString().slice(0, 19), userCreated: { username: r.username },
+    error: JSON.stringify(r.fatal ? { error: r.fatal } : done && r.errors.length ? { invalid_rows: r.errors.length, errors: r.errors.slice(0, 20) } : {}),
+    jsonExt: JSON.stringify(done ? { rows: r.rows, reconciled: r.reconciled } : {}), isDeleted: false, version: 1,
+  }
+}
 function setPayrollStatus(ids: unknown, from: string[], to: Payroll['status']) {
   for (const id of (Array.isArray(ids) ? ids : []) as string[]) {
     const pr = db.payrolls.find((p) => p.uuid === id)
@@ -350,6 +360,19 @@ function setPayrollStatus(ids: unknown, from: string[], to: Payroll['status']) {
 }
 
 // ---------------------------------------------------------------- invoices and bills
+function payInvoice(kind: 'invoice' | 'bill', id: string, input: Args) {
+  if (!currentUser()?.rights.includes(kind === 'invoice' ? 155202 : 156202)) throw new Error('Sem permissão para registar pagamentos.')
+  const inv = db.invoices.find((i) => i.kind === kind && i.uuid === id)
+  if (!inv) throw new Error(kind === 'invoice' ? 'Fatura não encontrada.' : 'Transferência não encontrada.')
+  if (![1, 6].includes(inv.status)) throw new Error(`${inv.code} não está por pagar.`)
+  const paid = Number(input.amountReceived ?? input.amountPayed ?? 0)
+  if (!(paid > 0)) throw new Error('O valor recebido tem de ser maior que zero.')
+  if (paid + 0.005 < Number(inv.amountTotal)) throw new Error(`Valor recebido (${paid}) abaixo do total (${inv.amountTotal}). Pagamentos parciais ficam por pagar.`)
+  inv.status = 2
+  inv.datePayed = String(input.datePayment ?? new Date().toISOString().slice(0, 10))
+  if (input.codeReceipt) inv.paymentReference = String(input.codeReceipt)
+}
+
 function invoiceConnection(kind: 'invoice' | 'bill', args: Args) {
   let list = db.invoices.filter((i) => i.kind === kind)
   if (args.code_Icontains) { const q = norm(String(args.code_Icontains)); list = list.filter((i) => norm(i.code).includes(q)) }
@@ -782,7 +805,22 @@ export const rootValue = {
     db.tasks.unshift({ uuid: crypto.randomUUID(), source: 'payroll', entityId: pr.uuid, entityString: pr.name, status: 'RECEIVED', businessEvent: 'payroll_approval', businessStatus: {}, businessData: { name: pr.name }, dateCreated: pr.dateCreated, userCreated: pr.userCreated })
   }),
   rejectPayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'REJECTED')),
+  makePaymentForPayroll: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(202002)) throw new Error('Sem permissão para enviar pagamentos.')
+    for (const id of (input.ids as string[]) ?? []) {
+      const pr = db.payrolls.find((p) => p.uuid === id)
+      if (!pr) throw new Error('Folha não encontrada.')
+      if (pr.status !== 'APPROVE_FOR_PAYMENT') throw new Error(`A folha “${pr.name}” tem de estar aprovada para pagamento.`)
+      pr.paymentDate = new Date().toISOString().slice(0, 10)
+    }
+  }),
+  csvReconciliationUpload: (args: Args) => {
+    requireRight(202001)
+    return connection(db.reconUploads.filter((r) => !args.payroll_Id || r.payrollId === args.payroll_Id), args, reconNode)
+  },
   closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
+  createInvoicePayment: ({ input }: { input: Args }) => startMutation(input, () => payInvoice('invoice', String(input.invoiceId ?? ''), input)),
+  createBillPayment: ({ input }: { input: Args }) => startMutation(input, () => payInvoice('bill', String(input.billId ?? ''), input)),
   invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },
   bill: (args: Args) => { requireRight(155101); return invoiceConnection('bill', args) },
   tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(['Saúde', 'Registo civil', 'Apoio psicossocial', 'Educação'].map((nome, i) => ({ ...pepBase, id: `te-${i + 1}`, uuid: `te-${i + 1}`, codigo: `TE0${i + 1}`, nome, descricao: null, ativo: true })), args, (x) => x) },

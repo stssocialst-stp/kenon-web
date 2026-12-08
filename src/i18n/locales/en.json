@@ -717,6 +717,23 @@
       "StrategyBistpPayment": "Sent automatically to BISTP bank; needs a NIB.",
       "StrategyOnlinePayment": "Through an online payment partner.",
       "StrategyOfflinePayment": "In-person payment, reconciled manually."
+    },
+    "recon": {
+      "title": "Payment and reconciliation",
+      "export": "Download payment file",
+      "import": "Upload return file",
+      "sent": "Return file sent. Reconciliation runs in the background.",
+      "hint": "Download the CSV, fill the \"paid\" (yes/no) and \"receipt\" columns with the bank's return and upload it again.",
+      "hintClosed": "Payroll closed: you can only download the file.",
+      "result": "{{reconciled}} reconciled out of {{rows}} rows"
+    },
+    "pay": {
+      "send": "Send for payment",
+      "again": "Send for payment again",
+      "title": "Send for payment?",
+      "message": "The approved benefits of \"{{name}}\" will be sent for payment (BISTP).",
+      "label": "Send {{name}} for payment",
+      "done": "Payroll sent for payment."
     }
   },
   "paymentCycles": {
@@ -791,7 +808,19 @@
       "7": "Reconciled"
     },
     "countLabel_one": "record",
-    "countLabel_other": "records"
+    "countLabel_other": "records",
+    "pay": {
+      "button": "Record payment",
+      "title": "Record payment of {{code}}",
+      "amount": "Amount received",
+      "date": "Payment date",
+      "receipt": "Receipt / reference no.",
+      "origin": "Payment origin",
+      "confirm": "Record",
+      "label": "Payment of {{code}}",
+      "done": "Payment of {{code}} recorded.",
+      "badAmount": "Enter an amount above zero."
+    }
   },
   "pep": {
     "sessions": {
