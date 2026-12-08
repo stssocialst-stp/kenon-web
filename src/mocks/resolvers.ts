@@ -615,6 +615,11 @@ const DASHBOARDS = ['Individuals', 'Households', 'Beneficiaries', 'Payments', 'G
   id: `dash-${i + 1}`, name, url: `https://opensearch.kenon.st/app/dashboards#/view/${name.toLowerCase()}`, synchDisabled: i === 4, dateUpdated: '2026-11-20T09:00:00',
 }))
 
+const HOLDERS = [{ id: 'ph-1', code: 'PH-BISTP', tradeName: 'Banco Internacional de São Tomé e Príncipe' }, { id: 'ph-2', code: 'PH-CST', tradeName: 'Companhia Santomense de Telecomunicações' }]
+type MockContract = { id: string; code: string; holderId: string; state: number; amountDue: number | null; amountNotified: number | null; amendment: number; isDeleted: boolean; dateValidFrom: string; dateValidTo: string | null; datePaymentDue: string | null; paymentReference: string | null }
+const contractFields = (input: Args) => ({ dateValidFrom: String(input.dateValidFrom ?? new Date().toISOString().slice(0, 10)), dateValidTo: (input.dateValidTo as string) ?? null, datePaymentDue: (input.datePaymentDue as string) ?? null, paymentReference: (input.paymentReference as string) ?? null })
+const CONTRACTS: MockContract[] = [{ id: crypto.randomUUID(), code: 'CT-2026-001', holderId: 'ph-1', state: 5, amountDue: 980000, amountNotified: 980000, amendment: 0, isDeleted: false, dateValidFrom: '2026-01-01', dateValidTo: '2026-12-31', datePaymentDue: '2026-02-15', paymentReference: 'BISTP-2026' }]
+
 export const rootValue = {
   // ----- auth (public)
   tokenAuth: ({ username, password }: Args) => {
@@ -858,6 +863,51 @@ export const rootValue = {
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
   calculationRules: () => ({ calculationRules: CALC_RULES }),
+  policyHolder: (args: Args) => { requireRight(152101); return connection(HOLDERS, args, (h) => ({ ...h, isDeleted: false, version: 1 })) },
+  contract: (args: Args) => {
+    requireRight(152101)
+    return connection(CONTRACTS.filter((c) => !c.isDeleted), args, (c) => ({ ...c, isDeleted: false, version: 1, dateValidFrom: `${c.dateValidFrom}T00:00:00`, dateValidTo: c.dateValidTo ? `${c.dateValidTo}T00:00:00` : null, policyHolder: HOLDERS.find((h) => h.id === c.holderId) ?? null }))
+  },
+  createContract: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(152102, 'criar contratos')
+    if (CONTRACTS.some((c) => !c.isDeleted && c.code === input.code)) throw new Error(`Já existe o contrato ${String(input.code)}.`)
+    if (!HOLDERS.some((h) => h.id === input.policyHolderId)) throw new Error('Entidade contratante não encontrada.')
+    CONTRACTS.unshift({ id: crypto.randomUUID(), code: String(input.code), holderId: String(input.policyHolderId), state: 2, amountDue: null, amountNotified: null, amendment: 0, isDeleted: false, ...contractFields(input) })
+  }),
+  updateContract: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(152103, 'editar contratos')
+    const c = CONTRACTS.find((x) => x.id === input.id)
+    if (!c) throw new Error('Contrato não encontrado.')
+    if (![1, 2, 6].includes(c.state)) throw new Error('Só contratos em rascunho podem ser editados.')
+    Object.assign(c, contractFields(input), input.code ? { code: String(input.code) } : {}, input.policyHolderId ? { holderId: String(input.policyHolderId) } : {})
+  }),
+  deleteContract: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(152104, 'eliminar contratos')
+    for (const id of (input.uuids as string[]) ?? []) {
+      const c = CONTRACTS.find((x) => x.id === id)
+      if (!c) throw new Error('Contrato não encontrado.')
+      if (![1, 2, 6].includes(c.state)) throw new Error('Só contratos em rascunho podem ser eliminados.')
+      c.isDeleted = true
+    }
+  }),
+  submitContract: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(152103, 'submeter contratos')
+    const c = CONTRACTS.find((x) => x.id === input.id)
+    if (!c || ![1, 2, 6].includes(c.state)) throw new Error('O contrato não está em rascunho.')
+    c.state = 4; c.amountNotified = c.amountDue = 125000
+  }),
+  approveContract: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(152106, 'aprovar contratos')
+    const c = CONTRACTS.find((x) => x.id === input.id)
+    if (!c || c.state !== 4) throw new Error('O contrato não está submetido.')
+    c.state = 5
+  }),
+  counterContract: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(152106, 'contestar contratos')
+    const c = CONTRACTS.find((x) => x.id === input.id)
+    if (!c || c.state !== 4) throw new Error('O contrato não está submetido.')
+    c.state = 11
+  }),
   opensearchDashboard: (args: Args) => { requireRight(199001); return connection(DASHBOARDS, args, (d) => ({ ...d, uuid: d.id, isDeleted: false, version: 1 })) },
   updateDashboard: ({ input }: { input: Args }) => startMutation(input, () => {
     needRight(199003, 'editar painéis')

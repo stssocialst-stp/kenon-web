@@ -174,3 +174,4 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - Planos de pagamento (direitos 157101–157104): código, nome, programa, regra de cálculo (`calculationRules`), periodicidade, validade e parâmetros JSON do cálculo.
 - Grupos de tarefas (direitos 190001–190004): nome, regra de conclusão, membros e tipos de tarefa que aprovam (`taskSources`: payroll, payroll_reject, payroll_delete, payroll_reconciliation, benefit_delete, BenefitPlanService, import_valid_items, import_group_valid_items).
 - OpenSearch: lista dos painéis (`opensearchDashboard`), editar nome, endereço e sincronização (`updateDashboard`). Direitos 199001 (consultar) e 199003 (editar). Não há criação nem eliminação no schema.
+- Contratos (por prevenção, módulo contract do openIMIS; direitos assumidos 152102 criar, 152103 editar/submeter, 152104 eliminar, 152106 aprovar/contestar): lista, criar/editar rascunhos, submeter, aprovar, contestar, eliminar.

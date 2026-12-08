@@ -18,6 +18,7 @@ import { CATALOG_KINDS, CatalogPage } from './CatalogPage'
 import { PaymentPlansPage, PaymentPointsPage } from './PaymentPages'
 import { TaskGroupsPage } from './TaskGroupsPage'
 import { OpenSearchPage } from './OpenSearchPage'
+import { ContractsPage } from './ContractsPage'
 import { CoordinationsPage, GradesPage, SubjectsPage } from './EducationPages'
 
 type Row = { id: string; code: string | null; name: string; extra?: string | null }
@@ -30,6 +31,7 @@ const nodes = <T,>(c: { edges: ({ node: T | null } | null)[] } | null | undefine
 
 export function SettingsListPage() {
   const { kind } = useParams()
+  if (kind === 'contracts') return <ContractsPage />
   if (kind === 'opensearch') return <OpenSearchPage />
   if (kind === 'taskGroups') return <TaskGroupsPage />
   if (kind === 'paymentPoints') return <PaymentPointsPage />

@@ -1466,6 +1466,51 @@
       "off": "Desligada",
       "syncLabel": "Sincronizar dados com o OpenSearch",
       "badUrl": "O endereço tem de começar por http:// ou https://."
+    },
+    "ct": {
+      "subtitle": "Contratos com entidades contratantes (módulo openIMIS).",
+      "holder": "Entidade contratante",
+      "amountDue": "Valor devido",
+      "paymentDue": "Pagamento até",
+      "reference": "Referência de pagamento",
+      "amountsHint": "Os valores são calculados pelo backend quando o contrato é submetido.",
+      "state": {
+        "info": "Pedido de informação",
+        "draft": "Rascunho",
+        "offer": "Oferta",
+        "negotiable": "Submetido",
+        "executable": "Aprovado",
+        "addendumDraft": "Adenda em rascunho",
+        "effective": "Em vigor",
+        "executed": "Executado",
+        "disputed": "Em disputa",
+        "terminated": "Terminado",
+        "counter": "Contestado"
+      },
+      "action": {
+        "submit": "Submeter",
+        "approve": "Aprovar",
+        "counter": "Contestar",
+        "delete": "Eliminar"
+      },
+      "confirm": {
+        "submit": "Submeter o contrato {{code}}?",
+        "approve": "Aprovar o contrato {{code}}?",
+        "counter": "Contestar o contrato {{code}}?",
+        "delete": "Eliminar o contrato {{code}}?"
+      },
+      "confirmMsg": {
+        "submit": "Depois de submetido o contrato deixa de poder ser editado.",
+        "approve": "O contrato passa a executável.",
+        "counter": "O contrato volta à entidade para revisão.",
+        "delete": "Esta ação não pode ser desfeita."
+      },
+      "done": {
+        "submit": "Contrato {{code}} submetido.",
+        "approve": "Contrato {{code}} aprovado.",
+        "counter": "Contrato {{code}} contestado.",
+        "delete": "Contrato {{code}} eliminado."
+      }
     }
   },
   "roles": {

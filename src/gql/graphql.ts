@@ -17,6 +17,14 @@ export type AlunoSexo =
   | 'I'
   | 'M';
 
+export type ApproveContractMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type BeneficiaryStatus =
   | 'ACTIVE'
   | 'GRADUATED'
@@ -80,6 +88,14 @@ export type ClosePayrollMutationInput = {
   clientMutationId?: string | null | undefined;
   clientMutationLabel?: string | null | undefined;
   ids: Array<unknown>;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type CounterContractMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
   mutationExtensions?: string | null | undefined;
 };
 
@@ -182,6 +198,25 @@ export type CreateCommentMutationInput = {
   commenterType?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   ticketId: string;
+};
+
+export type CreateContractMutationInput = {
+  amendment?: number | null | undefined;
+  amountDue?: string | null | undefined;
+  amountNotified?: string | null | undefined;
+  amountRectified?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code: string;
+  dateApproved?: string | null | undefined;
+  datePaymentDue?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  paymentReference?: string | null | undefined;
+  policyHolderId?: string | null | undefined;
 };
 
 export type CreateCoordenacaoDistritalMutationInput = {
@@ -705,6 +740,14 @@ export type DeleteClasseMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteContractMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  uuids?: Array<string | null | undefined> | null | undefined;
+};
+
 export type DeleteCoordenacaoDistritalMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -1068,6 +1111,14 @@ export type SetPasswordMutationInput = {
   username: string;
 };
 
+export type SubmitContractMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type SupervisaoSessaoNumeroParticipantes =
   | 'A_0'
   | 'A_1_5'
@@ -1167,6 +1218,26 @@ export type UpdateClasseMutationInput = {
   nivel?: string | null | undefined;
   nome?: string | null | undefined;
   ordem?: number | null | undefined;
+};
+
+export type UpdateContractMutationInput = {
+  amendment?: number | null | undefined;
+  amountDue?: string | null | undefined;
+  amountNotified?: string | null | undefined;
+  amountRectified?: string | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  code?: string | null | undefined;
+  dateApproved?: string | null | undefined;
+  datePaymentDue?: string | null | undefined;
+  dateValidFrom?: string | null | undefined;
+  dateValidTo?: string | null | undefined;
+  id: string;
+  jsonExt?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  paymentReference?: string | null | undefined;
+  policyHolderId?: string | null | undefined;
 };
 
 export type UpdateCoordenacaoDistritalMutationInput = {
@@ -2611,6 +2682,58 @@ export type DeleteModuloPepCatMutationVariables = Exact<{
 
 
 export type DeleteModuloPepCatMutation = { deleteModuloPep: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type SettingsContractsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SettingsContractsQuery = { contract: { edges: Array<{ node: { id: string, code: string, state: number | null, amountDue: number | null, amountNotified: number | null, paymentReference: string | null, dateValidFrom: string, dateValidTo: string | null, datePaymentDue: string | null, amendment: number, policyHolder: { id: string, code: string, tradeName: string } | null } | null } | null> } | null };
+
+export type PolicyHoldersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PolicyHoldersQuery = { policyHolder: { edges: Array<{ node: { id: string, code: string, tradeName: string } | null } | null> } | null };
+
+export type CreateContractSetMutationVariables = Exact<{
+  input: CreateContractMutationInput;
+}>;
+
+
+export type CreateContractSetMutation = { createContract: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateContractSetMutationVariables = Exact<{
+  input: UpdateContractMutationInput;
+}>;
+
+
+export type UpdateContractSetMutation = { updateContract: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteContractSetMutationVariables = Exact<{
+  input: DeleteContractMutationInput;
+}>;
+
+
+export type DeleteContractSetMutation = { deleteContract: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type SubmitContractSetMutationVariables = Exact<{
+  input: SubmitContractMutationInput;
+}>;
+
+
+export type SubmitContractSetMutation = { submitContract: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type ApproveContractSetMutationVariables = Exact<{
+  input: ApproveContractMutationInput;
+}>;
+
+
+export type ApproveContractSetMutation = { approveContract: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type CounterContractSetMutationVariables = Exact<{
+  input: CounterContractMutationInput;
+}>;
+
+
+export type CounterContractSetMutation = { counterContract: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type SettingsSubjectsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5535,6 +5658,92 @@ export const DeleteModuloPepCatDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteModuloPepCatMutation, DeleteModuloPepCatMutationVariables>;
+export const SettingsContractsDocument = new TypedDocumentString(`
+    query SettingsContracts {
+  contract(first: 100, orderBy: ["-dateCreated"], isDeleted: false) {
+    edges {
+      node {
+        id
+        code
+        state
+        amountDue
+        amountNotified
+        paymentReference
+        dateValidFrom
+        dateValidTo
+        datePaymentDue
+        amendment
+        policyHolder {
+          id
+          code
+          tradeName
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SettingsContractsQuery, SettingsContractsQueryVariables>;
+export const PolicyHoldersDocument = new TypedDocumentString(`
+    query PolicyHolders {
+  policyHolder(first: 100, isDeleted: false, orderBy: ["code"]) {
+    edges {
+      node {
+        id
+        code
+        tradeName
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PolicyHoldersQuery, PolicyHoldersQueryVariables>;
+export const CreateContractSetDocument = new TypedDocumentString(`
+    mutation CreateContractSet($input: CreateContractMutationInput!) {
+  createContract(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateContractSetMutation, CreateContractSetMutationVariables>;
+export const UpdateContractSetDocument = new TypedDocumentString(`
+    mutation UpdateContractSet($input: UpdateContractMutationInput!) {
+  updateContract(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateContractSetMutation, UpdateContractSetMutationVariables>;
+export const DeleteContractSetDocument = new TypedDocumentString(`
+    mutation DeleteContractSet($input: DeleteContractMutationInput!) {
+  deleteContract(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteContractSetMutation, DeleteContractSetMutationVariables>;
+export const SubmitContractSetDocument = new TypedDocumentString(`
+    mutation SubmitContractSet($input: SubmitContractMutationInput!) {
+  submitContract(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<SubmitContractSetMutation, SubmitContractSetMutationVariables>;
+export const ApproveContractSetDocument = new TypedDocumentString(`
+    mutation ApproveContractSet($input: ApproveContractMutationInput!) {
+  approveContract(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<ApproveContractSetMutation, ApproveContractSetMutationVariables>;
+export const CounterContractSetDocument = new TypedDocumentString(`
+    mutation CounterContractSet($input: CounterContractMutationInput!) {
+  counterContract(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CounterContractSetMutation, CounterContractSetMutationVariables>;
 export const SettingsSubjectsDocument = new TypedDocumentString(`
     query SettingsSubjects {
   disciplinas(first: 100, orderBy: ["nome"]) {

@@ -1466,6 +1466,51 @@
       "off": "Désactivée",
       "syncLabel": "Synchroniser les données vers OpenSearch",
       "badUrl": "L’adresse doit commencer par http:// ou https://."
+    },
+    "ct": {
+      "subtitle": "Contrats avec les souscripteurs (module openIMIS).",
+      "holder": "Souscripteur",
+      "amountDue": "Montant dû",
+      "paymentDue": "Paiement avant",
+      "reference": "Référence de paiement",
+      "amountsHint": "Les montants sont calculés par le backend à la soumission.",
+      "state": {
+        "info": "Demande d’information",
+        "draft": "Brouillon",
+        "offer": "Offre",
+        "negotiable": "Soumis",
+        "executable": "Approuvé",
+        "addendumDraft": "Avenant brouillon",
+        "effective": "En vigueur",
+        "executed": "Exécuté",
+        "disputed": "Contesté",
+        "terminated": "Terminé",
+        "counter": "Refusé"
+      },
+      "action": {
+        "submit": "Soumettre",
+        "approve": "Approuver",
+        "counter": "Refuser",
+        "delete": "Supprimer"
+      },
+      "confirm": {
+        "submit": "Soumettre le contrat {{code}} ?",
+        "approve": "Approuver le contrat {{code}} ?",
+        "counter": "Refuser le contrat {{code}} ?",
+        "delete": "Supprimer le contrat {{code}} ?"
+      },
+      "confirmMsg": {
+        "submit": "Une fois soumis, le contrat n’est plus modifiable.",
+        "approve": "Le contrat devient exécutable.",
+        "counter": "Le contrat retourne au souscripteur.",
+        "delete": "Action irréversible."
+      },
+      "done": {
+        "submit": "Contrat {{code}} soumis.",
+        "approve": "Contrat {{code}} approuvé.",
+        "counter": "Contrat {{code}} refusé.",
+        "delete": "Contrat {{code}} supprimé."
+      }
     }
   },
   "roles": {

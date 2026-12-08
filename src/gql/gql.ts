@@ -156,6 +156,14 @@ type Documents = {
     "\n  mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {\n    createModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateModuloPepCatDocument,
     "\n  mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {\n    updateModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateModuloPepCatDocument,
     "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteModuloPepCatDocument,
+    "\n  query SettingsContracts {\n    contract(first: 100, orderBy: [\"-dateCreated\"], isDeleted: false) {\n      edges { node { id code state amountDue amountNotified paymentReference dateValidFrom dateValidTo datePaymentDue amendment policyHolder { id code tradeName } } }\n    }\n  }\n": typeof types.SettingsContractsDocument,
+    "\n  query PolicyHolders {\n    policyHolder(first: 100, isDeleted: false, orderBy: [\"code\"]) { edges { node { id code tradeName } } }\n  }\n": typeof types.PolicyHoldersDocument,
+    "\n  mutation CreateContractSet($input: CreateContractMutationInput!) { createContract(input: $input) { clientMutationId internalId } }\n": typeof types.CreateContractSetDocument,
+    "\n  mutation UpdateContractSet($input: UpdateContractMutationInput!) { updateContract(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateContractSetDocument,
+    "\n  mutation DeleteContractSet($input: DeleteContractMutationInput!) { deleteContract(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteContractSetDocument,
+    "\n  mutation SubmitContractSet($input: SubmitContractMutationInput!) { submitContract(input: $input) { clientMutationId internalId } }\n": typeof types.SubmitContractSetDocument,
+    "\n  mutation ApproveContractSet($input: ApproveContractMutationInput!) { approveContract(input: $input) { clientMutationId internalId } }\n": typeof types.ApproveContractSetDocument,
+    "\n  mutation CounterContractSet($input: CounterContractMutationInput!) { counterContract(input: $input) { clientMutationId internalId } }\n": typeof types.CounterContractSetDocument,
     "\n  query SettingsSubjects {\n    disciplinas(first: 100, orderBy: [\"nome\"]) {\n      edges { node { id uuid nome nivel ativo quantidadeFaltasAceitaveis } }\n    }\n  }\n": typeof types.SettingsSubjectsDocument,
     "\n  query SettingsGrades {\n    classes(first: 100, orderBy: [\"ordem\"]) {\n      edges {\n        node {\n          id uuid codigo nome nivel ordem ativo\n          disciplinasAssociadas(first: 100) { edges { node { id quantidadeFaltasAceitaveis disciplina { id nome } } } }\n        }\n      }\n    }\n  }\n": typeof types.SettingsGradesDocument,
     "\n  query SettingsCoordinations {\n    coordenacoesDistritais(first: 100) {\n      edges {\n        node {\n          id uuid ativo observacoes\n          distrito { id uuid name }\n          coordenador { id username }\n          tecnicoAdministrativo { id username }\n          tecnicosOperacionais { id tecnico { id username } }\n        }\n      }\n    }\n  }\n": typeof types.SettingsCoordinationsDocument,
@@ -333,6 +341,14 @@ const documents: Documents = {
     "\n  mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {\n    createModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.CreateModuloPepCatDocument,
     "\n  mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {\n    updateModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateModuloPepCatDocument,
     "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteModuloPepCatDocument,
+    "\n  query SettingsContracts {\n    contract(first: 100, orderBy: [\"-dateCreated\"], isDeleted: false) {\n      edges { node { id code state amountDue amountNotified paymentReference dateValidFrom dateValidTo datePaymentDue amendment policyHolder { id code tradeName } } }\n    }\n  }\n": types.SettingsContractsDocument,
+    "\n  query PolicyHolders {\n    policyHolder(first: 100, isDeleted: false, orderBy: [\"code\"]) { edges { node { id code tradeName } } }\n  }\n": types.PolicyHoldersDocument,
+    "\n  mutation CreateContractSet($input: CreateContractMutationInput!) { createContract(input: $input) { clientMutationId internalId } }\n": types.CreateContractSetDocument,
+    "\n  mutation UpdateContractSet($input: UpdateContractMutationInput!) { updateContract(input: $input) { clientMutationId internalId } }\n": types.UpdateContractSetDocument,
+    "\n  mutation DeleteContractSet($input: DeleteContractMutationInput!) { deleteContract(input: $input) { clientMutationId internalId } }\n": types.DeleteContractSetDocument,
+    "\n  mutation SubmitContractSet($input: SubmitContractMutationInput!) { submitContract(input: $input) { clientMutationId internalId } }\n": types.SubmitContractSetDocument,
+    "\n  mutation ApproveContractSet($input: ApproveContractMutationInput!) { approveContract(input: $input) { clientMutationId internalId } }\n": types.ApproveContractSetDocument,
+    "\n  mutation CounterContractSet($input: CounterContractMutationInput!) { counterContract(input: $input) { clientMutationId internalId } }\n": types.CounterContractSetDocument,
     "\n  query SettingsSubjects {\n    disciplinas(first: 100, orderBy: [\"nome\"]) {\n      edges { node { id uuid nome nivel ativo quantidadeFaltasAceitaveis } }\n    }\n  }\n": types.SettingsSubjectsDocument,
     "\n  query SettingsGrades {\n    classes(first: 100, orderBy: [\"ordem\"]) {\n      edges {\n        node {\n          id uuid codigo nome nivel ordem ativo\n          disciplinasAssociadas(first: 100) { edges { node { id quantidadeFaltasAceitaveis disciplina { id nome } } } }\n        }\n      }\n    }\n  }\n": types.SettingsGradesDocument,
     "\n  query SettingsCoordinations {\n    coordenacoesDistritais(first: 100) {\n      edges {\n        node {\n          id uuid ativo observacoes\n          distrito { id uuid name }\n          coordenador { id username }\n          tecnicoAdministrativo { id username }\n          tecnicosOperacionais { id tecnico { id username } }\n        }\n      }\n    }\n  }\n": types.SettingsCoordinationsDocument,
@@ -933,6 +949,38 @@ export function graphql(source: "\n  mutation UpdateModuloPepCat($input: UpdateM
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteModuloPepCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SettingsContracts {\n    contract(first: 100, orderBy: [\"-dateCreated\"], isDeleted: false) {\n      edges { node { id code state amountDue amountNotified paymentReference dateValidFrom dateValidTo datePaymentDue amendment policyHolder { id code tradeName } } }\n    }\n  }\n"): typeof import('./graphql').SettingsContractsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query PolicyHolders {\n    policyHolder(first: 100, isDeleted: false, orderBy: [\"code\"]) { edges { node { id code tradeName } } }\n  }\n"): typeof import('./graphql').PolicyHoldersDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateContractSet($input: CreateContractMutationInput!) { createContract(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CreateContractSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateContractSet($input: UpdateContractMutationInput!) { updateContract(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').UpdateContractSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteContractSet($input: DeleteContractMutationInput!) { deleteContract(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteContractSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SubmitContractSet($input: SubmitContractMutationInput!) { submitContract(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').SubmitContractSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ApproveContractSet($input: ApproveContractMutationInput!) { approveContract(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').ApproveContractSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CounterContractSet($input: CounterContractMutationInput!) { counterContract(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').CounterContractSetDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
