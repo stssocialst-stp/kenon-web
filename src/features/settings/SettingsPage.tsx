@@ -13,7 +13,7 @@ export const SETTINGS_GROUPS: { key: string; items: { key: string; list?: boolea
   { key: 'education', items: [{ key: 'schools', list: true }, { key: 'grades', list: true }, { key: 'subjects', list: true }] },
   { key: 'grievances', items: [{ key: 'ticketCategories', list: true }, { key: 'ticketChannels', list: true }, { key: 'ticketFlags', list: true }, { key: 'ticketPriorities', list: true }] },
   { key: 'payments', items: [{ key: 'paymentPlans', list: true }, { key: 'contracts', list: true }, { key: 'paymentPoints', list: true }] },
-  { key: 'data', items: [{ key: 'apiImport' }, { key: 'opensearch', list: true }] },
+  { key: 'data', items: [{ key: 'apiImport', list: true }, { key: 'opensearch', list: true }] },
 ]
 
 export function SettingsPage() {

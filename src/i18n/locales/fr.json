@@ -1549,6 +1549,20 @@
         "counter": "Contrat {{code}} refusé.",
         "delete": "Contrat {{code}} supprimé."
       }
+    },
+    "etl": {
+      "subtitle": "Services d’import par API (api_etl) configurés dans le backend. Lancez-en un pour importer maintenant.",
+      "empty": "Le backend n’a aucun service ETL.",
+      "service": "Service",
+      "lastRun": "Dernière exécution (session)",
+      "run": "Exécuter",
+      "running": "Exécution…",
+      "ok": "Terminé",
+      "failed": "Échec",
+      "confirm": "Exécuter {{name}} ?",
+      "confirmMsg": "Le service récupère les données de l’API externe et les importe. Cela peut prendre quelques minutes.",
+      "label": "Import API : {{name}}",
+      "done": "{{name}} exécuté."
     }
   },
   "roles": {

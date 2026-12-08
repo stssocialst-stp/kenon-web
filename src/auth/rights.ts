@@ -47,6 +47,8 @@ export const RIGHTS = {
   contractDelete: 152104,
   contractSubmit: 152107,
   contractApprove: 152108,
+  etlSearch: 953001,
+  etlRun: 953002,
   dashboardSearch: 199001,
   dashboardUpdate: 199003,
   schoolAttendanceSearch: 159001,

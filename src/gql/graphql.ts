@@ -907,6 +907,14 @@ export type DuplicateRoleMutationInput = {
   uuid: string;
 };
 
+export type EtlServiceMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nameOfService: string;
+};
+
 export type EncaminhamentoSessaoStatus =
   | 'CANC'
   | 'CONC'
@@ -2812,6 +2820,18 @@ export type DeleteCoordenacaoDistritalSetMutationVariables = Exact<{
 
 
 export type DeleteCoordenacaoDistritalSetMutation = { deleteCoordenacaoDistrital: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type EtlServicesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type EtlServicesQuery = { etlServicesByServiceName: { etlServices: Array<{ nameOfService: string | null } | null> | null } | null };
+
+export type RunEtlMutationVariables = Exact<{
+  input: EtlServiceMutationInput;
+}>;
+
+
+export type RunEtlMutation = { etlServiceMutation: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type OpenSearchDashboardsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5904,6 +5924,23 @@ export const DeleteCoordenacaoDistritalSetDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteCoordenacaoDistritalSetMutation, DeleteCoordenacaoDistritalSetMutationVariables>;
+export const EtlServicesDocument = new TypedDocumentString(`
+    query EtlServices {
+  etlServicesByServiceName {
+    etlServices {
+      nameOfService
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<EtlServicesQuery, EtlServicesQueryVariables>;
+export const RunEtlDocument = new TypedDocumentString(`
+    mutation RunEtl($input: ETLServiceMutationInput!) {
+  etlServiceMutation(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<RunEtlMutation, RunEtlMutationVariables>;
 export const OpenSearchDashboardsDocument = new TypedDocumentString(`
     query OpenSearchDashboards {
   opensearchDashboard(first: 100, orderBy: ["name"]) {

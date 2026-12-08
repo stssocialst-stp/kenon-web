@@ -1549,6 +1549,20 @@
         "counter": "Contract {{code}} countered.",
         "delete": "Contract {{code}} deleted."
       }
+    },
+    "etl": {
+      "subtitle": "API import services (api_etl) configured in the backend. Run one to import data now.",
+      "empty": "The backend has no ETL services configured.",
+      "service": "Service",
+      "lastRun": "Last run in this session",
+      "run": "Run",
+      "running": "Running…",
+      "ok": "Done",
+      "failed": "Failed",
+      "confirm": "Run {{name}}?",
+      "confirmMsg": "The service fetches data from the external API and imports it. It may take a few minutes.",
+      "label": "API import: {{name}}",
+      "done": "{{name}} ran."
     }
   },
   "roles": {

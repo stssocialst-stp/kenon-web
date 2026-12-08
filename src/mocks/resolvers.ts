@@ -865,6 +865,11 @@ export const rootValue = {
     if (tk.source === 'payroll') setPayrollStatus([tk.entityId], ['PENDING_APPROVAL'], value === 'APPROVED' ? 'APPROVE_FOR_PAYMENT' : 'REJECTED')
   }),
   calculationRules: () => ({ calculationRules: CALC_RULES }),
+  etlServicesByServiceName: (args: Args) => { requireRight(953001); return { etlServices: ['individuals_etl', 'beneficiaries_etl'].filter((n) => !args.nameOfService || n === args.nameOfService).map((nameOfService) => ({ nameOfService })) } },
+  etlServiceMutation: ({ input }: { input: Args }) => startMutation(input, () => {
+    needRight(953002, 'executar importações por API')
+    if (!['individuals_etl', 'beneficiaries_etl'].includes(String(input.nameOfService))) throw new Error(`Serviço ${String(input.nameOfService)} desconhecido.`)
+  }),
   policyHolder: (args: Args) => { requireRight(152101); return connection(HOLDERS, args, (h) => ({ ...h, isDeleted: false, version: 1 })) },
   contract: (args: Args) => {
     requireRight(152101)

@@ -176,6 +176,8 @@ type Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query EtlServices { etlServicesByServiceName { etlServices { nameOfService } } }\n": typeof types.EtlServicesDocument,
+    "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n": typeof types.RunEtlDocument,
     "\n  query OpenSearchDashboards {\n    opensearchDashboard(first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name url synchDisabled dateUpdated } }\n    }\n  }\n": typeof types.OpenSearchDashboardsDocument,
     "\n  mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) { updateDashboard(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateDashboardSetDocument,
     "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": typeof types.SettingsPaymentPointsDocument,
@@ -361,6 +363,8 @@ const documents: Documents = {
     "\n  mutation DeleteDisciplinaSet($input: DeleteDisciplinaMutationInput!) {\n    deleteDisciplina(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteDisciplinaSetDocument,
     "\n  mutation DeleteClasseSet($input: DeleteClasseMutationInput!) {\n    deleteClasse(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteClasseSetDocument,
     "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteCoordenacaoDistritalSetDocument,
+    "\n  query EtlServices { etlServicesByServiceName { etlServices { nameOfService } } }\n": types.EtlServicesDocument,
+    "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n": types.RunEtlDocument,
     "\n  query OpenSearchDashboards {\n    opensearchDashboard(first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name url synchDisabled dateUpdated } }\n    }\n  }\n": types.OpenSearchDashboardsDocument,
     "\n  mutation UpdateDashboardSet($input: UpdateOpenSearchDashboardMutationInput!) { updateDashboard(input: $input) { clientMutationId internalId } }\n": types.UpdateDashboardSetDocument,
     "\n  query SettingsPaymentPoints {\n    paymentPoint(isDeleted: false, first: 100, orderBy: [\"name\"]) {\n      edges { node { id uuid name location { id uuid name type parent { id uuid name } } ppm { id username } } }\n    }\n  }\n": types.SettingsPaymentPointsDocument,
@@ -1029,6 +1033,14 @@ export function graphql(source: "\n  mutation DeleteClasseSet($input: DeleteClas
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteCoordenacaoDistritalSet($input: DeleteCoordenacaoDistritalMutationInput!) {\n    deleteCoordenacaoDistrital(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteCoordenacaoDistritalSetDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query EtlServices { etlServicesByServiceName { etlServices { nameOfService } } }\n"): typeof import('./graphql').EtlServicesDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RunEtl($input: ETLServiceMutationInput!) { etlServiceMutation(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').RunEtlDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
