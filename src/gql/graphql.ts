@@ -2201,7 +2201,7 @@ export type RelatoriosDistritaisQueryVariables = Exact<{
 }>;
 
 
-export type RelatoriosDistritaisQuery = { relatoriosDistritais: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioDistritalBimestralPeriodo, ano: number, periodoInicio: string, periodoFim: string, numeroSessoesConduzidas: number, numeroSessoesEsperadas: number, numeroFamiliasPresentes: number, numeroFamiliasEsperadas: number, percentualSessoes: string, percentualFamilias: string, numeroLocalidadesAtendidas: number, numeroFamiliasAtendidas: number, numeroTecnicosFormadores: number, numeroFamiliasMigraram: number, numeroSessoesPerdidas: number, observacoes: string | null, distrito: { id: string, uuid: string, name: string | null }, coordenadorDistrital: { id: string, username: string }, tecnicoAdministrativo: { id: string, username: string } | null } | null } | null> } | null };
+export type RelatoriosDistritaisQuery = { relatoriosDistritais: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioDistritalBimestralPeriodo, ano: number, periodoInicio: string, periodoFim: string, numeroSessoesConduzidas: number, numeroSessoesEsperadas: number, numeroFamiliasPresentes: number, numeroFamiliasEsperadas: number, percentualSessoes: string, percentualFamilias: string, numeroLocalidadesAtendidas: number, numeroFamiliasAtendidas: number, numeroTecnicosFormadores: number, numeroFamiliasMigraram: number, numeroSessoesPerdidas: number, observacoes: string | null, dadosTecnicos: string, dadosEncaminhamentos: string, distrito: { id: string, uuid: string, name: string | null }, coordenadorDistrital: { id: string, username: string }, tecnicoAdministrativo: { id: string, username: string } | null } | null } | null> } | null };
 
 export type RoteirosQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2209,7 +2209,7 @@ export type RoteirosQueryVariables = Exact<{
 }>;
 
 
-export type RoteirosQuery = { roteirosReuniaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, dataReuniao: string, horario: unknown, principaisDesafios: string | null, oportunidadesMelhoria: string | null, apreciacaoRelatorios: string | null, planoAcao: string | null, proximaReuniao: string | null, dataProximaReuniao: string | null, coordenadorNacional: { id: string, username: string } | null } | null } | null> } | null };
+export type RoteirosQuery = { roteirosReuniaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, dataReuniao: string, horario: unknown, principaisDesafios: string | null, oportunidadesMelhoria: string | null, apreciacaoRelatorios: string | null, planoAcao: string | null, proximaReuniao: string | null, dataProximaReuniao: string | null, participantes: string, participantesManuais: string, resumoDaAgenda: string, coordenadorNacional: { id: string, username: string } | null } | null } | null> } | null };
 
 export type RelatoriosSupervisaoQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2218,7 +2218,7 @@ export type RelatoriosSupervisaoQueryVariables = Exact<{
 }>;
 
 
-export type RelatoriosSupervisaoQuery = { relatoriosSupervisaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioSupervisaoBimestralPeriodo, ano: number, numeroSessoes: number, numeroTecnicosFormadores: number, observacoes: string | null, distrito: { id: string, uuid: string, name: string | null } | null } | null } | null> } | null };
+export type RelatoriosSupervisaoQuery = { relatoriosSupervisaoBimestral: { totalCount: number | null, edges: Array<{ node: { id: string, periodo: RelatorioSupervisaoBimestralPeriodo, ano: number, numeroSessoes: number, numeroTecnicosFormadores: number, observacoes: string | null, supervisores: string, avaliacoesTecnicos: string, sessoesPep: string, modulosDificuldade: string, distrito: { id: string, uuid: string, name: string | null } | null } | null } | null> } | null };
 
 export type PepUsersQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -4628,6 +4628,8 @@ export const RelatoriosDistritaisDocument = new TypedDocumentString(`
         numeroFamiliasMigraram
         numeroSessoesPerdidas
         observacoes
+        dadosTecnicos
+        dadosEncaminhamentos
         distrito {
           id
           uuid
@@ -4665,6 +4667,9 @@ export const RoteirosDocument = new TypedDocumentString(`
         planoAcao
         proximaReuniao
         dataProximaReuniao
+        participantes
+        participantesManuais
+        resumoDaAgenda
         coordenadorNacional {
           id
           username
@@ -4691,6 +4696,10 @@ export const RelatoriosSupervisaoDocument = new TypedDocumentString(`
         numeroSessoes
         numeroTecnicosFormadores
         observacoes
+        supervisores
+        avaliacoesTecnicos
+        sessoesPep
+        modulosDificuldade
         distrito {
           id
           uuid

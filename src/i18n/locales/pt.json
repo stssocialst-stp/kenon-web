@@ -1168,6 +1168,44 @@
         "planoAcao": "Plano de ação",
         "proximaReuniao": "Agenda da próxima reunião"
       }
+    },
+    "json": {
+      "add": "Adicionar",
+      "remove": "Retirar",
+      "none": "Sem linhas.",
+      "tecnicos": "Dados por técnico formador",
+      "encaminhamentos": "Encaminhamentos por tipo",
+      "avaliacoes": "Avaliação dos técnicos",
+      "passos": "Passos da sessão PEP+ (nota de 0 a 10)",
+      "notaHint": "Deixe vazio os passos não observados.",
+      "modulos": "Módulos com dificuldade",
+      "supervisores": "Supervisores",
+      "participantes": "Participantes (utilizadores)",
+      "manuais": "Outros participantes",
+      "manuaisHint": "Um nome por linha",
+      "agenda": "Resumo da agenda",
+      "f": {
+        "tecnicoFormador": "Técnico formador",
+        "modulos": "Módulos",
+        "sessoesExecutadas": "Sessões executadas",
+        "sessoesPerdidas": "Sessões perdidas",
+        "familiasPresentes": "Famílias presentes",
+        "familiasMigraram": "Famílias que migraram",
+        "naoCompareceram2Sessoes": "Faltaram 2 sessões",
+        "naoCompareceram1Sessao": "Faltaram 1 sessão",
+        "quantidade": "Quantidade",
+        "tecnico": "Técnico",
+        "pontosPositivos": "Pontos positivos",
+        "pontosAprimorar": "Pontos a melhorar"
+      },
+      "ag": {
+        "aberturaEBoasVindas": "Abertura e boas-vindas",
+        "relatoDesafiosSolucoes": "Relato de desafios e soluções",
+        "compartilhamentoOportunidades": "Partilha de oportunidades",
+        "apreciacaoRelatorios": "Apreciação dos relatórios",
+        "definicaoAcoesEncaminhamentos": "Definição de ações e encaminhamentos",
+        "encerramentoProximaReuniao": "Encerramento e próxima reunião"
+      }
     }
   },
   "school": {

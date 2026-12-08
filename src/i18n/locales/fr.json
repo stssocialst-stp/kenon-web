@@ -1168,6 +1168,44 @@
         "planoAcao": "Plan d'action",
         "proximaReuniao": "Ordre du jour suivant"
       }
+    },
+    "json": {
+      "add": "Ajouter",
+      "remove": "Retirer",
+      "none": "Aucune ligne.",
+      "tecnicos": "Données par formateur",
+      "encaminhamentos": "Orientations par type",
+      "avaliacoes": "Évaluation des formateurs",
+      "passos": "Étapes de la séance PEP+ (note 0–10)",
+      "notaHint": "Laissez vides les étapes non observées.",
+      "modulos": "Modules difficiles",
+      "supervisores": "Superviseurs",
+      "participantes": "Participants (utilisateurs)",
+      "manuais": "Autres participants",
+      "manuaisHint": "Un nom par ligne",
+      "agenda": "Résumé de l’ordre du jour",
+      "f": {
+        "tecnicoFormador": "Formateur",
+        "modulos": "Modules",
+        "sessoesExecutadas": "Séances tenues",
+        "sessoesPerdidas": "Séances manquées",
+        "familiasPresentes": "Familles présentes",
+        "familiasMigraram": "Familles ayant migré",
+        "naoCompareceram2Sessoes": "Absentes 2 séances",
+        "naoCompareceram1Sessao": "Absentes 1 séance",
+        "quantidade": "Quantité",
+        "tecnico": "Formateur",
+        "pontosPositivos": "Points forts",
+        "pontosAprimorar": "À améliorer"
+      },
+      "ag": {
+        "aberturaEBoasVindas": "Ouverture et accueil",
+        "relatoDesafiosSolucoes": "Défis et solutions",
+        "compartilhamentoOportunidades": "Partage d’opportunités",
+        "apreciacaoRelatorios": "Appréciation des rapports",
+        "definicaoAcoesEncaminhamentos": "Actions et orientations",
+        "encerramentoProximaReuniao": "Clôture et prochaine réunion"
+      }
     }
   },
   "school": {

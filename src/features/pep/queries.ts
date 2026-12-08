@@ -143,6 +143,8 @@ export const RelatoriosDistritaisQuery = graphql(`
           numeroFamiliasMigraram
           numeroSessoesPerdidas
           observacoes
+          dadosTecnicos
+          dadosEncaminhamentos
           distrito { id uuid name }
           coordenadorDistrital { id username }
           tecnicoAdministrativo { id username }
@@ -167,6 +169,9 @@ export const RoteirosQuery = graphql(`
           planoAcao
           proximaReuniao
           dataProximaReuniao
+          participantes
+          participantesManuais
+          resumoDaAgenda
           coordenadorNacional { id username }
         }
       }
@@ -186,6 +191,10 @@ export const RelatoriosSupervisaoQuery = graphql(`
           numeroSessoes
           numeroTecnicosFormadores
           observacoes
+          supervisores
+          avaliacoesTecnicos
+          sessoesPep
+          modulosDificuldade
           distrito { id uuid name }
         }
       }

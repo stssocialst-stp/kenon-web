@@ -8,6 +8,10 @@ import { Dialog } from '../../ui/Dialog'
 import { toast } from '../../ui/toast'
 import { useLocations } from '../common/locations'
 import { toUuid } from '../common/relayId'
+import {
+  AGENDA_KEYS, AgendaEditor, AvaliacoesEditor, EncaminhamentosEditor, ModulosEditor, PASSOS, PassosEditor, TecnicosEditor, UserChecklist, emptyAgenda, parseList,
+  type Agenda, type AvaliacaoRow, type EncRow, type ModuloRow, type PassoRow, type TecnicoRow,
+} from './PepJsonParts'
 import type { EncaminhamentoListQuery as RefQ, RelatoriosDistritaisQuery as DistQ, RelatoriosSupervisaoQuery as SupQ, RoteirosQuery as RoterosQueryAlias } from '../../gql/graphql'
 import {
   CreateEncaminhamentoMutation, CreateRelatorioDistritalMutation, CreateRelatorioSupervisaoMutation, CreateRoteiroReuniaoMutation,
@@ -30,7 +34,7 @@ const errText = (e: unknown) => (e instanceof MutationFailedError && e.details.l
 
 function usePepUsers() {
   const q = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
-  return (q.data?.nodes ?? []).map((u) => ({ id: u.id, label: u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username }))
+  return (q.data?.nodes ?? []).map((u) => ({ id: u.id, uuid: toUuid(u.id), label: u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username }))
 }
 
 /** Shared dialog shell: runs `save`, invalidates `queryKey`, toasts and closes. */
@@ -135,6 +139,10 @@ export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onCl
     ...Object.fromEntries(DIST_NUMS.map((k) => [k, row ? String(row[k]) : ''])),
   }))
   const set = (k: string) => (v: string) => setF((s) => ({ ...s, [k]: v }))
+  const [tecs, setTecs] = useState<TecnicoRow[]>(() => parseList<TecnicoRow>(row?.dadosTecnicos))
+  const [encs, setEncs] = useState<EncRow[]>(() => parseList<EncRow>(row?.dadosEncaminhamentos))
+  const lookups = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), staleTime: 300_000 })
+  const typeNames = (lookups.data?.tiposEncaminhamento?.edges ?? []).flatMap((e) => (e?.node ? [e.node.nome] : []))
   const n = (k: string) => intOrNull(f[k]) ?? 0
   const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0)
   const metrics = {
@@ -144,6 +152,8 @@ export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onCl
     mediaFamiliaPresente: n('numeroSessoesConduzidas') ? Math.round((n('numeroFamiliasPresentes') / n('numeroSessoesConduzidas')) * 10) / 10 : 0,
     mediaFamiliaEsperada: n('numeroSessoesEsperadas') ? Math.round((n('numeroFamiliasEsperadas') / n('numeroSessoesEsperadas')) * 10) / 10 : 0,
     observacoes: f.notes.trim() || null,
+    dadosTecnicos: JSON.stringify(tecs.filter((x) => x.tecnicoFormador.trim()).map((x) => ({ ...x, tecnicoFormador: x.tecnicoFormador.trim(), modulos: x.modulos.trim() }))),
+    dadosEncaminhamentos: JSON.stringify(encs.filter((x) => x.quantidade > 0)),
   }
   const label = t('pep.forms.districtTitle')
   return (
@@ -166,6 +176,8 @@ export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onCl
       </>)}
       {DIST_NUMS.map((k) => <Num key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} />)}
       <p className="text-ink-2 sm:col-span-2">{t('pep.forms.computed', { s: metrics.percentualSessoes, f: metrics.percentualFamilias })}</p>
+      <TecnicosEditor rows={tecs} onChange={setTecs} />
+      <EncaminhamentosEditor rows={encs} types={typeNames} onChange={setEncs} />
       <Text label={t('pep.forms.notes')} value={f.notes} onChange={set('notes')} area />
     </FormDialog>
   )
@@ -181,10 +193,23 @@ export function SupervisionReportDialog({ row, onClose }: { row?: SupervisionRow
     sessions: row ? String(row.numeroSessoes) : '', trainers: row ? String(row.numeroTecnicosFormadores) : '', notes: row?.observacoes ?? '',
   })
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }))
+  const users = usePepUsers()
+  const lookups = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), staleTime: 300_000 })
+  const [sups, setSups] = useState<string[]>(() => parseList<string>(row?.supervisores))
+  const [avals, setAvals] = useState<AvaliacaoRow[]>(() => parseList<AvaliacaoRow>(row?.avaliacoesTecnicos))
+  const [passos, setPassos] = useState<PassoRow[]>(() => { const old = parseList<PassoRow>(row?.sessoesPep); return PASSOS.map((p) => ({ passo: p, nota: old.find((x) => x.passo === p)?.nota ?? null })) })
+  const [modsTouched, setMods] = useState<ModuloRow[] | null>(null)
+  const oldMods = parseList<ModuloRow>(row?.modulosDificuldade)
+  const mods: ModuloRow[] = modsTouched ?? (lookups.data?.modulosPep?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((m) => {
+    const key = `modulo${m.ordem ?? m.codigo}`
+    return { modulo: key, description: `Módulo ${m.ordem ?? ''}: ${m.nome}`, confirmacao: oldMods.find((x) => x.modulo === key)?.confirmacao ?? false }
+  })
   const label = t('pep.forms.supervisionTitle')
-  const input = { distritoId: f.district, periodo: f.period, ano: Number(f.year), numeroSessoes: intOrNull(f.sessions) ?? 0, numeroTecnicosFormadores: intOrNull(f.trainers) ?? 0, observacoes: f.notes.trim() || null }
+  const input = {
+    supervisores: JSON.stringify(sups), avaliacoesTecnicos: JSON.stringify(avals.filter((a) => a.idDoTecnico)),
+    sessoesPep: JSON.stringify(passos.filter((p) => p.nota != null)), modulosDificuldade: JSON.stringify(mods), distritoId: f.district, periodo: f.period, ano: Number(f.year), numeroSessoes: intOrNull(f.sessions) ?? 0, numeroTecnicosFormadores: intOrNull(f.trainers) ?? 0, observacoes: f.notes.trim() || null }
   return (
-    <FormDialog title={row?.distrito ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepSup']} onClose={onClose}
+    <FormDialog wide title={row?.distrito ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepSup']} onClose={onClose}
       validate={() => (!f.district || f.sessions === '' || f.trainers === '' ? t('pep.forms.required') : undefined)}
       save={() => row ? runAsyncMutation(UpdateRelatorioSupervisaoMutation, { id: toUuid(row.id), ...input }, label) : runAsyncMutation(CreateRelatorioSupervisaoMutation, input, label)}>
       <Select label={t('fields.district')} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
@@ -194,6 +219,10 @@ export function SupervisionReportDialog({ row, onClose }: { row?: SupervisionRow
       </div>
       <Num label={t('pep.reports.sessions')} value={f.sessions} onChange={set('sessions')} />
       <Num label={t('pep.reports.trainers')} value={f.trainers} onChange={set('trainers')} />
+      <UserChecklist title={t('pep.json.supervisores')} users={users} value={sups} onChange={setSups} />
+      <AvaliacoesEditor rows={avals} users={users} onChange={setAvals} />
+      <PassosEditor rows={passos} onChange={setPassos} />
+      <ModulosEditor rows={mods} onChange={setMods} />
       <Text label={t('pep.forms.notes')} value={f.notes} onChange={set('notes')} area />
     </FormDialog>
   )
@@ -212,8 +241,13 @@ export function MeetingDialog({ row, onClose }: { row?: MeetingRow; onClose(): v
     ...Object.fromEntries(MEET_TEXT.map((k) => [k, row?.[k] ?? ''])),
   }))
   const set = (k: string) => (v: string) => setF((s) => ({ ...s, [k]: v }))
+  const [parts, setParts] = useState<string[]>(() => parseList<string>(row?.participantes))
+  const [manual, setManual] = useState(() => parseList<string>(row?.participantesManuais).join('\n'))
+  const [agenda, setAgenda] = useState<Agenda>(() => ({ ...emptyAgenda(), ...(parseList<Partial<Agenda>>(row?.resumoDaAgenda)[0] ?? {}) }))
   const label = t('pep.forms.meetingTitle')
   const input = {
+    participantes: JSON.stringify(parts), participantesManuais: JSON.stringify(manual.split('\n').map((x) => x.trim()).filter(Boolean)),
+    resumoDaAgenda: JSON.stringify([Object.fromEntries(AGENDA_KEYS.map((k) => [k, !!agenda[k]]))]),
     dataReuniao: f.date, horario: `${f.time}:00`, coordenadorNacionalId: f.coordinator ? toUuid(f.coordinator) : '', dataProximaReuniao: f.next || null,
     ...Object.fromEntries(MEET_TEXT.map((k) => [k, f[k].trim() || null])),
   }
@@ -228,6 +262,9 @@ export function MeetingDialog({ row, onClose }: { row?: MeetingRow; onClose(): v
       <Select label={t('pep.forms.nationalCoordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
       {MEET_TEXT.map((k) => <Text key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} area />)}
       <label className="field"><span>{t('pep.reports.nextMeeting')}</span><input type="date" value={f.next} onChange={(e) => set('next')(e.target.value)} /></label>
+      <UserChecklist title={t('pep.json.participantes')} users={users} value={parts} onChange={setParts} />
+      <label className="field sm:col-span-2"><span>{t('pep.json.manuais')}</span><textarea rows={3} value={manual} placeholder={t('pep.json.manuaisHint')} onChange={(e) => setManual(e.target.value)} /></label>
+      <AgendaEditor value={agenda} onChange={setAgenda} />
     </FormDialog>
   )
 }

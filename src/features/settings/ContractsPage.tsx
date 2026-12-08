@@ -35,7 +35,7 @@ export function ContractsPage() {
   const lang = i18n.language
   useBreadcrumbs([{ label: t('nav.settings'), to: '/settings' }, { label: t('settings.item.contracts') }])
   const { can } = useAuth()
-  const canCreate = can('contractCreate'), canUpdate = can('contractUpdate'), canDelete = can('contractDelete'), canApprove = can('contractApprove')
+  const canCreate = can('contractCreate'), canUpdate = can('contractUpdate'), canDelete = can('contractDelete'), canApprove = can('contractApprove'), canSubmit = can('contractSubmit')
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ['setContracts'], queryFn: () => gqlRequest(ContractsQuery) })
   const rows = nodes<Contract>(q.data?.contract as never)
@@ -82,7 +82,7 @@ export function ContractsPage() {
                     <td><span className={`badge ${st.badge}`}>{t(`settings.ct.state.${st.key}`)}</span></td>
                     <td className="whitespace-nowrap text-right space-x-1">
                       {canUpdate && draft && <button type="button" className="btn btn-sm" onClick={() => setEditing(c)}>{t('pep.forms.edit')}</button>}
-                      {btn(c, 'submit', canUpdate && draft)}
+                      {btn(c, 'submit', canSubmit && draft)}
                       {btn(c, 'approve', canApprove && c.state === 4)}
                       {btn(c, 'counter', canApprove && c.state === 4, true)}
                       {btn(c, 'delete', canDelete && draft, true)}

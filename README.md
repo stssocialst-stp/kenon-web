@@ -162,7 +162,7 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 
 - Encaminhamentos: criar (sessão → família da lista de presenças) e editar tipo, estado, técnico e observações (`createEncaminhamento` / `updateEncaminhamento`). Direito: 159031 (confirmado).
 - Relatórios: distrital (`create/updateRelatorioDistrital`, percentagens e médias calculadas no cliente), supervisão (`create/updateRelatorioSupervisao`) e roteiros de reunião (`create/updateRoteiroReuniao`). Direito: 159081 para os três (confirmado).
-- Os campos JSON (dados técnicos, avaliações, participantes, agenda) ainda não são editados.
+- Campos JSON editáveis no formato do backend (seed 0013): `dadosTecnicos`, `dadosEncaminhamentos`, `supervisores`, `avaliacoesTecnicos`, `sessoesPep` (passos a–i, nota 0–10), `modulosDificuldade`, `participantes`, `participantesManuais`, `resumoDaAgenda`.
 
 ## Agregados e Definições
 
@@ -174,4 +174,4 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - Planos de pagamento (direitos 157101–157104): código, nome, programa, regra de cálculo (`calculationRules`), periodicidade, validade e parâmetros JSON do cálculo.
 - Grupos de tarefas (direitos 190001–190004): nome, regra de conclusão, membros e tipos de tarefa que aprovam (`taskSources`: payroll, payroll_reject, payroll_delete, payroll_reconciliation, benefit_delete, BenefitPlanService, import_valid_items, import_group_valid_items).
 - OpenSearch: lista dos painéis (`opensearchDashboard`), editar nome, endereço e sincronização (`updateDashboard`). Direitos 199001 (consultar) e 199003 (editar). Não há criação nem eliminação no schema.
-- Contratos (por prevenção, módulo contract do openIMIS; direitos assumidos 152102 criar, 152103 editar/submeter, 152104 eliminar, 152106 aprovar/contestar): lista, criar/editar rascunhos, submeter, aprovar, contestar, eliminar.
+- Contratos (por prevenção, módulo contract do openIMIS; direitos 152101 consultar, 152102 criar, 152103 editar, 152104 eliminar, 152107 submeter, 152108 aprovar/contestar): lista, criar/editar rascunhos, submeter, aprovar, contestar, eliminar.

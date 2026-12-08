@@ -570,9 +570,11 @@ function catalogCrud(list: () => CatRow[], label: string, right: number) {
 }
 const activeOnly = <T,>(list: T[], args: Args): T[] => (args.ativo == null ? list : list.filter((x) => ((x as { ativo?: boolean }).ativo ?? true) === args.ativo))
 const pepUser = (id: unknown) => (id ? db.adminUsers.find((u) => relayId('UserGQLType', u.uuid) === id || u.uuid === id)?.username : undefined)
+const SUP_JSON = ['supervisores', 'avaliacoesTecnicos', 'sessoesPep', 'modulosDificuldade']
 const DIST_NUMS = ['numeroLocalidadesAtendidas', 'numeroFamiliasAtendidas', 'numeroTecnicosFormadores', 'numeroSessoesConduzidas', 'numeroSessoesEsperadas', 'numeroFamiliasPresentes', 'numeroFamiliasEsperadas', 'numeroFamiliasMigraram', 'numeroSessoesPerdidas']
-const pickNums = (input: Args) => Object.fromEntries(DIST_NUMS.filter((k) => input[k] != null).map((k) => [k, Number(input[k])]))
-const roteiroFields = (input: Args) => Object.fromEntries(['dataReuniao', 'horario', 'principaisDesafios', 'oportunidadesMelhoria', 'apreciacaoRelatorios', 'planoAcao', 'proximaReuniao', 'dataProximaReuniao'].filter((k) => k in input).map((k) => [k, input[k] ?? null]))
+const pickNums = (input: Args) => ({ ...Object.fromEntries(DIST_NUMS.filter((k) => input[k] != null).map((k) => [k, Number(input[k])])), ...pickJson(input, ['dadosTecnicos', 'dadosEncaminhamentos']) })
+const pickJson = (input: Args, keys: string[]) => Object.fromEntries(keys.filter((k) => input[k] != null).map((k) => { const v = String(input[k]); if (!Array.isArray(JSON.parse(v))) throw new Error(`${k} deve ser uma lista.`); return [k, v] }))
+const roteiroFields = (input: Args) => Object.fromEntries(['dataReuniao', 'horario', 'principaisDesafios', 'oportunidadesMelhoria', 'apreciacaoRelatorios', 'planoAcao', 'proximaReuniao', 'dataProximaReuniao'].filter((k) => k in input).map((k) => [k, input[k] ?? null]).concat(Object.entries(pickJson(input, ['participantes', 'participantesManuais', 'resumoDaAgenda']))))
 
 const needRight = (code: number, what: string) => { if (!currentUser()?.rights.includes(code)) throw new Error(`Sem permissão para ${what}.`) }
 const classeLinks = (input: Args) => {
@@ -891,19 +893,19 @@ export const rootValue = {
     }
   }),
   submitContract: ({ input }: { input: Args }) => startMutation(input, () => {
-    needRight(152103, 'submeter contratos')
+    needRight(152107, 'submeter contratos')
     const c = CONTRACTS.find((x) => x.id === input.id)
     if (!c || ![1, 2, 6].includes(c.state)) throw new Error('O contrato não está em rascunho.')
     c.state = 4; c.amountNotified = c.amountDue = 125000
   }),
   approveContract: ({ input }: { input: Args }) => startMutation(input, () => {
-    needRight(152106, 'aprovar contratos')
+    needRight(152108, 'aprovar contratos')
     const c = CONTRACTS.find((x) => x.id === input.id)
     if (!c || c.state !== 4) throw new Error('O contrato não está submetido.')
     c.state = 5
   }),
   counterContract: ({ input }: { input: Args }) => startMutation(input, () => {
-    needRight(152106, 'contestar contratos')
+    needRight(152108, 'contestar contratos')
     const c = CONTRACTS.find((x) => x.id === input.id)
     if (!c || c.state !== 4) throw new Error('O contrato não está submetido.')
     c.state = 11
@@ -1073,13 +1075,13 @@ export const rootValue = {
   }),
   createRelatorioSupervisao: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159081)) throw new Error('Sem permissão para relatórios de supervisão.')
-    db.relatoriosSupervisao.unshift({ uuid: crypto.randomUUID(), distritoId: decodeLocationId(input.distritoId)!, periodo: String(input.periodo), ano: Number(input.ano), numeroSessoes: Number(input.numeroSessoes), numeroTecnicosFormadores: Number(input.numeroTecnicosFormadores), observacoes: (input.observacoes as string) ?? null })
+    db.relatoriosSupervisao.unshift({ uuid: crypto.randomUUID(), distritoId: decodeLocationId(input.distritoId)!, periodo: String(input.periodo), ano: Number(input.ano), numeroSessoes: Number(input.numeroSessoes), numeroTecnicosFormadores: Number(input.numeroTecnicosFormadores), observacoes: (input.observacoes as string) ?? null, ...pickJson(input, SUP_JSON) })
   }),
   updateRelatorioSupervisao: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159081)) throw new Error('Sem permissão para relatórios de supervisão.')
     const r = db.relatoriosSupervisao.find((x) => x.uuid === input.id)
     if (!r) throw new Error('Relatório não encontrado.')
-    Object.assign(r, { periodo: input.periodo ?? r.periodo, ano: input.ano ?? r.ano, numeroSessoes: input.numeroSessoes ?? r.numeroSessoes, numeroTecnicosFormadores: input.numeroTecnicosFormadores ?? r.numeroTecnicosFormadores, observacoes: input.observacoes ?? null, ...(input.distritoId ? { distritoId: decodeLocationId(input.distritoId) } : {}) })
+    Object.assign(r, { periodo: input.periodo ?? r.periodo, ano: input.ano ?? r.ano, numeroSessoes: input.numeroSessoes ?? r.numeroSessoes, numeroTecnicosFormadores: input.numeroTecnicosFormadores ?? r.numeroTecnicosFormadores, observacoes: input.observacoes ?? null, ...pickJson(input, SUP_JSON), ...(input.distritoId ? { distritoId: decodeLocationId(input.distritoId) } : {}) })
   }),
   createRoteiroReuniao: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159081)) throw new Error('Sem permissão para roteiros de reunião.')
@@ -1169,13 +1171,13 @@ export const rootValue = {
   relatoriosDistritais: (args: Args) => {
     requireRight(159001)
     const list = db.relatoriosDistritais.filter((r) => !args.ano || r.ano === args.ano)
-    return connection(list, args, (r) => ({ ...pepBase, numeroLocalidadesAtendidas: 0, numeroFamiliasAtendidas: 0, numeroTecnicosFormadores: 0, numeroFamiliasMigraram: 0, numeroSessoesPerdidas: 0, observacoes: null, ...r, id: r.uuid, distrito: locNodeById(r.distritoId), coordenadorDistrital: userNode(r.coordenador), tecnicoAdministrativo: (r as { tecnicoAdm?: string }).tecnicoAdm ? userNode((r as { tecnicoAdm?: string }).tecnicoAdm!) : null, percentualSessoes: ((r.numeroSessoesConduzidas / (r.numeroSessoesEsperadas || 1)) * 100).toFixed(1), percentualFamilias: ((r.numeroFamiliasPresentes / (r.numeroFamiliasEsperadas || 1)) * 100).toFixed(1) }))
+    return connection(list, args, (r) => ({ ...pepBase, numeroLocalidadesAtendidas: 0, numeroFamiliasAtendidas: 0, numeroTecnicosFormadores: 0, numeroFamiliasMigraram: 0, numeroSessoesPerdidas: 0, observacoes: null, dadosTecnicos: '[]', dadosEncaminhamentos: '[]', ...r, id: r.uuid, distrito: locNodeById(r.distritoId), coordenadorDistrital: userNode(r.coordenador), tecnicoAdministrativo: (r as { tecnicoAdm?: string }).tecnicoAdm ? userNode((r as { tecnicoAdm?: string }).tecnicoAdm!) : null, percentualSessoes: ((r.numeroSessoesConduzidas / (r.numeroSessoesEsperadas || 1)) * 100).toFixed(1), percentualFamilias: ((r.numeroFamiliasPresentes / (r.numeroFamiliasEsperadas || 1)) * 100).toFixed(1) }))
   },
-  roteirosReuniaoBimestral: (args: Args) => { requireRight(159001); return connection(sortBy([...db.roteiros], ['-dataReuniao'], (x, f) => (x as unknown as Record<string, unknown>)[f]), args, (r) => ({ ...pepBase, oportunidadesMelhoria: null, apreciacaoRelatorios: null, planoAcao: null, proximaReuniao: null, ...r, id: r.uuid, coordenadorNacional: userNode(r.coordenador) })) },
+  roteirosReuniaoBimestral: (args: Args) => { requireRight(159001); return connection(sortBy([...db.roteiros], ['-dataReuniao'], (x, f) => (x as unknown as Record<string, unknown>)[f]), args, (r) => ({ ...pepBase, oportunidadesMelhoria: null, apreciacaoRelatorios: null, planoAcao: null, proximaReuniao: null, participantes: '[]', participantesManuais: '[]', resumoDaAgenda: '[]', ...r, id: r.uuid, coordenadorNacional: userNode(r.coordenador) })) },
   relatoriosSupervisaoBimestral: (args: Args) => {
     requireRight(159001)
     const list = db.relatoriosSupervisao.filter((r) => !args.ano || r.ano === args.ano)
-    return connection(list, args, (r) => ({ ...pepBase, ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
+    return connection(list, args, (r) => ({ ...pepBase, supervisores: '[]', avaliacoesTecnicos: '[]', sessoesPep: '[]', modulosDificuldade: '[]', ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
   },
   escolas: (args: Args) => { requireRight(159001); return connection(db.escolas, args, (e) => escolaNode(e.uuid)!) },
   classes: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.classes, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, classeNode) },

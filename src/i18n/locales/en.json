@@ -1168,6 +1168,44 @@
         "planoAcao": "Action plan",
         "proximaReuniao": "Next meeting agenda"
       }
+    },
+    "json": {
+      "add": "Add",
+      "remove": "Remove",
+      "none": "No rows.",
+      "tecnicos": "Data per trainer",
+      "encaminhamentos": "Referrals by type",
+      "avaliacoes": "Trainer assessment",
+      "passos": "PEP+ session steps (score 0–10)",
+      "notaHint": "Leave unobserved steps empty.",
+      "modulos": "Modules with difficulty",
+      "supervisores": "Supervisors",
+      "participantes": "Participants (users)",
+      "manuais": "Other participants",
+      "manuaisHint": "One name per line",
+      "agenda": "Agenda summary",
+      "f": {
+        "tecnicoFormador": "Trainer",
+        "modulos": "Modules",
+        "sessoesExecutadas": "Sessions held",
+        "sessoesPerdidas": "Sessions missed",
+        "familiasPresentes": "Families present",
+        "familiasMigraram": "Families migrated",
+        "naoCompareceram2Sessoes": "Missed 2 sessions",
+        "naoCompareceram1Sessao": "Missed 1 session",
+        "quantidade": "Quantity",
+        "tecnico": "Trainer",
+        "pontosPositivos": "Strengths",
+        "pontosAprimorar": "To improve"
+      },
+      "ag": {
+        "aberturaEBoasVindas": "Opening and welcome",
+        "relatoDesafiosSolucoes": "Challenges and solutions",
+        "compartilhamentoOportunidades": "Sharing opportunities",
+        "apreciacaoRelatorios": "Report review",
+        "definicaoAcoesEncaminhamentos": "Actions and referrals",
+        "encerramentoProximaReuniao": "Closing and next meeting"
+      }
     }
   },
   "school": {
