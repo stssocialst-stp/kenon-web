@@ -42,6 +42,7 @@ import { ReportsPage } from '../features/reports/ReportsPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { SettingsListPage } from '../features/settings/SettingsListPage'
 import { RolesPage } from '../features/roles/RolesPage'
+import { ImportsPage } from '../features/imports/ImportsPage'
 import { RoleFormPage } from '../features/roles/RoleFormPage'
 import { UsersPage } from '../features/roles/UsersPage'
 import { UserFormPage } from '../features/roles/UserFormPage'
@@ -115,6 +116,7 @@ export const routes = [
           { path: '/school/students/:id/edit', element: <Guard right="schoolManage"><StudentFormPage key="edit" mode="edit" /></Guard> },
           { path: '/reports', element: <Guard right="reportsSearch"><ReportsPage /></Guard> },
           { path: '/settings', element: <Guard right="settings"><SettingsPage /></Guard> },
+          { path: '/imports', element: <Guard right="individualSearch"><ImportsPage /></Guard> },
           { path: '/settings/users', element: <Guard right="userSearch"><UsersPage /></Guard> },
           { path: '/settings/users/new', element: <Guard right="userCreate"><UserFormPage key="new" /></Guard> },
           { path: '/settings/users/:id', element: <Guard right="userSearch"><UserFormPage key="edit" /></Guard> },

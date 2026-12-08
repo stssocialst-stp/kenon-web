@@ -14,6 +14,7 @@ import { LOCATION_LEVEL, useLocations } from '../common/locations'
 import { toUuid } from '../common/relayId'
 import { readIndividual } from '../individuals/mapping'
 import { useAuth } from '../../auth/AuthContext'
+import { ImportDialog, UploadHistory } from '../imports/ImportParts'
 import { AddBeneficiaryDialog, BENEFICIARY_STATUSES, useChangeStatus, type BeneficiaryStatusValue } from './BeneficiaryActions'
 import { isTestPlan, nowIso, planState, STATE_BADGE } from './mapping'
 import {
@@ -25,7 +26,7 @@ import {
   IndividualBeneficiaryListQuery,
 } from './queries'
 
-type Tab = 'beneficiaries' | 'history'
+type Tab = 'beneficiaries' | 'imports' | 'history'
 const STATUSES = ['all', 'POTENTIAL', 'ACTIVE', 'GRADUATED', 'SUSPENDED'] as const
 type Status = (typeof STATUSES)[number]
 const PAGE_SIZE = 20
@@ -36,6 +37,7 @@ export function BenefitPlanDetailPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const [tab, setTab] = useState<Tab>('beneficiaries')
+  const { can } = useAuth()
   const q = useQuery({ queryKey: ['benefitPlan', id], queryFn: () => gqlRequest(BenefitPlanDetailQuery, { id }) })
   const p = q.data?.benefitPlan?.edges[0]?.node
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.benefitPlans'), to: '/benefit-plans' }, { label: p?.name ?? '…' }])
@@ -66,7 +68,7 @@ export function BenefitPlanDetailPage() {
 
   return (
     <>
-      <DetailHeader tabs={<Tabs<Tab> label={t('nav.benefitPlans')} active={tab} onChange={setTab} tabs={[{ key: 'beneficiaries', label: t('benefitPlans.tabs.beneficiaries') }, { key: 'history', label: t('benefitPlans.tabs.history') }]} />}>
+      <DetailHeader tabs={<Tabs<Tab> label={t('nav.benefitPlans')} active={tab} onChange={setTab} tabs={[{ key: 'beneficiaries', label: t('benefitPlans.tabs.beneficiaries') }, ...(can('beneficiaryCreate') ? [{ key: 'imports' as const, label: t('imports.tab') }] : []), { key: 'history', label: t('benefitPlans.tabs.history') }]} />}>
         <BackLink to="/benefit-plans">{t('nav.benefitPlans')}</BackLink>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="text-[26px] leading-[34px] font-bold">{p.name}</h1>
@@ -89,7 +91,7 @@ export function BenefitPlanDetailPage() {
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
             {tab === 'beneficiaries'
               ? <Beneficiaries planId={id} isGroup={isGroup} planOpen={planState(p, nowIso()) !== 'ended'} counts={c as Record<Status, { totalCount?: number | null } | null> | undefined} />
-              : <History planId={id} />}
+              : tab === 'imports' ? <PlanImports planId={id} canImport={planState(p, nowIso()) !== 'ended'} /> : <History planId={id} />}
           </div>
           <Card title={t('benefitPlans.details')} as="aside">
             <dl className="kv">
@@ -307,5 +309,20 @@ function History({ planId }: { planId: string }) {
         </tbody>
       </table>
     </section>
+  )
+}
+
+function PlanImports({ planId, canImport }: { planId: string; canImport: boolean }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-2">{t('imports.planIntro')}</p>
+        {canImport && <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t('imports.new')}</button>}
+      </div>
+      <UploadHistory kind="beneficiary" planId={planId} />
+      {open && <ImportDialog kind="beneficiary" planId={planId} onClose={() => setOpen(false)} />}
+    </div>
   )
 }

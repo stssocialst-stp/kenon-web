@@ -1,3 +1,4 @@
+import { ImportButton } from '../imports/ImportsPage'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
@@ -93,7 +94,7 @@ export function IndividualsListPage() {
       <PageHeader
         title={t('nav.individuals')}
         subtitle={t('individuals.subtitle')}
-        actions={can('individualCreate') && <Link to="/individuals/new" className="btn btn-primary"><Icon name="plus" />{t('individuals.enrol')}</Link>}
+        actions={can('individualCreate') && <div className="flex gap-2"><ImportButton /><Link to="/individuals/new" className="btn btn-primary"><Icon name="plus" />{t('individuals.enrol')}</Link></div>}
       />
 
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, sex: null, idProblem: null, child: null }) }}>

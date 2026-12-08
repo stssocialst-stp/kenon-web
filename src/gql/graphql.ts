@@ -481,6 +481,15 @@ export type GroupIndividualRole =
   | 'SON'
   | 'SPOUSE';
 
+export type IndividualDataSourceUploadStatus =
+  | 'FAIL'
+  | 'IN_PROGRESS'
+  | 'PARTIAL_SUCCESS'
+  | 'PENDING'
+  | 'SUCCESS'
+  | 'TRIGGERED'
+  | 'WAITING_FOR_VERIFICATION';
+
 export type InvoiceStatus =
   | 'A_0'
   | 'A_1'
@@ -1103,6 +1112,30 @@ export type RecentActivityQueryVariables = Exact<{
 
 
 export type RecentActivityQuery = { mutationLogs: { edges: Array<{ node: { id: string, clientMutationLabel: string | null, requestDateTime: string, status: number | null, user: { username: string } | null } | null } | null> } | null };
+
+export type WorkflowsQueryVariables = Exact<{
+  group?: string | null | undefined;
+}>;
+
+
+export type WorkflowsQuery = { workflow: Array<{ name: string | null, group: string | null } | null> | null };
+
+export type IndividualUploadHistoryQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type IndividualUploadHistoryQuery = { individualDataUploadHistory: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, workflow: string, dateCreated: string | null, jsonExt: string | null, userCreated: { username: string }, dataUpload: { id: string, uuid: string | null, sourceName: string, sourceType: string, status: IndividualDataSourceUploadStatus, error: string, dateCreated: string | null, dateUpdated: string | null } } | null } | null> } | null };
+
+export type BeneficiaryUploadHistoryQueryVariables = Exact<{
+  plan?: string | number | null | undefined;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type BeneficiaryUploadHistoryQuery = { beneficiaryDataUploadHistory: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string | null, workflow: string, dateCreated: string | null, jsonExt: string | null, userCreated: { username: string }, benefitPlan: { id: string, code: string, name: string }, dataUpload: { id: string, uuid: string | null, sourceName: string, sourceType: string, status: IndividualDataSourceUploadStatus, error: string, dateCreated: string | null, dateUpdated: string | null } } | null } | null> } | null };
 
 export type IndividualListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2401,6 +2434,86 @@ export const RecentActivityDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RecentActivityQuery, RecentActivityQueryVariables>;
+export const WorkflowsDocument = new TypedDocumentString(`
+    query Workflows($group: String) {
+  workflow(group: $group) {
+    name
+    group
+  }
+}
+    `) as unknown as TypedDocumentString<WorkflowsQuery, WorkflowsQueryVariables>;
+export const IndividualUploadHistoryDocument = new TypedDocumentString(`
+    query IndividualUploadHistory($first: Int, $offset: Int) {
+  individualDataUploadHistory(
+    first: $first
+    offset: $offset
+    orderBy: ["-dateCreated"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        workflow
+        dateCreated
+        jsonExt
+        userCreated {
+          username
+        }
+        dataUpload {
+          id
+          uuid
+          sourceName
+          sourceType
+          status
+          error
+          dateCreated
+          dateUpdated
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualUploadHistoryQuery, IndividualUploadHistoryQueryVariables>;
+export const BeneficiaryUploadHistoryDocument = new TypedDocumentString(`
+    query BeneficiaryUploadHistory($plan: ID, $first: Int, $offset: Int) {
+  beneficiaryDataUploadHistory(
+    benefitPlan_Id: $plan
+    first: $first
+    offset: $offset
+    orderBy: ["-dateCreated"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        workflow
+        dateCreated
+        jsonExt
+        userCreated {
+          username
+        }
+        benefitPlan {
+          id
+          code
+          name
+        }
+        dataUpload {
+          id
+          uuid
+          sourceName
+          sourceType
+          status
+          error
+          dateCreated
+          dateUpdated
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BeneficiaryUploadHistoryQuery, BeneficiaryUploadHistoryQueryVariables>;
 export const IndividualListDocument = new TypedDocumentString(`
     query IndividualList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $isIdProblem: Boolean, $isChild: Boolean) {
   individual(

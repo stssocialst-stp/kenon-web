@@ -46,6 +46,7 @@ let csrfToken: string | null = null
 export function setCsrfToken(token: string | null) {
   csrfToken = token
 }
+export const getCsrfToken = () => csrfToken
 
 const AUTH_ERROR = /signature has expired|not authenticated|unauthori[sz]ed|authentication credentials|error decoding signature|login required/i
 const isAuthError = (errors: GraphQLErrorItem[]) => errors.some((e) => AUTH_ERROR.test(e.message))

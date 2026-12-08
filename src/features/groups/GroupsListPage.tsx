@@ -1,3 +1,4 @@
+import { ImportButton } from '../imports/ImportsPage'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
@@ -58,7 +59,7 @@ export function GroupsListPage() {
 
   return (
     <Page>
-      <PageHeader title={t('nav.groups')} subtitle={t('groups.subtitle')} />
+      <PageHeader title={t('nav.groups')} subtitle={t('groups.subtitle')} actions={<ImportButton />} />
 
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, sex: null, child: null, idProblem: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('groups.searchPlaceholder')} />

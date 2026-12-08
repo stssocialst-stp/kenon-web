@@ -6,6 +6,7 @@
 import { GraphQLError } from 'graphql'
 import { currentUser, db, mockConfig, saveSession, USERS, type MockIndividual, type MockMutationLog } from './store'
 import type { MockLocation } from './seed'
+import { uploadStatus, WORKFLOWS, type MockUpload } from './uploads'
 import { MODULE_PERMISSIONS, type MockAdminUser, type MockRole } from './roles'
 
 type Args = Record<string, unknown>
@@ -450,6 +451,20 @@ function roleNode(r: MockRole) {
     validityFrom: r.validityFrom, validityTo: null, systemRoleId: r.isSystem || null, auditUserId: 1,
     userRoles: Array.from({ length: r.users }, (_, i) => ({ id: `${r.uuid}-u${i}` })),
     rights: (args: Args) => connection(r.rights, args, (rightId) => ({ id: btoa(`RoleRightGQLType:${r.legacyId}-${rightId}`), rightId, validityFrom: r.validityFrom, validityTo: null, legacyId: null, auditUserId: 1, role: null })),
+  }
+}
+
+function uploadHistoryNode(u: MockUpload) {
+  const date = new Date(u.createdAt).toISOString().slice(0, 19)
+  const status = uploadStatus(u)
+  const done = status !== 'PENDING' && status !== 'IN_PROGRESS'
+  const error = u.fatal ? { error: u.fatal } : done && u.invalid.length ? { invalid_rows: u.invalid.length, errors: u.invalid.slice(0, 20) } : {}
+  const plan = u.planId ? db.benefitPlans.find((p) => p.uuid === u.planId) : null
+  return {
+    id: u.uuid, uuid: u.uuid, workflow: u.workflow, dateCreated: date, isDeleted: false, version: 1,
+    jsonExt: JSON.stringify(done ? { rows: u.rows, imported: u.fatal ? 0 : u.rows - u.invalid.length } : {}), userCreated: { username: u.username },
+    benefitPlan: plan ? planNode(plan) : null,
+    dataUpload: { id: u.uuid, uuid: u.uuid, sourceName: u.sourceName, sourceType: u.sourceType, status, error: JSON.stringify(error), dateCreated: date, dateUpdated: date },
   }
 }
 
@@ -1046,6 +1061,13 @@ export const rootValue = {
       u.isDeleted = true
     }
   }),
+  workflow: ({ group, name }: Args) => { requireRight(); return WORKFLOWS.filter((w) => (!group || w.group === group) && (!name || w.name === name)) },
+  individualDataUploadHistory: (args: Args) => { requireRight(159001); return connection(db.uploads.filter((u) => u.kind === 'individual'), args, uploadHistoryNode) },
+  beneficiaryDataUploadHistory: (args: Args) => {
+    requireRight(160001)
+    const plan = args.benefitPlan_Id ? String(args.benefitPlan_Id) : null
+    return connection(db.uploads.filter((u) => u.kind === 'beneficiary' && (!plan || u.planId === plan)), args, uploadHistoryNode)
+  },
   globalSearch: ({ term, first }: Args) => {
     requireRight()
     const q = norm(String(term))

@@ -76,7 +76,7 @@ export function TasksPage() {
 
   return (
     <Page>
-      <PageHeader title={t('nav.tasks')} subtitle={t('tasks.subtitle')} />
+      <PageHeader title={t('nav.tasks')} subtitle={t('tasks.subtitle')} actions={<Link to="/imports" className="btn">{t('imports.pageTitle')}</Link>} />
       <div role="tablist" aria-label={t('fields.status')} className="flex gap-2">
         {(['open', 'done'] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => update({ tab: k === 'open' ? null : k })}
