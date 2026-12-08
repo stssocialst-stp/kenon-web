@@ -11,8 +11,37 @@ import { formatDate, formatDateTime, initials } from '../../ui/format'
 import { Alert, BackLink, Card, Page } from '../../ui/layout'
 import { DetailHeader } from '../common/DetailParts'
 import type { TicketStatus } from '../../gql/graphql'
-import { daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE } from './mapping'
-import { TicketCommentsQuery, TicketDetailQuery } from './queries'
+import { daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
+import { TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
+import { runAsyncMutation } from '../../api/asyncMutation'
+import { SaveDialog } from '../settings/EducationPages'
+
+type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { uuid?: string | null } | null; category?: { uuid?: string | null } | null; channel?: { uuid?: string | null } | null }
+
+function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string; onClose(): void }) {
+  const { t } = useTranslation()
+  const lookups = useTicketLookups()
+  const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.uuid ?? '', categoryId: tk.category?.uuid ?? '', channelId: tk.channel?.uuid ?? '' })
+  const sel = (k: 'priorityId' | 'categoryId' | 'channelId', label: string, opts: { uuid: string; nome: string }[] | undefined, required: boolean) => (
+    <label className="field"><span>{label}{required && ' *'}</span>
+      <select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>
+        <option value="">{required ? t('common.select') : '—'}</option>
+        {opts?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
+      </select>
+    </label>
+  )
+  return (
+    <SaveDialog wide title={tk.code ?? ''} queryKey="ticket" extraKeys={['tickets']} name={tk.code ?? ''} onClose={onClose}
+      validate={() => (!f.title.trim() || !f.categoryId || !f.channelId ? t('pep.forms.required') : undefined)}
+      save={() => runAsyncMutation(UpdateTicketMutation, { id: ticketId, title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
+      <label className="field sm:col-span-2"><span>{t('grievances.form.titleField')} *</span><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
+      {sel('categoryId', t('grievances.category'), lookups.data?.categories, true)}
+      {sel('channelId', t('grievances.channel'), lookups.data?.channels, true)}
+      {sel('priorityId', t('grievances.priority'), lookups.data?.priorities, false)}
+      <label className="field sm:col-span-2"><span>{t('grievances.description')}</span><textarea rows={4} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
+    </SaveDialog>
+  )
+}
 import { useTicketChange } from './useTicketChange'
 import { toUuid } from '../common/relayId'
 
@@ -28,6 +57,7 @@ export function GrievanceDetailPage() {
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.grievances'), to: '/grievances' }, { label: tk?.code ?? '…' }])
   const change = useTicketChange(tk)
   const [comment, setComment] = useState('')
+  const [editing, setEditing] = useState(false)
   const [resolving, setResolving] = useState(false)
   const [resolution, setResolution] = useState('')
 
@@ -69,6 +99,7 @@ export function GrievanceDetailPage() {
           </div>
           {canEdit && (
             <div className="flex flex-wrap gap-2">
+              <button className="btn" onClick={() => setEditing(true)}>{t('pep.forms.edit')}</button>
               {(tk.status === 'RECEIVED' || tk.status === 'OPEN') && <button className="btn" disabled={change.saving} onClick={() => move('IN_PROGRESS')}>{t('grievances.startAnalysis')}</button>}
               {isOpen && <button className="btn btn-primary" disabled={change.saving} onClick={() => setResolving(true)}>{t('grievances.resolve')}</button>}
               {!isOpen && <button className="btn" disabled={change.saving} onClick={() => move('IN_PROGRESS')}>{t('grievances.reopen')}</button>}
@@ -76,6 +107,7 @@ export function GrievanceDetailPage() {
           )}
         </div>
       </DetailHeader>
+      {editing && <EditTicketDialog tk={tk} ticketId={tk.id} onClose={() => setEditing(false)} />}
       <Page>
         {change.error && <Alert kind="error">{change.error.join(' ')}</Alert>}
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
