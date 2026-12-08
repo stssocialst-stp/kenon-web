@@ -9,9 +9,9 @@ import { SearchField } from '../common/ListParts'
 export const SETTINGS_GROUPS: { key: string; items: { key: string; list?: boolean }[] }[] = [
   { key: 'access', items: [{ key: 'users', list: true }, { key: 'roles', list: true }, { key: 'taskGroups' }] },
   { key: 'territory', items: [{ key: 'locations', list: true }, { key: 'districtCoordinations' }] },
-  { key: 'pep', items: [{ key: 'pepModules', list: true }, { key: 'referralTypes' }] },
+  { key: 'pep', items: [{ key: 'pepModules', list: true }, { key: 'referralTypes', list: true }] },
   { key: 'education', items: [{ key: 'schools', list: true }, { key: 'grades' }, { key: 'subjects' }] },
-  { key: 'grievances', items: [{ key: 'ticketCategories', list: true }, { key: 'ticketChannels', list: true }, { key: 'ticketFlags' }, { key: 'ticketPriorities', list: true }] },
+  { key: 'grievances', items: [{ key: 'ticketCategories', list: true }, { key: 'ticketChannels', list: true }, { key: 'ticketFlags', list: true }, { key: 'ticketPriorities', list: true }] },
   { key: 'payments', items: [{ key: 'paymentPlans' }, { key: 'contracts' }, { key: 'paymentPoints' }] },
   { key: 'data', items: [{ key: 'apiImport' }, { key: 'opensearch' }] },
 ]

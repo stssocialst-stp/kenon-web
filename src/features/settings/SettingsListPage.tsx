@@ -14,6 +14,7 @@ import { TicketLookupsQuery } from '../grievances/queries'
 import { PepLookupsQuery } from '../pep/queries'
 import { SchoolLookupsQuery } from '../school/queries'
 import { fetchAllNodes } from '../../api/fetchAll'
+import { CATALOG_KINDS, CatalogPage } from './CatalogPage'
 
 type Row = { id: string; code: string | null; name: string; extra?: string | null }
 const LEVELS = ['R', 'D', 'W', 'V'] as const
@@ -25,6 +26,7 @@ const nodes = <T,>(c: { edges: ({ node: T | null } | null)[] } | null | undefine
 
 export function SettingsListPage() {
   const { kind } = useParams()
+  if (CATALOG_KINDS.includes(kind ?? '')) return <CatalogPage kind={kind!} key={kind} />
   return (KINDS as readonly string[]).includes(kind ?? '') ? <SettingsList kind={kind as Kind} key={kind} /> : <NotFoundPage />
 }
 

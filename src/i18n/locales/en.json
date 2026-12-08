@@ -1390,6 +1390,25 @@
       "paymentPoints": "Payment points",
       "apiImport": "Import data (API)",
       "opensearch": "OpenSearch configuration"
+    },
+    "cat": {
+      "subtitle": "Create, edit, activate or deactivate the values in this list.",
+      "new": "New",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "activated": "{{name}} activated.",
+      "deactivated": "{{name}} deactivated.",
+      "delete": "Delete",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteMsg": "If the value is already used in records, prefer deactivating it.",
+      "deleted": "{{name}} deleted.",
+      "saved": "{{name}} saved.",
+      "f": {
+        "descricao": "Description",
+        "ordem": "Order",
+        "duracaoSemanas": "Duration (weeks)"
+      }
     }
   },
   "roles": {

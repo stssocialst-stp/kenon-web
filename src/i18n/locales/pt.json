@@ -1390,6 +1390,25 @@
       "paymentPoints": "Pontos de pagamento",
       "apiImport": "Importar dados (API)",
       "opensearch": "Configuração do OpenSearch"
+    },
+    "cat": {
+      "subtitle": "Crie, edite, ative ou desative os valores desta lista.",
+      "new": "Novo",
+      "inactive": "Inativo",
+      "activate": "Ativar",
+      "deactivate": "Desativar",
+      "activated": "{{name}} ativado.",
+      "deactivated": "{{name}} desativado.",
+      "delete": "Eliminar",
+      "deleteTitle": "Eliminar {{name}}?",
+      "deleteMsg": "Se o valor já foi usado em registos, prefira desativá-lo.",
+      "deleted": "{{name}} eliminado.",
+      "saved": "{{name}} guardado.",
+      "f": {
+        "descricao": "Descrição",
+        "ordem": "Ordem",
+        "duracaoSemanas": "Duração (semanas)"
+      }
     }
   },
   "roles": {

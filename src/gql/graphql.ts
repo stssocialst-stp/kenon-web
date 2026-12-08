@@ -305,6 +305,19 @@ export type CreateModuloEducacionalMutationInput = {
   sexo?: string | null | undefined;
 };
 
+export type CreateModuloPepMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  duracaoSemanas?: number | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+  ordem?: number | null | undefined;
+};
+
 export type CreatePayrollMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -470,6 +483,40 @@ export type CreateSupervisaoSessaoMutationInput = {
   supervisorId: string;
 };
 
+export type CreateTicketCategoryMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+  parentId?: string | null | undefined;
+};
+
+export type CreateTicketChannelMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+};
+
+export type CreateTicketFlagMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+};
+
 export type CreateTicketMutationInput = {
   attachments?: Array<TicketAttachmentInputType | null | undefined> | null | undefined;
   attendingStaffId?: string | null | undefined;
@@ -501,6 +548,28 @@ export type CreateTicketMutationInput = {
   resolution?: string | null | undefined;
   status?: TicketStatusEnum | null | undefined;
   title?: string | null | undefined;
+};
+
+export type CreateTicketPriorityMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+  ordem?: number | null | undefined;
+};
+
+export type CreateTipoEncaminhamentoMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
 };
 
 export type CreateUserMutationInput = {
@@ -578,12 +647,60 @@ export type DeleteModuloEducacionalMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteModuloPepMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteRoleMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
   clientMutationLabel?: string | null | undefined;
   mutationExtensions?: string | null | undefined;
   uuids?: Array<string | null | undefined> | null | undefined;
+};
+
+export type DeleteTicketCategoryMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteTicketChannelMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteTicketFlagMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteTicketPriorityMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteTipoEncaminhamentoMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
 };
 
 export type DeleteUserMutationInput = {
@@ -988,6 +1105,20 @@ export type UpdateModuloEducacionalMutationInput = {
   sexo?: string | null | undefined;
 };
 
+export type UpdateModuloPepMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo?: string | null | undefined;
+  descricao?: string | null | undefined;
+  duracaoSemanas?: number | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nome?: string | null | undefined;
+  ordem?: number | null | undefined;
+};
+
 export type UpdateRelatorioDistritalMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -1065,6 +1196,43 @@ export type UpdateRoteiroReuniaoMutationInput = {
   resumoDaAgenda?: string | null | undefined;
 };
 
+export type UpdateTicketCategoryMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+  parentId?: string | null | undefined;
+};
+
+export type UpdateTicketChannelMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+};
+
+export type UpdateTicketFlagMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+};
+
 export type UpdateTicketMutationInput = {
   attachments?: Array<TicketAttachmentInputType | null | undefined> | null | undefined;
   attendingStaffId?: string | null | undefined;
@@ -1097,6 +1265,30 @@ export type UpdateTicketMutationInput = {
   resolution?: string | null | undefined;
   status?: TicketStatusEnum | null | undefined;
   title?: string | null | undefined;
+};
+
+export type UpdateTicketPriorityMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+  ordem?: number | null | undefined;
+};
+
+export type UpdateTipoEncaminhamentoMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo?: string | null | undefined;
+  descricao?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nome?: string | null | undefined;
 };
 
 export type UpdateUserMutationInput = {
@@ -2031,6 +2223,162 @@ export type DeleteModuloEducacionalMutationVariables = Exact<{
 
 
 export type DeleteModuloEducacionalMutation = { deleteModuloEducacional: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type ReferralTypesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ReferralTypesCatalogQuery = { tiposEncaminhamento: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ativo: boolean, descricao: string | null } | null } | null> } | null };
+
+export type CreateTipoEncaminhamentoCatMutationVariables = Exact<{
+  input: CreateTipoEncaminhamentoMutationInput;
+}>;
+
+
+export type CreateTipoEncaminhamentoCatMutation = { createTipoEncaminhamento: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTipoEncaminhamentoCatMutationVariables = Exact<{
+  input: UpdateTipoEncaminhamentoMutationInput;
+}>;
+
+
+export type UpdateTipoEncaminhamentoCatMutation = { updateTipoEncaminhamento: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTipoEncaminhamentoCatMutationVariables = Exact<{
+  input: DeleteTipoEncaminhamentoMutationInput;
+}>;
+
+
+export type DeleteTipoEncaminhamentoCatMutation = { deleteTipoEncaminhamento: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type TicketFlagsCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketFlagsCatalogQuery = { ticketFlags: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ativo: boolean, descricao: string | null } | null } | null> } | null };
+
+export type CreateTicketFlagCatMutationVariables = Exact<{
+  input: CreateTicketFlagMutationInput;
+}>;
+
+
+export type CreateTicketFlagCatMutation = { createTicketFlag: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTicketFlagCatMutationVariables = Exact<{
+  input: UpdateTicketFlagMutationInput;
+}>;
+
+
+export type UpdateTicketFlagCatMutation = { updateTicketFlag: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTicketFlagCatMutationVariables = Exact<{
+  input: DeleteTicketFlagMutationInput;
+}>;
+
+
+export type DeleteTicketFlagCatMutation = { deleteTicketFlag: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type TicketCategoriesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketCategoriesCatalogQuery = { ticketCategories: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ativo: boolean, descricao: string | null, parent: { id: string } | null } | null } | null> } | null };
+
+export type CreateTicketCategoryCatMutationVariables = Exact<{
+  input: CreateTicketCategoryMutationInput;
+}>;
+
+
+export type CreateTicketCategoryCatMutation = { createTicketCategory: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTicketCategoryCatMutationVariables = Exact<{
+  input: UpdateTicketCategoryMutationInput;
+}>;
+
+
+export type UpdateTicketCategoryCatMutation = { updateTicketCategory: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTicketCategoryCatMutationVariables = Exact<{
+  input: DeleteTicketCategoryMutationInput;
+}>;
+
+
+export type DeleteTicketCategoryCatMutation = { deleteTicketCategory: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type TicketChannelsCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketChannelsCatalogQuery = { ticketChannels: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ativo: boolean, descricao: string | null } | null } | null> } | null };
+
+export type CreateTicketChannelCatMutationVariables = Exact<{
+  input: CreateTicketChannelMutationInput;
+}>;
+
+
+export type CreateTicketChannelCatMutation = { createTicketChannel: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTicketChannelCatMutationVariables = Exact<{
+  input: UpdateTicketChannelMutationInput;
+}>;
+
+
+export type UpdateTicketChannelCatMutation = { updateTicketChannel: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTicketChannelCatMutationVariables = Exact<{
+  input: DeleteTicketChannelMutationInput;
+}>;
+
+
+export type DeleteTicketChannelCatMutation = { deleteTicketChannel: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type TicketPrioritiesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketPrioritiesCatalogQuery = { ticketPriorities: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ativo: boolean, ordem: number } | null } | null> } | null };
+
+export type CreateTicketPriorityCatMutationVariables = Exact<{
+  input: CreateTicketPriorityMutationInput;
+}>;
+
+
+export type CreateTicketPriorityCatMutation = { createTicketPriority: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTicketPriorityCatMutationVariables = Exact<{
+  input: UpdateTicketPriorityMutationInput;
+}>;
+
+
+export type UpdateTicketPriorityCatMutation = { updateTicketPriority: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTicketPriorityCatMutationVariables = Exact<{
+  input: DeleteTicketPriorityMutationInput;
+}>;
+
+
+export type DeleteTicketPriorityCatMutation = { deleteTicketPriority: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type PepModulesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PepModulesCatalogQuery = { modulosPep: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ativo: boolean, descricao: string | null, ordem: number | null, duracaoSemanas: number | null } | null } | null> } | null };
+
+export type CreateModuloPepCatMutationVariables = Exact<{
+  input: CreateModuloPepMutationInput;
+}>;
+
+
+export type CreateModuloPepCatMutation = { createModuloPep: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateModuloPepCatMutationVariables = Exact<{
+  input: UpdateModuloPepMutationInput;
+}>;
+
+
+export type UpdateModuloPepCatMutation = { updateModuloPep: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteModuloPepCatMutationVariables = Exact<{
+  input: DeleteModuloPepMutationInput;
+}>;
+
+
+export type DeleteModuloPepCatMutation = { deleteModuloPep: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type TaskListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -4531,6 +4879,257 @@ export const DeleteModuloEducacionalDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteModuloEducacionalMutation, DeleteModuloEducacionalMutationVariables>;
+export const ReferralTypesCatalogDocument = new TypedDocumentString(`
+    query ReferralTypesCatalog {
+  tiposEncaminhamento(first: 100, orderBy: ["codigo"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ativo
+        descricao
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ReferralTypesCatalogQuery, ReferralTypesCatalogQueryVariables>;
+export const CreateTipoEncaminhamentoCatDocument = new TypedDocumentString(`
+    mutation CreateTipoEncaminhamentoCat($input: CreateTipoEncaminhamentoMutationInput!) {
+  createTipoEncaminhamento(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTipoEncaminhamentoCatMutation, CreateTipoEncaminhamentoCatMutationVariables>;
+export const UpdateTipoEncaminhamentoCatDocument = new TypedDocumentString(`
+    mutation UpdateTipoEncaminhamentoCat($input: UpdateTipoEncaminhamentoMutationInput!) {
+  updateTipoEncaminhamento(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTipoEncaminhamentoCatMutation, UpdateTipoEncaminhamentoCatMutationVariables>;
+export const DeleteTipoEncaminhamentoCatDocument = new TypedDocumentString(`
+    mutation DeleteTipoEncaminhamentoCat($input: DeleteTipoEncaminhamentoMutationInput!) {
+  deleteTipoEncaminhamento(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTipoEncaminhamentoCatMutation, DeleteTipoEncaminhamentoCatMutationVariables>;
+export const TicketFlagsCatalogDocument = new TypedDocumentString(`
+    query TicketFlagsCatalog {
+  ticketFlags(first: 100, orderBy: ["codigo"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ativo
+        descricao
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketFlagsCatalogQuery, TicketFlagsCatalogQueryVariables>;
+export const CreateTicketFlagCatDocument = new TypedDocumentString(`
+    mutation CreateTicketFlagCat($input: CreateTicketFlagMutationInput!) {
+  createTicketFlag(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTicketFlagCatMutation, CreateTicketFlagCatMutationVariables>;
+export const UpdateTicketFlagCatDocument = new TypedDocumentString(`
+    mutation UpdateTicketFlagCat($input: UpdateTicketFlagMutationInput!) {
+  updateTicketFlag(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTicketFlagCatMutation, UpdateTicketFlagCatMutationVariables>;
+export const DeleteTicketFlagCatDocument = new TypedDocumentString(`
+    mutation DeleteTicketFlagCat($input: DeleteTicketFlagMutationInput!) {
+  deleteTicketFlag(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTicketFlagCatMutation, DeleteTicketFlagCatMutationVariables>;
+export const TicketCategoriesCatalogDocument = new TypedDocumentString(`
+    query TicketCategoriesCatalog {
+  ticketCategories(first: 100, orderBy: ["codigo"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ativo
+        descricao
+        parent {
+          id
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketCategoriesCatalogQuery, TicketCategoriesCatalogQueryVariables>;
+export const CreateTicketCategoryCatDocument = new TypedDocumentString(`
+    mutation CreateTicketCategoryCat($input: CreateTicketCategoryMutationInput!) {
+  createTicketCategory(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTicketCategoryCatMutation, CreateTicketCategoryCatMutationVariables>;
+export const UpdateTicketCategoryCatDocument = new TypedDocumentString(`
+    mutation UpdateTicketCategoryCat($input: UpdateTicketCategoryMutationInput!) {
+  updateTicketCategory(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTicketCategoryCatMutation, UpdateTicketCategoryCatMutationVariables>;
+export const DeleteTicketCategoryCatDocument = new TypedDocumentString(`
+    mutation DeleteTicketCategoryCat($input: DeleteTicketCategoryMutationInput!) {
+  deleteTicketCategory(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTicketCategoryCatMutation, DeleteTicketCategoryCatMutationVariables>;
+export const TicketChannelsCatalogDocument = new TypedDocumentString(`
+    query TicketChannelsCatalog {
+  ticketChannels(first: 100, orderBy: ["codigo"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ativo
+        descricao
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketChannelsCatalogQuery, TicketChannelsCatalogQueryVariables>;
+export const CreateTicketChannelCatDocument = new TypedDocumentString(`
+    mutation CreateTicketChannelCat($input: CreateTicketChannelMutationInput!) {
+  createTicketChannel(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTicketChannelCatMutation, CreateTicketChannelCatMutationVariables>;
+export const UpdateTicketChannelCatDocument = new TypedDocumentString(`
+    mutation UpdateTicketChannelCat($input: UpdateTicketChannelMutationInput!) {
+  updateTicketChannel(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTicketChannelCatMutation, UpdateTicketChannelCatMutationVariables>;
+export const DeleteTicketChannelCatDocument = new TypedDocumentString(`
+    mutation DeleteTicketChannelCat($input: DeleteTicketChannelMutationInput!) {
+  deleteTicketChannel(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTicketChannelCatMutation, DeleteTicketChannelCatMutationVariables>;
+export const TicketPrioritiesCatalogDocument = new TypedDocumentString(`
+    query TicketPrioritiesCatalog {
+  ticketPriorities(first: 100, orderBy: ["codigo"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ativo
+        ordem
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketPrioritiesCatalogQuery, TicketPrioritiesCatalogQueryVariables>;
+export const CreateTicketPriorityCatDocument = new TypedDocumentString(`
+    mutation CreateTicketPriorityCat($input: CreateTicketPriorityMutationInput!) {
+  createTicketPriority(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTicketPriorityCatMutation, CreateTicketPriorityCatMutationVariables>;
+export const UpdateTicketPriorityCatDocument = new TypedDocumentString(`
+    mutation UpdateTicketPriorityCat($input: UpdateTicketPriorityMutationInput!) {
+  updateTicketPriority(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTicketPriorityCatMutation, UpdateTicketPriorityCatMutationVariables>;
+export const DeleteTicketPriorityCatDocument = new TypedDocumentString(`
+    mutation DeleteTicketPriorityCat($input: DeleteTicketPriorityMutationInput!) {
+  deleteTicketPriority(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTicketPriorityCatMutation, DeleteTicketPriorityCatMutationVariables>;
+export const PepModulesCatalogDocument = new TypedDocumentString(`
+    query PepModulesCatalog {
+  modulosPep(first: 100, orderBy: ["codigo"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ativo
+        descricao
+        ordem
+        duracaoSemanas
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PepModulesCatalogQuery, PepModulesCatalogQueryVariables>;
+export const CreateModuloPepCatDocument = new TypedDocumentString(`
+    mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {
+  createModuloPep(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateModuloPepCatMutation, CreateModuloPepCatMutationVariables>;
+export const UpdateModuloPepCatDocument = new TypedDocumentString(`
+    mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {
+  updateModuloPep(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateModuloPepCatMutation, UpdateModuloPepCatMutationVariables>;
+export const DeleteModuloPepCatDocument = new TypedDocumentString(`
+    mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {
+  deleteModuloPep(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteModuloPepCatMutation, DeleteModuloPepCatMutationVariables>;
 export const TaskListDocument = new TypedDocumentString(`
     query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
   task(

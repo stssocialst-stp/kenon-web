@@ -163,3 +163,8 @@ Ainda por fazer: editar planos; criar e editar na configuração; utilizadores e
 - Encaminhamentos: criar (sessão → família da lista de presenças) e editar tipo, estado, técnico e observações (`createEncaminhamento` / `updateEncaminhamento`). Direito: 159031 (confirmado).
 - Relatórios: distrital (`create/updateRelatorioDistrital`, percentagens e médias calculadas no cliente), supervisão (`create/updateRelatorioSupervisao`) e roteiros de reunião (`create/updateRoteiroReuniao`). Direito: 159081 para os três (confirmado).
 - Os campos JSON (dados técnicos, avaliações, participantes, agenda) ainda não são editados.
+
+## Agregados e Definições
+
+- Agregados: criar (código, distrito/localidade e chefe), editar, eliminar; membros: adicionar, mudar parentesco/destinatário, passar a chefe (o anterior passa a "Outro familiar") e retirar (`createGroup`, `updateGroup`, `deleteGroup`, `addIndividualToGroup`, `editIndividualInGroup`, `removeIndividualFromGroup`). Direitos 180002–180004.
+- Definições: catálogos editáveis (criar, editar, ativar/desativar, eliminar) para tipos de encaminhamento, módulos PEP+, categorias, canais, prioridades e sinalizações de reclamações. Os botões aparecem a quem acede às Definições; a permissão fina fica a cargo do backend.

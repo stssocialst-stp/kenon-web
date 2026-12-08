@@ -276,7 +276,7 @@ function beneficiaryNode(b: Ben) {
 // ---------------------------------------------------------------- grievances
 type Ticket = (typeof db.tickets)[number]
 const lookupNode = (l: { uuid: string; codigo: string; nome: string; ordem: number } | undefined) =>
-  l ? { ...l, id: l.uuid, ativo: true, validityFrom: '2024-01-01T00:00:00', parent: null } : null
+  l ? { descricao: null, ...l, id: l.uuid, ativo: (l as { ativo?: boolean }).ativo ?? true, validityFrom: '2024-01-01T00:00:00', parent: null } : null
 const findLookup = (list: { uuid: string; codigo: string; nome: string; ordem: number }[], id: unknown) => list.find((l) => l.uuid === id)
 function ticketNode(t: Ticket) {
   const reporter = t.reporterId ? db.individuals.find((i) => i.uuid === t.reporterId) : undefined
@@ -392,7 +392,7 @@ function invoiceConnection(kind: 'invoice' | 'bill', args: Args) {
 // ---------------------------------------------------------------- PEP+ and school attendance
 const pepBase = { validityFrom: '2026-01-01T00:00:00', validityTo: null, legacyId: null }
 const locNodeById = (id: number | null) => locationNode(locById(id))
-function moduloNode(m: (typeof db.modulosPep)[number] | undefined) { return m ? { ...pepBase, ...m, id: m.uuid, ativo: true, descricao: null, duracaoSemanas: 2 } : null }
+function moduloNode(m: (typeof db.modulosPep)[number] | undefined) { return m ? { ...pepBase, ativo: true, descricao: null, duracaoSemanas: 2, ...m, id: m.uuid } : null }
 function grupoNode(g: (typeof db.gruposFamiliares)[number] | undefined) {
   if (!g) return null
   return { ...pepBase, ...g, id: g.uuid, distrito: locNodeById(g.distritoId), localidade: locNodeById(g.localidadeId), sessaopepSet: (args: Args) => connection(db.sessoesPep.filter((x) => x.grupoId === g.uuid), args, sessaoNode) }
@@ -534,7 +534,35 @@ function pushHistory(i: MockIndividual) {
 }
 
 // ---------------------------------------------------------------- root value
-const TIPOS_ENC = ['Saúde', 'Registo civil', 'Apoio psicossocial', 'Educação'].map((nome, i) => ({ id: `te-${i + 1}`, uuid: `te-${i + 1}`, codigo: `TE0${i + 1}`, nome, descricao: null, ativo: true }))
+const TIPOS_ENC: { id: string; uuid: string; codigo: string; nome: string; descricao: string | null; ativo: boolean }[] = ['Saúde', 'Registo civil', 'Apoio psicossocial', 'Educação'].map((nome, i) => ({ id: `te-${i + 1}`, uuid: `te-${i + 1}`, codigo: `TE0${i + 1}`, nome, descricao: null, ativo: true }))
+const TICKET_FLAGS: { uuid: string; codigo: string; nome: string; descricao: string | null; ativo: boolean }[] = [{ uuid: crypto.randomUUID(), codigo: 'URG', nome: 'Urgente', descricao: null, ativo: true }, { uuid: crypto.randomUUID(), codigo: 'VBG', nome: 'Violência baseada no género', descricao: 'Tratamento confidencial', ativo: true }]
+type CatRow = { uuid: string; id?: string; codigo: string; nome: string; ativo?: boolean } & Record<string, unknown>
+const CAT_FIELDS = ['codigo', 'nome', 'descricao', 'ordem', 'duracaoSemanas', 'ativo']
+/** Generic create/update/delete for code+name catalogs (settings screens). */
+function catalogCrud(list: () => CatRow[], label: string) {
+  const find = (id: unknown) => list().find((x) => x.uuid === id || x.id === id)
+  const dup = (codigo: unknown, self?: CatRow) => list().some((x) => x !== self && x.codigo === codigo)
+  const pick = (input: Args) => Object.fromEntries(CAT_FIELDS.filter((k) => k in input && !(k === 'ordem' && input[k] == null)).map((k) => [k, input[k]]))
+  return {
+    create: ({ input }: { input: Args }) => startMutation(input, () => {
+      if (dup(input.codigo)) throw new Error(`Já existe ${label} com o código ${String(input.codigo)}.`)
+      const uuid = crypto.randomUUID()
+      list().push({ ativo: true, descricao: null, ordem: list().length + 1, ...pick(input), uuid, id: uuid } as unknown as CatRow)
+    }),
+    update: ({ input }: { input: Args }) => startMutation(input, () => {
+      const r = find(input.id)
+      if (!r) throw new Error(`${label} não encontrado.`)
+      if (input.codigo && dup(input.codigo, r)) throw new Error(`Já existe ${label} com o código ${String(input.codigo)}.`)
+      Object.assign(r, pick(input))
+    }),
+    del: ({ input }: { input: Args }) => startMutation(input, () => {
+      const i = list().findIndex((x) => x.uuid === input.id || x.id === input.id)
+      if (i < 0) throw new Error(`${label} não encontrado.`)
+      list().splice(i, 1)
+    }),
+  }
+}
+const activeOnly = <T,>(list: T[], args: Args): T[] => (args.ativo == null ? list : list.filter((x) => ((x as { ativo?: boolean }).ativo ?? true) === args.ativo))
 const pepUser = (id: unknown) => (id ? db.adminUsers.find((u) => relayId('UserGQLType', u.uuid) === id || u.uuid === id)?.username : undefined)
 const DIST_NUMS = ['numeroLocalidadesAtendidas', 'numeroFamiliasAtendidas', 'numeroTecnicosFormadores', 'numeroSessoesConduzidas', 'numeroSessoesEsperadas', 'numeroFamiliasPresentes', 'numeroFamiliasEsperadas', 'numeroFamiliasMigraram', 'numeroSessoesPerdidas']
 const pickNums = (input: Args) => Object.fromEntries(DIST_NUMS.filter((k) => input[k] != null).map((k) => [k, Number(input[k])]))
@@ -683,9 +711,9 @@ export const rootValue = {
   createGroupBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => addBeneficiary(input, 'GROUP', String(input.groupId ?? ''))),
   updateBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => changeBeneficiary(input)),
   updateGroupBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => changeBeneficiary(input)),
-  ticketPriorities: (args: Args) => { requireRight(127000); return connection(db.ticketPriorities, args, lookupNode) },
-  ticketCategories: (args: Args) => { requireRight(127000); return connection(sortBy(db.ticketCategories, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
-  ticketChannels: (args: Args) => { requireRight(127000); return connection(sortBy(db.ticketChannels, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
+  ticketPriorities: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketPriorities, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
+  ticketCategories: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketCategories, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
+  ticketChannels: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketChannels, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
   tickets: (args: Args) => {
     requireRight(127000)
     let list = db.tickets.filter((t) => !t.isDeleted)
@@ -834,7 +862,8 @@ export const rootValue = {
   createBillPayment: ({ input }: { input: Args }) => startMutation(input, () => payInvoice('bill', String(input.billId ?? ''), input)),
   invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },
   bill: (args: Args) => { requireRight(155101); return invoiceConnection('bill', args) },
-  tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(TIPOS_ENC.map((x) => ({ ...pepBase, ...x })), args, (x) => x) },
+  tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(TIPOS_ENC, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]).map((x) => ({ ...pepBase, ...x })), args, (x) => x) },
+  ticketFlags: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(TICKET_FLAGS, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode as never) },
   createEncaminhamento: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159031)) throw new Error('Sem permissão para registar encaminhamentos.')
     const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)
@@ -888,7 +917,7 @@ export const rootValue = {
     if (!r) throw new Error('Roteiro não encontrado.')
     Object.assign(r, roteiroFields(input), input.coordenadorNacionalId ? { coordenador: pepUser(input.coordenadorNacionalId) } : {})
   }),
-  modulosPep: (args: Args) => { requireRight(159001); return connection(db.modulosPep, args, moduloNode) },
+  modulosPep: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.modulosPep as unknown as CatRow[], args), args.orderBy, (l, f) => l[f]) as typeof db.modulosPep, args, moduloNode) },
   sessoesPep: (args: Args) => {
     requireRight(159001)
     let list = [...db.sessoesPep]
@@ -1216,6 +1245,24 @@ export const rootValue = {
       pushHistory(ind)
     })
   },
+  createTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento').create(a),
+  updateTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento').update(a),
+  deleteTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento').del(a),
+  createTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização').create(a),
+  updateTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização').update(a),
+  deleteTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'uma sinalização').del(a),
+  createTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria').create(a),
+  updateTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria').update(a),
+  deleteTicketCategory: (a: { input: Args }) => catalogCrud(() => db.ticketCategories as unknown as CatRow[], 'uma categoria').del(a),
+  createTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal').create(a),
+  updateTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal').update(a),
+  deleteTicketChannel: (a: { input: Args }) => catalogCrud(() => db.ticketChannels as unknown as CatRow[], 'um canal').del(a),
+  createTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade').create(a),
+  updateTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade').update(a),
+  deleteTicketPriority: (a: { input: Args }) => catalogCrud(() => db.ticketPriorities as unknown as CatRow[], 'uma prioridade').del(a),
+  createModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo').create(a),
+  updateModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo').update(a),
+  deleteModuloPep: (a: { input: Args }) => catalogCrud(() => db.modulosPep as unknown as CatRow[], 'um módulo').del(a),
   createGroup: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(180002)) throw new Error('Sem permissão para criar agregados.')
     const code = String(input.code).trim()

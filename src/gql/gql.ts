@@ -132,6 +132,30 @@ type Documents = {
     "\n  mutation CreateModuloEducacional($input: CreateModuloEducacionalMutationInput!) { createModuloEducacional(input: $input) { clientMutationId internalId } }\n": typeof types.CreateModuloEducacionalDocument,
     "\n  mutation UpdateModuloEducacional($input: UpdateModuloEducacionalMutationInput!) { updateModuloEducacional(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateModuloEducacionalDocument,
     "\n  mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteModuloEducacionalDocument,
+    "\n  query ReferralTypesCatalog {\n    tiposEncaminhamento(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": typeof types.ReferralTypesCatalogDocument,
+    "\n  mutation CreateTipoEncaminhamentoCat($input: CreateTipoEncaminhamentoMutationInput!) {\n    createTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTipoEncaminhamentoCatDocument,
+    "\n  mutation UpdateTipoEncaminhamentoCat($input: UpdateTipoEncaminhamentoMutationInput!) {\n    updateTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateTipoEncaminhamentoCatDocument,
+    "\n  mutation DeleteTipoEncaminhamentoCat($input: DeleteTipoEncaminhamentoMutationInput!) {\n    deleteTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTipoEncaminhamentoCatDocument,
+    "\n  query TicketFlagsCatalog {\n    ticketFlags(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": typeof types.TicketFlagsCatalogDocument,
+    "\n  mutation CreateTicketFlagCat($input: CreateTicketFlagMutationInput!) {\n    createTicketFlag(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTicketFlagCatDocument,
+    "\n  mutation UpdateTicketFlagCat($input: UpdateTicketFlagMutationInput!) {\n    updateTicketFlag(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateTicketFlagCatDocument,
+    "\n  mutation DeleteTicketFlagCat($input: DeleteTicketFlagMutationInput!) {\n    deleteTicketFlag(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTicketFlagCatDocument,
+    "\n  query TicketCategoriesCatalog {\n    ticketCategories(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao parent { id } } }\n    }\n  }\n": typeof types.TicketCategoriesCatalogDocument,
+    "\n  mutation CreateTicketCategoryCat($input: CreateTicketCategoryMutationInput!) {\n    createTicketCategory(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTicketCategoryCatDocument,
+    "\n  mutation UpdateTicketCategoryCat($input: UpdateTicketCategoryMutationInput!) {\n    updateTicketCategory(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateTicketCategoryCatDocument,
+    "\n  mutation DeleteTicketCategoryCat($input: DeleteTicketCategoryMutationInput!) {\n    deleteTicketCategory(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTicketCategoryCatDocument,
+    "\n  query TicketChannelsCatalog {\n    ticketChannels(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": typeof types.TicketChannelsCatalogDocument,
+    "\n  mutation CreateTicketChannelCat($input: CreateTicketChannelMutationInput!) {\n    createTicketChannel(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTicketChannelCatDocument,
+    "\n  mutation UpdateTicketChannelCat($input: UpdateTicketChannelMutationInput!) {\n    updateTicketChannel(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateTicketChannelCatDocument,
+    "\n  mutation DeleteTicketChannelCat($input: DeleteTicketChannelMutationInput!) {\n    deleteTicketChannel(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTicketChannelCatDocument,
+    "\n  query TicketPrioritiesCatalog {\n    ticketPriorities(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo ordem } }\n    }\n  }\n": typeof types.TicketPrioritiesCatalogDocument,
+    "\n  mutation CreateTicketPriorityCat($input: CreateTicketPriorityMutationInput!) {\n    createTicketPriority(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTicketPriorityCatDocument,
+    "\n  mutation UpdateTicketPriorityCat($input: UpdateTicketPriorityMutationInput!) {\n    updateTicketPriority(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateTicketPriorityCatDocument,
+    "\n  mutation DeleteTicketPriorityCat($input: DeleteTicketPriorityMutationInput!) {\n    deleteTicketPriority(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTicketPriorityCatDocument,
+    "\n  query PepModulesCatalog {\n    modulosPep(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao ordem duracaoSemanas } }\n    }\n  }\n": typeof types.PepModulesCatalogDocument,
+    "\n  mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {\n    createModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateModuloPepCatDocument,
+    "\n  mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {\n    updateModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateModuloPepCatDocument,
+    "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteModuloPepCatDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": typeof types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": typeof types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": typeof types.InvoiceListDocument,
@@ -258,6 +282,30 @@ const documents: Documents = {
     "\n  mutation CreateModuloEducacional($input: CreateModuloEducacionalMutationInput!) { createModuloEducacional(input: $input) { clientMutationId internalId } }\n": types.CreateModuloEducacionalDocument,
     "\n  mutation UpdateModuloEducacional($input: UpdateModuloEducacionalMutationInput!) { updateModuloEducacional(input: $input) { clientMutationId internalId } }\n": types.UpdateModuloEducacionalDocument,
     "\n  mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }\n": types.DeleteModuloEducacionalDocument,
+    "\n  query ReferralTypesCatalog {\n    tiposEncaminhamento(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": types.ReferralTypesCatalogDocument,
+    "\n  mutation CreateTipoEncaminhamentoCat($input: CreateTipoEncaminhamentoMutationInput!) {\n    createTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTipoEncaminhamentoCatDocument,
+    "\n  mutation UpdateTipoEncaminhamentoCat($input: UpdateTipoEncaminhamentoMutationInput!) {\n    updateTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateTipoEncaminhamentoCatDocument,
+    "\n  mutation DeleteTipoEncaminhamentoCat($input: DeleteTipoEncaminhamentoMutationInput!) {\n    deleteTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTipoEncaminhamentoCatDocument,
+    "\n  query TicketFlagsCatalog {\n    ticketFlags(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": types.TicketFlagsCatalogDocument,
+    "\n  mutation CreateTicketFlagCat($input: CreateTicketFlagMutationInput!) {\n    createTicketFlag(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTicketFlagCatDocument,
+    "\n  mutation UpdateTicketFlagCat($input: UpdateTicketFlagMutationInput!) {\n    updateTicketFlag(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateTicketFlagCatDocument,
+    "\n  mutation DeleteTicketFlagCat($input: DeleteTicketFlagMutationInput!) {\n    deleteTicketFlag(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTicketFlagCatDocument,
+    "\n  query TicketCategoriesCatalog {\n    ticketCategories(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao parent { id } } }\n    }\n  }\n": types.TicketCategoriesCatalogDocument,
+    "\n  mutation CreateTicketCategoryCat($input: CreateTicketCategoryMutationInput!) {\n    createTicketCategory(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTicketCategoryCatDocument,
+    "\n  mutation UpdateTicketCategoryCat($input: UpdateTicketCategoryMutationInput!) {\n    updateTicketCategory(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateTicketCategoryCatDocument,
+    "\n  mutation DeleteTicketCategoryCat($input: DeleteTicketCategoryMutationInput!) {\n    deleteTicketCategory(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTicketCategoryCatDocument,
+    "\n  query TicketChannelsCatalog {\n    ticketChannels(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": types.TicketChannelsCatalogDocument,
+    "\n  mutation CreateTicketChannelCat($input: CreateTicketChannelMutationInput!) {\n    createTicketChannel(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTicketChannelCatDocument,
+    "\n  mutation UpdateTicketChannelCat($input: UpdateTicketChannelMutationInput!) {\n    updateTicketChannel(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateTicketChannelCatDocument,
+    "\n  mutation DeleteTicketChannelCat($input: DeleteTicketChannelMutationInput!) {\n    deleteTicketChannel(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTicketChannelCatDocument,
+    "\n  query TicketPrioritiesCatalog {\n    ticketPriorities(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo ordem } }\n    }\n  }\n": types.TicketPrioritiesCatalogDocument,
+    "\n  mutation CreateTicketPriorityCat($input: CreateTicketPriorityMutationInput!) {\n    createTicketPriority(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTicketPriorityCatDocument,
+    "\n  mutation UpdateTicketPriorityCat($input: UpdateTicketPriorityMutationInput!) {\n    updateTicketPriority(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateTicketPriorityCatDocument,
+    "\n  mutation DeleteTicketPriorityCat($input: DeleteTicketPriorityMutationInput!) {\n    deleteTicketPriority(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTicketPriorityCatDocument,
+    "\n  query PepModulesCatalog {\n    modulosPep(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao ordem duracaoSemanas } }\n    }\n  }\n": types.PepModulesCatalogDocument,
+    "\n  mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {\n    createModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.CreateModuloPepCatDocument,
+    "\n  mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {\n    updateModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateModuloPepCatDocument,
+    "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteModuloPepCatDocument,
     "\n  query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {\n    task(first: $first, offset: $offset, status: $status, source: $source, entityIds: $entityIds, entityString_Icontains: $search, isDeleted: false, orderBy: [\"-dateCreated\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          source\n          entityId\n          entityString\n          status\n          businessEvent\n          businessStatus\n          businessData\n          dateCreated\n          userCreated { username }\n          taskGroup { id uuid code }\n        }\n      }\n    }\n  }\n": types.TaskListDocument,
     "\n  mutation ResolveTask($input: ResolveTaskMutationInput!) {\n    resolveTask(input: $input) { clientMutationId internalId }\n  }\n": types.ResolveTaskDocument,
     "\n  query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {\n    invoice(first: $first, offset: $offset, code_Icontains: $code, status: $status, isDeleted: false, orderBy: [\"-dateInvoice\"]) {\n      totalCount\n      edges {\n        node {\n          id\n          code\n          codeExt\n          dateInvoice\n          dateDue\n          datePayed\n          amountTotal\n          currencyCode\n          status\n          subjectTypeName\n          subject\n          thirdpartyTypeName\n          thirdparty\n          paymentReference\n        }\n      }\n    }\n  }\n": types.InvoiceListDocument,
@@ -735,6 +783,102 @@ export function graphql(source: "\n  mutation UpdateModuloEducacional($input: Up
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteModuloEducacionalDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ReferralTypesCatalog {\n    tiposEncaminhamento(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n"): typeof import('./graphql').ReferralTypesCatalogDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTipoEncaminhamentoCat($input: CreateTipoEncaminhamentoMutationInput!) {\n    createTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateTipoEncaminhamentoCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTipoEncaminhamentoCat($input: UpdateTipoEncaminhamentoMutationInput!) {\n    updateTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateTipoEncaminhamentoCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTipoEncaminhamentoCat($input: DeleteTipoEncaminhamentoMutationInput!) {\n    deleteTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteTipoEncaminhamentoCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TicketFlagsCatalog {\n    ticketFlags(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n"): typeof import('./graphql').TicketFlagsCatalogDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTicketFlagCat($input: CreateTicketFlagMutationInput!) {\n    createTicketFlag(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateTicketFlagCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTicketFlagCat($input: UpdateTicketFlagMutationInput!) {\n    updateTicketFlag(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateTicketFlagCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTicketFlagCat($input: DeleteTicketFlagMutationInput!) {\n    deleteTicketFlag(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteTicketFlagCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TicketCategoriesCatalog {\n    ticketCategories(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao parent { id } } }\n    }\n  }\n"): typeof import('./graphql').TicketCategoriesCatalogDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTicketCategoryCat($input: CreateTicketCategoryMutationInput!) {\n    createTicketCategory(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateTicketCategoryCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTicketCategoryCat($input: UpdateTicketCategoryMutationInput!) {\n    updateTicketCategory(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateTicketCategoryCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTicketCategoryCat($input: DeleteTicketCategoryMutationInput!) {\n    deleteTicketCategory(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteTicketCategoryCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TicketChannelsCatalog {\n    ticketChannels(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n"): typeof import('./graphql').TicketChannelsCatalogDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTicketChannelCat($input: CreateTicketChannelMutationInput!) {\n    createTicketChannel(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateTicketChannelCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTicketChannelCat($input: UpdateTicketChannelMutationInput!) {\n    updateTicketChannel(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateTicketChannelCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTicketChannelCat($input: DeleteTicketChannelMutationInput!) {\n    deleteTicketChannel(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteTicketChannelCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TicketPrioritiesCatalog {\n    ticketPriorities(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo ordem } }\n    }\n  }\n"): typeof import('./graphql').TicketPrioritiesCatalogDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTicketPriorityCat($input: CreateTicketPriorityMutationInput!) {\n    createTicketPriority(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateTicketPriorityCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTicketPriorityCat($input: UpdateTicketPriorityMutationInput!) {\n    updateTicketPriority(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateTicketPriorityCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTicketPriorityCat($input: DeleteTicketPriorityMutationInput!) {\n    deleteTicketPriority(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteTicketPriorityCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query PepModulesCatalog {\n    modulosPep(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao ordem duracaoSemanas } }\n    }\n  }\n"): typeof import('./graphql').PepModulesCatalogDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateModuloPepCat($input: CreateModuloPEPMutationInput!) {\n    createModuloPep(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateModuloPepCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateModuloPepCat($input: UpdateModuloPEPMutationInput!) {\n    updateModuloPep(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').UpdateModuloPepCatDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteModuloPepCat($input: DeleteModuloPEPMutationInput!) {\n    deleteModuloPep(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteModuloPepCatDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
