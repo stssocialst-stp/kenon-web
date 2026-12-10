@@ -886,6 +886,48 @@
       "label": "Payment of {{code}}",
       "done": "Payment of {{code}} recorded.",
       "badAmount": "Enter an amount above zero."
+    },
+    "detail": {
+      "kind": {
+        "bill": "Transfer",
+        "invoice": "Invoice"
+      },
+      "issued": {
+        "bill": "Transfer date",
+        "invoice": "Issue date"
+      },
+      "tabs": {
+        "lines": "Line items",
+        "payments": "Payments",
+        "details": "Additional details"
+      },
+      "net": "Net amount",
+      "discount": "Discount",
+      "gross": "Gross total",
+      "paidOn": "Payment date",
+      "extCode": "External code",
+      "description": "Description",
+      "qty": "Quantity",
+      "unitPrice": "Unit price",
+      "deduction": "Deduction",
+      "fees": "Fees",
+      "noLines": "No line items.",
+      "noPayments": "No payments recorded.",
+      "terms": "Terms",
+      "note": "Notes",
+      "notFound": "Record not found",
+      "back": "Back to list",
+      "payStatus": {
+        "0": "Pending",
+        "1": "Accepted",
+        "2": "Rejected",
+        "3": "Refunded"
+      },
+      "deleteTitle": "Delete {{code}}?",
+      "deleteMsg": "The record is removed from lists. This cannot be undone here.",
+      "deleteLabel": "Delete {{code}}",
+      "deleted": "{{code}} deleted.",
+      "total": "Total amount"
     }
   },
   "pep": {

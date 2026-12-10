@@ -58,3 +58,39 @@ export const CreateInvoicePaymentMutation = graphql(`
 export const CreateBillPaymentMutation = graphql(`
   mutation CreateBillPayment($input: CreateBillPaymentMutationInput!) { createBillPayment(input: $input) { clientMutationId internalId } }
 `)
+
+export const BillDetailQuery = graphql(`
+  query BillDetail($id: ID!) {
+    bill(id: $id, first: 1) {
+      edges { node {
+        id code codeExt codeTp status currencyCode currencyTpCode amountNet amountDiscount amountTotal
+        dateBill dateDue datePayed note terms paymentReference subjectTypeName subject thirdpartyTypeName thirdparty
+        dateCreated dateUpdated userCreated { username } userUpdated { username }
+        lineItemsBill(first: 100, isDeleted: false) { totalCount edges { node { id code description quantity unitPrice discount deduction amountNet amountTotal } } }
+        paymentsBill(first: 100, isDeleted: false) { totalCount edges { node { id codeTp codeExt codeReceipt label status amountPayed fees amountReceived datePayment paymentOrigin } } }
+      } }
+    }
+  }
+`)
+
+export const InvoiceDetailQuery = graphql(`
+  query InvoiceDetail($id: ID!) {
+    invoice(id: $id, first: 1) {
+      edges { node {
+        id code codeExt codeTp status currencyCode currencyTpCode amountNet amountDiscount amountTotal
+        dateInvoice dateDue datePayed note terms paymentReference subjectTypeName subject thirdpartyTypeName thirdparty
+        dateCreated dateUpdated userCreated { username } userUpdated { username }
+        lineItems(first: 100, isDeleted: false) { totalCount edges { node { id code description quantity unitPrice discount deduction amountNet amountTotal } } }
+        payments(first: 100, isDeleted: false) { totalCount edges { node { id codeTp codeExt codeReceipt label status amountPayed fees amountReceived datePayment paymentOrigin } } }
+      } }
+    }
+  }
+`)
+
+export const DeleteBillMutation = graphql(`
+  mutation DeleteBill($input: DeleteBillMutationInput!) { deleteBill(input: $input) { clientMutationId internalId } }
+`)
+
+export const DeleteInvoiceMutation = graphql(`
+  mutation DeleteInvoice($input: DeleteInvoiceMutationInput!) { deleteInvoice(input: $input) { clientMutationId internalId } }
+`)

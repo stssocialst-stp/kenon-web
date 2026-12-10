@@ -106,14 +106,14 @@ export function TransfersPage() {
               const st = code(r.status)
               return (
                 <tr key={r.id}>
-                  <td className="font-mono text-[13px]">{r.code}{r.paymentReference && <div className="text-xs text-muted-2">{r.paymentReference}</div>}</td>
+                  <td className="font-mono text-[13px]"><Link to={`/transfers/${tab}/${toUuid(r.id)}`} className="font-semibold text-primary">{r.code}</Link>{r.paymentReference && <div className="text-xs text-muted-2">{r.paymentReference}</div>}</td>
                   <td>{r.subjectTypeName === 'payroll' && subjectId ? <Link to={`/payrolls/${subjectId}`} className="text-primary">{subject}</Link> : subject ?? '—'}</td>
                   <td>{nameOf(r.thirdparty) ?? '—'}</td>
                   <td className="tabular-nums">{formatDate(r.date, lang)}</td>
                   <td className="tabular-nums">{formatDate(r.dateDue, lang)}</td>
                   <td className="num whitespace-nowrap">{formatAmount(r.amountTotal, lang)} <span className="text-muted">{r.currencyCode}</span></td>
                   <td><span className={`badge ${BADGE[st] ?? 'badge-neutral'}`}>{t(`transfers.status.${st}`, { defaultValue: st })}</span>{r.datePayed && <div className="text-xs text-muted-2">{formatDate(r.datePayed, lang)}</div>}</td>
-                  <td>{canPay && (st === '1' || st === '6') && <button type="button" className="btn btn-sm whitespace-nowrap" onClick={() => setPaying({ uuid: toUuid(r.id), code: r.code, amountTotal: r.amountTotal, currencyCode: r.currencyCode })}>{t('transfers.pay.button')}</button>}</td>
+                  <td className="whitespace-nowrap text-right"><Link to={`/transfers/${tab}/${toUuid(r.id)}`} className="btn btn-sm">{t('common.viewShort')}</Link>{' '}{canPay && (st === '1' || st === '6') && <button type="button" className="btn btn-sm whitespace-nowrap" onClick={() => setPaying({ uuid: toUuid(r.id), code: r.code, amountTotal: r.amountTotal, currencyCode: r.currencyCode })}>{t('transfers.pay.button')}</button>}</td>
                 </tr>
               )
             })}

@@ -23,6 +23,7 @@ import { PayrollDetailPage } from '../features/payrolls/PayrollDetailPage'
 import { BenefitPlanFormPage } from '../features/benefitPlans/BenefitPlanFormPage'
 import { PayrollFormPage } from '../features/payrolls/PayrollFormPage'
 import { PayrollsListPage } from '../features/payrolls/PayrollsListPage'
+import { TransferDetailPage } from '../features/transfers/TransferDetailPage'
 import { PaymentCyclesPage } from '../features/payrolls/PaymentCyclesPage'
 import { TasksPage } from '../features/tasks/TasksPage'
 import { TransfersPage } from '../features/transfers/TransfersPage'
@@ -98,6 +99,8 @@ export const routes = [
           { path: '/payrolls/:id', element: <Guard right="payrollSearch"><PayrollDetailPage /></Guard> },
           { path: '/payment-cycles', element: <Guard right="paymentCycleSearch"><PaymentCyclesPage /></Guard> },
           { path: '/transfers', element: <Guard right="invoiceSearch"><TransfersPage /></Guard> },
+          { path: '/transfers/bills/:id', element: <Guard right="invoiceSearch"><TransferDetailPage key="bill" kind="bill" /></Guard> },
+          { path: '/transfers/invoices/:id', element: <Guard right="invoiceSearch"><TransferDetailPage key="invoice" kind="invoice" /></Guard> },
           { path: '/pep/sessions', element: <Guard right="pepSearch"><SessionsPage /></Guard> },
           { path: '/pep/sessions/new', element: <Guard right="pepSessionCreate"><PlanSessionPage /></Guard> },
           { path: '/pep/sessions/:id/attendance', element: <Guard right="pepAttendance"><AttendancePage /></Guard> },

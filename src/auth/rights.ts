@@ -72,6 +72,8 @@ export const RIGHTS = {
   invoiceSearch: 155101,
   invoicePaymentCreate: 155202,
   billPaymentCreate: 156202,
+  invoiceDelete: 155004,
+  billDelete: 156004,
   reportsSearch: 131200,
   tasksSearch: 190001,
   settings: 121701, // users/roles admin

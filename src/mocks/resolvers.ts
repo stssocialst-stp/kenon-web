@@ -378,18 +378,42 @@ function payInvoice(kind: 'invoice' | 'bill', id: string, input: Args) {
   if (paid + 0.005 < Number(inv.amountTotal)) throw new Error(`Valor recebido (${paid}) abaixo do total (${inv.amountTotal}). Pagamentos parciais ficam por pagar.`)
   inv.status = 2
   inv.datePayed = String(input.datePayment ?? new Date().toISOString().slice(0, 10))
+  const x = inv as typeof inv & { payments?: Args[] }
+  ;(x.payments ??= []).push({ id: crypto.randomUUID(), codeTp: null, codeExt: null, codeReceipt: input.codeReceipt ?? null, label: input.label ?? inv.code, status: 'A_1', amountPayed: String(input.amountPayed ?? paid), fees: String(input.fees ?? '0'), amountReceived: String(paid), datePayment: inv.datePayed, paymentOrigin: input.paymentOrigin ?? null })
   if (input.codeReceipt) inv.paymentReference = String(input.codeReceipt)
 }
 
+function deleteInvoices(kind: 'invoice' | 'bill', input: Args) {
+  if (!currentUser()?.rights.includes(kind === 'invoice' ? 155004 : 156004)) throw new Error('Sem permissão para eliminar.')
+  for (const id of (input.uuids as string[]) ?? []) {
+    const inv = db.invoices.find((i) => i.kind === kind && i.uuid === id)
+    if (!inv) throw new Error('Registo não encontrado.')
+    if (inv.status === 2) throw new Error(`${inv.code} já está paga e não pode ser eliminada.`)
+    ;(inv as typeof inv & { isDeleted?: boolean }).isDeleted = true
+  }
+}
+
 function invoiceConnection(kind: 'invoice' | 'bill', args: Args) {
-  let list = db.invoices.filter((i) => i.kind === kind)
+  let list = db.invoices.filter((i) => i.kind === kind && !(i as { isDeleted?: boolean }).isDeleted)
+  if (args.id) list = list.filter((i) => i.uuid === relayUuid(String(args.id)))
   if (args.code_Icontains) { const q = norm(String(args.code_Icontains)); list = list.filter((i) => norm(i.code).includes(q)) }
   if (args.status) list = list.filter((i) => `A_${i.status}` === args.status)
   list = [...list].sort((a, b) => b.date.localeCompare(a.date))
   return connection(list, args, (i) => ({
     ...i, id: i.uuid, codeExt: null, currencyCode: 'STN', status: `A_${i.status}`,
     dateInvoice: i.date, dateBill: i.date, subject: JSON.stringify(i.subject), thirdparty: JSON.stringify(i.thirdparty),
+    codeTp: null, currencyTpCode: 'STN', amountNet: i.amountTotal, amountDiscount: '0.00', taxAnalysis: null, note: null,
+    terms: kind === 'bill' ? 'Transferência para pagamento aos beneficiários.' : 'Pagamento a 25 dias.',
+    dateCreated: `${i.date}T09:00:00`, dateUpdated: `${i.datePayed ?? i.date}T09:00:00`, userCreated: { username: 'admin' }, userUpdated: { username: 'admin' },
+    lineItems: (a: Args) => connection(lines(i), a, (l) => l), lineItemsBill: (a: Args) => connection(lines(i), a, (l) => l),
+    payments: (a: Args) => connection(pays(i), a, (x) => x), paymentsBill: (a: Args) => connection(pays(i), a, (x) => x),
   }))
+}
+const lines = (i: (typeof db.invoices)[number]) => [{ id: `${i.uuid}-l1`, code: i.code + '-1', description: String((i.subject as { name?: string }).name ?? i.code), quantity: 1, unitPrice: i.amountTotal, discount: '0.00', deduction: '0.00', amountNet: i.amountTotal, amountTotal: i.amountTotal }]
+const pays = (i: (typeof db.invoices)[number]) => {
+  const own = (i as { payments?: Args[] }).payments
+  if (own) return own
+  return i.status === 2 ? [{ id: `${i.uuid}-p1`, codeTp: null, codeExt: null, codeReceipt: i.paymentReference, label: i.code, status: 'A_1', amountPayed: i.amountTotal, fees: '0.00', amountReceived: i.amountTotal, datePayment: i.datePayed, paymentOrigin: 'BISTP' }] : []
 }
 
 // ---------------------------------------------------------------- PEP+ and school attendance
@@ -1114,6 +1138,8 @@ export const rootValue = {
   closePayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'RECONCILED')),
   createInvoicePayment: ({ input }: { input: Args }) => startMutation(input, () => payInvoice('invoice', String(input.invoiceId ?? ''), input)),
   createBillPayment: ({ input }: { input: Args }) => startMutation(input, () => payInvoice('bill', String(input.billId ?? ''), input)),
+  deleteBill: ({ input }: { input: Args }) => startMutation(input, () => deleteInvoices('bill', input)),
+  deleteInvoice: ({ input }: { input: Args }) => startMutation(input, () => deleteInvoices('invoice', input)),
   invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },
   bill: (args: Args) => { requireRight(155101); return invoiceConnection('bill', args) },
   tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(TIPOS_ENC, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]).map((x) => ({ ...pepBase, ...x })), args, (x) => x) },

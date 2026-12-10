@@ -886,6 +886,48 @@
       "label": "Paiement de {{code}}",
       "done": "Paiement de {{code}} enregistré.",
       "badAmount": "Saisissez un montant supérieur à zéro."
+    },
+    "detail": {
+      "kind": {
+        "bill": "Virement",
+        "invoice": "Facture"
+      },
+      "issued": {
+        "bill": "Date du virement",
+        "invoice": "Date d'émission"
+      },
+      "tabs": {
+        "lines": "Lignes",
+        "payments": "Paiements",
+        "details": "Détails supplémentaires"
+      },
+      "net": "Montant net",
+      "discount": "Remise",
+      "gross": "Total brut",
+      "paidOn": "Date de paiement",
+      "extCode": "Code externe",
+      "description": "Description",
+      "qty": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "deduction": "Déduction",
+      "fees": "Frais",
+      "noLines": "Aucune ligne.",
+      "noPayments": "Aucun paiement enregistré.",
+      "terms": "Conditions",
+      "note": "Notes",
+      "notFound": "Enregistrement introuvable",
+      "back": "Retour à la liste",
+      "payStatus": {
+        "0": "En attente",
+        "1": "Accepté",
+        "2": "Rejeté",
+        "3": "Remboursé"
+      },
+      "deleteTitle": "Supprimer {{code}} ?",
+      "deleteMsg": "L'enregistrement disparaît des listes. Action irréversible ici.",
+      "deleteLabel": "Supprimer {{code}}",
+      "deleted": "{{code}} supprimé.",
+      "total": "Montant total"
     }
   },
   "pep": {

@@ -54,6 +54,12 @@ export type BenefitPlanTypeEnum =
   | 'GROUP'
   | 'INDIVIDUAL';
 
+export type BillPaymentStatus =
+  | 'A_0'
+  | 'A_1'
+  | 'A_2'
+  | 'A_3';
+
 export type BillStatus =
   | 'A_0'
   | 'A_1'
@@ -801,6 +807,14 @@ export type DeleteBenefitPlanMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteBillMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  uuids?: Array<string | null | undefined> | null | undefined;
+};
+
 export type DeleteClasseMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -871,6 +885,14 @@ export type DeleteIndividualMutationInput = {
   clientMutationLabel?: string | null | undefined;
   ids?: Array<string | null | undefined> | null | undefined;
   mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteInvoiceMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  uuids?: Array<string | null | undefined> | null | undefined;
 };
 
 export type DeleteLocationMutationInput = {
@@ -1079,6 +1101,12 @@ export type IndividualDataSourceUploadStatus =
   | 'SUCCESS'
   | 'TRIGGERED'
   | 'WAITING_FOR_VERIFICATION';
+
+export type InvoicePaymentStatus =
+  | 'A_0'
+  | 'A_1'
+  | 'A_2'
+  | 'A_3';
 
 export type InvoiceStatus =
   | 'A_0'
@@ -3386,6 +3414,34 @@ export type CreateBillPaymentMutationVariables = Exact<{
 
 
 export type CreateBillPaymentMutation = { createBillPayment: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type BillDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type BillDetailQuery = { bill: { edges: Array<{ node: { id: string, code: string, codeExt: string | null, codeTp: string | null, status: BillStatus, currencyCode: string, currencyTpCode: string, amountNet: string, amountDiscount: string | null, amountTotal: string, dateBill: string | null, dateDue: string | null, datePayed: string | null, note: string | null, terms: string | null, paymentReference: string | null, subjectTypeName: string | null, subject: string | null, thirdpartyTypeName: string | null, thirdparty: string | null, dateCreated: string | null, dateUpdated: string | null, userCreated: { username: string }, userUpdated: { username: string }, lineItemsBill: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, description: string | null, quantity: number, unitPrice: string, discount: string, deduction: string, amountNet: string, amountTotal: string } | null } | null> }, paymentsBill: { totalCount: number | null, edges: Array<{ node: { id: string, codeTp: string | null, codeExt: string | null, codeReceipt: string | null, label: string | null, status: BillPaymentStatus, amountPayed: string | null, fees: string | null, amountReceived: string | null, datePayment: string | null, paymentOrigin: string | null } | null } | null> } } | null } | null> } | null };
+
+export type InvoiceDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type InvoiceDetailQuery = { invoice: { edges: Array<{ node: { id: string, code: string, codeExt: string | null, codeTp: string | null, status: InvoiceStatus, currencyCode: string, currencyTpCode: string, amountNet: string, amountDiscount: string | null, amountTotal: string, dateInvoice: string | null, dateDue: string | null, datePayed: string | null, note: string | null, terms: string | null, paymentReference: string | null, subjectTypeName: string | null, subject: string | null, thirdpartyTypeName: string | null, thirdparty: string | null, dateCreated: string | null, dateUpdated: string | null, userCreated: { username: string }, userUpdated: { username: string }, lineItems: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, description: string | null, quantity: number, unitPrice: string, discount: string, deduction: string, amountNet: string, amountTotal: string } | null } | null> }, payments: { totalCount: number | null, edges: Array<{ node: { id: string, codeTp: string | null, codeExt: string | null, codeReceipt: string | null, label: string | null, status: InvoicePaymentStatus, amountPayed: string | null, fees: string | null, amountReceived: string | null, datePayment: string | null, paymentOrigin: string | null } | null } | null> } } | null } | null> } | null };
+
+export type DeleteBillMutationVariables = Exact<{
+  input: DeleteBillMutationInput;
+}>;
+
+
+export type DeleteBillMutation = { deleteBill: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteInvoiceMutationVariables = Exact<{
+  input: DeleteInvoiceMutationInput;
+}>;
+
+
+export type DeleteInvoiceMutation = { deleteInvoice: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type GlobalSearchQueryVariables = Exact<{
   term: string;
@@ -6960,6 +7016,166 @@ export const CreateBillPaymentDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreateBillPaymentMutation, CreateBillPaymentMutationVariables>;
+export const BillDetailDocument = new TypedDocumentString(`
+    query BillDetail($id: ID!) {
+  bill(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        code
+        codeExt
+        codeTp
+        status
+        currencyCode
+        currencyTpCode
+        amountNet
+        amountDiscount
+        amountTotal
+        dateBill
+        dateDue
+        datePayed
+        note
+        terms
+        paymentReference
+        subjectTypeName
+        subject
+        thirdpartyTypeName
+        thirdparty
+        dateCreated
+        dateUpdated
+        userCreated {
+          username
+        }
+        userUpdated {
+          username
+        }
+        lineItemsBill(first: 100, isDeleted: false) {
+          totalCount
+          edges {
+            node {
+              id
+              code
+              description
+              quantity
+              unitPrice
+              discount
+              deduction
+              amountNet
+              amountTotal
+            }
+          }
+        }
+        paymentsBill(first: 100, isDeleted: false) {
+          totalCount
+          edges {
+            node {
+              id
+              codeTp
+              codeExt
+              codeReceipt
+              label
+              status
+              amountPayed
+              fees
+              amountReceived
+              datePayment
+              paymentOrigin
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BillDetailQuery, BillDetailQueryVariables>;
+export const InvoiceDetailDocument = new TypedDocumentString(`
+    query InvoiceDetail($id: ID!) {
+  invoice(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        code
+        codeExt
+        codeTp
+        status
+        currencyCode
+        currencyTpCode
+        amountNet
+        amountDiscount
+        amountTotal
+        dateInvoice
+        dateDue
+        datePayed
+        note
+        terms
+        paymentReference
+        subjectTypeName
+        subject
+        thirdpartyTypeName
+        thirdparty
+        dateCreated
+        dateUpdated
+        userCreated {
+          username
+        }
+        userUpdated {
+          username
+        }
+        lineItems(first: 100, isDeleted: false) {
+          totalCount
+          edges {
+            node {
+              id
+              code
+              description
+              quantity
+              unitPrice
+              discount
+              deduction
+              amountNet
+              amountTotal
+            }
+          }
+        }
+        payments(first: 100, isDeleted: false) {
+          totalCount
+          edges {
+            node {
+              id
+              codeTp
+              codeExt
+              codeReceipt
+              label
+              status
+              amountPayed
+              fees
+              amountReceived
+              datePayment
+              paymentOrigin
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InvoiceDetailQuery, InvoiceDetailQueryVariables>;
+export const DeleteBillDocument = new TypedDocumentString(`
+    mutation DeleteBill($input: DeleteBillMutationInput!) {
+  deleteBill(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteBillMutation, DeleteBillMutationVariables>;
+export const DeleteInvoiceDocument = new TypedDocumentString(`
+    mutation DeleteInvoice($input: DeleteInvoiceMutationInput!) {
+  deleteInvoice(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteInvoiceMutation, DeleteInvoiceMutationVariables>;
 export const GlobalSearchDocument = new TypedDocumentString(`
     query GlobalSearch($term: String!, $first: Int) {
   globalSearch(term: $term, first: $first) {
