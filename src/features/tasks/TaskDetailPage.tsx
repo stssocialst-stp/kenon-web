@@ -10,7 +10,7 @@ import { toast } from '../../ui/toast'
 import { EmptyState, ErrorState, Spinner } from '../../ui/states'
 import { formatDateTime } from '../../ui/format'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
-import { toGlobalId, toUuid } from '../common/relayId'
+import { toUuid } from '../common/relayId'
 import { BADGE, taskEntityPath, taskLabel } from './TasksPage'
 import { businessStatusFor, ResolveTaskMutation, TaskDetailQuery } from './queries'
 
@@ -25,7 +25,7 @@ export function TaskDetailPage() {
   const lang = i18n.language
   const { user } = useAuth()
   const qc = useQueryClient()
-  const q = useQuery({ queryKey: ['tasks', 'detail', uuid], queryFn: () => gqlRequest(TaskDetailQuery, { id: toGlobalId('TaskGQLType', uuid) }) })
+  const q = useQuery({ queryKey: ['tasks', 'detail', uuid], queryFn: () => gqlRequest(TaskDetailQuery, { id: uuid }) })
   const task = q.data?.task?.edges[0]?.node
   const label = taskLabel(task?.entityString) || task?.businessEvent || '…'
   useBreadcrumbs([{ label: t('nav.tasks'), to: '/tasks' }, { label }])
