@@ -20,9 +20,9 @@ export function TaskGroupsPage() {
   const rows = nodes<Group>(q.data?.taskGroup as never)
   return (
     <Shell<Group> kind="taskGroups" right="taskGroupManage" deleteRight="taskGroupDelete" queryKey="setTaskGroups" rows={rows} query={q} name={(r) => r.code} search={(r) => r.code}
-      head={[t('settings.col.name'), t('settings.tg.policy'), t('settings.tg.members'), t('settings.tg.sources')]}
+      head={[t('settings.col.name'), t('settings.tg.policy'), t('settings.tg.sources')]}
       cells={(r) => [r.code, t(`settings.tg.policies.${r.completionPolicy}`, { defaultValue: r.completionPolicy }),
-        nodes(r.taskexecutorSet).map((x) => x.user.username).join(', ') || '—', sourcesOf(r).map((s) => t(`settings.tg.src.${s}`, { defaultValue: s })).join(', ') || '—']}
+        sourcesOf(r).map((s) => t(`settings.tg.src.${s}`, { defaultValue: s })).join(', ') || '—']}
       remove={(r) => runAsyncMutation(DeleteTaskGroupMutation, { ids: [toUuid(r.uuid ?? r.id)] }, r.code)}
       page="/settings/taskGroups" />
   )
