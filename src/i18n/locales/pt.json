@@ -1600,7 +1600,12 @@
         "BenefitPlanService": "Alterações de Planos de Beneficiários",
         "import_valid_items": "Importação de indivíduos e beneficiários",
         "import_group_valid_items": "Importação de agregados"
-      }
+      },
+      "general": "Dados gerais",
+      "addMember": "Adicionar membro",
+      "noMembers": "Sem membros neste grupo.",
+      "remove": "Remover",
+      "notFound": "Grupo de tarefas não encontrado."
     },
     "os": {
       "subtitle": "Painéis do OpenSearch criados pelo backend: mude o nome, o endereço ou a sincronização.",

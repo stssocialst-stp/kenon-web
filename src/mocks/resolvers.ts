@@ -1014,7 +1014,7 @@ export const rootValue = {
   }),
   taskGroup: (args: Args) => {
     requireRight(190001)
-    return connection(sortBy(taskGroups().filter((g) => !g.isDeleted), args.orderBy, (g, f) => (g as unknown as Record<string, unknown>)[f]), args, (g) => ({
+    return connection(sortBy(taskGroups().filter((g) => !g.isDeleted && (!args.id || g.id === relayUuid(String(args.id)))), args.orderBy, (g, f) => (g as unknown as Record<string, unknown>)[f]), args, (g) => ({
       ...g, uuid: g.id, isDeleted: false, version: 1, jsonExt: JSON.stringify({ task_sources: g.sources }), user: g.users.map(userNode),
       taskexecutorSet: (a: Args) => connection(g.users, a, (u) => ({ id: `${g.id}-${u}`, user: userNode(u), isDeleted: false })),
     }))

@@ -3362,6 +3362,20 @@ export type DeleteTaskGroupSetMutationVariables = Exact<{
 
 export type DeleteTaskGroupSetMutation = { deleteTaskGroup: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type TaskGroupDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type TaskGroupDetailQuery = { taskGroup: { edges: Array<{ node: { id: string, uuid: string | null, code: string, completionPolicy: TaskGroupCompletionPolicy, jsonExt: string | null, taskexecutorSet: { edges: Array<{ node: { id: string, user: { id: string, username: string, iUser: { otherNames: string, lastName: string, email: string | null } | null } } | null } | null> } } | null } | null> } | null };
+
+export type UserPickQueryVariables = Exact<{
+  str?: string | null | undefined;
+}>;
+
+
+export type UserPickQuery = { users: { edges: Array<{ node: { id: string, username: string, iUser: { otherNames: string, lastName: string, email: string | null } | null } | null } | null> } | null };
+
 export type TaskListQueryVariables = Exact<{
   first?: number | null | undefined;
   offset?: number | null | undefined;
@@ -6890,6 +6904,54 @@ export const DeleteTaskGroupSetDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteTaskGroupSetMutation, DeleteTaskGroupSetMutationVariables>;
+export const TaskGroupDetailDocument = new TypedDocumentString(`
+    query TaskGroupDetail($id: ID!) {
+  taskGroup(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        code
+        completionPolicy
+        jsonExt
+        taskexecutorSet(isDeleted: false, first: 100) {
+          edges {
+            node {
+              id
+              user {
+                id
+                username
+                iUser {
+                  otherNames
+                  lastName
+                  email
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TaskGroupDetailQuery, TaskGroupDetailQueryVariables>;
+export const UserPickDocument = new TypedDocumentString(`
+    query UserPick($str: String) {
+  users(str: $str, first: 20, orderBy: ["iUser__last_name"]) {
+    edges {
+      node {
+        id
+        username
+        iUser {
+          otherNames
+          lastName
+          email
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<UserPickQuery, UserPickQueryVariables>;
 export const TaskListDocument = new TypedDocumentString(`
     query TaskList($first: Int, $offset: Int, $status: TaskStatus, $source: String, $entityIds: [UUID], $search: String) {
   task(

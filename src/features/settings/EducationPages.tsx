@@ -30,14 +30,16 @@ const SUBJECT_LEVELS = ['BASICA', 'AVANCADA'] as const
 const GRADE_LEVELS = ['EP1', 'EP2', 'ESG1', 'ESG2', 'OUTRO'] as const
 
 /** Page shell shared by the three settings screens: header, search, table, edit + delete dialogs. */
-export function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, cols, extra, search, form, remove, name }: {
+export function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, cols, extra, search, form, remove, name, page }: {
   kind: string; right: RightName; deleteRight?: RightName; queryKey: string; rows: R[]; query: { isLoading: boolean; isError: boolean; error: unknown; isFetching: boolean; refetch(): unknown }
   head: ReactNode[]; cells(r: R): ReactNode[]; search(r: R): string; name(r: R): string
   /** Columns (indexes into head/cells) shown in the table; every column is shown in Visualizar. */
   cols?: number[]
   /** More label/value pairs shown only in Visualizar. */
   extra?(r: R): [string, ReactNode][]
-  form(row: R | undefined, close: () => void): ReactNode; remove(r: R): Promise<unknown>
+  form?(row: R | undefined, close: () => void): ReactNode; remove(r: R): Promise<unknown>
+  /** When set, view/edit/new are pages at `${page}/new`, `${page}/:id`, `${page}/:id/edit`. */
+  page?: string
 }) {
   const { t } = useTranslation()
   const { can } = useAuth()
@@ -74,8 +76,8 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
                 <tr key={r.id}>
                   {cells(r).map((c, i) => show(i) && <td key={i} className={i === 0 ? 'font-semibold' : 'text-ink-2'}>{c}</td>)}
                   <td className="whitespace-nowrap text-right">
-                    <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}
-                    {canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>}{' '}
+                    {page ? <Link to={`${page}/${encodeURIComponent(r.id)}`} className="btn btn-sm">{t('common.viewShort')}</Link> : <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>}{' '}
+                    {canEdit && (page ? <Link to={`${page}/${encodeURIComponent(r.id)}/edit`} className="btn btn-sm">{t('pep.forms.edit')}</Link> : <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>)}{' '}
                     {canDelete && <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button>}
                   </td>
                 </tr>
@@ -84,7 +86,7 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
           </table>
         </ResultsCard>
       </div>
-      {editing && form(editing === 'new' ? undefined : editing, () => setEditing(null))}
+      {editing && form?.(editing === 'new' ? undefined : editing, () => setEditing(null))}
       {viewing && <ViewDialog title={name(viewing)} onClose={() => setViewing(null)} items={[...head.map((h, i): [string, ReactNode] => [String(h), cells(viewing)[i]]), ...(extra?.(viewing) ?? [])]} />}
       {deleting && <ConfirmDialog danger title={t('settings.cat.deleteTitle', { name: name(deleting) })} message={t('settings.cat.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(deleting)} onCancel={() => setDeleting(null)} />}
     </Page>

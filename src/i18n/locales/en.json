@@ -1600,7 +1600,12 @@
         "BenefitPlanService": "Programme changes",
         "import_valid_items": "Individual and beneficiary imports",
         "import_group_valid_items": "Household imports"
-      }
+      },
+      "general": "General",
+      "addMember": "Add member",
+      "noMembers": "No members in this group.",
+      "remove": "Remove",
+      "notFound": "Task group not found."
     },
     "os": {
       "subtitle": "OpenSearch dashboards created by the backend: change name, address or sync.",

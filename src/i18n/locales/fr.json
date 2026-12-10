@@ -1600,7 +1600,12 @@
         "BenefitPlanService": "Modifications de programmes",
         "import_valid_items": "Imports d'individus et bénéficiaires",
         "import_group_valid_items": "Imports de ménages"
-      }
+      },
+      "general": "Général",
+      "addMember": "Ajouter un membre",
+      "noMembers": "Aucun membre dans ce groupe.",
+      "remove": "Retirer",
+      "notFound": "Groupe de tâches introuvable."
     },
     "os": {
       "subtitle": "Tableaux OpenSearch créés par le backend : nom, adresse ou synchronisation.",
