@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useAuth } from '../../auth/AuthContext'
 import { useMemo, useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -91,11 +92,11 @@ export function BenefitPlansListPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('benefitPlans.searchPlaceholder')} />
         <label className="field w-48">
           {t('benefitPlans.beneficiaryType')}
-          <select value={filters.type} onChange={(e) => update({ type: e.target.value })}>
+          <Select value={filters.type} onChange={(e) => update({ type: e.target.value })}>
             <option value="">{t('common.all')}</option>
             <option value="INDIVIDUAL">{t('benefitPlans.type.INDIVIDUAL')}</option>
             <option value="GROUP">{t('benefitPlans.type.GROUP')}</option>
-          </select>
+          </Select>
         </label>
         <label className="field w-44">
           {t('benefitPlans.validFrom')}

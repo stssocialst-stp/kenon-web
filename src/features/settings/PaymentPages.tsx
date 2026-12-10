@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -47,22 +48,22 @@ function PointDialog({ row, onClose }: { row?: Point; onClose(): void }) {
       save={() => row ? runAsyncMutation(UpdatePaymentPointMutation, { id: toUuid(row.uuid ?? row.id), ...input }, input.name) : runAsyncMutation(CreatePaymentPointMutation, input, input.name)}>
       <label className="field sm:col-span-2"><span>{t('settings.col.name')} *</span><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
       <label className="field"><span>{t('fields.district')} *</span>
-        <select value={f.district} onChange={(e) => setF({ ...f, district: e.target.value, locality: '' })}>
+        <Select value={f.district} onChange={(e) => setF({ ...f, district: e.target.value, locality: '' })}>
           <option value="">{t('pep.forms.choose')}</option>
           {(districts.data ?? []).map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field"><span>{t('groups.form.locality')}</span>
-        <select value={f.locality} disabled={!f.district} onChange={(e) => setF({ ...f, locality: e.target.value })}>
+        <Select value={f.locality} disabled={!f.district} onChange={(e) => setF({ ...f, locality: e.target.value })}>
           <option value="">—</option>
           {(localities.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field sm:col-span-2"><span>{t('settings.pay.manager')} *</span>
-        <select value={f.ppm} onChange={(e) => setF({ ...f, ppm: e.target.value })}>
+        <Select value={f.ppm} onChange={(e) => setF({ ...f, ppm: e.target.value })}>
           <option value="">{t('pep.forms.choose')}</option>
           {(users.data?.nodes ?? []).map((u) => <option key={u.id} value={u.id}>{u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username}</option>)}
-        </select>
+        </Select>
       </label>
     </SaveDialog>
   )
@@ -118,10 +119,10 @@ function PlanDialog({ row, refs, onClose }: { row?: Plan; refs: ReturnType<typeo
       <label className="field"><span>{t('settings.col.code')} *</span><input value={f.code} onChange={set('code')} /></label>
       <label className="field"><span>{t('settings.col.name')} *</span><input value={f.name} onChange={set('name')} /></label>
       <label className="field"><span>{t('settings.pay.benefitPlan')} *</span>
-        <select value={f.benefitPlanId} onChange={set('benefitPlanId')}><option value="">{t('pep.forms.choose')}</option>{refs.plans.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
+        <Select value={f.benefitPlanId} onChange={set('benefitPlanId')}><option value="">{t('pep.forms.choose')}</option>{refs.plans.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</Select>
       </label>
       <label className="field"><span>{t('settings.pay.rule')} *</span>
-        <select value={f.calculation} onChange={set('calculation')}><option value="">{t('pep.forms.choose')}</option>{refs.rules.map((r) => <option key={r.uuid} value={r.uuid}>{r.label}</option>)}</select>
+        <Select value={f.calculation} onChange={set('calculation')}><option value="">{t('pep.forms.choose')}</option>{refs.rules.map((r) => <option key={r.uuid} value={r.uuid}>{r.label}</option>)}</Select>
       </label>
       <label className="field"><span>{t('settings.pay.periodicity')}</span><input type="number" min={1} value={f.periodicity} onChange={set('periodicity')} /></label>
       <div className="grid grid-cols-2 gap-3">

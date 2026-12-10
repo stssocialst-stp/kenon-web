@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { ViewOnly } from '../../ui/viewOnly'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -70,10 +71,10 @@ export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
         <FilterBar onSubmit={(e) => e.preventDefault()} chips={[]} onClearAll={() => update({ year: null })}>
           <label className="field w-36">
             {t('pep.reports.year')}
-            <select value={filters.year} onChange={(e) => update({ year: e.target.value })}>
+            <Select value={filters.year} onChange={(e) => update({ year: e.target.value })}>
               <option value="">{t('common.all')}</option>
               {years.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
+            </Select>
           </label>
         </FilterBar>
       )}

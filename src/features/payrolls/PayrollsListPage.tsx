@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -106,10 +107,10 @@ export function PayrollsListPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('payrolls.searchPlaceholder')} />
         <label className="field w-52">
           {t('payrolls.cycle')}
-          <select value={filters.cycle} onChange={(e) => update({ cycle: e.target.value })}>
+          <Select value={filters.cycle} onChange={(e) => update({ cycle: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {cycles.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}
-          </select>
+          </Select>
         </label>
       </FilterBar>
 

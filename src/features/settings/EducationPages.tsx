@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useViewOnly, ViewOnly } from '../../ui/viewOnly'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -144,7 +145,7 @@ function SubjectDialog({ row, onClose }: { row?: Subject; onClose(): void }) {
       save={() => row ? runAsyncMutation(UpdateDisciplinaMutation, { id: toUuid(row.id), ...input }, input.nome) : runAsyncMutation(CreateDisciplinaMutation, input, input.nome)}>
       <label className="field sm:col-span-2"><span>{t('settings.col.name')} *</span><input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></label>
       <label className="field"><span>{t('settings.edu.level')}</span>
-        <select value={f.nivel} onChange={(e) => setF({ ...f, nivel: e.target.value })}>{SUBJECT_LEVELS.map((l) => <option key={l} value={l}>{t(`settings.edu.levels.${l}`)}</option>)}</select>
+        <Select value={f.nivel} onChange={(e) => setF({ ...f, nivel: e.target.value })}>{SUBJECT_LEVELS.map((l) => <option key={l} value={l}>{t(`settings.edu.levels.${l}`)}</option>)}</Select>
       </label>
       <label className="field"><span>{t('settings.edu.absences')}</span><input type="number" min={0} value={f.faltas} onChange={(e) => setF({ ...f, faltas: e.target.value })} /></label>
       <Active value={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} />
@@ -189,7 +190,7 @@ function GradeDialog({ row, nextOrder, onClose }: { row?: Grade; nextOrder: numb
       <label className="field"><span>{t('settings.col.code')} *</span><input value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></label>
       <label className="field"><span>{t('settings.col.name')} *</span><input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></label>
       <label className="field"><span>{t('settings.edu.level')}</span>
-        <select value={f.nivel} onChange={(e) => setF({ ...f, nivel: e.target.value })}>{GRADE_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}</select>
+        <Select value={f.nivel} onChange={(e) => setF({ ...f, nivel: e.target.value })}>{GRADE_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}</Select>
       </label>
       <label className="field"><span>{t('settings.cat.f.ordem')}</span><input type="number" min={0} value={f.ordem} onChange={(e) => setF({ ...f, ordem: e.target.value })} /></label>
       <fieldset className="sm:col-span-2">
@@ -250,22 +251,22 @@ function CoordinationDialog({ row, taken, onClose }: { row?: Coord; taken: strin
       validate={() => (!f.district || !f.coord ? t('pep.forms.required') : !row && f.ativo && taken.includes(f.district) ? t('settings.edu.districtTaken') : undefined)}
       save={() => row ? runAsyncMutation(UpdateCoordenacaoDistritalMutation, { id: toUuid(row.id), ...common }, name) : runAsyncMutation(CreateCoordenacaoDistritalMutation, { distritoId: district!.id, ...common }, name)}>
       <label className="field"><span>{t('fields.district')} *</span>
-        <select value={f.district} disabled={!!row} onChange={(e) => setF({ ...f, district: e.target.value })}>
+        <Select value={f.district} disabled={!!row} onChange={(e) => setF({ ...f, district: e.target.value })}>
           <option value="">{t('pep.forms.choose')}</option>
           {(districts.data ?? []).map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field"><span>{t('pep.reports.coordinator')} *</span>
-        <select value={f.coord} onChange={(e) => setF({ ...f, coord: e.target.value })}>
+        <Select value={f.coord} onChange={(e) => setF({ ...f, coord: e.target.value })}>
           <option value="">{t('pep.forms.choose')}</option>
           {users.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field"><span>{t('pep.forms.adminTech')}</span>
-        <select value={f.admin} onChange={(e) => setF({ ...f, admin: e.target.value })}>
+        <Select value={f.admin} onChange={(e) => setF({ ...f, admin: e.target.value })}>
           <option value="">—</option>
           {users.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
-        </select>
+        </Select>
       </label>
       <Active value={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} />
       <fieldset className="sm:col-span-2">
@@ -315,19 +316,19 @@ function SchoolDialog({ row, onClose }: { row?: School; onClose(): void }) {
       <label className="field sm:col-span-2"><span>{t('settings.col.name')} *</span><input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></label>
       <label className="field"><span>{t('settings.col.code')}</span><input value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></label>
       <label className="field"><span>{t('settings.edu.level')}</span>
-        <select value={f.nivel} onChange={(e) => setF({ ...f, nivel: e.target.value })}>{GRADE_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}</select>
+        <Select value={f.nivel} onChange={(e) => setF({ ...f, nivel: e.target.value })}>{GRADE_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}</Select>
       </label>
       <label className="field"><span>{t('fields.district')} *</span>
-        <select value={f.district} onChange={(e) => setF({ ...f, district: e.target.value, locality: '' })}>
+        <Select value={f.district} onChange={(e) => setF({ ...f, district: e.target.value, locality: '' })}>
           <option value="">{t('pep.forms.choose')}</option>
           {(districts.data ?? []).map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field"><span>{t('groups.form.locality')}</span>
-        <select value={f.locality} disabled={!f.district} onChange={(e) => setF({ ...f, locality: e.target.value })}>
+        <Select value={f.locality} disabled={!f.district} onChange={(e) => setF({ ...f, locality: e.target.value })}>
           <option value="">—</option>
           {(localities.data ?? []).map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-        </select>
+        </Select>
       </label>
       <Active value={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} />
     </SaveDialog>

@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useTranslation } from 'react-i18next'
 
 /** JSONString fields of the PEP+ bimonthly reports, in the shapes the backend seeds (pep_plus 0013_seed_test_data). */
@@ -66,7 +67,7 @@ export function EncaminhamentosEditor({ rows, types, onChange }: { rows: EncRow[
       {rows.map((r, i) => (
         <div key={i} className="mb-2 grid grid-cols-[1fr_120px_auto] items-end gap-2">
           <label className="field"><span>{t('pep.referrals.type')}</span>
-            <select value={r.tipo} onChange={(e) => set(i, { tipo: e.target.value })}>{[r.tipo, ...free].map((x) => <option key={x} value={x}>{x}</option>)}</select>
+            <Select value={r.tipo} onChange={(e) => set(i, { tipo: e.target.value })}>{[r.tipo, ...free].map((x) => <option key={x} value={x}>{x}</option>)}</Select>
           </label>
           <label className="field"><span>{t('pep.json.f.quantidade')}</span><input type="number" min={0} value={r.quantidade} onChange={(e) => set(i, { quantidade: n(e.target.value) })} /></label>
           <button type="button" className="btn btn-sm btn-danger" onClick={() => onChange(rows.filter((_, k) => k !== i))}>{t('pep.json.remove')}</button>
@@ -99,10 +100,10 @@ export function AvaliacoesEditor({ rows, users, onChange }: { rows: AvaliacaoRow
       {rows.map((r, i) => (
         <div key={i} className="mb-2 grid gap-2 border-b border-line-soft pb-2 sm:grid-cols-2">
           <label className="field"><span>{t('pep.json.f.tecnico')}</span>
-            <select value={r.idDoTecnico} onChange={(e) => set(i, { idDoTecnico: e.target.value })}>
+            <Select value={r.idDoTecnico} onChange={(e) => set(i, { idDoTecnico: e.target.value })}>
               <option value="">{t('pep.forms.choose')}</option>
               {users.map((u) => <option key={u.uuid} value={u.uuid}>{u.label}</option>)}
-            </select>
+            </Select>
           </label>
           <div className="flex items-end justify-end"><button type="button" className="btn btn-sm btn-danger" onClick={() => onChange(rows.filter((_, k) => k !== i))}>{t('pep.json.remove')}</button></div>
           <label className="field"><span>{t('pep.json.f.pontosPositivos')}</span><textarea rows={2} value={r.pontosPositivos} onChange={(e) => set(i, { pontosPositivos: e.target.value })} /></label>

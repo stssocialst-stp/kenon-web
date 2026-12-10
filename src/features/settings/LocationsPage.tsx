@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -70,10 +71,10 @@ export function LocationsPage() {
         <div className="w-full max-w-md"><SearchField value={q} onChange={setQ} placeholder={t('settings.listSearch')} /></div>
         {parentLevel(level) && (
           <label className="field w-64"><span>{t(`settings.loc.one.${parentLevel(level)}`)}</span>
-            <select value={parentFilter} onChange={(e) => setParentFilter(e.target.value)}>
+            <Select value={parentFilter} onChange={(e) => setParentFilter(e.target.value)}>
               <option value="">{t('common.all')}</option>
               {(parents.data ?? []).map((p) => <option key={p.uuid} value={p.uuid}>{p.name}</option>)}
-            </select>
+            </Select>
           </label>
         )}
       </div>
@@ -150,10 +151,10 @@ function LocationDialog({ level, row, parents, defaultParent, onClose }: { level
       <label className="field"><span>{t('settings.col.name')} *</span><input value={f.name} onChange={set('name')} /></label>
       {type !== 'R' && (
         <label className="field sm:col-span-2"><span>{t(`settings.loc.one.${parentLevel(type)}`)} *</span>
-          <select value={f.parent} onChange={set('parent')}>
+          <Select value={f.parent} onChange={set('parent')}>
             <option value="">{t('pep.forms.choose')}</option>
             {parents.map((p) => <option key={p.uuid} value={p.uuid}>{p.name} ({p.code})</option>)}
-          </select>
+          </Select>
         </label>
       )}
       <label className="field"><span>{t('settings.loc.male')}</span><input type="number" min={0} value={f.male} onChange={set('male')} /></label>

@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -50,10 +51,10 @@ export function ReferralsPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.referrals.searchPlaceholder')} />
         <label className="field w-44">
           {t('fields.status')}
-          <select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
+          <Select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {STATUSES.map((s) => <option key={s} value={s}>{t(`pep.referrals.status.${s}`)}</option>)}
-          </select>
+          </Select>
         </label>
       </FilterBar>
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

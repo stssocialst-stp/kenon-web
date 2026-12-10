@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -47,7 +48,7 @@ function TaskGroupDialog({ row, onClose }: { row?: Group; onClose(): void }) {
       save={() => row ? runAsyncMutation(UpdateTaskGroupMutation, { id: toUuid(row.uuid ?? row.id), ...input }, input.code) : runAsyncMutation(CreateTaskGroupMutation, input, input.code)}>
       <label className="field"><span>{t('settings.col.name')} *</span><input value={code} onChange={(e) => setCode(e.target.value)} /></label>
       <label className="field"><span>{t('settings.tg.policy')}</span>
-        <select value={policy} onChange={(e) => setPolicy(e.target.value)}>{POLICIES.map((p) => <option key={p} value={p}>{t(`settings.tg.policies.${p}`)}</option>)}</select>
+        <Select value={policy} onChange={(e) => setPolicy(e.target.value)}>{POLICIES.map((p) => <option key={p} value={p}>{t(`settings.tg.policies.${p}`)}</option>)}</Select>
       </label>
       <fieldset className="sm:col-span-2">
         <legend className="mb-2 text-sm font-semibold">{t('settings.tg.sources')}</legend>

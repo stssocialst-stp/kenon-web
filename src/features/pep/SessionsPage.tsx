@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useAuth } from '../../auth/AuthContext'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -71,24 +72,24 @@ export function SessionsPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.sessions.searchPlaceholder')} />
         <label className="field w-44">
           {t('fields.district')}
-          <select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
+          <Select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-48">
           {t('pep.sessions.module')}
-          <select value={filters.module} onChange={(e) => update({ module: e.target.value })}>
+          <Select value={filters.module} onChange={(e) => update({ module: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {modules.map((m) => <option key={m.id} value={m.id}>{m.codigo} · {m.nome}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-40">
           {t('pep.sessions.phase')}
-          <select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
+          <Select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {STATUSES.map((s) => <option key={s} value={s}>{t(`pep.sessions.status.${s}`)}</option>)}
-          </select>
+          </Select>
         </label>
       </FilterBar>
 

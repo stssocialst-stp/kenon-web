@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
@@ -24,10 +25,10 @@ function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string;
   const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.uuid ?? '', categoryId: tk.category?.uuid ?? '', channelId: tk.channel?.uuid ?? '' })
   const sel = (k: 'priorityId' | 'categoryId' | 'channelId', label: string, opts: { uuid: string; nome: string }[] | undefined, required: boolean) => (
     <label className="field"><span>{label}{required && ' *'}</span>
-      <select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>
+      <Select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>
         <option value="">{required ? t('common.select') : '—'}</option>
         {opts?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
-      </select>
+      </Select>
     </label>
   )
   return (

@@ -77,9 +77,12 @@ describe('individuals', () => {
     await user.type(screen.getByLabelText(/Apelido\(s\)/), 'Exemplo')
     await user.selectOptions(screen.getByLabelText(/^Sexo/), 'F')
     await user.type(screen.getByLabelText(/Data de nascimento/), '1988-06-15')
-    const district = screen.getByLabelText(/^Distrito/)
-    await waitFor(() => expect(within(district).getAllByRole('option').length).toBeGreaterThan(1))
-    await user.selectOptions(district, within(district).getByRole('option', { name: 'Lembá' }))
+    // District has more than 7 options, so it is the searchable list.
+    await waitFor(() => expect(screen.getByLabelText(/^Distrito/).getAttribute('role')).toBe('combobox'))
+    await user.click(screen.getByLabelText(/^Distrito/))
+    await user.type(screen.getByRole('textbox', { name: 'Pesquisar' }), 'lemba')
+    await user.click(screen.getByRole('option', { name: 'Lembá' }))
+    expect(screen.getByLabelText(/^Distrito/)).toHaveTextContent('Lembá')
     await user.click(screen.getByRole('button', { name: 'Inscrever indivíduo' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Celeste Exemplo' }, { timeout: 4000 })).toBeInTheDocument()

@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -139,30 +140,30 @@ export function PlanSessionPage() {
               : <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className="font-mono" {...aria('code')} />,
               t('pep.plan.codeHint'), false, 'md:col-span-3')}
             {field('district', t('fields.district'), (
-              <select value={head.district} onChange={(e) => { setH('district', e.target.value); setSessions((l) => l.map((s) => ({ ...s, groupId: '' }))) }} {...aria('district')}>
+              <Select value={head.district} onChange={(e) => { setH('district', e.target.value); setSessions((l) => l.map((s) => ({ ...s, groupId: '' }))) }} {...aria('district')}>
                 <option value="">{t('common.select')}</option>
                 {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-              </select>), undefined, true)}
+              </Select>), undefined, true)}
             {field('coordinator', t('pep.plan.coordinator'), (
-              <select value={head.coordinator} onChange={(e) => setH('coordinator', e.target.value)} {...aria('coordinator')}>
+              <Select value={head.coordinator} onChange={(e) => setH('coordinator', e.target.value)} {...aria('coordinator')}>
                 <option value="">{t('common.select')}</option>
                 {userList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
-              </select>), undefined, true)}
+              </Select>), undefined, true)}
             {field('trainer', t('pep.plan.trainer'), (
-              <select value={head.trainer} onChange={(e) => setH('trainer', e.target.value)} {...aria('trainer')}>
+              <Select value={head.trainer} onChange={(e) => setH('trainer', e.target.value)} {...aria('trainer')}>
                 <option value="">{t('common.select')}</option>
                 {userList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
-              </select>), undefined, true)}
+              </Select>), undefined, true)}
             {field('module', t('pep.plan.module'), (
-              <select value={head.module} onChange={(e) => setH('module', e.target.value)} {...aria('module')}>
+              <Select value={head.module} onChange={(e) => setH('module', e.target.value)} {...aria('module')}>
                 <option value="">{t('common.select')}</option>
                 {modules.map((m) => <option key={m.id} value={m.id}>{m.codigo} · {m.nome}</option>)}
-              </select>), undefined, true)}
+              </Select>), undefined, true)}
             {field('previousMonth', t('pep.plan.previousMonth'), (
-              <select value={head.previousMonth} onChange={(e) => setH('previousMonth', e.target.value)} {...aria('previousMonth')}>
+              <Select value={head.previousMonth} onChange={(e) => setH('previousMonth', e.target.value)} {...aria('previousMonth')}>
                 <option value="">{t('common.select')}</option>
                 {MONTH_CODES.map((m, i) => <option key={m} value={m}>{monthNames[i]}</option>)}
-              </select>), undefined, true)}
+              </Select>), undefined, true)}
             {field('planningDate', t('pep.plan.planningDate'), <input type="date" value={head.planningDate} onChange={(e) => setH('planningDate', e.target.value)} {...aria('planningDate')} />, undefined, true)}
             {field('notes', t('pep.plan.notes'), <textarea rows={2} value={head.notes} onChange={(e) => setH('notes', e.target.value)} />, undefined, false, 'md:col-span-3')}
           </div>
@@ -184,10 +185,10 @@ export function PlanSessionPage() {
                     {field(k('zone'), t('pep.plan.zone'), <input value={s.zone} onChange={(e) => setS(s.key, { zone: e.target.value })} {...aria(k('zone'))} />, undefined, true)}
                     {field(k('travel'), t('pep.plan.travel'), <input type="number" min={0} inputMode="numeric" value={s.travel} onChange={(e) => setS(s.key, { travel: e.target.value })} {...aria(k('travel'))} />, undefined, true)}
                     {field(k('groupId'), t('pep.plan.group'), (
-                      <select value={s.groupId} disabled={!district} onChange={(e) => setS(s.key, { groupId: e.target.value })} {...aria(k('groupId'))}>
+                      <Select value={s.groupId} disabled={!district} onChange={(e) => setS(s.key, { groupId: e.target.value })} {...aria(k('groupId'))}>
                         <option value="">{district ? t('common.select') : t('pep.plan.pickDistrictFirst')}</option>
                         {groups.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-                      </select>), undefined, true, 'md:col-span-2')}
+                      </Select>), undefined, true, 'md:col-span-2')}
                     {field(k('families'), t('pep.plan.families'), <input readOnly value={g?.numeroFamilias ?? ''} className="bg-subtle" />, t('pep.plan.familiesHint'))}
                     <div className="field">
                       <span>{t('pep.plan.supervised')}</span>

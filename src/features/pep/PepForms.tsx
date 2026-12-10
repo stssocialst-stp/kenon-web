@@ -1,3 +1,4 @@
+import { Select as SearchableSelect } from '../../ui/Select'
 import { useViewOnly } from '../../ui/viewOnly'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -75,10 +76,10 @@ const Num = ({ label, value, onChange }: { label: string; value: string; onChang
 function Select({ label, value, onChange, options, empty }: { label: string; value: string; onChange(v: string): void; options: { value: string; label: string | null }[]; empty?: string }) {
   return (
     <label className="field"><span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <SearchableSelect value={value} onChange={(e) => onChange(e.target.value)}>
         {empty !== undefined && <option value="">{empty}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label ?? o.value}</option>)}
-      </select>
+      </SearchableSelect>
     </label>
   )
 }

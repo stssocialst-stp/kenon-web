@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -63,16 +64,16 @@ export function UsersPage() {
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, role: null, district: null, deleted: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('users.searchPlaceholder')} />
         <label className="field w-52">{t('users.roles')}
-          <select value={filters.role} onChange={(e) => update({ role: e.target.value })}>
+          <Select value={filters.role} onChange={(e) => update({ role: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {roleList.map((r) => <option key={r.uuid} value={r.uuid}>{r.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-40">{t('fields.district')}
-          <select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
+          <Select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="check h-10"><input type="checkbox" checked={filters.deleted === '1'} onChange={(e) => update({ deleted: e.target.checked ? '1' : null })} />{t('users.showDeleted')}</label>
       </FilterBar>

@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -93,10 +94,10 @@ function Shell({ kind, base, children, onSubmit, submitError, saving }: { kind: 
 }
 
 const UserSelect = ({ value, onChange, base, empty }: { value: string; onChange(v: string): void; base: ReturnType<typeof useToolBase>; empty: string }) => (
-  <select value={value} onChange={(e) => onChange(e.target.value)}>
+  <Select value={value} onChange={(e) => onChange(e.target.value)}>
     <option value="">{empty}</option>
     {base.userList.map((u) => <option key={u.id} value={u.id}>{base.userName(u)}</option>)}
-  </select>
+  </Select>
 )
 
 /** Ferramenta 3 — relatório de execução da sessão. */
@@ -138,16 +139,16 @@ export function ExecutionPage() {
           <Field label={t('pep.plan.trainer')} required error={errors.formador}><UserSelect base={base} value={formador} empty={t('common.select')} onChange={(v) => setF({ ...f, formador: v })} /></Field>
           <Field label={t('pep.tools.supervisor')}><UserSelect base={base} value={f.supervisor} empty={t('pep.tools.none')} onChange={(v) => setF({ ...f, supervisor: v })} /></Field>
           <Field label={t('pep.sessions.locality')}>
-            <select value={f.localidade} onChange={(e) => setF({ ...f, localidade: e.target.value })}>
+            <Select value={f.localidade} onChange={(e) => setF({ ...f, localidade: e.target.value })}>
               <option value="">{s?.grupoFamilia?.localidade?.name ?? t('common.select')}</option>
               {base.villages.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label={t('pep.tools.caregivers')} required error={errors.cuidadores} hint={t('pep.tools.caregiversHint', { count: presentCount })}>
-            <select value={f.cuidadores} onChange={(e) => setF({ ...f, cuidadores: e.target.value })}>
+            <Select value={f.cuidadores} onChange={(e) => setF({ ...f, cuidadores: e.target.value })}>
               <option value="">{t('common.select')}</option>
               {CAREGIVER_RANGES.map((r) => <option key={r} value={r}>{t(`pep.tools.range.${r}`)}</option>)}
-            </select>
+            </Select>
           </Field>
         </div>
       </Card>
@@ -219,10 +220,10 @@ export function SupervisionPage() {
           <Field label={t('pep.tools.supervision.date')} required error={errors.date}><input type="date" value={f.date} max={today} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
           <Field label={t('pep.tools.supervision.prevDate')}><input type="date" value={f.prevDate} onChange={(e) => setF({ ...f, prevDate: e.target.value })} /></Field>
           <Field label={t('pep.tools.participants')}>
-            <select value={f.participantes} onChange={(e) => setF({ ...f, participantes: e.target.value })}>
+            <Select value={f.participantes} onChange={(e) => setF({ ...f, participantes: e.target.value })}>
               <option value="">{t('common.select')}</option>
               {CAREGIVER_RANGES.map((r) => <option key={r} value={r}>{t(`pep.tools.range.${r}`)}</option>)}
-            </select>
+            </Select>
           </Field>
         </div>
       </Card>

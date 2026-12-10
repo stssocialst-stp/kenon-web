@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useEffect, useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -59,10 +60,10 @@ export function GrievancesListPage() {
   const select = (label: string, key: 'priority' | 'category' | 'channel', options?: { uuid: string; nome: string }[]) => (
     <label className="field w-40">
       {label}
-      <select value={filters[key]} onChange={(e) => update({ [key]: e.target.value })}>
+      <Select value={filters[key]} onChange={(e) => update({ [key]: e.target.value })}>
         <option value="">{t('common.all')}</option>
         {options?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
-      </select>
+      </Select>
     </label>
   )
   const age = (iso: string | null | undefined) => {
@@ -190,9 +191,9 @@ function Preview({ ticket, canEdit }: { ticket: Row | null; canEdit: boolean }) 
         <form onSubmit={submit} className="mt-4 flex flex-col gap-3 border-t border-line-soft pt-4">
           <label className="field">
             {t('grievances.changeStatus')}
-            <select value={status} onChange={(e) => setStatus(e.target.value as TicketStatus)}>
+            <Select value={status} onChange={(e) => setStatus(e.target.value as TicketStatus)}>
               {[...new Set([ticket.status, ...EDITABLE_STATUSES])].map((s) => <option key={s} value={s}>{t(`grievances.status.${s}`)}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="field">
             {t('grievances.comment')}

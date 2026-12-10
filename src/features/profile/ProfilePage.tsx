@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql } from '../../gql'
@@ -58,9 +59,9 @@ export function ProfilePage({ focusPassword = false }: { focusPassword?: boolean
           </dl>
           <label className="field mt-[18px] max-w-60">
             {t('common.language')}
-            <select value={i18n.language} onChange={(e) => setLanguage(e.target.value)}>
+            <Select value={i18n.language} onChange={(e) => setLanguage(e.target.value)}>
               {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-            </select>
+            </Select>
           </label>
         </Card>
         <Card title={t('user.changePassword')}>

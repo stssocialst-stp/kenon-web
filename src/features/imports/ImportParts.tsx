@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -81,9 +82,9 @@ export function ImportDialog({ kind, planId, onClose, onDone }: { kind: ImportKi
         {file && <span className="field-hint">{file.name} · {(file.size / 1024).toFixed(0)} KB</span>}
       </label>
       <label className="field"><span>{t('imports.workflow')}</span>
-        <select value={workflow} onChange={(e) => setWorkflow(e.target.value)} disabled={workflows.isLoading}>
+        <Select value={workflow} onChange={(e) => setWorkflow(e.target.value)} disabled={workflows.isLoading}>
           {list.map((w) => <option key={w.name} value={w.name}>{w.name}</option>)}
-        </select>
+        </Select>
         <span className="field-hint">{t('imports.workflowHint')}</span>
       </label>
       {kind === 'individual' && <div className="grid gap-2">

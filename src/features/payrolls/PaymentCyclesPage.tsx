@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -33,7 +34,7 @@ function CycleDialog({ row, onClose }: { row: Cycle | null; onClose(): void }) {
       save={() => row ? runAsyncMutation(UpdatePaymentCycleMutation, { id: toUuid(row.uuid ?? row.id), ...input }, input.code) : runAsyncMutation(CreatePaymentCycleMutation, input, input.code)}>
       <label className="field"><span>{t('paymentCycles.code')} *</span><input value={code} onChange={(e) => setCode(e.target.value)} /></label>
       <label className="field"><span>{t('fields.status')}</span>
-        <select value={status} onChange={(e) => setStatus(e.target.value as PaymentCycleStatus)}>{STATUSES.map((s) => <option key={s} value={s}>{t(`paymentCycles.status.${s}`)}</option>)}</select>
+        <Select value={status} onChange={(e) => setStatus(e.target.value as PaymentCycleStatus)}>{STATUSES.map((s) => <option key={s} value={s}>{t(`paymentCycles.status.${s}`)}</option>)}</Select>
       </label>
       <label className="field"><span>{t('paymentCycles.start')} *</span><input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
       <label className="field"><span>{t('paymentCycles.end')} *</span><input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
@@ -74,10 +75,10 @@ export function PaymentCyclesPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('paymentCycles.searchPlaceholder')} />
         <label className="field w-44">
           {t('fields.status')}
-          <select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
+          <Select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {STATUSES.map((s) => <option key={s} value={s}>{t(`paymentCycles.status.${s}`)}</option>)}
-          </select>
+          </Select>
         </label>
       </FilterBar>
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

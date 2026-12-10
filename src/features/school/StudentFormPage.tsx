@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -131,7 +132,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
               <Field label={t('fields.lastName')} required={mode === 'new'} error={errors.lastName}><input value={f.lastName} disabled={mode !== 'new'} onChange={(e) => set('lastName', e.target.value)} /></Field>
               <Field label={t('school.students.dob')} required={mode === 'new'} error={errors.dob}><input type="date" value={f.dob} disabled={mode !== 'new'} onChange={(e) => set('dob', e.target.value)} /></Field>
               </>}
-              <Field label={t('fields.sex')}><select value={f.sexo} onChange={(e) => set('sexo', e.target.value)}><option value="">—</option>{SEXOS.map((s) => <option key={s} value={s}>{t(`school.sexo.${s}`)}</option>)}</select></Field>
+              <Field label={t('fields.sex')}><Select value={f.sexo} onChange={(e) => set('sexo', e.target.value)}><option value="">—</option>{SEXOS.map((s) => <option key={s} value={s}>{t(`school.sexo.${s}`)}</option>)}</Select></Field>
               <Field label={t('school.students.idMembro')}><input value={f.idMembroCrianca} onChange={(e) => set('idMembroCrianca', e.target.value)} /></Field>
               {mode !== 'new' && <Field label={t('school.students.idCrianca')}><input value={f.idDaCrianca} onChange={(e) => set('idDaCrianca', e.target.value)} /></Field>}
               <Field label={t('school.students.guardian')}><input value={f.nomeEncarregado} onChange={(e) => set('nomeEncarregado', e.target.value)} /></Field>
@@ -140,18 +141,18 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
           </Card>
           <Card title={t('school.students.residence')}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t('fields.district')}><select value={f.distrito} onChange={(e) => { set('distrito', e.target.value); set('localidade', '') }}><option value="">—</option>{districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}</select></Field>
-              <Field label={t('school.students.locality')}><select value={f.localidade} onChange={(e) => set('localidade', e.target.value)} disabled={!f.distrito}><option value="">—</option>{localities.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}{f.localidade && !localities.data?.some((l) => l.id === f.localidade) && <option value={f.localidade}>{a?.localidade?.name}</option>}</select></Field>
+              <Field label={t('fields.district')}><Select value={f.distrito} onChange={(e) => { set('distrito', e.target.value); set('localidade', '') }}><option value="">—</option>{districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}</Select></Field>
+              <Field label={t('school.students.locality')}><Select value={f.localidade} onChange={(e) => set('localidade', e.target.value)} disabled={!f.distrito}><option value="">—</option>{localities.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}{f.localidade && !localities.data?.some((l) => l.id === f.localidade) && <option value={f.localidade}>{a?.localidade?.name}</option>}</Select></Field>
               <Field label={t('school.students.reference')}><input value={f.pontoReferencia} onChange={(e) => set('pontoReferencia', e.target.value)} /></Field>
               <Field label={t('school.students.medium')}><input value={f.meioResidencia} onChange={(e) => set('meioResidencia', e.target.value)} /></Field>
             </div>
           </Card>
           <Card title={t('school.students.schooling')}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t('school.school')}><select value={f.escolaId} onChange={(e) => set('escolaId', e.target.value)}><option value="">—</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select></Field>
-              <Field label={t('school.level')}><select value={f.escolaridadeActual} onChange={(e) => set('escolaridadeActual', e.target.value)}><option value="">—</option>{ESCOLARIDADES.map((l) => <option key={l} value={l}>{t(`school.levels.${l}`)}</option>)}</select></Field>
-              <Field label={t('school.class')}><select value={f.classeId} onChange={(e) => set('classeId', e.target.value)}><option value="">—</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Field>
-              <Field label={t('school.classAttending')}><select value={f.classeQueFrequentaId} onChange={(e) => set('classeQueFrequentaId', e.target.value)}><option value="">—</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></Field>
+              <Field label={t('school.school')}><Select value={f.escolaId} onChange={(e) => set('escolaId', e.target.value)}><option value="">—</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</Select></Field>
+              <Field label={t('school.level')}><Select value={f.escolaridadeActual} onChange={(e) => set('escolaridadeActual', e.target.value)}><option value="">—</option>{ESCOLARIDADES.map((l) => <option key={l} value={l}>{t(`school.levels.${l}`)}</option>)}</Select></Field>
+              <Field label={t('school.class')}><Select value={f.classeId} onChange={(e) => set('classeId', e.target.value)}><option value="">—</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</Select></Field>
+              <Field label={t('school.classAttending')}><Select value={f.classeQueFrequentaId} onChange={(e) => set('classeQueFrequentaId', e.target.value)}><option value="">—</option>{classes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</Select></Field>
             </div>
             <div className="mt-4 flex flex-wrap gap-6">
               <label className="check"><input type="checkbox" checked={f.dadosEscolaresCorrectos} onChange={(e) => set('dadosEscolaresCorrectos', e.target.checked)} />{t('school.dataCorrect')}</label>

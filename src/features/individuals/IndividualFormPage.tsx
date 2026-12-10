@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
@@ -183,11 +184,11 @@ function Form({ initial, existing }: { initial: IndividualForm; existing: { uuid
                   {field('lastName', t('fields.lastName'), <input value={form.lastName} onChange={(e) => set('lastName', e.target.value)} autoComplete="off" {...inputProps('lastName')} />, undefined, true)}
                   {field('nickname', t('fields.nickname'), <input value={form.nickname} onChange={(e) => set('nickname', e.target.value)} />)}
                   {field('sex', t('fields.sex'), (
-                    <select value={form.sex} onChange={(e) => set('sex', e.target.value as IndividualForm['sex'])} {...inputProps('sex')}>
+                    <Select value={form.sex} onChange={(e) => set('sex', e.target.value as IndividualForm['sex'])} {...inputProps('sex')}>
                       <option value="">{t('common.select')}</option>
                       <option value="F">{t('sex.F')}</option>
                       <option value="M">{t('sex.M')}</option>
-                    </select>
+                    </Select>
                   ), undefined, true)}
                   <label className="check md:col-span-2">
                     <input type="checkbox" checked={form.dobEstimated} onChange={(e) => set('dobEstimated', e.target.checked)} />
@@ -210,16 +211,16 @@ function Form({ initial, existing }: { initial: IndividualForm; existing: { uuid
               <Card title={`3. ${t('individuals.section.address')}`}>
                 <div className={grid}>
                   {field('districtId', t('fields.district'), (
-                    <select value={form.districtId} onChange={(e) => { set('districtId', e.target.value); set('subLocationId', '') }} {...inputProps('districtId')}>
+                    <Select value={form.districtId} onChange={(e) => { set('districtId', e.target.value); set('subLocationId', '') }} {...inputProps('districtId')}>
                       <option value="">{t('common.select')}</option>
                       {districts.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                    </select>
+                    </Select>
                   ), undefined, true)}
                   {field('subLocationId', t('fields.municipality'), (
-                    <select value={form.subLocationId} onChange={(e) => set('subLocationId', e.target.value)} disabled={!form.districtId}>
+                    <Select value={form.subLocationId} onChange={(e) => set('subLocationId', e.target.value)} disabled={!form.districtId}>
                       <option value="">{form.districtId ? t('common.select') : t('individuals.pickDistrictFirst')}</option>
                       {municipalities.data?.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                    </select>
+                    </Select>
                   ))}
                 </div>
                 <p className="mt-2.5 text-[13px] text-muted-2">{t('individuals.cascadeHint')}</p>

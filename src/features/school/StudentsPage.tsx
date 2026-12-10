@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -56,28 +57,28 @@ export function StudentsPage() {
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, school: null, level: null, sex: null, inactive: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('school.students.searchPlaceholder')} />
         <label className="field w-40">{t('fields.district')}
-          <select value={filters.district} onChange={(e) => update({ district: e.target.value, school: null })}>
+          <Select value={filters.district} onChange={(e) => update({ district: e.target.value, school: null })}>
             <option value="">{t('common.all')}</option>
             {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-48">{t('school.school')}
-          <select value={filters.school} onChange={(e) => update({ school: e.target.value })}>
+          <Select value={filters.school} onChange={(e) => update({ school: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {schools.filter((s) => !district || s.distrito?.id === district.id).map((s) => <option key={s.uuid} value={s.uuid}>{s.nome}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-36">{t('school.level')}
-          <select value={filters.level} onChange={(e) => update({ level: e.target.value })}>
+          <Select value={filters.level} onChange={(e) => update({ level: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {ESCOLARIDADES.map((l) => <option key={l} value={l}>{t(`school.levels.${l}`)}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-32">{t('fields.sex')}
-          <select value={filters.sex} onChange={(e) => update({ sex: e.target.value })}>
+          <Select value={filters.sex} onChange={(e) => update({ sex: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {SEXOS.map((s) => <option key={s} value={s}>{t(`school.sexo.${s}`)}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="check h-10"><input type="checkbox" checked={filters.inactive === '1'} onChange={(e) => update({ inactive: e.target.checked ? '1' : null })} />{t('school.students.includeInactive')}</label>
       </FilterBar>

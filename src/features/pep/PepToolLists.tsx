@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -88,10 +89,10 @@ export function AttendanceListPage() {
         filters={<FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, estado: null }) }}>
           <SearchField value={search} onChange={setSearch} placeholder={t('pep.toolLists.familySearch')} />
           <label className="field w-44">{t('pep.sessions.state')}
-            <select value={filters.estado} onChange={(e) => update({ estado: e.target.value })}>
+            <Select value={filters.estado} onChange={(e) => update({ estado: e.target.value })}>
               <option value="">{t('common.all')}</option>
               {ESTADOS.map((s) => <option key={s} value={s}>{t(`pep.sessions.estado.${s}`)}</option>)}
-            </select>
+            </Select>
           </label>
         </FilterBar>}>
         {rows.map((p) => (

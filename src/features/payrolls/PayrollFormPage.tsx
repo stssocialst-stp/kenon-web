@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
@@ -146,20 +147,20 @@ export function PayrollFormPage() {
           <Card title={`1. ${t('payrolls.form.step.plan')}`}>
             <div className="grid gap-4 md:grid-cols-2">
               {field('benefitPlan', t('payrolls.form.benefitPlan'), (
-                <select value={form.benefitPlan} onChange={(e) => set('benefitPlan', e.target.value)} {...aria('benefitPlan')}>
+                <Select value={form.benefitPlan} onChange={(e) => set('benefitPlan', e.target.value)} {...aria('benefitPlan')}>
                   <option value="">{t('common.select')}</option>
                   {planList.map((p) => <option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}
-                </select>), undefined, true)}
+                </Select>), undefined, true)}
               {field('paymentPlan', t('payrolls.form.paymentPlan'), (
-                <select value={form.paymentPlan} disabled={!plan} onChange={(e) => set('paymentPlan', e.target.value)} {...aria('paymentPlan')}>
+                <Select value={form.paymentPlan} disabled={!plan} onChange={(e) => set('paymentPlan', e.target.value)} {...aria('paymentPlan')}>
                   <option value="">{plan ? (paymentPlans.length ? t('common.select') : t('payrolls.form.noPaymentPlan')) : t('payrolls.form.pickPlanFirst')}</option>
                   {paymentPlans.map((p) => <option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}
-                </select>), t('payrolls.form.paymentPlanHint'), true)}
+                </Select>), t('payrolls.form.paymentPlanHint'), true)}
               {field('cycle', t('payrolls.cycle'), (
-                <select value={form.cycle} disabled={!plan} onChange={(e) => set('cycle', e.target.value)} {...aria('cycle')}>
+                <Select value={form.cycle} disabled={!plan} onChange={(e) => set('cycle', e.target.value)} {...aria('cycle')}>
                   <option value="">{t('common.select')}</option>
                   {cycles.map((c) => <option key={c.id} value={c.id}>{c.code} · {formatDate(c.startDate, lang)} – {formatDate(c.endDate, lang)}</option>)}
-                </select>), undefined, true)}
+                </Select>), undefined, true)}
             </div>
           </Card>
         )}
@@ -186,10 +187,10 @@ export function PayrollFormPage() {
             </fieldset>
             <div className="grid gap-4 md:grid-cols-2">
               {field('point', t('payrolls.form.point'), (
-                <select value={form.point} onChange={(e) => set('point', e.target.value)}>
+                <Select value={form.point} onChange={(e) => set('point', e.target.value)}>
                   <option value="">{t('payrolls.form.noPoint')}</option>
                   {points.map((p) => <option key={p.id} value={p.id}>{p.name}{p.location?.name ? ` · ${p.location.name}` : ''}</option>)}
-                </select>))}
+                </Select>))}
               {field('paymentDate', t('payrolls.form.paymentDate'), <input type="date" min={new Date().toISOString().slice(0, 10)} value={form.paymentDate} onChange={(e) => set('paymentDate', e.target.value)} {...aria('paymentDate')} />,
                 form.method === 'StrategyBistpPayment' ? t('payrolls.form.dateRequiredBistp') : undefined, form.method === 'StrategyBistpPayment')}
             </div>

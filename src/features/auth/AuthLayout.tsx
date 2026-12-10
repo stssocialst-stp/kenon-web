@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES, setLanguage } from '../../i18n'
@@ -31,9 +32,9 @@ export function AuthLayout({ children }: Readonly<{ children: ReactNode }>) {
           <label className="flex items-center gap-2 text-sm font-semibold text-ink-2">
             <Icon name="globe" />
             <span className="sr-only">{t('common.language')}</span>
-            <select className="h-9 rounded-md border border-line-input bg-white px-2 font-semibold" value={i18n.language} onChange={(e) => setLanguage(e.target.value)}>
+            <Select className="h-9 rounded-md border border-line-input bg-white px-2 font-semibold" value={i18n.language} onChange={(e) => setLanguage(e.target.value)}>
               {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
         <div className="flex flex-1 items-center justify-center px-8 pt-6 pb-14">

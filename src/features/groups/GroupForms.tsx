@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -82,16 +83,16 @@ export function GroupDialog({ group, onClose, onCreated }: {
         <label className="field"><span>{t('groups.form.code')} *</span><input value={code} onChange={(e) => setCode(e.target.value)} /></label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="field"><span>{t('fields.district')} *</span>
-            <select value={district} onChange={(e) => { setDistrict(e.target.value); setLocality('') }}>
+            <Select value={district} onChange={(e) => { setDistrict(e.target.value); setLocality('') }}>
               <option value="">{t('pep.forms.choose')}</option>
               {(districts.data ?? []).map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="field"><span>{t('groups.form.locality')}</span>
-            <select value={locality} onChange={(e) => setLocality(e.target.value)} disabled={!district}>
+            <Select value={locality} onChange={(e) => setLocality(e.target.value)} disabled={!district}>
               <option value="">—</option>
               {(localities.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
         {!group && <IndividualPicker picked={head} onPick={setHead} />}
@@ -130,13 +131,13 @@ export function MemberDialog({ groupId, member, onClose }: {
         {!member && <IndividualPicker picked={ind} onPick={setInd} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="field"><span>{t('fields.kinship')}</span>
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}</select>
+            <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}</Select>
           </label>
           <label className="field"><span>{t('fields.recipient')}</span>
-            <select value={recipient} onChange={(e) => setRecipient(e.target.value as Recipient | '')}>
+            <Select value={recipient} onChange={(e) => setRecipient(e.target.value as Recipient | '')}>
               <option value="">—</option>
               {RECIPIENTS.map((r) => <option key={r} value={r}>{t(`recipient.${r}`)}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
         {role === 'HEAD' && member?.role !== 'HEAD' && <p className="text-[13px] text-ink-3">{t('groups.members.headSwap')}</p>}

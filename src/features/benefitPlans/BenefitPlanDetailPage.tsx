@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useMemo, useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -241,10 +242,10 @@ function Beneficiaries({ planId, isGroup, planOpen, counts }: { planId: string; 
           </label>
           <label className="field w-44">
             {t('fields.district')}
-            <select value={district} onChange={(e) => set({ district: e.target.value || null })}>
+            <Select value={district} onChange={(e) => set({ district: e.target.value || null })}>
               <option value="">{t('common.all')}</option>
               {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-            </select>
+            </Select>
           </label>
           <button type="submit" className="btn">{t('common.search')}</button>
           {canAdd && <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ {t(isGroup ? 'benefitPlans.ben.addGroup' : 'benefitPlans.ben.addIndividual')}</button>}
@@ -254,9 +255,9 @@ function Beneficiaries({ planId, isGroup, planOpen, counts }: { planId: string; 
         <div className="flex flex-wrap items-center gap-3 border-b border-line bg-primary-soft px-4 py-2.5 text-sm" role="region" aria-label={t('benefitPlans.ben.bulk')}>
           <span className="font-semibold">{t('benefitPlans.ben.selected', { count: selected.size })}</span>
           <label className="flex items-center gap-2">{t('benefitPlans.ben.changeTo')}
-            <select className="h-8 rounded-md border border-line bg-white px-2" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as BeneficiaryStatusValue)}>
+            <Select className="h-8 rounded-md border border-line bg-white px-2" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as BeneficiaryStatusValue)}>
               {BENEFICIARY_STATUSES.map((s) => <option key={s} value={s}>{t(`benefitPlans.status.${s}`)}</option>)}
-            </select>
+            </Select>
           </label>
           <button type="button" className="btn btn-sm btn-primary" disabled={!!change.progress} onClick={() => void applyBulk()}>
             {change.progress ? t('benefitPlans.ben.progress', change.progress) : t('benefitPlans.ben.apply')}
@@ -294,10 +295,10 @@ function Beneficiaries({ planId, isGroup, planOpen, counts }: { planId: string; 
                 <td>{r.sex ?? '—'}</td>
                 <td>
                   {canChange
-                    ? <select className="h-8 rounded-md border border-line bg-white px-2 text-[13px]" aria-label={t('benefitPlans.ben.statusOf', { name: rowName(r) })} value={r.status} disabled={!!change.progress}
+                    ? <Select className="h-8 rounded-md border border-line bg-white px-2 text-[13px]" aria-label={t('benefitPlans.ben.statusOf', { name: rowName(r) })} value={r.status} disabled={!!change.progress}
                         onChange={(e) => void change.run([{ uuid: r.uuid, name: rowName(r), dateValidFrom: r.dateValidFrom }], e.target.value as BeneficiaryStatusValue)}>
                         {BENEFICIARY_STATUSES.map((s) => <option key={s} value={s}>{t(`benefitPlans.status.${s}`)}</option>)}
-                      </select>
+                      </Select>
                     : <span className={`badge ${r.status === 'ACTIVE' ? 'badge-ok' : r.status === 'SUSPENDED' ? 'badge-warn' : 'badge-neutral'}`}>{t(`benefitPlans.status.${r.status}`)}</span>}
                 </td>
               </tr>

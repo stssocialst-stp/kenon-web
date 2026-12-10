@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -55,24 +56,24 @@ export function SchoolAttendancePage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('school.searchPlaceholder')} />
         <label className="field w-40">
           {t('fields.district')}
-          <select value={filters.district} onChange={(e) => update({ district: e.target.value, school: null })}>
+          <Select value={filters.district} onChange={(e) => update({ district: e.target.value, school: null })}>
             <option value="">{t('common.all')}</option>
             {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-52">
           {t('school.school')}
-          <select value={filters.school} onChange={(e) => update({ school: e.target.value })}>
+          <Select value={filters.school} onChange={(e) => update({ school: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {visibleSchools.map((s) => <option key={s.uuid} value={s.uuid}>{s.nome}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-36">
           {t('school.absences')}
-          <select value={filters.faixa} onChange={(e) => update({ faixa: e.target.value })}>
+          <Select value={filters.faixa} onChange={(e) => update({ faixa: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {FAIXAS.map((f) => <option key={f} value={f}>{t(`school.faixa.${f}`)}</option>)}
-          </select>
+          </Select>
         </label>
       </FilterBar>
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

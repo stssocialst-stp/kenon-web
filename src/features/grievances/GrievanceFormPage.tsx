@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -123,10 +124,10 @@ export function GrievanceFormPage() {
   )
   const aria = (k: keyof Errors, required = false) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? `err-${k}` : undefined, 'aria-required': required || undefined })
   const lookupSelect = (k: 'priorityId' | 'categoryId' | 'channelId', options: { uuid: string; nome: string }[] | undefined, required: boolean) => (
-    <select value={form[k]} onChange={(e) => set(k, e.target.value)} {...aria(k, required)}>
+    <Select value={form[k]} onChange={(e) => set(k, e.target.value)} {...aria(k, required)}>
       <option value="">{t('common.select')}</option>
       {options?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
-    </select>
+    </Select>
   )
   const grid = 'grid gap-4 md:grid-cols-2'
 

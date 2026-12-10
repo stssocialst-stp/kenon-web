@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
@@ -127,10 +128,10 @@ export function AttendancePage() {
                     <td>
                       {m.estado === 'ENCA' && (
                         <div className="field gap-1">
-                          <select aria-label={t('pep.attendance.type')} value={m.tipo} aria-invalid={!!errors[fid]} onChange={(e) => setMark(fid, name, { tipo: e.target.value })}>
+                          <Select aria-label={t('pep.attendance.type')} value={m.tipo} aria-invalid={!!errors[fid]} onChange={(e) => setMark(fid, name, { tipo: e.target.value })}>
                             <option value="">{t('pep.attendance.type')}…</option>
                             {tipos.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-                          </select>
+                          </Select>
                           <input aria-label={t('pep.attendance.code')} placeholder={t('pep.attendance.code')} value={m.codigo} onChange={(e) => setMark(fid, name, { codigo: e.target.value })} />
                           {errors[fid] && <span className="field-error">{t(errors[fid])}</span>}
                         </div>

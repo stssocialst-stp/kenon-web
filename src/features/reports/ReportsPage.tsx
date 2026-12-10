@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -127,10 +128,10 @@ export function ReportsPage() {
         <FilterBar onSubmit={(e) => e.preventDefault()} chips={[]} onClearAll={() => update({ district: null })}>
           <label className="field w-48">
             {t('fields.district')}
-            <select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
+            <Select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
               <option value="">{t('common.all')}</option>
               {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-            </select>
+            </Select>
           </label>
         </FilterBar>
       )}

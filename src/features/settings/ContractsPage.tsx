@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { ViewOnly } from '../../ui/viewOnly'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -120,10 +121,10 @@ function ContractDialog({ row, onClose }: { row?: Contract; onClose(): void }) {
       save={() => row ? runAsyncMutation(UpdateContractMutation, { id: toUuid(row.id), ...input }, input.code) : runAsyncMutation(CreateContractMutation, input, input.code)}>
       <label className="field"><span>{t('settings.col.code')} *</span><input value={f.code} onChange={set('code')} /></label>
       <label className="field"><span>{t('settings.ct.holder')} *</span>
-        <select value={f.holder} onChange={set('holder')}>
+        <Select value={f.holder} onChange={set('holder')}>
           <option value="">{t('pep.forms.choose')}</option>
           {nodes<{ id: string; code: string; tradeName: string }>(holders.data?.policyHolder as never).map((h) => <option key={h.id} value={h.id}>{h.code} · {h.tradeName}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field"><span>{t('settings.pay.from')} *</span><input type="date" value={f.from} onChange={set('from')} /></label>
       <label className="field"><span>{t('settings.pay.to')}</span><input type="date" value={f.to} onChange={set('to')} /></label>

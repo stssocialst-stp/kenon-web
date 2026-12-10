@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { rangeFromEnum } from './ToolFormParts'
 import { useAuth } from '../../auth/AuthContext'
 import { useState } from 'react'
@@ -42,7 +43,7 @@ function SessaoDialog({ s, onClose }: { s: Sessao; onClose(): void }) {
       <label className="field"><span>{t('pep.sessionForm.time')}</span><input type="time" value={f.horaSessao} onChange={set('horaSessao')} /></label>
       <label className="field"><span>{t('pep.sessionForm.zone')}</span><input value={f.zona} onChange={set('zona')} /></label>
       <label className="field"><span>{t('fields.status')}</span>
-        <select value={f.status} onChange={set('status')}>{['PLAN', 'EXEC', 'CANC'].map((k) => <option key={k} value={k}>{t(`pep.sessions.status.${k}`)}</option>)}</select>
+        <Select value={f.status} onChange={set('status')}>{['PLAN', 'EXEC', 'CANC'].map((k) => <option key={k} value={k}>{t(`pep.sessions.status.${k}`)}</option>)}</Select>
       </label>
       <label className="field"><span>{t('pep.groups.families')}</span><input inputMode="numeric" value={f.numeroFamilias} onChange={set('numeroFamilias')} /></label>
       <label className="field"><span>{t('pep.sessionForm.travel')}</span><input inputMode="numeric" value={f.tempoDeslocamento} onChange={set('tempoDeslocamento')} /></label>

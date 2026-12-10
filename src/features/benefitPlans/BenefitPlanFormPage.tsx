@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
@@ -144,12 +145,12 @@ export function BenefitPlanFormPage() {
                 return (
                   <div key={i} className="field grid grid-cols-[auto_1fr_1fr_1fr_auto] items-center gap-2">
                     <span className="w-6 text-xs text-muted">{i > 0 ? t('benefitPlans.form.and') : ''}</span>
-                    <select aria-label={t('benefitPlans.form.ruleField')} value={r.field} onChange={(e) => setRule(i, { field: e.target.value, op: RULE_FIELDS.find((x) => x.key === e.target.value)!.ops[0] })}>
+                    <Select aria-label={t('benefitPlans.form.ruleField')} value={r.field} onChange={(e) => setRule(i, { field: e.target.value, op: RULE_FIELDS.find((x) => x.key === e.target.value)!.ops[0] })}>
                       {RULE_FIELDS.map((x) => <option key={x.key} value={x.key}>{t(`benefitPlans.form.fields.${x.key}`)}</option>)}
-                    </select>
-                    <select aria-label={t('benefitPlans.form.ruleOp')} value={r.op} onChange={(e) => setRule(i, { op: e.target.value })}>
+                    </Select>
+                    <Select aria-label={t('benefitPlans.form.ruleOp')} value={r.op} onChange={(e) => setRule(i, { op: e.target.value })}>
                       {f.ops.map((o) => <option key={o} value={o}>{t(`benefitPlans.form.ops.${o}`)}</option>)}
-                    </select>
+                    </Select>
                     <input aria-label={t('benefitPlans.form.ruleValue')} inputMode={f.type === 'integer' ? 'numeric' : undefined} value={r.value} onChange={(e) => setRule(i, { value: e.target.value })} />
                     <button type="button" className="btn btn-sm" onClick={() => setRules((rs) => rs.filter((_, j) => j !== i))}>{t('pep.plan.remove')}</button>
                   </div>

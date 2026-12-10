@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -40,16 +41,16 @@ function GrupoDialog({ row, onClose }: { row: Grupo | null; onClose(): void }) {
       save={() => row ? runAsyncMutation(UpdateGrupoFamiliarMutation, { id: toUuid(row.uuid ?? row.id), ...input }, input.nome) : runAsyncMutation(CreateGrupoFamiliarMutation, input, input.nome)}>
       <label className="field sm:col-span-2"><span>{t('pep.groups.name')} *</span><input value={nome} onChange={(e) => setNome(e.target.value)} /></label>
       <label className="field"><span>{t('fields.district')} *</span>
-        <select value={distrito} onChange={(e) => { setDistrito(e.target.value); setLocalidade('') }}>
+        <Select value={distrito} onChange={(e) => { setDistrito(e.target.value); setLocalidade('') }}>
           <option value="">{t('common.select')}</option>
           {districts.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field"><span>{t('pep.groups.locality')}</span>
-        <select value={localidade} disabled={!dUuid} onChange={(e) => setLocalidade(e.target.value)}>
+        <Select value={localidade} disabled={!dUuid} onChange={(e) => setLocalidade(e.target.value)}>
           <option value="">—</option>
           {locs.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="field"><span>{t('pep.groups.families')}</span><input inputMode="numeric" value={familias} onChange={(e) => setFamilias(e.target.value)} /></label>
       <label className="check h-10 self-end"><input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />{t('pep.groups.active')}</label>
@@ -101,10 +102,10 @@ export function FamilyGroupsPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.groups.searchPlaceholder')} />
         <label className="field w-44">
           {t('fields.district')}
-          <select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
+          <Select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="check h-10"><input type="checkbox" checked={filters.active === '1'} onChange={(e) => update({ active: e.target.checked ? '1' : null })} />{t('pep.groups.onlyActive')}</label>
       </FilterBar>

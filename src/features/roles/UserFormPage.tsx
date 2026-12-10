@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -106,7 +107,7 @@ export function UserFormPage() {
               {input('email', t('users.email'), { type: 'email', autoComplete: 'off' })}
               {input('phone', t('users.phone'))}
               <label className="field"><span>{t('users.language')}</span>
-                <select value={f.language} onChange={(e) => set('language', e.target.value)}>{LANGS.map((l) => <option key={l} value={l}>{t(`users.languages.${l}`)}</option>)}</select>
+                <Select value={f.language} onChange={(e) => set('language', e.target.value)}>{LANGS.map((l) => <option key={l} value={l}>{t(`users.languages.${l}`)}</option>)}</Select>
               </label>
             </div>
           </Card>

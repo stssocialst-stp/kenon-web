@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useAuth } from '../../auth/AuthContext'
 import { toUuid } from '../common/relayId'
 import { PaymentDialog } from './PaymentDialog'
@@ -74,10 +75,10 @@ export function TransfersPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('transfers.searchPlaceholder')} />
         <label className="field w-44">
           {t('fields.status')}
-          <select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
+          <Select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {STATUS_CODES.map((s) => <option key={s} value={s}>{t(`transfers.status.${s}`)}</option>)}
-          </select>
+          </Select>
         </label>
       </FilterBar>
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

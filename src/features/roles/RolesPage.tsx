@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -53,18 +54,18 @@ export function RolesPage() {
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, status: null, type: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('roles.searchPlaceholder')} />
         <label className="field w-40">{t('fields.status')}
-          <select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
+          <Select value={filters.status} onChange={(e) => update({ status: e.target.value })}>
             <option value="">{t('common.all')}</option>
             <option value="active">{t('roles.status.active')}</option>
             <option value="blocked">{t('roles.status.blocked')}</option>
-          </select>
+          </Select>
         </label>
         <label className="field w-44">{t('roles.typeLabel')}
-          <select value={filters.type} onChange={(e) => update({ type: e.target.value })}>
+          <Select value={filters.type} onChange={(e) => update({ type: e.target.value })}>
             <option value="">{t('common.all')}</option>
             <option value="system">{t('roles.type.system')}</option>
             <option value="custom">{t('roles.type.custom')}</option>
-          </select>
+          </Select>
         </label>
       </FilterBar>
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

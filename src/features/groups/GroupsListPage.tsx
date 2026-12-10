@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { ImportButton } from '../imports/ImportsPage'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -70,18 +71,18 @@ export function GroupsListPage() {
         <SearchField value={search} onChange={setSearch} placeholder={t('groups.searchPlaceholder')} />
         <label className="field w-44">
           {t('fields.district')}
-          <select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
+          <Select value={filters.district} onChange={(e) => update({ district: e.target.value })}>
             <option value="">{t('common.all')}</option>
             {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field w-40">
           {t('groups.headSex')}
-          <select value={filters.sex} onChange={(e) => update({ sex: e.target.value })}>
+          <Select value={filters.sex} onChange={(e) => update({ sex: e.target.value })}>
             <option value="">{t('common.all')}</option>
             <option value="F">{t('sex.F')}</option>
             <option value="M">{t('sex.M')}</option>
-          </select>
+          </Select>
         </label>
         <label className="check h-10">
           <input type="checkbox" checked={filters.child === '1'} onChange={(e) => update({ child: e.target.checked ? '1' : null })} />

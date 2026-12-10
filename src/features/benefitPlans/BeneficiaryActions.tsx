@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -79,9 +80,9 @@ export function AddBeneficiaryDialog({ planId, isGroup, onClose }: { planId: str
         render={(s) => <><b>{s.label}</b> <span className="text-ink-3">· {s.sub}</span></>} describe={(s) => <><b>{s.label}</b><div className="text-ink-3">{s.sub}</div></>} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="field"><span>{t('fields.status')}</span>
-          <select value={status} onChange={(e) => setStatus(e.target.value as BeneficiaryStatusValue)}>
+          <Select value={status} onChange={(e) => setStatus(e.target.value as BeneficiaryStatusValue)}>
             {BENEFICIARY_STATUSES.map((s) => <option key={s} value={s}>{t(`benefitPlans.status.${s}`)}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="field"><span>{t('benefitPlans.ben.from')}</span><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
       </div>
