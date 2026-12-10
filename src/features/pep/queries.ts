@@ -302,3 +302,30 @@ export const UpdateSessaoPepMutation = graphql(`
 export const DeleteSessaoPepMutation = graphql(`
   mutation DeleteSessaoPep($input: DeleteSessaoPEPMutationInput!) { deleteSessaoPep(input: $input) { clientMutationId internalId } }
 `)
+
+export const PresencasListQuery = graphql(`
+  query PresencasList($first: Int, $offset: Int, $search: String, $estado: PresencaSessaoEstado) {
+    presencasSessao(first: $first, offset: $offset, nomeFamilia_Icontains: $search, estado: $estado) {
+      totalCount
+      edges { node { id familiaId nomeFamilia estado codigoEncaminhamento observacoes tipoEncaminhamento { nome } sessao { id codigoSessao dataSessao distrito { name } } } }
+    }
+  }
+`)
+
+export const ExecucoesListQuery = graphql(`
+  query ExecucoesList($first: Int, $offset: Int, $encaminhamento: Boolean) {
+    execucoesSessao(first: $first, offset: $offset, necessitaEncaminhamento: $encaminhamento, orderBy: ["-dataExecucao"]) {
+      totalCount
+      edges { node { id dataExecucao numeroCuidadores necessitaEncaminhamento observacoes formador { username } localidade { name } sessao { id codigoSessao distrito { name } } } }
+    }
+  }
+`)
+
+export const SupervisoesListQuery = graphql(`
+  query SupervisoesList($first: Int, $offset: Int, $encaminhamento: Boolean) {
+    supervisoesSessao(first: $first, offset: $offset, necessitaEncaminhamento: $encaminhamento, orderBy: ["-dataSupervisao"]) {
+      totalCount
+      edges { node { id dataSupervisao numeroParticipantes necessitaEncaminhamento feedbackPontosFortes feedbackDesafios compromissoFormador supervisor { username } sessao { id codigoSessao distrito { name } } } }
+    }
+  }
+`)

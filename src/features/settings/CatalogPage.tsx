@@ -1,3 +1,4 @@
+import { useViewOnly, ViewOnly } from '../../ui/viewOnly'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -43,6 +44,7 @@ export function CatalogPage({ kind }: { kind: string }) {
   const canEdit = can(c.right)
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Item | 'new' | null>(null)
+  const [viewing, setViewing] = useState<Item | null>(null)
   const [deleting, setDeleting] = useState<Item | null>(null)
   const list = useQuery({ queryKey: ['catalog', kind], queryFn: () => gqlRequest(c.list, {}) })
   const conn = (list.data as Record<string, { edges: ({ node: Item | null } | null)[] } | null> | undefined)?.[c.field]
@@ -76,7 +78,7 @@ export function CatalogPage({ kind }: { kind: string }) {
         <ResultsCard total={shown.length} label={t('settings.countLabel', { count: shown.length })} fetching={list.isFetching && !list.isLoading}
           footer={!list.isLoading && shown.length === 0 && !list.isError && <EmptyState icon="settings" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}>
           <table className="table">
-            <thead><tr><th>{t('settings.col.code')}</th><th>{t('settings.col.name')}</th><th>{t(`settings.cat.f.${extraCol}`)}</th><th>{t('fields.status')}</th>{canEdit && <th />}</tr></thead>
+            <thead><tr><th>{t('settings.col.code')}</th><th>{t('settings.col.name')}</th><th>{t(`settings.cat.f.${extraCol}`)}</th><th>{t('fields.status')}</th><th /></tr></thead>
             <tbody>
               {list.isLoading && <SkeletonRows cols={5} />}
               {shown.map((r) => (
@@ -85,17 +87,19 @@ export function CatalogPage({ kind }: { kind: string }) {
                   <td className="font-semibold">{r.nome}</td>
                   <td className="text-ink-2">{r[extraCol] ?? '—'}</td>
                   <td><span className={`badge ${r.ativo ? 'badge-ok' : 'badge-neutral'}`}>{t(r.ativo ? 'settings.active' : 'settings.cat.inactive')}</span></td>
-                  {canEdit && <td className="whitespace-nowrap text-right">
-                    <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>{' '}
+                  <td className="whitespace-nowrap text-right">
+                    <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}
+                    {canEdit && <><button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>{' '}
                     <button type="button" className="btn btn-sm" disabled={toggle.isPending} onClick={() => toggle.mutate(r)}>{t(r.ativo ? 'settings.cat.deactivate' : 'settings.cat.activate')}</button>{' '}
-                    <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button>
-                  </td>}
+                    <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button></>}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </ResultsCard>
       </div>
+      {viewing && <ViewOnly><CatalogDialog conf={c} title={title} nextOrder={0} row={viewing} toInput={input} onSaved={refresh} onClose={() => setViewing(null)} /></ViewOnly>}
       {editing && <CatalogDialog conf={c} title={title} nextOrder={rows.reduce((m, r) => Math.max(m, r.ordem ?? 0), 0) + 1} row={editing === 'new' ? undefined : editing} toInput={input} onSaved={refresh} onClose={() => setEditing(null)} />}
       {deleting && <ConfirmDialog danger title={t('settings.cat.deleteTitle', { name: deleting.nome })} message={t('settings.cat.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(deleting)} onCancel={() => setDeleting(null)} />}
     </Page>
@@ -104,6 +108,7 @@ export function CatalogPage({ kind }: { kind: string }) {
 
 function CatalogDialog({ conf, title, nextOrder, row, toInput, onSaved, onClose }: { conf: Conf; title: string; nextOrder: number; row?: Item; toInput(r: Item): Record<string, unknown>; onSaved(): Promise<unknown>; onClose(): void }) {
   const { t } = useTranslation()
+  const ro = useViewOnly()
   const [f, setF] = useState<Item>(row ?? { id: '', uuid: '', codigo: '', nome: '', ativo: true, descricao: '', ordem: conf.extra.includes('ordem') ? nextOrder : null, duracaoSemanas: null })
   const [error, setError] = useState<string>()
   const set = <K extends keyof Item>(k: K, v: Item[K]) => setF((s) => ({ ...s, [k]: v }))
@@ -120,18 +125,18 @@ function CatalogDialog({ conf, title, nextOrder, row, toInput, onSaved, onClose 
   const num = (v: string) => (v === '' ? null : Math.trunc(Number(v)))
   return (
     <Dialog title={row ? `${title}: ${row.nome}` : `${title}: ${t('settings.cat.new')}`} onClose={onClose}
-      actions={<>
+      actions={ro ? <button type="button" className="btn" onClick={onClose}>{t('common.close')}</button> : <>
         <button type="button" className="btn" onClick={onClose}>{t('school.cancelBtn')}</button>
         <button type="button" className="btn btn-primary" disabled={m.isPending} onClick={save}>{m.isPending ? t('school.saving') : t('pep.forms.save')}</button>
       </>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <fieldset disabled={ro} className="m-0 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2">
         <label className="field"><span>{t('settings.col.code')} *</span><input value={f.codigo} onChange={(e) => set('codigo', e.target.value)} /></label>
         <label className="field"><span>{t('settings.col.name')} *</span><input value={f.nome} onChange={(e) => set('nome', e.target.value)} /></label>
         {conf.extra.includes('ordem') && <label className="field"><span>{t('settings.cat.f.ordem')}</span><input type="number" min={0} value={f.ordem ?? ''} onChange={(e) => set('ordem', num(e.target.value))} /></label>}
         {conf.extra.includes('duracaoSemanas') && <label className="field"><span>{t('settings.cat.f.duracaoSemanas')}</span><input type="number" min={0} value={f.duracaoSemanas ?? ''} onChange={(e) => set('duracaoSemanas', num(e.target.value))} /></label>}
         {conf.extra.includes('descricao') && <label className="field sm:col-span-2"><span>{t('settings.cat.f.descricao')}</span><textarea rows={3} value={f.descricao ?? ''} onChange={(e) => set('descricao', e.target.value)} /></label>}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} /> {t('settings.active')}</label>
-      </div>
+      </fieldset>
       {error && <p className="field-error" role="alert">{error}</p>}
     </Dialog>
   )

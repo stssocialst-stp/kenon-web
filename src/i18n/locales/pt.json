@@ -16,9 +16,9 @@
     "individuals": "Indivíduos",
     "groups": "Agregados familiares",
     "benefitPlans": "Planos de benefícios",
-    "pep": "Acompanhamento PEP+",
-    "pepSessions": "Sessões",
-    "pepFamilyGroups": "Grupos familiares",
+    "pep": "Gestão PEP+",
+    "pepSessions": "Planeamento de Sessões",
+    "pepFamilyGroups": "Grupos Familiares",
     "pepReferrals": "Encaminhamentos",
     "pepReports": "Relatórios bimensais",
     "school": "Assiduidade escolar",
@@ -35,7 +35,13 @@
       "analysis": "Análise"
     },
     "schoolAttendance": "Assiduidade escolar",
-    "schoolStudents": "Alunos"
+    "schoolStudents": "Alunos",
+    "pepAttendance": "Registo de Presença",
+    "pepExecution": "Execução de Sessão",
+    "pepSupervision": "Supervisão de Sessão",
+    "pepDistrictReports": "Relatório Distrital Bimensal de Execução",
+    "pepMeetings": "Roteiro das Reuniões Bimensais",
+    "pepSupervisionReports": "Relatório Bimensal de Supervisão"
   },
   "common": {
     "search": "Pesquisar",
@@ -1248,6 +1254,18 @@
       "deleted": "Sessão eliminada.",
       "deleteTitle": "Eliminar {{code}}?",
       "deleteMsg": "A sessão e os registos associados (presenças, execução, supervisão) deixam de aparecer."
+    },
+    "toolLists": {
+      "attendanceSub": "Ferramenta 2 · presença das famílias em todas as sessões.",
+      "executionSub": "Ferramenta 3 · registos de execução das sessões.",
+      "supervisionSub": "Ferramenta 4 · supervisões feitas às sessões.",
+      "count_one": "{{count}} registo",
+      "count_other": "{{count}} registos",
+      "familySearch": "Família ou código",
+      "openSession": "Abrir sessão",
+      "referralType": "Tipo de encaminhamento",
+      "supervisor": "Supervisor",
+      "participants": "Participantes"
     }
   },
   "school": {

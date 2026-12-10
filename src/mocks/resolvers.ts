@@ -1171,6 +1171,28 @@ export const rootValue = {
     Object.assign(r, roteiroFields(input), input.coordenadorNacionalId ? { coordenador: pepUser(input.coordenadorNacionalId) } : {})
   }),
   modulosPep: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.modulosPep as unknown as CatRow[], args), args.orderBy, (l, f) => l[f]) as typeof db.modulosPep, args, moduloNode) },
+  presencasSessao: (args: Args) => {
+    requireRight(159001)
+    let list: Args[] = db.sessoesPep.flatMap((x) => { const n = sessaoNode(x); return (n.presencas as (a: Args) => { edges: { node: Record<string, unknown> }[] })({ first: 100 }).edges.map((e) => ({ ...e.node, sessao: n })) })
+    if (args.estado) list = list.filter((p) => p.estado === args.estado)
+    if (args.nomeFamilia_Icontains) { const q = norm(String(args.nomeFamilia_Icontains)); list = list.filter((p) => norm(String(p.nomeFamilia ?? '')).includes(q) || norm(String(p.familiaId)).includes(q)) }
+    list.sort((a, b) => String((b.sessao as Args).dataSessao).localeCompare(String((a.sessao as Args).dataSessao)))
+    return connection(list, args, (n) => n)
+  },
+  execucoesSessao: (args: Args) => {
+    requireRight(159001)
+    let list: Args[] = db.sessoesPep.flatMap((x) => { const n = sessaoNode(x); return n.execucao ? [{ ...(n.execucao as Args), sessao: n }] : [] })
+    if (args.necessitaEncaminhamento != null) list = list.filter((e) => e.necessitaEncaminhamento === args.necessitaEncaminhamento)
+    list.sort((a, b) => String(b.dataExecucao).localeCompare(String(a.dataExecucao)))
+    return connection(list, args, (n) => n)
+  },
+  supervisoesSessao: (args: Args) => {
+    requireRight(159001)
+    let list: Args[] = db.sessoesPep.flatMap((x) => { const n = sessaoNode(x); return (n.supervisoes as (a: Args) => { edges: { node: Args }[] })({ first: 100 }).edges.map((e) => ({ ...e.node, sessao: n })) })
+    if (args.necessitaEncaminhamento != null) list = list.filter((e) => e.necessitaEncaminhamento === args.necessitaEncaminhamento)
+    list.sort((a, b) => String(b.dataSupervisao).localeCompare(String(a.dataSupervisao)))
+    return connection(list, args, (n) => n)
+  },
   sessoesPep: (args: Args) => {
     requireRight(159001)
     let list = [...db.sessoesPep]

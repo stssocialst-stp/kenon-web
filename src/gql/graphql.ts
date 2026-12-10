@@ -2638,6 +2638,34 @@ export type DeleteSessaoPepMutationVariables = Exact<{
 
 export type DeleteSessaoPepMutation = { deleteSessaoPep: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type PresencasListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  search?: string | null | undefined;
+  estado?: PresencaSessaoEstado | null | undefined;
+}>;
+
+
+export type PresencasListQuery = { presencasSessao: { totalCount: number | null, edges: Array<{ node: { id: string, familiaId: string, nomeFamilia: string | null, estado: PresencaSessaoEstado, codigoEncaminhamento: string | null, observacoes: string | null, tipoEncaminhamento: { nome: string } | null, sessao: { id: string, codigoSessao: string, dataSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
+
+export type ExecucoesListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  encaminhamento?: boolean | null | undefined;
+}>;
+
+
+export type ExecucoesListQuery = { execucoesSessao: { totalCount: number | null, edges: Array<{ node: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, formador: { username: string } | null, localidade: { name: string | null } | null, sessao: { id: string, codigoSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
+
+export type SupervisoesListQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+  encaminhamento?: boolean | null | undefined;
+}>;
+
+
+export type SupervisoesListQuery = { supervisoesSessao: { totalCount: number | null, edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, supervisor: { username: string } | null, sessao: { id: string, codigoSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
+
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
 }>;
@@ -5317,6 +5345,106 @@ export const DeleteSessaoPepDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteSessaoPepMutation, DeleteSessaoPepMutationVariables>;
+export const PresencasListDocument = new TypedDocumentString(`
+    query PresencasList($first: Int, $offset: Int, $search: String, $estado: PresencaSessaoEstado) {
+  presencasSessao(
+    first: $first
+    offset: $offset
+    nomeFamilia_Icontains: $search
+    estado: $estado
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        familiaId
+        nomeFamilia
+        estado
+        codigoEncaminhamento
+        observacoes
+        tipoEncaminhamento {
+          nome
+        }
+        sessao {
+          id
+          codigoSessao
+          dataSessao
+          distrito {
+            name
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PresencasListQuery, PresencasListQueryVariables>;
+export const ExecucoesListDocument = new TypedDocumentString(`
+    query ExecucoesList($first: Int, $offset: Int, $encaminhamento: Boolean) {
+  execucoesSessao(
+    first: $first
+    offset: $offset
+    necessitaEncaminhamento: $encaminhamento
+    orderBy: ["-dataExecucao"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        dataExecucao
+        numeroCuidadores
+        necessitaEncaminhamento
+        observacoes
+        formador {
+          username
+        }
+        localidade {
+          name
+        }
+        sessao {
+          id
+          codigoSessao
+          distrito {
+            name
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ExecucoesListQuery, ExecucoesListQueryVariables>;
+export const SupervisoesListDocument = new TypedDocumentString(`
+    query SupervisoesList($first: Int, $offset: Int, $encaminhamento: Boolean) {
+  supervisoesSessao(
+    first: $first
+    offset: $offset
+    necessitaEncaminhamento: $encaminhamento
+    orderBy: ["-dataSupervisao"]
+  ) {
+    totalCount
+    edges {
+      node {
+        id
+        dataSupervisao
+        numeroParticipantes
+        necessitaEncaminhamento
+        feedbackPontosFortes
+        feedbackDesafios
+        compromissoFormador
+        supervisor {
+          username
+        }
+        sessao {
+          id
+          codigoSessao
+          distrito {
+            name
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SupervisoesListQuery, SupervisoesListQueryVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {

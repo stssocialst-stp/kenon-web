@@ -16,8 +16,8 @@
     "individuals": "Individus",
     "groups": "Ménages",
     "benefitPlans": "Plans de prestations",
-    "pep": "Suivi PEP+",
-    "pepSessions": "Séances",
+    "pep": "Gestion PEP+",
+    "pepSessions": "Planification des sessions",
     "pepFamilyGroups": "Groupes familiaux",
     "pepReferrals": "Orientations",
     "pepReports": "Rapports bimestriels",
@@ -35,7 +35,13 @@
       "analysis": "Analyse"
     },
     "schoolAttendance": "Assiduité scolaire",
-    "schoolStudents": "Élèves"
+    "schoolStudents": "Élèves",
+    "pepAttendance": "Registre de présence",
+    "pepExecution": "Exécution de session",
+    "pepSupervision": "Supervision de session",
+    "pepDistrictReports": "Rapport bimestriel d'exécution du district",
+    "pepMeetings": "Ordre du jour des réunions bimestrielles",
+    "pepSupervisionReports": "Rapport bimestriel de supervision"
   },
   "common": {
     "search": "Rechercher",
@@ -1248,6 +1254,18 @@
       "deleted": "Session supprimée.",
       "deleteTitle": "Supprimer {{code}} ?",
       "deleteMsg": "La session et ses enregistrements (présences, exécution, supervision) ne seront plus affichés."
+    },
+    "toolLists": {
+      "attendanceSub": "Outil 2 · présence des familles à toutes les sessions.",
+      "executionSub": "Outil 3 · fiches d'exécution des sessions.",
+      "supervisionSub": "Outil 4 · supervisions des sessions.",
+      "count_one": "{{count}} fiche",
+      "count_other": "{{count}} fiches",
+      "familySearch": "Famille ou code",
+      "openSession": "Ouvrir la session",
+      "referralType": "Type d'orientation",
+      "supervisor": "Superviseur",
+      "participants": "Participants"
     }
   },
   "school": {

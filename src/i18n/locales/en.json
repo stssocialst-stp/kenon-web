@@ -16,8 +16,8 @@
     "individuals": "Individuals",
     "groups": "Households",
     "benefitPlans": "Benefit plans",
-    "pep": "PEP+ follow-up",
-    "pepSessions": "Sessions",
+    "pep": "PEP+ management",
+    "pepSessions": "Session planning",
     "pepFamilyGroups": "Family groups",
     "pepReferrals": "Referrals",
     "pepReports": "Bimonthly reports",
@@ -35,7 +35,13 @@
       "analysis": "Analysis"
     },
     "schoolAttendance": "School attendance",
-    "schoolStudents": "Students"
+    "schoolStudents": "Students",
+    "pepAttendance": "Attendance register",
+    "pepExecution": "Session execution",
+    "pepSupervision": "Session supervision",
+    "pepDistrictReports": "Bimonthly district execution report",
+    "pepMeetings": "Bimonthly meeting agenda",
+    "pepSupervisionReports": "Bimonthly supervision report"
   },
   "common": {
     "search": "Search",
@@ -1248,6 +1254,18 @@
       "deleted": "Session deleted.",
       "deleteTitle": "Delete {{code}}?",
       "deleteMsg": "The session and its records (attendance, execution, supervision) will no longer appear."
+    },
+    "toolLists": {
+      "attendanceSub": "Tool 2 · family attendance across all sessions.",
+      "executionSub": "Tool 3 · session execution records.",
+      "supervisionSub": "Tool 4 · session supervisions.",
+      "count_one": "{{count}} record",
+      "count_other": "{{count}} records",
+      "familySearch": "Family or code",
+      "openSession": "Open session",
+      "referralType": "Referral type",
+      "supervisor": "Supervisor",
+      "participants": "Participants"
     }
   },
   "school": {

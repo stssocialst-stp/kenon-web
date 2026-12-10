@@ -1,3 +1,4 @@
+import { useViewOnly, ViewOnly } from '../../ui/viewOnly'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -40,6 +41,7 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
   useBreadcrumbs([{ label: t('nav.settings'), to: '/settings' }, { label: title }])
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<R | 'new' | null>(null)
+  const [viewing, setViewing] = useState<R | null>(null)
   const [deleting, setDeleting] = useState<R | null>(null)
   const del = useMutation({
     mutationFn: remove,
@@ -58,16 +60,17 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
         <ResultsCard total={shown.length} label={t('settings.countLabel', { count: shown.length })} fetching={query.isFetching && !query.isLoading}
           footer={!query.isLoading && shown.length === 0 && !query.isError && <EmptyState icon="settings" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}>
           <table className="table">
-            <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}{(canEdit || canDelete) && <th />}</tr></thead>
+            <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}<th /></tr></thead>
             <tbody>
               {query.isLoading && <SkeletonRows cols={head.length + 1} />}
               {shown.map((r) => (
                 <tr key={r.id}>
                   {cells(r).map((c, i) => <td key={i} className={i === 0 ? 'font-semibold' : 'text-ink-2'}>{c}</td>)}
-                  {(canEdit || canDelete) && <td className="whitespace-nowrap text-right">
+                  <td className="whitespace-nowrap text-right">
+                    <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}
                     {canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>}{' '}
                     {canDelete && <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button>}
-                  </td>}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -75,6 +78,7 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
         </ResultsCard>
       </div>
       {editing && form(editing === 'new' ? undefined : editing, () => setEditing(null))}
+      {viewing && <ViewOnly>{form(viewing, () => setViewing(null))}</ViewOnly>}
       {deleting && <ConfirmDialog danger title={t('settings.cat.deleteTitle', { name: name(deleting) })} message={t('settings.cat.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(deleting)} onCancel={() => setDeleting(null)} />}
     </Page>
   )
@@ -93,13 +97,14 @@ export function SaveDialog({ title, queryKey, extraKeys = [], name, validate, sa
     onError: (e) => setError(errText(e)),
   })
   const submit = () => { const v = validate(); if (v) return setError(v); setError(undefined); m.mutate() }
+  const ro = useViewOnly()
   return (
     <Dialog title={title} onClose={onClose} className={wide ? 'w-[min(720px,calc(100vw-32px))]' : undefined}
-      actions={<>
+      actions={ro ? <button type="button" className="btn" onClick={onClose}>{t('common.close')}</button> : <>
         <button type="button" className="btn" onClick={onClose}>{t('school.cancelBtn')}</button>
         <button type="button" className="btn btn-primary" disabled={m.isPending} onClick={submit}>{m.isPending ? t('school.saving') : t('pep.forms.save')}</button>
       </>}>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+      <fieldset disabled={ro} className="m-0 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2">{children}</fieldset>
       {error && <p className="field-error" role="alert">{error}</p>}
     </Dialog>
   )

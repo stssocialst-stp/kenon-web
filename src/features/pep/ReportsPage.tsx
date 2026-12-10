@@ -22,12 +22,15 @@ function pctBadge(v: number) {
   return v >= 80 ? 'badge-ok' : v >= 50 ? 'badge-warn' : 'badge-danger'
 }
 
-export function ReportsPage() {
+export type PepReportTab = Tab
+const NAV_KEY: Record<Tab, string> = { district: 'nav.pepDistrictReports', supervision: 'nav.pepSupervisionReports', meetings: 'nav.pepMeetings' }
+
+export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
-  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.pep') }, { label: t('nav.pepReports') }])
+  useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.pep') }, { label: t(fixed ? NAV_KEY[fixed] : 'nav.pepReports') }])
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: '' })
-  const tab: Tab = (TABS as readonly string[]).includes(filters.tab) ? (filters.tab as Tab) : 'district'
+  const tab: Tab = fixed ?? ((TABS as readonly string[]).includes(filters.tab) ? (filters.tab as Tab) : 'district')
   const ano = filters.year ? Number(filters.year) : undefined
   const thisYear = new Date().getFullYear()
   const years = [thisYear, thisYear - 1, thisYear - 2]
@@ -47,15 +50,15 @@ export function ReportsPage() {
 
   return (
     <Page>
-      <PageHeader title={t('pep.reports.title')} subtitle={t('pep.reports.subtitle')}
+      <PageHeader title={t(fixed ? NAV_KEY[fixed] : 'pep.reports.title')} subtitle={t('pep.reports.subtitle')}
         actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing({ tab })}>{t(`pep.forms.new.${tab}`)}</button>} />
       {editing?.tab === 'district' && <DistrictReportDialog row={editing.row as DistrictRow | undefined} onClose={() => setEditing(null)} />}
       {editing?.tab === 'supervision' && <SupervisionReportDialog row={editing.row as SupervisionRow | undefined} onClose={() => setEditing(null)} />}
       {editing?.tab === 'meetings' && <MeetingDialog row={editing.row as MeetingRow | undefined} onClose={() => setEditing(null)} />}
-      <div className="mb-4 border-b border-line">
+      {!fixed && <div className="mb-4 border-b border-line">
         <Tabs label={t('pep.reports.title')} active={tab} onChange={(k) => update({ tab: k === 'district' ? null : k, page: null })}
           tabs={TABS.map((k) => ({ key: k, label: t(`pep.reports.tab.${k}`) }))} />
-      </div>
+      </div>}
       {tab !== 'meetings' && (
         <FilterBar onSubmit={(e) => e.preventDefault()} chips={[]} onClearAll={() => update({ year: null })}>
           <label className="field w-36">

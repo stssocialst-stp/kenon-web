@@ -34,6 +34,7 @@ import { SessionDetailPage } from '../features/pep/SessionDetailPage'
 import { FamilyGroupsPage } from '../features/pep/FamilyGroupsPage'
 import { ReferralsPage } from '../features/pep/ReferralsPage'
 import { ReportsPage as PepReportsPage } from '../features/pep/ReportsPage'
+import { AttendanceListPage, ExecutionListPage, SupervisionListPage } from '../features/pep/PepToolLists'
 import { SchoolAttendancePage } from '../features/school/SchoolAttendancePage'
 import { AttendanceFormPage } from '../features/school/AttendanceFormPage'
 import { StudentsPage } from '../features/school/StudentsPage'
@@ -106,6 +107,12 @@ export const routes = [
           { path: '/pep/family-groups', element: <Guard right="pepSearch"><FamilyGroupsPage /></Guard> },
           { path: '/pep/referrals', element: <Guard right="pepSearch"><ReferralsPage /></Guard> },
           { path: '/pep/reports', element: <Guard right="pepSearch"><PepReportsPage /></Guard> },
+          { path: '/pep/attendance', element: <Guard right="pepSearch"><AttendanceListPage /></Guard> },
+          { path: '/pep/executions', element: <Guard right="pepSearch"><ExecutionListPage /></Guard> },
+          { path: '/pep/supervisions', element: <Guard right="pepSearch"><SupervisionListPage /></Guard> },
+          { path: '/pep/district-reports', element: <Guard right="pepSearch"><PepReportsPage key="district" fixed="district" /></Guard> },
+          { path: '/pep/meetings', element: <Guard right="pepSearch"><PepReportsPage key="meetings" fixed="meetings" /></Guard> },
+          { path: '/pep/supervision-reports', element: <Guard right="pepSearch"><PepReportsPage key="supervision" fixed="supervision" /></Guard> },
           { path: '/school-attendance', element: <Guard right="schoolAttendanceSearch"><SchoolAttendancePage /></Guard> },
           { path: '/school-attendance/new', element: <Guard right="schoolManage"><AttendanceFormPage key="new" mode="new" /></Guard> },
           { path: '/school-attendance/:id', element: <Guard right="schoolAttendanceSearch"><AttendanceFormPage key="view" mode="view" /></Guard> },

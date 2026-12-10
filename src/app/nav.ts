@@ -25,9 +25,14 @@ export const NAV: NavItem[] = [
     key: 'pep', label: 'nav.pep', path: '/pep/sessions', icon: 'calendar', right: 'pepSearch', section: 'programmes',
     children: [
       { key: 'pepSessions', label: 'nav.pepSessions', path: '/pep/sessions' },
+      { key: 'pepAttendance', label: 'nav.pepAttendance', path: '/pep/attendance' },
+      { key: 'pepExecution', label: 'nav.pepExecution', path: '/pep/executions' },
+      { key: 'pepSupervision', label: 'nav.pepSupervision', path: '/pep/supervisions' },
+      { key: 'pepDistrictReports', label: 'nav.pepDistrictReports', path: '/pep/district-reports' },
+      { key: 'pepMeetings', label: 'nav.pepMeetings', path: '/pep/meetings' },
+      { key: 'pepSupervisionReports', label: 'nav.pepSupervisionReports', path: '/pep/supervision-reports' },
       { key: 'pepFamilyGroups', label: 'nav.pepFamilyGroups', path: '/pep/family-groups' },
       { key: 'pepReferrals', label: 'nav.pepReferrals', path: '/pep/referrals' },
-      { key: 'pepReports', label: 'nav.pepReports', path: '/pep/reports' },
     ],
   },
   {
