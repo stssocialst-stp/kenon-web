@@ -147,7 +147,7 @@ export function AttendancePage() {
         </div>
         {submitError && <Alert kind="error"><ul>{submitError.map((x) => <li key={x}>{x}</li>)}</ul></Alert>}
         <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white/95 py-3 backdrop-blur lg:left-sidebar">
-          <div className="flex items-center justify-between gap-3 px-8">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-8">
             <span className="text-sm text-muted">{t('pep.attendance.selected', { count: selected.length })}</span>
             <div className="flex gap-2">
               <button type="button" className="btn" onClick={() => navigate(`/pep/sessions/${id}`)}>{t('common.cancel')}</button>

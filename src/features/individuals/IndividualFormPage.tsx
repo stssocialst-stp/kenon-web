@@ -253,7 +253,7 @@ function Form({ initial, existing }: { initial: IndividualForm; existing: { uuid
           }
         />
       </Page>
-      <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-line bg-white px-8 py-3 shadow-[0_-4px_12px_rgba(0,0,0,.04)]">
+      <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-line bg-white px-4 sm:px-8 py-3 shadow-[0_-4px_12px_rgba(0,0,0,.04)]">
         <span className="mr-auto text-[13px] text-muted-2">{dirty ? t('form.unsaved') : t('form.noChanges')}</span>
         <Link to={existing ? `/individuals/${existing.uuid}` : '/individuals'} className="btn">{t('common.cancel')}</Link>
         <button type="submit" className="btn btn-primary" disabled={saving || (!!existing && !dirty)}>

@@ -19,7 +19,7 @@ const linkClass = (active: boolean, sub = false) =>
     active && !sub && 'shadow-[inset_3px_0_0_var(--color-primary)]',
   )
 
-export function Sidebar() {
+export function Sidebar({ open = false }: { open?: boolean }) {
   const taskCount = useOpenTasks(1).count
   const { t } = useTranslation()
   const { can } = useAuth()
@@ -51,7 +51,7 @@ export function Sidebar() {
   }
 
   return (
-    <nav className="sticky top-0 flex h-screen w-sidebar shrink-0 flex-col overflow-y-auto border-r border-line bg-white" aria-label={t('nav.main')}>
+    <nav className={cn('fixed inset-y-0 left-0 z-50 flex h-screen w-sidebar max-w-[85vw] shrink-0 flex-col overflow-y-auto border-r border-line bg-white transition-transform lg:sticky lg:top-0 lg:z-auto lg:translate-x-0', open ? 'translate-x-0 shadow-2xl' : '-translate-x-full')} aria-label={t('nav.main')}>
       <FlagStripe />
       <div className="bg-brand px-5 pt-4 pb-3.5">
         <img src={logo} alt="KÉ NON — Sistema Nacional de Informação da Proteção Social" className="h-auto w-[176px]" />

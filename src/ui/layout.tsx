@@ -4,7 +4,7 @@ import { cn } from './cn'
 import { Icon, type IconName } from './icons'
 
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('flex w-full max-w-[1400px] flex-col gap-5 px-8 pt-7 pb-10', className)}>{children}</div>
+  return <div className={cn('flex w-full max-w-[1400px] flex-col gap-5 px-4 pt-5 pb-10 sm:px-8 sm:pt-7', className)}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions, eyebrow }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
@@ -12,7 +12,7 @@ export function PageHeader({ title, subtitle, actions, eyebrow }: { title: React
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         {eyebrow && <p className="text-sm text-muted">{eyebrow}</p>}
-        <h1 className="text-[28px] leading-9 font-bold">{title}</h1>
+        <h1 className="text-[22px] leading-8 font-bold sm:text-[28px] sm:leading-9">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

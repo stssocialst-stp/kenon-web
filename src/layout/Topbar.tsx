@@ -7,14 +7,17 @@ import { LANGUAGES, setLanguage } from '../i18n'
 import { Icon } from '../ui/icons'
 import { useCrumbs } from './breadcrumbs'
 
-export function Topbar({ onSearch, onJournal }: { onSearch(): void; onJournal(): void }) {
+export function Topbar({ onMenu, onSearch, onJournal }: { onMenu(): void; onSearch(): void; onJournal(): void }) {
   const { t, i18n } = useTranslation()
   const crumbs = useCrumbs()
   const pending = useJournal().filter((e) => e.status === 'pending').length
   const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform)
 
   return (
-    <header className="sticky top-0 z-20 flex h-topbar items-center gap-4 border-b border-line bg-white px-6">
+    <header className="sticky top-0 z-20 flex h-topbar items-center gap-1.5 border-b border-line bg-white px-3 sm:gap-4 sm:px-6">
+      <button type="button" className="icon-btn lg:hidden" aria-label={t('nav.menu')} onClick={onMenu}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
       <nav aria-label={t('nav.breadcrumbs')} className="min-w-0 flex-1 truncate text-[13px] text-muted-2">
         <Link to="/" className="text-muted-2 no-underline hover:underline">{t('nav.home')}</Link>
         {crumbs.map((c, i) => (
@@ -37,7 +40,7 @@ export function Topbar({ onSearch, onJournal }: { onSearch(): void; onJournal():
         <Icon name="clock" size={20} />
         {pending > 0 && <span className="absolute top-2 right-2 size-2 rounded-full border border-white bg-flag-yellow" aria-label={t('journal.pending', { count: pending })} />}
       </button>
-      <a className="icon-btn" aria-label={t('nav.help')} href="#help"><Icon name="help" size={20} /></a>
+      <a className="icon-btn max-sm:hidden" aria-label={t('nav.help')} href="#help"><Icon name="help" size={20} /></a>
       <LanguageMenu current={i18n.language} />
       <UserMenu />
     </header>

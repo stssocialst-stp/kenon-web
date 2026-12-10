@@ -28,7 +28,7 @@ export function AuthLayout({ children }: Readonly<{ children: ReactNode }>) {
         </div>
       </section>
       <section className="flex flex-[1_1_420px] flex-col bg-subtle">
-        <div className="flex justify-end px-8 py-6">
+        <div className="flex justify-end px-4 sm:px-8 py-6">
           <label className="flex items-center gap-2 text-sm font-semibold text-ink-2">
             <Icon name="globe" />
             <span className="sr-only">{t('common.language')}</span>
@@ -37,7 +37,7 @@ export function AuthLayout({ children }: Readonly<{ children: ReactNode }>) {
             </Select>
           </label>
         </div>
-        <div className="flex flex-1 items-center justify-center px-8 pt-6 pb-14">
+        <div className="flex flex-1 items-center justify-center px-4 sm:px-8 pt-6 pb-14">
           <div className="flex w-full max-w-105 flex-col gap-5">{children}</div>
         </div>
         <p className="px-8 pb-6 text-center text-xs text-muted-2">{t('auth.support')}</p>

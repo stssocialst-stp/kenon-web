@@ -41,7 +41,8 @@
     "pepSupervision": "Supervision de session",
     "pepDistrictReports": "Rapport bimestriel d'exécution du district",
     "pepMeetings": "Ordre du jour des réunions bimestrielles",
-    "pepSupervisionReports": "Rapport bimestriel de supervision"
+    "pepSupervisionReports": "Rapport bimestriel de supervision",
+    "menu": "Menu"
   },
   "common": {
     "search": "Rechercher",

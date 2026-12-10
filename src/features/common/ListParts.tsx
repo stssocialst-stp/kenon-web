@@ -31,7 +31,7 @@ export function FilterBar({ onSubmit, children, chips, onClearAll }: {
 export function SearchField({ value, onChange, placeholder }: { value: string; onChange(v: string): void; placeholder: string }) {
   const { t } = useTranslation()
   return (
-    <label className="field flex-[1_1_300px]">
+    <label className="field flex-[1_1_300px] max-sm:basis-full">
       {t('common.search')}
       <span className="relative block">
         <Icon name="search" size={16} strokeWidth={2} className="pointer-events-none absolute top-3 left-3 text-muted-2" />

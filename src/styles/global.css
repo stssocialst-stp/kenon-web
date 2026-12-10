@@ -88,6 +88,8 @@
   .field-lg { @apply text-sm text-ink; }
   .field-lg :is(input, select, .select-trigger) { @apply h-12 px-3.5 text-base; }
   .field [aria-invalid='true'] { @apply border-danger; }
+  /* Phones: filter fields take the full row instead of their fixed desktop width. */
+  @media (width < 40rem) { form > .field { width: 100%; flex-basis: 100%; } }
   .field-hint { @apply text-xs font-normal text-muted-2; }
   .field-error { @apply text-xs font-medium text-danger; }
   .check { @apply flex items-center gap-2 text-sm font-normal text-ink; }

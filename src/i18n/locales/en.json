@@ -41,7 +41,8 @@
     "pepSupervision": "Session supervision",
     "pepDistrictReports": "Bimonthly district execution report",
     "pepMeetings": "Bimonthly meeting agenda",
-    "pepSupervisionReports": "Bimonthly supervision report"
+    "pepSupervisionReports": "Bimonthly supervision report",
+    "menu": "Menu"
   },
   "common": {
     "search": "Search",

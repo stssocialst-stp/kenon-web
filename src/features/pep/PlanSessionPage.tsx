@@ -212,7 +212,7 @@ export function PlanSessionPage() {
 
         {submitError && <Alert kind="error"><ul>{submitError.map((m) => <li key={m}>{m}</li>)}</ul></Alert>}
         <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white/95 py-3 backdrop-blur lg:left-sidebar">
-          <div className="mx-auto flex max-w-[980px] items-center justify-between gap-3 px-8">
+          <div className="mx-auto flex max-w-[980px] items-center justify-between gap-3 px-4 sm:px-8">
             <span className="text-sm text-muted">{t('pep.plan.summary', { count: sessions.length, families: totalFamilies })}</span>
             <div className="flex gap-2">
               <button type="button" className="btn" onClick={() => navigate('/pep/sessions')}>{t('common.cancel')}</button>

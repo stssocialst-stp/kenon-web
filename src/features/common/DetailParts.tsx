@@ -4,7 +4,7 @@ import { cn } from '../../ui/cn'
 /** White header band of a detail page (back link, title row, optional tabs). */
 export function DetailHeader({ children, tabs }: { children: ReactNode; tabs?: ReactNode }) {
   return (
-    <div className={cn('border-b border-line bg-white px-8 pt-5', !tabs && 'pb-5')}>
+    <div className={cn('border-b border-line bg-white px-4 pt-5 sm:px-8', !tabs && 'pb-5')}>
       {children}
       {tabs}
     </div>
