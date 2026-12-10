@@ -8,7 +8,7 @@ import { useBreadcrumbs } from '../../layout/breadcrumbs'
 import { Pagination } from '../../ui/Pagination'
 import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
 import { formatDate } from '../../ui/format'
-import { Dialog } from '../../ui/Dialog'
+import { ViewDialog } from '../../ui/ViewDialog'
 import { Page, PageHeader } from '../../ui/layout'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useListParams } from '../common/useListParams'
@@ -18,20 +18,6 @@ import { rangeFromEnum } from './ToolFormParts'
 
 const ESTADOS: PresencaSessaoEstado[] = ['PRES', 'FALT', 'ENCA', 'MIGR']
 const ESTADO_BADGE: Record<string, string> = { PRES: 'badge-ok', FALT: 'badge-danger', ENCA: 'badge-warn', MIGR: 'badge-neutral' }
-
-/** Read-only details of one record, as label/value pairs. */
-export function ViewDialog({ title, items, onClose, footer }: { title: string; items: [string, ReactNode][]; onClose(): void; footer?: ReactNode }) {
-  const { t } = useTranslation()
-  return (
-    <Dialog title={title} onClose={onClose} actions={<>{footer}<button type="button" className="btn" onClick={onClose}>{t('common.close')}</button></>}>
-      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-        {items.map(([k, v]) => (
-          <div key={k}><dt className="text-[13px] text-muted">{k}</dt><dd className="mt-0.5 whitespace-pre-line">{v === null || v === undefined || v === '' ? '—' : v}</dd></div>
-        ))}
-      </dl>
-    </Dialog>
-  )
-}
 
 const yes = (t: (k: string) => string, v: boolean) => (v ? t('common.yes') : t('common.no'))
 

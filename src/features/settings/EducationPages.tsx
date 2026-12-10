@@ -1,5 +1,6 @@
 import { Select } from '../../ui/Select'
-import { useViewOnly, ViewOnly } from '../../ui/viewOnly'
+import { useViewOnly } from '../../ui/viewOnly'
+import { ViewDialog } from '../../ui/ViewDialog'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -29,9 +30,13 @@ const SUBJECT_LEVELS = ['BASICA', 'AVANCADA'] as const
 const GRADE_LEVELS = ['EP1', 'EP2', 'ESG1', 'ESG2', 'OUTRO'] as const
 
 /** Page shell shared by the three settings screens: header, search, table, edit + delete dialogs. */
-export function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, search, form, remove, name }: {
+export function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, cols, extra, search, form, remove, name }: {
   kind: string; right: RightName; deleteRight?: RightName; queryKey: string; rows: R[]; query: { isLoading: boolean; isError: boolean; error: unknown; isFetching: boolean; refetch(): unknown }
   head: ReactNode[]; cells(r: R): ReactNode[]; search(r: R): string; name(r: R): string
+  /** Columns (indexes into head/cells) shown in the table; every column is shown in Visualizar. */
+  cols?: number[]
+  /** More label/value pairs shown only in Visualizar. */
+  extra?(r: R): [string, ReactNode][]
   form(row: R | undefined, close: () => void): ReactNode; remove(r: R): Promise<unknown>
 }) {
   const { t } = useTranslation()
@@ -43,6 +48,7 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<R | 'new' | null>(null)
   const [viewing, setViewing] = useState<R | null>(null)
+  const show = (i: number) => !cols || cols.includes(i)
   const [deleting, setDeleting] = useState<R | null>(null)
   const del = useMutation({
     mutationFn: remove,
@@ -61,12 +67,12 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
         <ResultsCard total={shown.length} label={t('settings.countLabel', { count: shown.length })} fetching={query.isFetching && !query.isLoading}
           footer={!query.isLoading && shown.length === 0 && !query.isError && <EmptyState icon="settings" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}>
           <table className="table">
-            <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}<th /></tr></thead>
+            <thead><tr>{head.map((h, i) => show(i) && <th key={i}>{h}</th>)}<th /></tr></thead>
             <tbody>
-              {query.isLoading && <SkeletonRows cols={head.length + 1} />}
+              {query.isLoading && <SkeletonRows cols={(cols?.length ?? head.length) + 1} />}
               {shown.map((r) => (
                 <tr key={r.id}>
-                  {cells(r).map((c, i) => <td key={i} className={i === 0 ? 'font-semibold' : 'text-ink-2'}>{c}</td>)}
+                  {cells(r).map((c, i) => show(i) && <td key={i} className={i === 0 ? 'font-semibold' : 'text-ink-2'}>{c}</td>)}
                   <td className="whitespace-nowrap text-right">
                     <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}
                     {canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>}{' '}
@@ -79,7 +85,7 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
         </ResultsCard>
       </div>
       {editing && form(editing === 'new' ? undefined : editing, () => setEditing(null))}
-      {viewing && <ViewOnly>{form(viewing, () => setViewing(null))}</ViewOnly>}
+      {viewing && <ViewDialog title={name(viewing)} onClose={() => setViewing(null)} items={[...head.map((h, i): [string, ReactNode] => [String(h), cells(viewing)[i]]), ...(extra?.(viewing) ?? [])]} />}
       {deleting && <ConfirmDialog danger title={t('settings.cat.deleteTitle', { name: name(deleting) })} message={t('settings.cat.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(deleting)} onCancel={() => setDeleting(null)} />}
     </Page>
   )
@@ -129,7 +135,7 @@ export function SubjectsPage() {
   return (
     <Shell<Subject> kind="subjects" right="gradesManage" queryKey="setSubjects" rows={rows} query={q} name={(r) => r.nome} search={(r) => r.nome}
       head={[t('settings.col.name'), t('settings.edu.level'), t('settings.edu.absences'), t('fields.status')]}
-      cells={(r) => [r.nome, t(`settings.edu.levels.${r.nivel}`), r.quantidadeFaltasAceitaveis ?? '—', activeBadge(r.ativo, t)]}
+      cells={(r) => [r.nome, t(`settings.edu.levels.${r.nivel}`), r.quantidadeFaltasAceitaveis ?? '—', activeBadge(r.ativo, t)]} cols={[0, 1, 3]}
       remove={(r) => runAsyncMutation(DeleteDisciplinaMutation, { id: toUuid(r.id) }, r.nome)}
       form={(row, close) => <SubjectDialog row={row} onClose={close} />} />
   )
@@ -165,7 +171,7 @@ export function GradesPage() {
   return (
     <Shell<Grade> kind="grades" right="gradesManage" queryKey="setGrades" rows={rows} query={q} name={(r) => r.nome} search={(r) => `${r.codigo} ${r.nome}`}
       head={[t('settings.col.name'), t('settings.col.code'), t('settings.edu.level'), t('settings.cat.f.ordem'), t('settings.item.subjects'), t('fields.status')]}
-      cells={(r) => [r.nome, r.codigo, r.nivel ?? '—', r.ordem ?? '—', nodes(r.disciplinasAssociadas).map((x) => x.disciplina?.nome).filter(Boolean).join(', ') || '—', activeBadge(r.ativo, t)]}
+      cells={(r) => [r.nome, r.codigo, r.nivel ?? '—', r.ordem ?? '—', nodes(r.disciplinasAssociadas).map((x) => x.disciplina?.nome).filter(Boolean).join(', ') || '—', activeBadge(r.ativo, t)]} cols={[0, 2, 3, 5]}
       remove={(r) => runAsyncMutation(DeleteClasseMutation, { id: toUuid(r.id) }, r.nome)}
       form={(row, close) => <GradeDialog row={row} nextOrder={rows.reduce((m, r) => Math.max(m, r.ordem ?? 0), 0) + 1} onClose={close} />} />
   )
@@ -231,7 +237,8 @@ export function CoordinationsPage() {
       name={(r) => r.distrito?.name ?? ''} search={(r) => `${r.distrito?.name} ${r.coordenador?.username} ${r.tecnicoAdministrativo?.username}`}
       head={[t('fields.district'), t('pep.reports.coordinator'), t('pep.forms.adminTech'), t('settings.edu.opTechs'), t('fields.status')]}
       cells={(r) => [r.distrito?.name ?? '—', r.coordenador?.username ?? '—', r.tecnicoAdministrativo?.username ?? '—',
-        (r.tecnicosOperacionais ?? []).map((x) => x?.tecnico?.username).filter(Boolean).join(', ') || '—', activeBadge(r.ativo, t)]}
+        (r.tecnicosOperacionais ?? []).map((x) => x?.tecnico?.username).filter(Boolean).join(', ') || '—', activeBadge(r.ativo, t)]} cols={[0, 1, 4]}
+      extra={(r) => [[t('pep.sessions.notes'), r.observacoes]]}
       remove={(r) => runAsyncMutation(DeleteCoordenacaoDistritalMutation, { id: toUuid(r.id) }, r.distrito?.name ?? '')}
       form={(row, close) => <CoordinationDialog row={row} taken={rows.filter((r) => r.ativo && r.id !== row?.id).map((r) => r.distrito?.uuid ?? '')} onClose={close} />} />
   )
@@ -295,7 +302,7 @@ export function SchoolsPage() {
   return (
     <Shell<School> kind="schools" right="schoolsManage" queryKey="setSchools" rows={rows} query={q} name={(r) => r.nome} search={(r) => `${r.codigo ?? ''} ${r.nome} ${r.distrito?.name ?? ''}`}
       head={[t('settings.col.name'), t('settings.col.code'), t('settings.edu.level'), t('fields.district'), t('groups.form.locality'), t('fields.status')]}
-      cells={(r) => [r.nome, r.codigo ?? '—', r.nivel ?? '—', r.distrito?.name ?? '—', r.localidade?.name ?? '—', activeBadge(r.ativo, t)]}
+      cells={(r) => [r.nome, r.codigo ?? '—', r.nivel ?? '—', r.distrito?.name ?? '—', r.localidade?.name ?? '—', activeBadge(r.ativo, t)]} cols={[0, 3, 5]}
       remove={(r) => runAsyncMutation(DeleteEscolaMutation, { id: toUuid(r.id) }, r.nome)}
       form={(row, close) => <SchoolDialog row={row} onClose={close} />} />
   )

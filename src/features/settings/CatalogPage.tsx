@@ -1,4 +1,6 @@
-import { useViewOnly, ViewOnly } from '../../ui/viewOnly'
+import type { ReactNode } from 'react'
+import { useViewOnly } from '../../ui/viewOnly'
+import { ViewDialog } from '../../ui/ViewDialog'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -66,7 +68,6 @@ export function CatalogPage({ kind }: { kind: string }) {
     onSuccess: async (_x, r) => { await refresh(); toast(t('settings.cat.deleted', { name: r.nome }), 'ok'); setDeleting(null) },
     onError: (e) => { toast(errText(e), 'error'); setDeleting(null) },
   })
-  const extraCol = c.extra.includes('ordem') ? 'ordem' : 'descricao'
 
   return (
     <Page>
@@ -78,14 +79,13 @@ export function CatalogPage({ kind }: { kind: string }) {
         <ResultsCard total={shown.length} label={t('settings.countLabel', { count: shown.length })} fetching={list.isFetching && !list.isLoading}
           footer={!list.isLoading && shown.length === 0 && !list.isError && <EmptyState icon="settings" title={t('common.noResults')}>{t('common.noResultsHint')}</EmptyState>}>
           <table className="table">
-            <thead><tr><th>{t('settings.col.code')}</th><th>{t('settings.col.name')}</th><th>{t(`settings.cat.f.${extraCol}`)}</th><th>{t('fields.status')}</th><th /></tr></thead>
+            <thead><tr><th>{t('settings.col.code')}</th><th>{t('settings.col.name')}</th><th>{t('fields.status')}</th><th /></tr></thead>
             <tbody>
-              {list.isLoading && <SkeletonRows cols={5} />}
+              {list.isLoading && <SkeletonRows cols={4} />}
               {shown.map((r) => (
                 <tr key={r.id} className={r.ativo ? undefined : 'text-ink-3'}>
                   <td className="font-mono text-[13px]">{r.codigo}</td>
                   <td className="font-semibold">{r.nome}</td>
-                  <td className="text-ink-2">{r[extraCol] ?? '—'}</td>
                   <td><span className={`badge ${r.ativo ? 'badge-ok' : 'badge-neutral'}`}>{t(r.ativo ? 'settings.active' : 'settings.cat.inactive')}</span></td>
                   <td className="whitespace-nowrap text-right">
                     <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}
@@ -99,7 +99,11 @@ export function CatalogPage({ kind }: { kind: string }) {
           </table>
         </ResultsCard>
       </div>
-      {viewing && <ViewOnly><CatalogDialog conf={c} title={title} nextOrder={0} row={viewing} toInput={input} onSaved={refresh} onClose={() => setViewing(null)} /></ViewOnly>}
+      {viewing && <ViewDialog title={viewing.nome} onClose={() => setViewing(null)} items={[
+        [t('settings.col.code'), viewing.codigo], [t('settings.col.name'), viewing.nome],
+        ...c.extra.map((k): [string, ReactNode] => [t(`settings.cat.f.${k}`), viewing[k]]),
+        [t('fields.status'), t(viewing.ativo ? 'settings.active' : 'settings.cat.inactive')],
+      ]} />}
       {editing && <CatalogDialog conf={c} title={title} nextOrder={rows.reduce((m, r) => Math.max(m, r.ordem ?? 0), 0) + 1} row={editing === 'new' ? undefined : editing} toInput={input} onSaved={refresh} onClose={() => setEditing(null)} />}
       {deleting && <ConfirmDialog danger title={t('settings.cat.deleteTitle', { name: deleting.nome })} message={t('settings.cat.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(deleting)} onCancel={() => setDeleting(null)} />}
     </Page>
