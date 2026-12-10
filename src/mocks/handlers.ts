@@ -61,6 +61,31 @@ export const handlers = [
     })
     return csvResponse(`${pr.name.replace(/[^\w-]+/g, '_')}.csv`, RECON_COLUMNS.join(',') + '\n' + lines.join('\n') + '\n')
   }),
+  http.post('*/api/payroll/beneficiarios/importar/', async ({ request }) => {
+    loadSession(); await delay(mockConfig.latencyMs)
+    const u = currentUser()
+    if (!u?.rights.includes(208001)) return HttpResponse.json({ detail: 'Sem permissão.' }, { status: 403 })
+    const f = await request.formData()
+    const file = f.get('file')
+    if (!(file instanceof File) || !/\.xlsx$/i.test(file.name)) return HttpResponse.json({ detail: 'Envie o ficheiro .xlsx da lista.' }, { status: 400 })
+    const dry = f.get('dry_run') === 'true', susp = f.get('suspender_ausentes') === 'true', esp = f.get('suspensos_esperados')
+    if (susp && !f.get('benefit_plan_id')) return HttpResponse.json({ detail: 'suspender_ausentes exige benefit_plan_id.' }, { status: 400 })
+    if (esp != null && !susp) return HttpResponse.json({ detail: 'suspensos_esperados exige suspender_ausentes.' }, { status: 400 })
+    if (esp != null && !/^\d+$/.test(String(esp))) return HttpResponse.json({ detail: 'suspensos_esperados tem de ser inteiro.' }, { status: 400 })
+    const id = crypto.randomUUID()
+    const log = { id: `log-${id}`, clientMutationId: id, clientMutationLabel: 'Carregamento da lista de pagamento', requestDateTime: new Date().toISOString(), status: 0, error: null as string | null, username: u.username, jsonExt: null as string | null }
+    db.logs.unshift(log as never)
+    const [S, G] = [7, 2]
+    setTimeout(() => {
+      if (!dry && susp && Number(esp) !== S + G) { log.status = 1; log.error = `Saídas esperadas ${String(esp)}, encontradas ${S + G}. Nada foi gravado.`; return }
+      const out = [`=== ${dry ? 'SIMULAÇÃO (nada gravado)' : 'CARREGAMENTO'} — ${file.name} ===`, 'Linhas lidas               : 5983', 'Agregados na lista         : 5983', 'Correcções aplicadas       : ' + (f.get('correcoes') ? '4' : '0'),
+        'CONFLITOS                  : 0', 'ERROS                      : 0', 'SEM NIB VÁLIDO             : 3',
+        ...(susp ? [`Suspensos (fora da lista) : ${S}`, `Graduados (fora da lista) : ${G}`] : []),
+        ...(dry ? [] : ['', 'Verificação final', '  Agregados activos        : 5983', '  Titulares                : 5983', '  NIB repetidos            : 0'])].join('\n')
+      log.status = 2; log.jsonExt = JSON.stringify({ output: out })
+    }, 1500)
+    return HttpResponse.json({ clientMutationId: id, status: 'pending', dry_run: dry }, { status: 202 })
+  }),
   http.post('*/api/payroll/csv_reconciliation/', async ({ request }) => {
     loadSession(); await delay(mockConfig.latencyMs)
     const u = currentUser()

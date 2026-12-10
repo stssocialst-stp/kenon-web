@@ -798,7 +798,47 @@
     "deleteLabel": "Delete payroll {{name}}",
     "deleted": "Deletion request registered.",
     "deleteTitle": "Delete {{name}}?",
-    "deleteMessage": "Deletion follows the approval flow (\"payroll_delete\" task); the payroll leaves the lists once approved."
+    "deleteMessage": "Deletion follows the approval flow (\"payroll_delete\" task); the payroll leaves the lists once approved.",
+    "upload": {
+      "button": "Upload list",
+      "title": "Payment list upload",
+      "subtitle": "Upload the monthly list (.xlsx), simulate, then confirm the upload.",
+      "files": "Files and options",
+      "file": "Payment list (.xlsx)",
+      "fixes": "DPSSF corrections (.csv, optional)",
+      "plan": "Programme (benefit plan)",
+      "payroll": "Existing payroll (optional)",
+      "payrollNone": "— None (create new rows) —",
+      "sheet": "Excel sheet (optional)",
+      "benefitType": "Benefit type (optional)",
+      "suspend": "Suspend active households in the programme that are not on the list",
+      "simulate": "Simulate (saves nothing)",
+      "running": "Processing on the server… this can take a few minutes.",
+      "reportDry": "Simulation report",
+      "reportFinal": "Upload report",
+      "expected": "Expected number of exits",
+      "confirmHint": "Confirm the number of exits seen in the simulation. If the server finds another number, nothing is saved.",
+      "back": "Simulate again",
+      "confirm": "Confirm and upload",
+      "again": "New upload",
+      "errFile": "Choose the list file.",
+      "errXlsx": "The list must be an .xlsx file.",
+      "errCsv": "Corrections must be a .csv file.",
+      "errPlan": "Choose the programme to suspend absentees.",
+      "errExpected": "Enter the expected number of exits (integer).",
+      "errNoId": "The server returned no request id.",
+      "step": {
+        "simulate": "Simulate",
+        "confirm": "Confirm",
+        "done": "Done"
+      },
+      "help": {
+        "title": "Corrections file format",
+        "csv": "CSV with a header and one correction per line:",
+        "types": "Accepted types: NOME, INDEX_LISTA, NIA, OBITO, SAIDA.",
+        "excel": "In Excel, format the NIA, BI, NIB, PAN and INDEX columns as Text so no zeros or digits are lost."
+      }
+    }
   },
   "paymentCycles": {
     "subtitle": "Payment periods used to generate payrolls.",

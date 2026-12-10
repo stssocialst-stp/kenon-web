@@ -27,7 +27,7 @@ const FILTERS = ['q', 'phase', 'cycle'] as const
 export function PayrollsListPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
-  const { can } = useAuth()
+  const { can, user } = useAuth()
   useBreadcrumbs([{ label: t('nav.section.payments') }, { label: t('nav.payrolls') }])
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: '-dateCreated' })
   const [search, setSearch] = useState(filters.q)
@@ -79,7 +79,10 @@ export function PayrollsListPage() {
   return (
     <Page>
       <PageHeader title={t('nav.payrolls')} subtitle={t('payrolls.subtitle')}
-        actions={can('payrollCreate') && <Link to="/payrolls/new" className="btn btn-primary">+ {t('payrolls.form.new')}</Link>} />
+        actions={<div className="flex flex-wrap gap-2">
+          {(can('payrollListUpload') || user?.isStaff) && <Link to="/payrolls/upload-list" className="btn">{t('payrolls.upload.button')}</Link>}
+          {can('payrollCreate') && <Link to="/payrolls/new" className="btn btn-primary">+ {t('payrolls.form.new')}</Link>}
+        </div>} />
 
       <div role="tablist" aria-label={t('payrolls.stage')} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {PHASES.map((p) => {

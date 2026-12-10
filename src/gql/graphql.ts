@@ -2422,6 +2422,16 @@ export type UndoDeleteIndividualMutationVariables = Exact<{
 
 export type UndoDeleteIndividualMutation = { undoDeleteIndividual: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type UploadPlansQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type UploadPlansQuery = { benefitPlan: { edges: Array<{ node: { id: string, code: string, name: string } | null } | null> } | null };
+
+export type UploadPayrollsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type UploadPayrollsQuery = { payroll: { edges: Array<{ node: { id: string, uuid: string | null, name: string, status: PayrollStatus } | null } | null> } | null };
+
 export type PayrollListQueryVariables = Exact<{
   first?: number | null | undefined;
   offset?: number | null | undefined;
@@ -4722,6 +4732,33 @@ export const UndoDeleteIndividualDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<UndoDeleteIndividualMutation, UndoDeleteIndividualMutationVariables>;
+export const UploadPlansDocument = new TypedDocumentString(`
+    query UploadPlans {
+  benefitPlan(first: 100, isDeleted: false, orderBy: ["name"]) {
+    edges {
+      node {
+        id
+        code
+        name
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<UploadPlansQuery, UploadPlansQueryVariables>;
+export const UploadPayrollsDocument = new TypedDocumentString(`
+    query UploadPayrolls {
+  payroll(first: 100, isDeleted: false, orderBy: ["-dateCreated"]) {
+    edges {
+      node {
+        id
+        uuid
+        name
+        status
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<UploadPayrollsQuery, UploadPayrollsQueryVariables>;
 export const PayrollListDocument = new TypedDocumentString(`
     query PayrollList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [PayrollStatus], $cycle: ID, $plan: ID, $method: String) {
   payroll(

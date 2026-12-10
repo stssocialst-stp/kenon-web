@@ -708,7 +708,7 @@ export const rootValue = {
     let list = db.logs.filter((l) => l.username === u.username)
     if (args.clientMutationId) list = list.filter((l) => l.clientMutationId === args.clientMutationId)
     list = sortBy(list, args.orderBy ?? ['-requestDateTime'], (l, f) => (l as unknown as Record<string, unknown>)[f])
-    return connection(list, args, (l) => ({ ...l, jsonExt: null, user: userNode(l.username) }))
+    return connection(list, args, (l) => ({ ...l, jsonExt: l.jsonExt ?? null, user: userNode(l.username) }))
   },
   locations: (args: Args) => {
     requireRight()

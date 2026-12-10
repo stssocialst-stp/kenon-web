@@ -63,6 +63,7 @@ export const RIGHTS = {
   schoolAbsences: 159063,
   ticketSearch: 127000,
   ticketCreate: 127001,
+  payrollListUpload: 208001,
   ticketComment: 127005,
   ticketResolve: 127006,
   ticketAdmit: 127007,

@@ -798,7 +798,47 @@
     "deleteLabel": "Eliminar folha {{name}}",
     "deleted": "Pedido de eliminação registado.",
     "deleteTitle": "Eliminar {{name}}?",
-    "deleteMessage": "A eliminação segue o fluxo de aprovação (tarefa \"payroll_delete\") e a folha sai das listas quando for aprovada."
+    "deleteMessage": "A eliminação segue o fluxo de aprovação (tarefa \"payroll_delete\") e a folha sai das listas quando for aprovada.",
+    "upload": {
+      "button": "Carregar lista",
+      "title": "Carregamento da lista de pagamento",
+      "subtitle": "Carregue a lista mensal (.xlsx), simule e depois confirme o carregamento.",
+      "files": "Ficheiros e opções",
+      "file": "Lista de pagamento (.xlsx)",
+      "fixes": "Correcções DPSSF (.csv, opcional)",
+      "plan": "Programa (plano de benefícios)",
+      "payroll": "Folha existente (opcional)",
+      "payrollNone": "— Nenhuma (criar novas linhas) —",
+      "sheet": "Folha do Excel (opcional)",
+      "benefitType": "Tipo de benefício (opcional)",
+      "suspend": "Suspender agregados activos no programa que não constam da lista",
+      "simulate": "Simular (não grava nada)",
+      "running": "A processar no servidor… pode demorar alguns minutos.",
+      "reportDry": "Relatório da simulação",
+      "reportFinal": "Relatório do carregamento",
+      "expected": "Número de saídas esperado",
+      "confirmHint": "Confirme o número de saídas visto na simulação. Se o servidor encontrar outro número, nada é gravado.",
+      "back": "Voltar a simular",
+      "confirm": "Confirmar e carregar",
+      "again": "Novo carregamento",
+      "errFile": "Escolha o ficheiro da lista.",
+      "errXlsx": "A lista tem de ser um ficheiro .xlsx.",
+      "errCsv": "As correcções têm de ser um ficheiro .csv.",
+      "errPlan": "Escolha o programa para suspender os ausentes.",
+      "errExpected": "Indique o número de saídas esperado (inteiro).",
+      "errNoId": "O servidor não devolveu o identificador do pedido.",
+      "step": {
+        "simulate": "Simular",
+        "confirm": "Confirmar",
+        "done": "Concluído"
+      },
+      "help": {
+        "title": "Formato do ficheiro de correcções",
+        "csv": "CSV com cabeçalho e uma correcção por linha:",
+        "types": "Tipos aceites: NOME, INDEX_LISTA, NIA, OBITO, SAIDA.",
+        "excel": "No Excel, formate as colunas NIA, BI, NIB, PAN e INDEX como Texto, para não perder zeros nem dígitos."
+      }
+    }
   },
   "paymentCycles": {
     "subtitle": "Períodos de pagamento usados para gerar as folhas.",

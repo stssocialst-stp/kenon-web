@@ -9,6 +9,7 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { SetPasswordPage } from '../features/auth/SetPasswordPage'
 import { TaskGroupFormPage } from '../features/settings/TaskGroupFormPage'
 import { TaskDetailPage } from '../features/tasks/TaskDetailPage'
+import { PayrollListUploadPage } from '../features/payrolls/PayrollListUploadPage'
 import { HomePage } from '../features/home/HomePage'
 import { IndividualsListPage } from '../features/individuals/IndividualsListPage'
 import { IndividualDetailPage } from '../features/individuals/IndividualDetailPage'
@@ -61,6 +62,11 @@ function RequireAuth() {
   return <Outlet />
 }
 
+function UploadListGuard({ children }: { children: ReactNode }) {
+  const { can, user } = useAuth()
+  return can('payrollListUpload') || user?.isStaff ? <>{children}</> : <ForbiddenPage />
+}
+
 function Guard({ right, children }: { right: RightName; children: ReactNode }) {
   const { can } = useAuth()
   return can(right) ? <>{children}</> : <ForbiddenPage />
@@ -96,6 +102,7 @@ export const routes = [
           { path: '/grievances', element: <Guard right="ticketSearch"><GrievancesListPage /></Guard> },
           { path: '/grievances/new', element: <Guard right="ticketCreate"><GrievanceFormPage /></Guard> },
           { path: '/grievances/:id', element: <Guard right="ticketSearch"><GrievanceDetailPage /></Guard> },
+          { path: '/payrolls/upload-list', element: <UploadListGuard><PayrollListUploadPage /></UploadListGuard> },
           { path: '/payrolls', element: <Guard right="payrollSearch"><PayrollsListPage /></Guard> },
           { path: '/payrolls/new', element: <Guard right="payrollCreate"><PayrollFormPage /></Guard> },
           { path: '/payrolls/:id', element: <Guard right="payrollSearch"><PayrollDetailPage /></Guard> },

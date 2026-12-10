@@ -798,7 +798,47 @@
     "deleteLabel": "Supprimer la paie {{name}}",
     "deleted": "Demande de suppression enregistrée.",
     "deleteTitle": "Supprimer {{name}} ?",
-    "deleteMessage": "La suppression suit le circuit d'approbation (tâche « payroll_delete ») ; la paie quitte les listes une fois approuvée."
+    "deleteMessage": "La suppression suit le circuit d'approbation (tâche « payroll_delete ») ; la paie quitte les listes une fois approuvée.",
+    "upload": {
+      "button": "Charger la liste",
+      "title": "Chargement de la liste de paiement",
+      "subtitle": "Chargez la liste mensuelle (.xlsx), simulez puis confirmez le chargement.",
+      "files": "Fichiers et options",
+      "file": "Liste de paiement (.xlsx)",
+      "fixes": "Corrections DPSSF (.csv, facultatif)",
+      "plan": "Programme (plan de prestations)",
+      "payroll": "Paie existante (facultatif)",
+      "payrollNone": "— Aucune (créer de nouvelles lignes) —",
+      "sheet": "Feuille Excel (facultatif)",
+      "benefitType": "Type de prestation (facultatif)",
+      "suspend": "Suspendre les ménages actifs du programme absents de la liste",
+      "simulate": "Simuler (rien n’est enregistré)",
+      "running": "Traitement sur le serveur… cela peut prendre quelques minutes.",
+      "reportDry": "Rapport de simulation",
+      "reportFinal": "Rapport de chargement",
+      "expected": "Nombre de sorties attendu",
+      "confirmHint": "Confirmez le nombre de sorties vu dans la simulation. Si le serveur en trouve un autre, rien n’est enregistré.",
+      "back": "Simuler à nouveau",
+      "confirm": "Confirmer et charger",
+      "again": "Nouveau chargement",
+      "errFile": "Choisissez le fichier de la liste.",
+      "errXlsx": "La liste doit être un fichier .xlsx.",
+      "errCsv": "Les corrections doivent être un fichier .csv.",
+      "errPlan": "Choisissez le programme pour suspendre les absents.",
+      "errExpected": "Indiquez le nombre de sorties attendu (entier).",
+      "errNoId": "Le serveur n’a renvoyé aucun identifiant.",
+      "step": {
+        "simulate": "Simuler",
+        "confirm": "Confirmer",
+        "done": "Terminé"
+      },
+      "help": {
+        "title": "Format du fichier de corrections",
+        "csv": "CSV avec en-tête et une correction par ligne :",
+        "types": "Types acceptés : NOME, INDEX_LISTA, NIA, OBITO, SAIDA.",
+        "excel": "Dans Excel, formatez les colonnes NIA, BI, NIB, PAN et INDEX en Texte pour ne perdre ni zéros ni chiffres."
+      }
+    }
   },
   "paymentCycles": {
     "subtitle": "Périodes de paiement utilisées pour générer les listes.",
