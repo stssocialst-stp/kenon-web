@@ -105,6 +105,7 @@ export function StudentsPage() {
                   <td><span className={`badge ${a.ativo ? 'badge-ok' : 'badge-neutral'}`}>{a.ativo ? t('pep.groups.active') : t('pep.groups.inactive')}</span></td>
                   <td>
                     <div className="flex justify-end gap-1">
+                      <Link to={`/school/students/${a.id}`} className="btn btn-sm" aria-label={t('common.view', { name })} title={t('common.viewShort')}><Icon name="eye" size={16} /></Link>
                       {can('schoolManage') && <Link to={`/school/students/${a.id}/edit`} className="btn btn-sm" aria-label={t('school.edit', { name })} title={t('school.edit', { name })}><Icon name="pencil" size={16} /></Link>}
                       {can('schoolDelete') && <button type="button" className="btn btn-sm" aria-label={t('school.remove', { name })} title={t('school.remove', { name })} onClick={() => del.ask(a.id, name)}><Icon name="trash" size={16} /></button>}
                     </div>

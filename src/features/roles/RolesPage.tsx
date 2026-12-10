@@ -89,6 +89,7 @@ export function RolesPage() {
                 <td><span className={`badge ${r.isBlocked ? 'badge-neutral' : 'badge-ok'}`}>{t(r.isBlocked ? 'roles.status.blocked' : 'roles.status.active')}</span></td>
                 <td>
                   <div className="flex justify-end gap-1">
+                    <Link to={`/settings/roles/${r.uuid}`} className="btn btn-sm" aria-label={t('common.view', { name: r.name })} title={t('common.viewShort')}><Icon name="eye" size={16} /></Link>
                     {can('roleUpdate') && <Link to={`/settings/roles/${r.uuid}/edit`} className="btn btn-sm" title={t('roles.edit', { name: r.name })} aria-label={t('roles.edit', { name: r.name })}><Icon name="pencil" size={16} /></Link>}
                     {can('roleDuplicate') && <Link to={`/settings/roles/new?from=${r.uuid}`} className="btn btn-sm" title={t('roles.duplicate', { name: r.name })} aria-label={t('roles.duplicate', { name: r.name })}><Icon name="copy" size={16} /></Link>}
                     {can('roleDelete') && r.isSystem === 0 && <button type="button" className="btn btn-sm" title={t('roles.delete', { name: r.name })} aria-label={t('roles.delete', { name: r.name })} onClick={() => setTarget({ uuid: r.uuid, name: r.name })}><Icon name="trash" size={16} /></button>}

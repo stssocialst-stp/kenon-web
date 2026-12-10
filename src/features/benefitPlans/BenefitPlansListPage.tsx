@@ -130,10 +130,11 @@ export function BenefitPlansListPage() {
               {th('dateValidFrom', t('benefitPlans.period'))}
               <th className="min-w-52">{t('benefitPlans.occupancy')}</th>
               <th>{t('fields.status')}</th>
+              <th><span className="sr-only">{t('common.actions')}</span></th>
             </tr>
           </thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={6} />}
+            {list.isLoading && <SkeletonRows cols={7} />}
             {rows.map((p) => {
               const uuid = p.uuid ?? p.id
               const count = (p.type === 'GROUP' ? p.groupbeneficiarySet.totalCount : p.beneficiarySet.totalCount) ?? 0
@@ -161,6 +162,10 @@ export function BenefitPlansListPage() {
                     )}
                   </td>
                   <td><span className={`badge ${STATE_BADGE[test ? 'test' : state]}`}>{t(`benefitPlans.state.${test ? 'test' : state}`)}</span></td>
+                  <td className="whitespace-nowrap text-right">
+                    <Link to={`/benefit-plans/${uuid}`} className="btn btn-sm">{t('common.viewShort')}</Link>{' '}
+                    {can('benefitPlanUpdate') && <Link to={`/benefit-plans/${uuid}/edit`} className="btn btn-sm">{t('pep.forms.edit')}</Link>}
+                  </td>
                 </tr>
               )
             })}

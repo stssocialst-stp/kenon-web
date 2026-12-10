@@ -147,10 +147,11 @@ export function PayrollsListPage() {
               <th className="text-right">{t('payrolls.beneficiaries')}</th>
               <th>{t('payrolls.method')}</th>
               <th>{t('fields.status')}</th>
+              <th><span className="sr-only">{t('common.actions')}</span></th>
             </tr>
           </thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={canDecide ? 7 : 6} />}
+            {list.isLoading && <SkeletonRows cols={canDecide ? 8 : 7} />}
             {rows.map((r) => (
               <tr key={r.id} className={selected.has(r.id) ? 'bg-primary-soft/40' : undefined}>
                 {canDecide && <td><input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r)} aria-label={t('payrolls.selectOne', { name: r.name })} /></td>}
@@ -163,6 +164,7 @@ export function PayrollsListPage() {
                 <td className="num">{formatNumber(r.bistpSummary?.total, lang)}</td>
                 <td>{methodKey(r.paymentMethod) ? t(methodKey(r.paymentMethod)!) : (r.paymentMethod ?? '—')}</td>
                 <td className="whitespace-nowrap"><span className={`badge ${PAYROLL_STATUS_BADGE[r.status]}`}>{t(`payrolls.status.${r.status}`)}</span></td>
+                <td className="text-right"><Link to={`/payrolls/${r.uuid ?? r.id}`} className="btn btn-sm">{t('common.viewShort')}</Link></td>
               </tr>
             ))}
           </tbody>

@@ -127,10 +127,11 @@ export function GrievancesListPage() {
                 <th className="hidden 2xl:table-cell">{t('grievances.category')}</th>
                 <th>{t('fields.status')}</th>
                 <th className="text-right">{t('grievances.openFor')}</th>
+                <th><span className="sr-only">{t('common.actions')}</span></th>
               </tr>
             </thead>
             <tbody>
-              {list.isLoading && <SkeletonRows cols={6} />}
+              {list.isLoading && <SkeletonRows cols={7} />}
               {rows.map((r) => (
                 <tr key={r.id} className={cn('cursor-pointer', selected === r.id && 'bg-primary-soft/60')} onClick={() => setSelected(r.id)} aria-selected={selected === r.id}>
                   <td className="whitespace-nowrap">
@@ -144,6 +145,7 @@ export function GrievancesListPage() {
                   <td className="hidden 2xl:table-cell">{r.category?.nome ?? '—'}</td>
                   <td className="whitespace-nowrap"><span className={`badge ${STATUS_BADGE[r.status]}`}>{t(`grievances.status.${r.status}`)}</span></td>
                   <td className="num whitespace-nowrap">{age(r.dateCreated)}</td>
+                  <td className="text-right"><Link to={`/grievances/${r.id}`} className="btn btn-sm" onClick={(e) => e.stopPropagation()}>{t('common.viewShort')}</Link></td>
                 </tr>
               ))}
             </tbody>
