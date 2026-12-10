@@ -848,7 +848,18 @@
     "declineLabel": "Decline: {{name}}",
     "resolved": "Decision recorded.",
     "emptyTitle": "Nothing waiting for you",
-    "emptyBody": "Payrolls or changes to approve will show up here."
+    "emptyBody": "Payrolls or changes to approve will show up here.",
+    "detail": {
+      "title": "Task details",
+      "event": "Event",
+      "group": "Task group",
+      "openRecord": "Open record",
+      "decisions": "Decisions",
+      "data": "Request data",
+      "updated": "Updated",
+      "noDecisions": "No decisions yet.",
+      "notFound": "Task not found."
+    }
   },
   "transfers": {
     "subtitle": "Transfers sent to payment points and supplier invoices.",

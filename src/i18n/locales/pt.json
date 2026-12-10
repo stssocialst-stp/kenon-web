@@ -848,7 +848,18 @@
     "declineLabel": "Recusar: {{name}}",
     "resolved": "Decisão registada.",
     "emptyTitle": "Nada à sua espera",
-    "emptyBody": "Quando houver folhas ou alterações para aprovar, aparecem aqui."
+    "emptyBody": "Quando houver folhas ou alterações para aprovar, aparecem aqui.",
+    "detail": {
+      "title": "Detalhes da tarefa",
+      "event": "Evento",
+      "group": "Grupo de tarefas",
+      "openRecord": "Abrir registo",
+      "decisions": "Decisões",
+      "data": "Dados do pedido",
+      "updated": "Atualizada",
+      "noDecisions": "Sem decisões ainda.",
+      "notFound": "Tarefa não encontrada."
+    }
   },
   "transfers": {
     "subtitle": "Transferências enviadas aos pontos de pagamento e faturas de fornecedores.",

@@ -8,6 +8,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { SetPasswordPage } from '../features/auth/SetPasswordPage'
 import { TaskGroupFormPage } from '../features/settings/TaskGroupFormPage'
+import { TaskDetailPage } from '../features/tasks/TaskDetailPage'
 import { HomePage } from '../features/home/HomePage'
 import { IndividualsListPage } from '../features/individuals/IndividualsListPage'
 import { IndividualDetailPage } from '../features/individuals/IndividualDetailPage'
@@ -140,6 +141,7 @@ export const routes = [
           { path: '/settings/taskGroups/:id/edit', element: <Guard right="taskGroupManage"><TaskGroupFormPage key="edit" mode="edit" /></Guard> },
           { path: '/settings/:kind', element: <Guard right="settings"><SettingsListPage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
+          { path: '/tasks/:id', element: <Guard right="tasksSearch"><TaskDetailPage /></Guard> },
           { path: '/benefit-plans/new', element: <Guard right="benefitPlanCreate"><BenefitPlanFormPage /></Guard> },
           { path: '/benefit-plans/:id/edit', element: <Guard right="benefitPlanUpdate"><BenefitPlanFormPage /></Guard> },
           { path: '/benefit-plans/:id', element: <Guard right="benefitPlanSearch"><BenefitPlanDetailPage /></Guard> },

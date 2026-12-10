@@ -32,3 +32,11 @@ export const ResolveTaskMutation = graphql(`
 
 /** Same JSON the openIMIS frontends send: `{ "<user id>": "APPROVED" | "FAILED" }`. */
 export const businessStatusFor = (userId: string, decision: 'APPROVED' | 'FAILED') => JSON.stringify({ [userId]: decision })
+
+export const TaskDetailQuery = graphql(`
+  query TaskDetail($id: ID!) {
+    task(id: $id, first: 1) {
+      edges { node { id uuid source entityId entityString status businessEvent businessStatus businessData dateCreated dateUpdated userCreated { username } taskGroup { id uuid code } } }
+    }
+  }
+`)

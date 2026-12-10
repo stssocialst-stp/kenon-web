@@ -3473,6 +3473,13 @@ export type ResolveTaskMutationVariables = Exact<{
 
 export type ResolveTaskMutation = { resolveTask: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type TaskDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type TaskDetailQuery = { task: { edges: Array<{ node: { id: string, uuid: string | null, source: string | null, entityId: string | null, entityString: string | null, status: TaskStatus, businessEvent: string | null, businessStatus: string, businessData: string | null, dateCreated: string | null, dateUpdated: string | null, userCreated: { username: string }, taskGroup: { id: string, uuid: string | null, code: string } | null } | null } | null> } | null };
+
 export type InvoiceListQueryVariables = Exact<{
   first?: number | null | undefined;
   offset?: number | null | undefined;
@@ -7128,6 +7135,35 @@ export const ResolveTaskDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ResolveTaskMutation, ResolveTaskMutationVariables>;
+export const TaskDetailDocument = new TypedDocumentString(`
+    query TaskDetail($id: ID!) {
+  task(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        source
+        entityId
+        entityString
+        status
+        businessEvent
+        businessStatus
+        businessData
+        dateCreated
+        dateUpdated
+        userCreated {
+          username
+        }
+        taskGroup {
+          id
+          uuid
+          code
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TaskDetailQuery, TaskDetailQueryVariables>;
 export const InvoiceListDocument = new TypedDocumentString(`
     query InvoiceList($first: Int, $offset: Int, $code: String, $status: InvoiceStatus) {
   invoice(

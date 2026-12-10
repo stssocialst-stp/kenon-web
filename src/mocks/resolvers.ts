@@ -939,6 +939,7 @@ export const rootValue = {
   task: (args: Args) => {
     requireRight(190001)
     let list = [...db.tasks]
+    if (args.id) list = list.filter((t) => t.uuid === relayUuid(String(args.id)))
     if (args.status) list = list.filter((t) => t.status === args.status)
     if (args.source) list = list.filter((t) => t.source === args.source)
     if (Array.isArray(args.entityIds)) list = list.filter((t) => (args.entityIds as string[]).includes(t.entityId))

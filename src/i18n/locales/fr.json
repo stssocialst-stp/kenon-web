@@ -848,7 +848,18 @@
     "declineLabel": "Refuser : {{name}}",
     "resolved": "Décision enregistrée.",
     "emptyTitle": "Rien en attente",
-    "emptyBody": "Les listes ou modifications à approuver apparaîtront ici."
+    "emptyBody": "Les listes ou modifications à approuver apparaîtront ici.",
+    "detail": {
+      "title": "Détails de la tâche",
+      "event": "Événement",
+      "group": "Groupe de tâches",
+      "openRecord": "Ouvrir la fiche",
+      "decisions": "Décisions",
+      "data": "Données de la demande",
+      "updated": "Mise à jour",
+      "noDecisions": "Aucune décision.",
+      "notFound": "Tâche introuvable."
+    }
   },
   "transfers": {
     "subtitle": "Virements envoyés aux points de paiement et factures des fournisseurs.",

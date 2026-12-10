@@ -20,7 +20,10 @@ import { businessStatusFor, ResolveTaskMutation, TaskListQuery } from './queries
 
 const FILTERS = ['tab'] as const
 const TAB_STATUS: Record<'open' | 'done', TaskStatus[]> = { open: ['RECEIVED', 'ACCEPTED'], done: ['COMPLETED', 'FAILED'] }
-const BADGE: Record<TaskStatus, string> = { RECEIVED: 'badge-warn', ACCEPTED: 'badge-info', COMPLETED: 'badge-ok', FAILED: 'badge-danger' }
+export const BADGE: Record<TaskStatus, string> = { RECEIVED: 'badge-warn', ACCEPTED: 'badge-info', COMPLETED: 'badge-ok', FAILED: 'badge-danger' }
+
+/** Task label without the trailing " - <uuid>" the backend appends. */
+export const taskLabel = (s: string | null | undefined) => (s ?? '').replace(/\s*-\s*[0-9a-f]{8}-[0-9a-f-]{27,}$/i, '').trim()
 
 /** Where the object behind a task lives in this app, when we have a page for it. */
 export function taskEntityPath(source: string | null | undefined, entityId: string | null | undefined): string | null {
@@ -98,29 +101,25 @@ export function TasksPage() {
         </>}
       >
         <table className="table">
-          <thead><tr><th>{t('tasks.what')}</th><th>{t('tasks.type')}</th><th>{t('tasks.requestedBy')}</th><th>{t('tasks.when')}</th><th>{t('fields.status')}</th><th><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
+          <thead><tr><th>{t('tasks.what')}</th><th>{t('tasks.type')}</th><th>{t('tasks.when')}</th><th>{t('fields.status')}</th><th><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
           <tbody>
-            {q.isLoading && <SkeletonRows cols={6} />}
+            {q.isLoading && <SkeletonRows cols={5} />}
             {rows.map((task) => {
-              const path = taskEntityPath(task.source, task.entityId)
-              const label = task.entityString || task.businessEvent || '—'
+              const label = taskLabel(task.entityString) || task.businessEvent || '—'
               const open = task.status === 'RECEIVED' || task.status === 'ACCEPTED'
               return (
                 <tr key={task.id}>
-                  <td>{path ? <Link to={path} className="font-semibold text-primary">{label}</Link> : <span className="font-semibold">{label}</span>}</td>
+                  <td><Link to={`/tasks/${task.uuid ?? toUuid(task.id)}`} className="font-semibold text-primary">{label}</Link></td>
                   <td>{t(`tasks.source.${task.source}`, { defaultValue: task.source ?? '—' })}</td>
-                  <td>{task.userCreated?.username ?? '—'}</td>
                   <td className="whitespace-nowrap">{formatDateTime(task.dateCreated, lang)}</td>
                   <td><span className={`badge ${BADGE[task.status]}`}>{t(`tasks.status.${task.status}`)}</span></td>
                   <td>
-                    {open && (
-                      <div className="flex justify-end gap-2">
-                        <button className="btn btn-sm" disabled={busy === task.id} onClick={() => void decide(task, 'FAILED')}>{t('tasks.decline')}</button>
-                        <button className="btn btn-sm btn-primary" disabled={busy === task.id} onClick={() => void decide(task, 'APPROVED')}>
-                          {busy === task.id && <span className="spinner size-3.5 border-t-white" aria-hidden="true" />}{t('tasks.approve')}
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex justify-end gap-2">
+                      <Link to={`/tasks/${task.uuid ?? toUuid(task.id)}`} className="btn btn-sm">{t('common.viewShort')}</Link>
+                      {open && <button className="btn btn-sm btn-primary" disabled={busy === task.id} onClick={() => void decide(task, 'APPROVED')}>
+                        {busy === task.id && <span className="spinner size-3.5 border-t-white" aria-hidden="true" />}{t('tasks.approve')}
+                      </button>}
+                    </div>
                   </td>
                 </tr>
               )
