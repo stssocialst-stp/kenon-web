@@ -228,6 +228,7 @@ type Documents = {
     "\n  query InvoiceDetail($id: ID!) {\n    invoice(id: $id, first: 1) {\n      edges { node {\n        id code codeExt codeTp status currencyCode currencyTpCode amountNet amountDiscount amountTotal\n        dateInvoice dateDue datePayed note terms paymentReference subjectTypeName subject thirdpartyTypeName thirdparty\n        dateCreated dateUpdated userCreated { username } userUpdated { username }\n        lineItems(first: 100, isDeleted: false) { totalCount edges { node { id code description quantity unitPrice discount deduction amountNet amountTotal } } }\n        payments(first: 100, isDeleted: false) { totalCount edges { node { id codeTp codeExt codeReceipt label status amountPayed fees amountReceived datePayment paymentOrigin } } }\n      } }\n    }\n  }\n": typeof types.InvoiceDetailDocument,
     "\n  mutation DeleteBill($input: DeleteBillMutationInput!) { deleteBill(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteBillDocument,
     "\n  mutation DeleteInvoice($input: DeleteInvoiceMutationInput!) { deleteInvoice(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteInvoiceDocument,
+    "\n  query PaymentInvoicesBySubject($subject: UUID!) {\n    paymentInvoice(subjectIds: [$subject], first: 100, isDeleted: false, orderBy: [\"-datePayment\"]) {\n      edges { node { id codeTp codeExt codeReceipt label reconciliationStatus fees amountReceived datePayment paymentOrigin payerRef payerName } }\n    }\n  }\n": typeof types.PaymentInvoicesBySubjectDocument,
     "\n  query GlobalSearch($term: String!, $first: Int) {\n    globalSearch(term: $term, first: $first) {\n      type\n      id\n      uuid\n      label\n      sublabel\n    }\n  }\n": typeof types.GlobalSearchDocument,
 };
 const documents: Documents = {
@@ -444,6 +445,7 @@ const documents: Documents = {
     "\n  query InvoiceDetail($id: ID!) {\n    invoice(id: $id, first: 1) {\n      edges { node {\n        id code codeExt codeTp status currencyCode currencyTpCode amountNet amountDiscount amountTotal\n        dateInvoice dateDue datePayed note terms paymentReference subjectTypeName subject thirdpartyTypeName thirdparty\n        dateCreated dateUpdated userCreated { username } userUpdated { username }\n        lineItems(first: 100, isDeleted: false) { totalCount edges { node { id code description quantity unitPrice discount deduction amountNet amountTotal } } }\n        payments(first: 100, isDeleted: false) { totalCount edges { node { id codeTp codeExt codeReceipt label status amountPayed fees amountReceived datePayment paymentOrigin } } }\n      } }\n    }\n  }\n": types.InvoiceDetailDocument,
     "\n  mutation DeleteBill($input: DeleteBillMutationInput!) { deleteBill(input: $input) { clientMutationId internalId } }\n": types.DeleteBillDocument,
     "\n  mutation DeleteInvoice($input: DeleteInvoiceMutationInput!) { deleteInvoice(input: $input) { clientMutationId internalId } }\n": types.DeleteInvoiceDocument,
+    "\n  query PaymentInvoicesBySubject($subject: UUID!) {\n    paymentInvoice(subjectIds: [$subject], first: 100, isDeleted: false, orderBy: [\"-datePayment\"]) {\n      edges { node { id codeTp codeExt codeReceipt label reconciliationStatus fees amountReceived datePayment paymentOrigin payerRef payerName } }\n    }\n  }\n": types.PaymentInvoicesBySubjectDocument,
     "\n  query GlobalSearch($term: String!, $first: Int) {\n    globalSearch(term: $term, first: $first) {\n      type\n      id\n      uuid\n      label\n      sublabel\n    }\n  }\n": types.GlobalSearchDocument,
 };
 
@@ -1299,6 +1301,10 @@ export function graphql(source: "\n  mutation DeleteBill($input: DeleteBillMutat
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteInvoice($input: DeleteInvoiceMutationInput!) { deleteInvoice(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteInvoiceDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query PaymentInvoicesBySubject($subject: UUID!) {\n    paymentInvoice(subjectIds: [$subject], first: 100, isDeleted: false, orderBy: [\"-datePayment\"]) {\n      edges { node { id codeTp codeExt codeReceipt label reconciliationStatus fees amountReceived datePayment paymentOrigin payerRef payerName } }\n    }\n  }\n"): typeof import('./graphql').PaymentInvoicesBySubjectDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

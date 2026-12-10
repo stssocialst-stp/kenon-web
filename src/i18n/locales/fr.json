@@ -927,7 +927,16 @@
       "deleteMsg": "L'enregistrement disparaît des listes. Action irréversible ici.",
       "deleteLabel": "Supprimer {{code}}",
       "deleted": "{{code}} supprimé.",
-      "total": "Montant total"
+      "total": "Montant total",
+      "reconciliation": "Rapprochement",
+      "recon": {
+        "0": "Non rapproché",
+        "1": "Rapproché",
+        "2": "Remboursé",
+        "3": "Annulé"
+      },
+      "reconTitle": "Paiements et rapprochement",
+      "payer": "Payeur"
     }
   },
   "pep": {

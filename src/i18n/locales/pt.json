@@ -927,7 +927,16 @@
       "deleteMsg": "O registo deixa de aparecer nas listas. Esta ação não pode ser desfeita aqui.",
       "deleteLabel": "Eliminar {{code}}",
       "deleted": "{{code}} eliminado.",
-      "total": "Montante total"
+      "total": "Montante total",
+      "reconciliation": "Reconciliação",
+      "recon": {
+        "0": "Não reconciliado",
+        "1": "Reconciliado",
+        "2": "Reembolsado",
+        "3": "Cancelado"
+      },
+      "reconTitle": "Pagamentos e reconciliação",
+      "payer": "Pagador"
     }
   },
   "pep": {

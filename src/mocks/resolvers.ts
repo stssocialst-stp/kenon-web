@@ -1142,6 +1142,11 @@ export const rootValue = {
   deleteInvoice: ({ input }: { input: Args }) => startMutation(input, () => deleteInvoices('invoice', input)),
   invoice: (args: Args) => { requireRight(155101); return invoiceConnection('invoice', args) },
   bill: (args: Args) => { requireRight(155101); return invoiceConnection('bill', args) },
+  paymentInvoice: (args: Args) => {
+    const ids = (args.subjectIds as string[] | undefined) ?? []
+    const rows = db.invoices.filter((i) => !ids.length || ids.includes(i.uuid)).flatMap((i) => pays(i).map((p, n) => ({ ...p, id: `pi-${p.id}`, payerRef: 'BISTP', payerName: null, reconciliationStatus: n % 2 ? 'A_0' : 'A_1' })))
+    return connection(rows, args, (x) => x)
+  },
   tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(TIPOS_ENC, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]).map((x) => ({ ...pepBase, ...x })), args, (x) => x) },
   ticketFlags: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(TICKET_FLAGS, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode as never) },
   createEncaminhamento: ({ input }: { input: Args }) => startMutation(input, () => {

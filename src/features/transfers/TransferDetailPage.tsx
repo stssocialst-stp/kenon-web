@@ -15,12 +15,13 @@ import { DetailHeader, Tabs } from '../common/DetailParts'
 import { toUuid } from '../common/relayId'
 import { formatAmount } from '../payrolls/mapping'
 import { PaymentDialog } from './PaymentDialog'
-import { BillDetailQuery, DeleteBillMutation, DeleteInvoiceMutation, InvoiceDetailQuery } from './queries'
+import { BillDetailQuery, PaymentInvoicesBySubjectQuery, DeleteBillMutation, DeleteInvoiceMutation, InvoiceDetailQuery } from './queries'
 
 export type TransferKind = 'bill' | 'invoice'
 type Tab = 'lines' | 'payments' | 'details'
 const BADGE: Record<string, string> = { '0': 'badge-neutral', '1': 'badge-info', '2': 'badge-ok', '3': 'badge-danger', '4': 'badge-danger', '5': 'badge-warn', '6': 'badge-warn', '7': 'badge-ok' }
 const PAID = '2'
+const RECON_BADGE: Record<string, string> = { '0': 'badge-warn', '1': 'badge-ok', '2': 'badge-neutral', '3': 'badge-danger' }
 const PAY_BADGE: Record<string, string> = { '0': 'badge-danger', '1': 'badge-ok', '2': 'badge-warn', '3': 'badge-neutral' }
 const code = (status: string) => status.replace(/^A_/, '')
 const obj = (raw: unknown) => parseJsonExt(typeof raw === 'string' ? raw : JSON.stringify(raw ?? null))
@@ -52,6 +53,8 @@ export function TransferDetailPage({ kind }: { kind: TransferKind }) {
     },
   })
   const r = q.data
+  const recon = useQuery({ queryKey: ['transfers', 'recon', id], enabled: tab === 'payments', queryFn: () => gqlRequest(PaymentInvoicesBySubjectQuery, { subject: id }) })
+  const reconRows = (recon.data?.paymentInvoice?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   useBreadcrumbs([{ label: t('nav.section.payments') }, { label: t('nav.transfers'), to: `/transfers?tab=${listTab}` }, { label: r?.code ?? '…' }])
 
   const del = useMutation({
@@ -166,6 +169,29 @@ export function TransferDetailPage({ kind }: { kind: TransferKind }) {
                 </table>
               </div>
             )}
+          </Card>
+        )}
+        {tab === 'payments' && reconRows.length > 0 && (
+          <Card title={t('transfers.detail.reconTitle')} pad={false}>
+            <div className="overflow-x-auto">
+              <table className="table">
+                <thead><tr>
+                  <th>{t('transfers.pay.date')}</th><th>{t('transfers.pay.receipt')}</th><th>{t('transfers.detail.payer')}</th><th className="text-right">{t('transfers.pay.amount')}</th>
+                  <th className="text-right">{t('transfers.detail.fees')}</th><th>{t('transfers.pay.origin')}</th><th>{t('transfers.detail.reconciliation')}</th>
+                </tr></thead>
+                <tbody>{reconRows.map((p) => { const rc = code(p.reconciliationStatus); return (
+                  <tr key={p.id}>
+                    <td>{formatDate(p.datePayment, lang)}</td>
+                    <td className="font-mono text-[13px]">{p.codeReceipt || p.codeExt || p.codeTp || p.label || '—'}</td>
+                    <td>{p.payerName || p.payerRef}</td>
+                    <td className="num">{money(p.amountReceived)}</td>
+                    <td className="num">{formatAmount(p.fees, lang)}</td>
+                    <td>{p.paymentOrigin ?? '—'}</td>
+                    <td><span className={`badge ${RECON_BADGE[rc] ?? 'badge-neutral'}`}>{t(`transfers.detail.recon.${rc}`, { defaultValue: rc })}</span></td>
+                  </tr>
+                ) })}</tbody>
+              </table>
+            </div>
           </Card>
         )}
 

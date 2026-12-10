@@ -94,3 +94,12 @@ export const DeleteBillMutation = graphql(`
 export const DeleteInvoiceMutation = graphql(`
   mutation DeleteInvoice($input: DeleteInvoiceMutationInput!) { deleteInvoice(input: $input) { clientMutationId internalId } }
 `)
+
+/** Payments registered in the payment_invoice module for a bill/invoice — the only payment type carrying reconciliationStatus. */
+export const PaymentInvoicesBySubjectQuery = graphql(`
+  query PaymentInvoicesBySubject($subject: UUID!) {
+    paymentInvoice(subjectIds: [$subject], first: 100, isDeleted: false, orderBy: ["-datePayment"]) {
+      edges { node { id codeTp codeExt codeReceipt label reconciliationStatus fees amountReceived datePayment paymentOrigin payerRef payerName } }
+    }
+  }
+`)

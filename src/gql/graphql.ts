@@ -1172,6 +1172,12 @@ export type PaymentCycleStatus =
   | 'PENDING'
   | 'SUSPENDED';
 
+export type PaymentInvoiceReconciliationStatus =
+  | 'A_0'
+  | 'A_1'
+  | 'A_2'
+  | 'A_3';
+
 export type PayrollStatus =
   | 'APPROVE_FOR_PAYMENT'
   | 'PENDING_APPROVAL'
@@ -3456,6 +3462,13 @@ export type DeleteInvoiceMutationVariables = Exact<{
 
 
 export type DeleteInvoiceMutation = { deleteInvoice: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type PaymentInvoicesBySubjectQueryVariables = Exact<{
+  subject: string;
+}>;
+
+
+export type PaymentInvoicesBySubjectQuery = { paymentInvoice: { edges: Array<{ node: { id: string, codeTp: string | null, codeExt: string | null, codeReceipt: string | null, label: string | null, reconciliationStatus: PaymentInvoiceReconciliationStatus, fees: string | null, amountReceived: string | null, datePayment: string | null, paymentOrigin: string | null, payerRef: string, payerName: string | null } | null } | null> } | null };
 
 export type GlobalSearchQueryVariables = Exact<{
   term: string;
@@ -7238,6 +7251,33 @@ export const DeleteInvoiceDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteInvoiceMutation, DeleteInvoiceMutationVariables>;
+export const PaymentInvoicesBySubjectDocument = new TypedDocumentString(`
+    query PaymentInvoicesBySubject($subject: UUID!) {
+  paymentInvoice(
+    subjectIds: [$subject]
+    first: 100
+    isDeleted: false
+    orderBy: ["-datePayment"]
+  ) {
+    edges {
+      node {
+        id
+        codeTp
+        codeExt
+        codeReceipt
+        label
+        reconciliationStatus
+        fees
+        amountReceived
+        datePayment
+        paymentOrigin
+        payerRef
+        payerName
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PaymentInvoicesBySubjectQuery, PaymentInvoicesBySubjectQueryVariables>;
 export const GlobalSearchDocument = new TypedDocumentString(`
     query GlobalSearch($term: String!, $first: Int) {
   globalSearch(term: $term, first: $first) {

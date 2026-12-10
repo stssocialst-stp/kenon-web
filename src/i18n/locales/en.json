@@ -927,7 +927,16 @@
       "deleteMsg": "The record is removed from lists. This cannot be undone here.",
       "deleteLabel": "Delete {{code}}",
       "deleted": "{{code}} deleted.",
-      "total": "Total amount"
+      "total": "Total amount",
+      "reconciliation": "Reconciliation",
+      "recon": {
+        "0": "Not reconciled",
+        "1": "Reconciled",
+        "2": "Refunded",
+        "3": "Cancelled"
+      },
+      "reconTitle": "Payments and reconciliation",
+      "payer": "Payer"
     }
   },
   "pep": {
