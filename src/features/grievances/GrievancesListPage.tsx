@@ -151,13 +151,13 @@ export function GrievancesListPage() {
             </tbody>
           </table>
         </ResultsCard>
-        <Preview ticket={current} canEdit={can('ticketUpdate')} />
+        <Preview ticket={current} canEdit={can('ticketUpdate')} canReject={can('ticketAdmit')} />
       </div>
     </Page>
   )
 }
 
-function Preview({ ticket, canEdit }: { ticket: Row | null; canEdit: boolean }) {
+function Preview({ ticket, canEdit, canReject }: { ticket: Row | null; canEdit: boolean; canReject: boolean }) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<TicketStatus | ''>('')
   const [comment, setComment] = useState('')
@@ -194,7 +194,7 @@ function Preview({ ticket, canEdit }: { ticket: Row | null; canEdit: boolean }) 
           <label className="field">
             {t('grievances.changeStatus')}
             <Select value={status} onChange={(e) => setStatus(e.target.value as TicketStatus)}>
-              {[...new Set([ticket.status, ...EDITABLE_STATUSES])].map((s) => <option key={s} value={s}>{t(`grievances.status.${s}`)}</option>)}
+              {[...new Set([ticket.status, ...EDITABLE_STATUSES.filter((x) => x !== 'REJECTED' || canReject)])].map((s) => <option key={s} value={s}>{t(`grievances.status.${s}`)}</option>)}
             </Select>
           </label>
           <label className="field">

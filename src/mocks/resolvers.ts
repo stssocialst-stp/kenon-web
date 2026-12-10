@@ -867,7 +867,7 @@ export const rootValue = {
     const t = db.tickets.find((x) => x.uuid === input.id)
     if (!t) throw new Error('Reclamação não encontrada.')
     if (!input.priorityId || !input.functionalAreaId) throw new Error('Prioridade e área funcional são obrigatórias.')
-    Object.assign(t, { status: 'IN_PROGRESS', priorityId: String(input.priorityId), attendingStaff: t.attendingStaff ?? currentUser()!.username, version: t.version + 1 })
+    Object.assign(t, { status: 'IN_PROGRESS', priorityId: relayUuid(String(input.priorityId)), attendingStaff: t.attendingStaff ?? currentUser()!.username, version: t.version + 1 })
   }),
   resolveTicket: ({ input }: { input: Args }) => startMutation(input, () => {
     requireRight(127006)
@@ -876,12 +876,14 @@ export const rootValue = {
     Object.assign(t, { status: 'RESOLVED', resolutionAgreements: String(input.agreements), version: t.version + 1 })
   }),
   rejectTicket: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(127007)
     const t = db.tickets.find((x) => x.uuid === input.id)
     if (!t) throw new Error('Reclamação não encontrada.')
     Object.assign(t, { status: 'REJECTED', version: t.version + 1 })
     db.comments.push({ uuid: crypto.randomUUID(), ticketId: t.uuid, comment: String(input.rejectionReason), isResolution: false, dateCreated: new Date().toISOString(), user: currentUser()!.username })
   }),
   reopenTicket: ({ input }: { input: Args }) => startMutation(input, () => {
+    requireRight(127002)
     const t = db.tickets.find((x) => x.uuid === input.id)
     if (!t) throw new Error('Reclamação não encontrada.')
     Object.assign(t, { status: 'IN_PROGRESS', version: t.version + 1 })

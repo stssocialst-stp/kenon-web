@@ -209,12 +209,13 @@ export function GrievanceDetailPage() {
   )
 }
 
-/** admitTicket needs a priority and a functional area (a role) on the backend. */
+/** admitTicket decodes both ids, so they go as Relay ids. It needs a priority and a functional area (a role) on the backend. */
 function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean; onClose(): void; onAdmit(a: { priorityId: string; functionalAreaId: string }): void }) {
   const { t } = useTranslation()
   const lookups = useTicketLookups()
   const roles = useQuery({ queryKey: ['functionalAreas'], queryFn: () => gqlRequest(FunctionalAreasQuery), staleTime: 300_000 })
-  const [priorityId, setPriority] = useState(tk.priority?.uuid ?? '')
+  const [picked, setPriority] = useState('')
+  const priorityId = picked || (lookups.data?.priorities?.find((o) => o.uuid === tk.priority?.uuid)?.id ?? '')
   const [functionalAreaId, setArea] = useState('')
   return (
     <Dialog title={t('grievances.startAnalysis')} onClose={onClose}
@@ -228,13 +229,13 @@ function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean
         <label className="field"><span>{t('grievances.priority')} *</span>
           <Select value={priorityId} onChange={(e) => setPriority(e.target.value)}>
             <option value="">{t('common.select')}</option>
-            {lookups.data?.priorities?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
+            {lookups.data?.priorities?.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
           </Select>
         </label>
         <label className="field"><span>{t('grievances.functionalArea')} *</span>
           <Select value={functionalAreaId} onChange={(e) => setArea(e.target.value)}>
             <option value="">{t('common.select')}</option>
-            {(roles.data?.role?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => <option key={r.uuid} value={r.uuid}>{r.name}</option>)}
+            {(roles.data?.role?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </Select>
         </label>
       </div>
