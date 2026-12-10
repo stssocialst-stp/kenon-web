@@ -1,3 +1,4 @@
+import { ViewOnly } from '../../ui/viewOnly'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -42,6 +43,7 @@ export function ContractsPage() {
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<Contract | 'new' | null>(null)
   const [acting, setActing] = useState<{ c: Contract; a: Action } | null>(null)
+  const [viewing, setViewing] = useState<Contract | null>(null)
   const act = useMutation({
     mutationFn: ({ c, a }: { c: Contract; a: Action }) => {
       const id = toUuid(c.id)
@@ -81,6 +83,7 @@ export function ContractsPage() {
                     <td className="whitespace-nowrap">{formatDate(c.dateValidFrom, lang)}{c.dateValidTo ? ` – ${formatDate(c.dateValidTo, lang)}` : ''}</td>
                     <td><span className={`badge ${st.badge}`}>{t(`settings.ct.state.${st.key}`)}</span></td>
                     <td className="whitespace-nowrap text-right space-x-1">
+                      <button type="button" className="btn btn-sm" onClick={() => setViewing(c)}>{t('common.viewShort')}</button>
                       {canUpdate && draft && <button type="button" className="btn btn-sm" onClick={() => setEditing(c)}>{t('pep.forms.edit')}</button>}
                       {btn(c, 'submit', canSubmit && draft)}
                       {btn(c, 'approve', canApprove && c.state === 4)}
@@ -95,6 +98,7 @@ export function ContractsPage() {
         </ResultsCard>
       </div>
       {editing && <ContractDialog row={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {viewing && <ViewOnly><ContractDialog row={viewing} onClose={() => setViewing(null)} /></ViewOnly>}
       {acting && <ConfirmDialog danger={acting.a === 'delete' || acting.a === 'counter'} title={t(`settings.ct.confirm.${acting.a}`, { code: acting.c.code })} message={t(`settings.ct.confirmMsg.${acting.a}`)}
         confirmLabel={t(`settings.ct.action.${acting.a}`)} busy={act.isPending} onConfirm={() => act.mutate(acting)} onCancel={() => setActing(null)} />}
     </Page>

@@ -1,3 +1,4 @@
+import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -76,6 +77,7 @@ export function FamilyGroupsPage() {
   const qc = useQueryClient()
   const [editing, setEditing] = useState<Grupo | null | undefined>(undefined)
   const [removing, setRemoving] = useState<Grupo | null>(null)
+  const [viewing, setViewing] = useState<Grupo | null>(null)
   const del = useMutation({
     mutationFn: (g: Grupo) => runAsyncMutation(DeleteGrupoFamiliarMutation, { id: toUuid(g.uuid ?? g.id) }, g.nome),
     onSuccess: async () => { setRemoving(null); await qc.invalidateQueries({ queryKey: ['pepGroups'] }); toast(t('pep.groups.deleted'), 'ok') },
@@ -93,6 +95,7 @@ export function FamilyGroupsPage() {
       <PageHeader title={t('pep.groups.title')} subtitle={t('pep.groups.subtitle')}
         actions={canEdit ? <button type="button" className="btn btn-primary" onClick={() => setEditing(null)}>+ {t('pep.groups.new')}</button> : undefined} />
       {editing !== undefined && <GrupoDialog row={editing} onClose={() => setEditing(undefined)} />}
+      {viewing && <ViewOnly><GrupoDialog row={viewing} onClose={() => setViewing(null)} /></ViewOnly>}
       {removing && <ConfirmDialog danger title={t('pep.groups.deleteTitle', { name: removing.nome })} message={t('pep.groups.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(removing)} onCancel={() => setRemoving(null)} />}
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, active: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.groups.searchPlaceholder')} />
@@ -112,9 +115,9 @@ export function FamilyGroupsPage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('pep.groups.code')}</th><th>{t('pep.groups.name')}</th><th>{t('fields.district')}</th><th>{t('pep.groups.locality')}</th><th className="text-right">{t('pep.groups.families')}</th><th className="text-right">{t('pep.groups.sessions')}</th><th>{t('fields.status')}</th>{canEdit && <th><span className="sr-only">{t('common.actions')}</span></th>}</tr></thead>
+          <thead><tr><th>{t('pep.groups.code')}</th><th>{t('pep.groups.name')}</th><th>{t('fields.district')}</th><th>{t('pep.groups.locality')}</th><th className="text-right">{t('pep.groups.families')}</th><th className="text-right">{t('pep.groups.sessions')}</th><th>{t('fields.status')}</th><th><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={canEdit ? 8 : 7} />}
+            {list.isLoading && <SkeletonRows cols={8} />}
             {rows.map((g) => (
               <tr key={g.id}>
                 <td className="font-mono text-[13px]">{g.codigo}</td>
@@ -124,10 +127,11 @@ export function FamilyGroupsPage() {
                 <td className="num">{formatNumber(g.numeroFamilias, lang)}</td>
                 <td className="num">{(g.sessaopepSet?.totalCount ?? 0) > 0 ? <Link to={`/pep/sessions?q=${encodeURIComponent(g.codigo.split('-')[0])}`}>{formatNumber(g.sessaopepSet?.totalCount, lang)}</Link> : '0'}</td>
                 <td><span className={`badge ${g.ativo ? 'badge-ok' : 'badge-neutral'}`}>{g.ativo ? t('pep.groups.active') : t('pep.groups.inactive')}</span></td>
-                {canEdit && <td className="text-right whitespace-nowrap">
-                  <button type="button" className="btn btn-sm mr-1.5" onClick={() => setEditing(g)}>{t('pep.forms.edit')}</button>
-                  <button type="button" className="btn btn-sm btn-danger" onClick={() => setRemoving(g)}>{t('settings.cat.delete')}</button>
-                </td>}
+                <td className="text-right whitespace-nowrap">
+                  <button type="button" className="btn btn-sm mr-1.5" onClick={() => setViewing(g)}>{t('common.viewShort')}</button>
+                  {canEdit && <><button type="button" className="btn btn-sm mr-1.5" onClick={() => setEditing(g)}>{t('pep.forms.edit')}</button>
+                  <button type="button" className="btn btn-sm btn-danger" onClick={() => setRemoving(g)}>{t('settings.cat.delete')}</button></>}
+                </td>
               </tr>
             ))}
           </tbody>

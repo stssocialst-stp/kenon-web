@@ -1,3 +1,4 @@
+import { ViewOnly } from '../../ui/viewOnly'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
@@ -45,7 +46,8 @@ export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
   const { can } = useAuth()
   const canEdit = can('pepDistrictReport')
   const [editing, setEditing] = useState<{ tab: Tab; row?: unknown } | null>(null)
-  const editBtn = (row: unknown) => canEdit && <td className="text-right"><button type="button" className="btn btn-sm" onClick={() => setEditing({ tab, row })}>{t('pep.forms.edit')}</button></td>
+  const [viewing, setViewing] = useState<{ tab: Tab; row: unknown } | null>(null)
+  const editBtn = (row: unknown) => <td className="text-right whitespace-nowrap"><button type="button" className="btn btn-sm" onClick={() => setViewing({ tab, row })}>{t('common.viewShort')}</button>{' '}{canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing({ tab, row })}>{t('pep.forms.edit')}</button>}</td>
   const period = (p: string, y: number) => `${t(`pep.reports.periods.${p}`, { defaultValue: p })} ${y}`
 
   return (
@@ -55,6 +57,11 @@ export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
       {editing?.tab === 'district' && <DistrictReportDialog row={editing.row as DistrictRow | undefined} onClose={() => setEditing(null)} />}
       {editing?.tab === 'supervision' && <SupervisionReportDialog row={editing.row as SupervisionRow | undefined} onClose={() => setEditing(null)} />}
       {editing?.tab === 'meetings' && <MeetingDialog row={editing.row as MeetingRow | undefined} onClose={() => setEditing(null)} />}
+      {viewing && <ViewOnly>
+        {viewing.tab === 'district' && <DistrictReportDialog row={viewing.row as DistrictRow} onClose={() => setViewing(null)} />}
+        {viewing.tab === 'supervision' && <SupervisionReportDialog row={viewing.row as SupervisionRow} onClose={() => setViewing(null)} />}
+        {viewing.tab === 'meetings' && <MeetingDialog row={viewing.row as MeetingRow} onClose={() => setViewing(null)} />}
+      </ViewOnly>}
       {!fixed && <div className="mb-4 border-b border-line">
         <Tabs label={t('pep.reports.title')} active={tab} onChange={(k) => update({ tab: k === 'district' ? null : k, page: null })}
           tabs={TABS.map((k) => ({ key: k, label: t(`pep.reports.tab.${k}`) }))} />
@@ -78,7 +85,7 @@ export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
         </>}>
         {tab === 'district' && (
           <table className="table">
-            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.families')}</th><th>{t('pep.reports.coordinator')}</th>{canEdit && <th />}</tr></thead>
+            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.families')}</th><th>{t('pep.reports.coordinator')}</th><th /></tr></thead>
             <tbody>
               {district.isLoading && <SkeletonRows cols={5} />}
               {(district.data?.relatoriosDistritais?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => {
@@ -99,7 +106,7 @@ export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
         )}
         {tab === 'supervision' && (
           <table className="table">
-            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.trainers')}</th><th>{t('common.notes', { defaultValue: 'Observações' })}</th>{canEdit && <th />}</tr></thead>
+            <thead><tr><th>{t('pep.reports.period')}</th><th>{t('fields.district')}</th><th className="text-right">{t('pep.reports.sessions')}</th><th className="text-right">{t('pep.reports.trainers')}</th><th>{t('common.notes', { defaultValue: 'Observações' })}</th><th /></tr></thead>
             <tbody>
               {supervision.isLoading && <SkeletonRows cols={5} />}
               {(supervision.data?.relatoriosSupervisaoBimestral?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => (
@@ -117,7 +124,7 @@ export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
         )}
         {tab === 'meetings' && (
           <table className="table">
-            <thead><tr><th>{t('pep.reports.meetingDate')}</th><th>{t('pep.reports.time')}</th><th>{t('pep.reports.challenges')}</th><th>{t('pep.reports.nextMeeting')}</th><th>{t('pep.reports.coordinator')}</th>{canEdit && <th />}</tr></thead>
+            <thead><tr><th>{t('pep.reports.meetingDate')}</th><th>{t('pep.reports.time')}</th><th>{t('pep.reports.challenges')}</th><th>{t('pep.reports.nextMeeting')}</th><th>{t('pep.reports.coordinator')}</th><th /></tr></thead>
             <tbody>
               {meetings.isLoading && <SkeletonRows cols={5} />}
               {(meetings.data?.roteirosReuniaoBimestral?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => (

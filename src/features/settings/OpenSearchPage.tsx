@@ -1,3 +1,4 @@
+import { ViewOnly } from '../../ui/viewOnly'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -23,6 +24,7 @@ export function OpenSearchPage() {
   const q = useQuery({ queryKey: ['setDashboards'], queryFn: () => gqlRequest(DashboardsQuery) })
   const rows = nodes<Dash>(q.data?.opensearchDashboard as never)
   const [editing, setEditing] = useState<Dash | null>(null)
+  const [viewing, setViewing] = useState<Dash | null>(null)
   const canEdit = useAuth().can('dashboardUpdate')
   return (
     <Page>
@@ -32,7 +34,7 @@ export function OpenSearchPage() {
         <ResultsCard total={rows.length} label={t('settings.countLabel', { count: rows.length })} fetching={q.isFetching && !q.isLoading}
           footer={!q.isLoading && rows.length === 0 && !q.isError && <EmptyState icon="chart" title={t('common.noResults')}>{t('settings.os.empty')}</EmptyState>}>
           <table className="table">
-            <thead><tr><th>{t('settings.col.name')}</th><th>{t('settings.os.url')}</th><th>{t('settings.os.sync')}</th><th>{t('fields.updated')}</th>{canEdit && <th />}</tr></thead>
+            <thead><tr><th>{t('settings.col.name')}</th><th>{t('settings.os.url')}</th><th>{t('settings.os.sync')}</th><th>{t('fields.updated')}</th><th /></tr></thead>
             <tbody>
               {q.isLoading && <SkeletonRows cols={5} />}
               {rows.map((r) => (
@@ -41,7 +43,7 @@ export function OpenSearchPage() {
                   <td className="max-w-[360px] truncate"><a href={r.url} target="_blank" rel="noreferrer">{r.url}</a></td>
                   <td><span className={`badge ${r.synchDisabled ? 'badge-neutral' : 'badge-ok'}`}>{t(r.synchDisabled ? 'settings.os.off' : 'settings.os.on')}</span></td>
                   <td className="whitespace-nowrap text-ink-2">{r.dateUpdated ? formatDateTime(r.dateUpdated, i18n.language) : '—'}</td>
-                  {canEdit && <td className="text-right"><button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button></td>}
+                  <td className="text-right whitespace-nowrap"><button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}{canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -49,6 +51,7 @@ export function OpenSearchPage() {
         </ResultsCard>
       </div>
       {editing && <DashDialog row={editing} onClose={() => setEditing(null)} />}
+      {viewing && <ViewOnly><DashDialog row={viewing} onClose={() => setViewing(null)} /></ViewOnly>}
     </Page>
   )
 }

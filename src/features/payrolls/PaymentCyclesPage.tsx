@@ -1,3 +1,4 @@
+import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -56,6 +57,7 @@ export function PaymentCyclesPage() {
   const total = list.data?.paymentCycle?.totalCount ?? 0
   const { can } = useAuth()
   const [editing, setEditing] = useState<Cycle | null | undefined>(undefined)
+  const [viewing, setViewing] = useState<Cycle | null>(null)
   const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
   const chips = [
     filters.q && { key: 'q', label: `${t('common.search')}: ${filters.q}`, onRemove: () => { setSearch(''); update({ q: null }) } },
@@ -67,6 +69,7 @@ export function PaymentCyclesPage() {
       <PageHeader title={t('nav.paymentCycles')} subtitle={t('paymentCycles.subtitle')}
         actions={can('paymentCycleCreate') ? <button type="button" className="btn btn-primary" onClick={() => setEditing(null)}>+ {t('paymentCycles.new')}</button> : undefined} />
       {editing !== undefined && <CycleDialog row={editing} onClose={() => setEditing(undefined)} />}
+      {viewing && <ViewOnly><CycleDialog row={viewing} onClose={() => setViewing(null)} /></ViewOnly>}
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, status: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('paymentCycles.searchPlaceholder')} />
         <label className="field w-44">
@@ -97,7 +100,7 @@ export function PaymentCyclesPage() {
                 <td className="tabular-nums">{formatDate(c.startDate, lang)} – {formatDate(c.endDate, lang)}</td>
                 <td><span className={`badge ${BADGE[c.status]}`}>{t(`paymentCycles.status.${c.status}`)}</span></td>
                 <td>{formatDate(c.dateCreated, lang)}</td>
-                <td className="text-right whitespace-nowrap">{can('paymentCycleUpdate') && <button type="button" className="btn btn-sm mr-1.5" onClick={() => setEditing(c)}>{t('pep.forms.edit')}</button>}<Link className="btn btn-sm" to={`/payrolls?cycle=${encodeURIComponent(c.id)}`}>{t('paymentCycles.payrolls')}</Link></td>
+                <td className="text-right whitespace-nowrap"><button type="button" className="btn btn-sm mr-1.5" onClick={() => setViewing(c)}>{t('common.viewShort')}</button>{can('paymentCycleUpdate') && <button type="button" className="btn btn-sm mr-1.5" onClick={() => setEditing(c)}>{t('pep.forms.edit')}</button>}<Link className="btn btn-sm" to={`/payrolls?cycle=${encodeURIComponent(c.id)}`}>{t('paymentCycles.payrolls')}</Link></td>
               </tr>
             ))}
           </tbody>

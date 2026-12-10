@@ -1,3 +1,4 @@
+import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -32,6 +33,7 @@ export function ReferralsPage() {
   const { can } = useAuth()
   const canEdit = can('pepAttendance')
   const [editing, setEditing] = useState<ReferralRow | 'new' | null>(null)
+  const [viewing, setViewing] = useState<ReferralRow | null>(null)
   const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
   const chips = [
     filters.q && { key: 'q', label: `${t('common.search')}: ${filters.q}`, onRemove: () => { setSearch(''); update({ q: null }) } },
@@ -43,6 +45,7 @@ export function ReferralsPage() {
       <PageHeader title={t('pep.referrals.title')} subtitle={t('pep.referrals.subtitle')}
         actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>{t('pep.forms.referralNew')}</button>} />
       {editing && <ReferralDialog row={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {viewing && <ViewOnly><ReferralDialog row={viewing} onClose={() => setViewing(null)} /></ViewOnly>}
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, status: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.referrals.searchPlaceholder')} />
         <label className="field w-44">
@@ -60,7 +63,7 @@ export function ReferralsPage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('pep.referrals.code')}</th><th>{t('pep.referrals.family')}</th><th>{t('pep.referrals.type')}</th><th>{t('pep.referrals.reason')}</th><th>{t('pep.referrals.session')}</th><th>{t('pep.referrals.date')}</th><th>{t('fields.status')}</th>{canEdit && <th />}</tr></thead>
+          <thead><tr><th>{t('pep.referrals.code')}</th><th>{t('pep.referrals.family')}</th><th>{t('pep.referrals.type')}</th><th>{t('pep.referrals.reason')}</th><th>{t('pep.referrals.session')}</th><th>{t('pep.referrals.date')}</th><th>{t('fields.status')}</th><th /></tr></thead>
           <tbody>
             {list.isLoading && <SkeletonRows cols={canEdit ? 8 : 7} />}
             {rows.map((r) => (
@@ -72,7 +75,7 @@ export function ReferralsPage() {
                 <td>{r.sessao ? <Link to={`/pep/sessions/${r.sessao.id}`} className="font-mono text-[13px] text-primary">{r.sessao.codigoSessao}</Link> : '—'}</td>
                 <td className="whitespace-nowrap tabular-nums">{formatDate(r.dataEncaminhamento, lang)}</td>
                 <td><span className={`badge ${BADGE[r.status]}`}>{t(`pep.referrals.status.${r.status}`)}</span>{r.tecnicoResponsavel && <div className="text-[12px] text-ink-3">{r.tecnicoResponsavel.username}</div>}</td>
-                {canEdit && <td className="text-right"><button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button></td>}
+                <td className="text-right whitespace-nowrap"><button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}{canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>}</td>
               </tr>
             ))}
           </tbody>

@@ -15,7 +15,7 @@
     "tasks": "As minhas tarefas",
     "individuals": "Indivíduos",
     "groups": "Agregados familiares",
-    "benefitPlans": "Planos de benefícios",
+    "benefitPlans": "Planos de Beneficiários",
     "pep": "Gestão PEP+",
     "pepSessions": "Planeamento de Sessões",
     "pepFamilyGroups": "Grupos Familiares",
@@ -390,7 +390,7 @@
     }
   },
   "benefitPlans": {
-    "subtitle": "Programas de transferência e os seus beneficiários.",
+    "subtitle": "Planos de transferência e os seus beneficiários.",
     "newPlan": "Novo plano",
     "period": "Vigência",
     "tab": {
@@ -457,7 +457,7 @@
     "noHistory": "Sem alterações registadas.",
     "since": "Desde",
     "form": {
-      "title": "Novo plano de benefícios",
+      "title": "Novo Plano de Beneficiários",
       "new": "Novo plano",
       "identification": "Identificação",
       "codeHint": "Curto e único, sem espaços",
@@ -508,9 +508,9 @@
       "createLabel": "Criar plano {{name}}",
       "created": "Plano criado.",
       "code": "Código",
-      "editTitle": "Editar programa",
-      "updateLabel": "Atualizar programa {{name}}",
-      "updated": "Programa atualizado."
+      "editTitle": "Editar Plano de Beneficiários",
+      "updateLabel": "Atualizar Plano de Beneficiários {{name}}",
+      "updated": "Plano de Beneficiários atualizado."
     },
     "ben": {
       "addIndividual": "Adicionar beneficiário",
@@ -538,16 +538,16 @@
       "statusFailed_other": "{{count}} não foram alterados:"
     },
     "actions": {
-      "close": "Fechar programa",
+      "close": "Fechar Plano de Beneficiários",
       "delete": "Eliminar",
       "closeTitle": "Fechar {{name}}?",
       "deleteTitle": "Eliminar {{name}}?",
-      "closeMsg": "O programa deixa de aceitar novos beneficiários e a data de fim passa a ser hoje.",
-      "deleteMsg": "O programa deixa de aparecer nas listas. Esta ação não pode ser desfeita aqui.",
-      "closeLabel": "Fechar programa {{name}}",
-      "deleteLabel": "Eliminar programa {{name}}",
-      "closed": "Programa fechado.",
-      "deleted": "Programa eliminado."
+      "closeMsg": "O Plano de Beneficiários deixa de aceitar novos beneficiários e a data de fim passa a ser hoje.",
+      "deleteMsg": "O Plano de Beneficiários deixa de aparecer nas listas. Esta ação não pode ser desfeita aqui.",
+      "closeLabel": "Fechar Plano de Beneficiários {{name}}",
+      "deleteLabel": "Eliminar Plano de Beneficiários {{name}}",
+      "closed": "Plano de Beneficiários fechado.",
+      "deleted": "Plano de Beneficiários eliminado."
     }
   },
   "grievances": {
@@ -660,7 +660,7 @@
     "searchPlaceholder": "Nome da folha",
     "cycle": "Ciclo de pagamento",
     "method": "Modo de pagamento",
-    "plan": "Plano de benefícios",
+    "plan": "Plano de Beneficiários",
     "methods": {
       "StrategyBistpPayment": "Transferência BISTP",
       "StrategyOnlinePayment": "Pagamento online",
@@ -740,15 +740,15 @@
         "payment": "Pagamento",
         "review": "Revisão"
       },
-      "benefitPlan": "Plano de benefícios",
+      "benefitPlan": "Plano de Beneficiários",
       "paymentPlan": "Plano de pagamento",
       "paymentPlanHint": "Define o cálculo do montante.",
-      "noPaymentPlan": "Este programa não tem plano de pagamento",
-      "pickPlanFirst": "Escolha o programa primeiro",
+      "noPaymentPlan": "Este Plano de Beneficiários não tem plano de pagamento",
+      "pickPlanFirst": "Escolha o Plano de Beneficiários primeiro",
       "activeGroups": "agregados ativos entram na folha",
       "activeIndividuals": "beneficiários ativos entram na folha",
-      "noBeneficiaries": "Este programa não tem beneficiários ativos.",
-      "criteriaNote": "Entram todos os beneficiários ativos do programa. Os critérios avançados do plano de pagamento são aplicados pelo servidor.",
+      "noBeneficiaries": "Este Plano de Beneficiários não tem beneficiários ativos.",
+      "criteriaNote": "Entram todos os beneficiários ativos do Plano de Beneficiários. Os critérios avançados do plano de pagamento são aplicados pelo servidor.",
       "point": "Ponto de pagamento",
       "noPoint": "Nenhum",
       "paymentDate": "Data de pagamento",
@@ -828,7 +828,7 @@
       "payroll": "Folha de pagamento",
       "individual": "Indivíduo",
       "group": "Agregado",
-      "benefit_plan": "Plano de benefícios"
+      "benefit_plan": "Plano de Beneficiários"
     },
     "what": "Pedido",
     "type": "Tipo",
@@ -1381,7 +1381,7 @@
     }
   },
   "reports": {
-    "subtitle": "Indicadores por programa, distrito e estado.",
+    "subtitle": "Indicadores por Plano de Beneficiários, distrito e estado.",
     "exportPdf": "Exportar PDF",
     "exportExcel": "Exportar Excel",
     "total": "Total",
@@ -1402,7 +1402,7 @@
       "idProblems": "Problemas de identificação",
       "groups": "Agregados",
       "withChild": "Com crianças",
-      "plan": "Programa",
+      "plan": "Plano de Beneficiários",
       "type": "Tipo",
       "active": "Ativos",
       "max": "Máximo",
@@ -1524,7 +1524,7 @@
     "pay": {
       "location": "Localização",
       "manager": "Responsável do ponto",
-      "benefitPlan": "Programa",
+      "benefitPlan": "Plano de Beneficiários",
       "rule": "Regra de cálculo",
       "periodicity": "Periodicidade",
       "validity": "Validade",
@@ -1550,7 +1550,7 @@
         "payroll_delete": "Eliminação de folhas",
         "payroll_reconciliation": "Reconciliação de folhas",
         "benefit_delete": "Eliminação de benefícios",
-        "BenefitPlanService": "Alterações de programas",
+        "BenefitPlanService": "Alterações de Planos de Beneficiários",
         "import_valid_items": "Importação de indivíduos e beneficiários",
         "import_group_valid_items": "Importação de agregados"
       }
