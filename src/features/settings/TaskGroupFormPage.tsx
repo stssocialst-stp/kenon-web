@@ -22,7 +22,7 @@ const sourcesOf = (jsonExt?: string | null): string[] => { try { return (JSON.pa
 /** /settings/taskGroups/new | /:id (view) | /:id/edit — task group with members picked by server-side user search. */
 export function TaskGroupFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const { id: rawId = '' } = useParams()
-  const id = toUuid(rawId)
+  const id = toUuid(decodeURIComponent(rawId))
   const { t } = useTranslation()
   const { can } = useAuth()
   const navigate = useNavigate()
@@ -38,10 +38,15 @@ export function TaskGroupFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const [sources, setSources] = useState<string[]>([])
   const [members, setMembers] = useState<Member[]>([])
   const [error, setError] = useState<string>()
+  const [initial, setInitial] = useState('')
+  const snapshot = JSON.stringify([code.trim(), policy, [...sources].sort(), members.map((m) => toUuid(m.id)).sort()])
+  const dirty = mode === 'new' || snapshot !== initial
   useEffect(() => {
     if (!g) return
     setCode(g.code); setPolicy(g.completionPolicy); setSources(sourcesOf(g.jsonExt))
-    setMembers((g.taskexecutorSet?.edges ?? []).flatMap((e) => (e?.node ? [{ id: e.node.user.id, username: e.node.user.username, name: e.node.user.iUser ? `${e.node.user.iUser.otherNames} ${e.node.user.iUser.lastName}` : null, email: e.node.user.iUser?.email }] : [])))
+    const ms = (g.taskexecutorSet?.edges ?? []).flatMap((e) => (e?.node ? [{ id: e.node.user.id, username: e.node.user.username, name: e.node.user.iUser ? `${e.node.user.iUser.otherNames} ${e.node.user.iUser.lastName}` : null, email: e.node.user.iUser?.email }] : []))
+    setMembers(ms)
+    setInitial(JSON.stringify([g.code.trim(), g.completionPolicy, [...sourcesOf(g.jsonExt)].sort(), ms.map((m) => toUuid(m.id)).sort()]))
   }, [g])
 
   // Server-side search: the API filters users by what is typed (users(str:)).
@@ -124,7 +129,7 @@ export function TaskGroupFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       {!readOnly && (
         <div className="flex justify-end gap-2">
           <Link to={mode === 'edit' ? `/settings/taskGroups/${rawId}` : '/settings/taskGroups'} className="btn">{t('school.cancelBtn')}</Link>
-          <button type="button" className="btn btn-primary" disabled={save.isPending} onClick={submit}>{save.isPending ? t('school.saving') : t('pep.forms.save')}</button>
+          <button type="button" className="btn btn-primary" disabled={save.isPending || !dirty} title={dirty ? undefined : t('settings.tg.noChanges')} onClick={submit}>{save.isPending ? t('school.saving') : dirty ? t('pep.forms.save') : t('settings.tg.noChanges')}</button>
         </div>
       )}
     </Page>

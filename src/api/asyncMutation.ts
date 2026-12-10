@@ -28,6 +28,9 @@ const MutationLogQuery = graphql(`
   }
 `)
 
+/** openIMIS HistoryModel message when an update changes no field. */
+export const NO_CHANGES = /no changes in fields/i
+
 export class MutationFailedError extends Error {
   readonly details: string[]
   constructor(details: string[]) {
@@ -75,7 +78,12 @@ export async function waitForMutation(clientMutationId: string, opts: PollOption
     const data = await gqlRequest(MutationLogQuery, { clientMutationId })
     const log = data.mutationLogs?.edges[0]?.node
     if (log && log.status === MUTATION_STATUS.SUCCESS) return log
-    if (log && log.status === MUTATION_STATUS.ERROR) throw new MutationFailedError(parseMutationError(log.error))
+    if (log && log.status === MUTATION_STATUS.ERROR) {
+      const details = parseMutationError(log.error)
+      // HistoryModel refuses a save with no field changes; related rows (e.g. TaskExecutor) may still have been written, so treat it as done.
+      if (details.length && details.every((d) => NO_CHANGES.test(d))) return log
+      throw new MutationFailedError(details)
+    }
     if (Date.now() - started > timeout) throw new MutationTimeoutError()
     await new Promise((r) => setTimeout(r, wait))
     wait = Math.min(maxInterval, Math.round(wait * 1.5))

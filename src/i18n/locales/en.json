@@ -1615,7 +1615,8 @@
       "addMember": "Add member",
       "noMembers": "No members in this group.",
       "remove": "Remove",
-      "notFound": "Task group not found."
+      "notFound": "Task group not found.",
+      "noChanges": "No changes"
     },
     "os": {
       "subtitle": "OpenSearch dashboards created by the backend: change name, address or sync.",

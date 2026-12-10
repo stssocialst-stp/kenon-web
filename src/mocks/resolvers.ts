@@ -1056,7 +1056,10 @@ export const rootValue = {
     const g = taskGroups().find((x) => x.id === input.id)
     if (!g) throw new Error('Grupo de tarefas não encontrado.')
     if (taskGroups().some((x) => x !== g && !x.isDeleted && x.code === input.code)) throw new Error(`Já existe o grupo ${String(input.code)}.`)
-    Object.assign(g, { code: String(input.code), completionPolicy: String(input.completionPolicy), users: tgUsers(input), sources: (input.taskSources as string[]) ?? g.sources })
+    const same = g.code === input.code && g.completionPolicy === input.completionPolicy && JSON.stringify([...g.sources].sort()) === JSON.stringify([...((input.taskSources as string[]) ?? g.sources)].sort())
+    g.users = tgUsers(input) // TaskExecutor rows are written before TaskGroup.save()
+    if (same) throw new Error('Record has not be updated - there are no changes in fields')
+    Object.assign(g, { code: String(input.code), completionPolicy: String(input.completionPolicy), sources: (input.taskSources as string[]) ?? g.sources })
   }),
   deleteTaskGroup: ({ input }: { input: Args }) => startMutation(input, () => {
     needRight(190004, 'eliminar grupos de tarefas')

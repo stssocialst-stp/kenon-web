@@ -1615,7 +1615,8 @@
       "addMember": "Ajouter un membre",
       "noMembers": "Aucun membre dans ce groupe.",
       "remove": "Retirer",
-      "notFound": "Groupe de tâches introuvable."
+      "notFound": "Groupe de tâches introuvable.",
+      "noChanges": "Aucune modification"
     },
     "os": {
       "subtitle": "Tableaux OpenSearch créés par le backend : nom, adresse ou synchronisation.",

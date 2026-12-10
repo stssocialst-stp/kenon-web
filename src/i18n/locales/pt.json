@@ -1615,7 +1615,8 @@
       "addMember": "Adicionar membro",
       "noMembers": "Sem membros neste grupo.",
       "remove": "Remover",
-      "notFound": "Grupo de tarefas não encontrado."
+      "notFound": "Grupo de tarefas não encontrado.",
+      "noChanges": "Sem alterações"
     },
     "os": {
       "subtitle": "Painéis do OpenSearch criados pelo backend: mude o nome, o endereço ou a sincronização.",

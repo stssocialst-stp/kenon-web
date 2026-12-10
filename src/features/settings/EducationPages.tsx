@@ -76,8 +76,8 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
                 <tr key={r.id}>
                   {cells(r).map((c, i) => show(i) && <td key={i} className={i === 0 ? 'font-semibold' : 'text-ink-2'}>{c}</td>)}
                   <td className="whitespace-nowrap text-right">
-                    {page ? <Link to={`${page}/${encodeURIComponent(r.id)}`} className="btn btn-sm">{t('common.viewShort')}</Link> : <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>}{' '}
-                    {canEdit && (page ? <Link to={`${page}/${encodeURIComponent(r.id)}/edit`} className="btn btn-sm">{t('pep.forms.edit')}</Link> : <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>)}{' '}
+                    {page ? <Link to={`${page}/${encodeURIComponent((r as { uuid?: string | null }).uuid ?? toUuid(r.id))}`} className="btn btn-sm">{t('common.viewShort')}</Link> : <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>}{' '}
+                    {canEdit && (page ? <Link to={`${page}/${encodeURIComponent((r as { uuid?: string | null }).uuid ?? toUuid(r.id))}/edit`} className="btn btn-sm">{t('pep.forms.edit')}</Link> : <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>)}{' '}
                     {canDelete && <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button>}
                   </td>
                 </tr>
