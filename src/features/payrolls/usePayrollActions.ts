@@ -1,3 +1,4 @@
+import { toUuid } from '../common/relayId'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +29,7 @@ export function usePayrollActions() {
     const r = await gqlRequest(TaskListQuery, { source: 'payroll', entityIds: [p.uuid], first: 10 })
     const task = (r.task?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).find((x) => x.status === 'RECEIVED' || x.status === 'ACCEPTED')
     if (!task) throw new Error(t('payrolls.noTask', { name: p.name }))
-    await runAsyncMutation(ResolveTaskMutation, { id: task.uuid ?? task.id, businessStatus: businessStatusFor(user!.id, decision) }, t(decision === 'APPROVED' ? 'payrolls.approveLabel' : 'payrolls.rejectLabel', { name: p.name }))
+    await runAsyncMutation(ResolveTaskMutation, { id: toUuid(task.uuid ?? task.id), businessStatus: businessStatusFor(user!.id, decision) }, t(decision === 'APPROVED' ? 'payrolls.approveLabel' : 'payrolls.rejectLabel', { name: p.name }))
   }
 
   const run = async (action: PayrollAction, payrolls: PayrollRef[]): Promise<boolean> => {

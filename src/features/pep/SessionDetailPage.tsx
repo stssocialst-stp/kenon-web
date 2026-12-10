@@ -1,4 +1,4 @@
-import { toGlobalId } from '../common/relayId'
+import { toGlobalId, toUuid } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { rangeFromEnum } from './ToolFormParts'
 import { useAuth } from '../../auth/AuthContext'
@@ -68,7 +68,7 @@ export function SessionDetailPage() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const del = useMutation({
-    mutationFn: () => runAsyncMutation(DeleteSessaoPepMutation, { id: s!.uuid ?? s!.id }, s!.codigoSessao),
+    mutationFn: () => runAsyncMutation(DeleteSessaoPepMutation, { id: toUuid(s!.uuid ?? s!.id) }, s!.codigoSessao),
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['pepSessions'] }); toast(t('pep.sessionForm.deleted'), 'ok'); navigate('/pep/sessions', { replace: true }) },
     onError: (e) => toast((e as Error).message, 'error'),
   })

@@ -1,3 +1,4 @@
+import { toUuid } from '../common/relayId'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { useState } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -64,7 +65,7 @@ export function TasksPage() {
     setBusy(task.id)
     setError(null)
     try {
-      await runAsyncMutation(ResolveTaskMutation, { id: task.uuid ?? task.id, businessStatus: businessStatusFor(user!.id, decision) }, t(decision === 'APPROVED' ? 'tasks.approveLabel' : 'tasks.declineLabel', { name }))
+      await runAsyncMutation(ResolveTaskMutation, { id: toUuid(task.uuid ?? task.id), businessStatus: businessStatusFor(user!.id, decision) }, t(decision === 'APPROVED' ? 'tasks.approveLabel' : 'tasks.declineLabel', { name }))
       await Promise.all(['tasks', 'payrolls', 'payrollCounts', 'payroll', 'dashboard'].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
       toast(t('tasks.resolved'), 'ok')
     } catch (e) {
