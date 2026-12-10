@@ -21,6 +21,7 @@ export type TransferKind = 'bill' | 'invoice'
 type Tab = 'lines' | 'payments' | 'details'
 const BADGE: Record<string, string> = { '0': 'badge-neutral', '1': 'badge-info', '2': 'badge-ok', '3': 'badge-danger', '4': 'badge-danger', '5': 'badge-warn', '6': 'badge-warn', '7': 'badge-ok' }
 const PAID = '2'
+const PAY_BADGE: Record<string, string> = { '0': 'badge-danger', '1': 'badge-ok', '2': 'badge-warn', '3': 'badge-neutral' }
 const code = (status: string) => status.replace(/^A_/, '')
 const obj = (raw: unknown) => parseJsonExt(typeof raw === 'string' ? raw : JSON.stringify(raw ?? null))
 const nameOf = (raw: unknown) => { const o = obj(raw); return (o.name ?? o.code ?? o.label ?? null) as string | null }
@@ -159,7 +160,7 @@ export function TransferDetailPage({ kind }: { kind: TransferKind }) {
                       <td className="num">{money(p.amountReceived ?? p.amountPayed)}</td>
                       <td className="num">{formatAmount(p.fees, lang)}</td>
                       <td>{p.paymentOrigin ?? '—'}</td>
-                      <td><span className="badge badge-neutral">{t(`transfers.detail.payStatus.${code(p.status)}`, { defaultValue: code(p.status) })}</span></td>
+                      <td><span className={`badge ${PAY_BADGE[code(p.status)] ?? 'badge-neutral'}`}>{t(`transfers.detail.payStatus.${code(p.status)}`, { defaultValue: code(p.status) })}</span></td>
                     </tr>
                   ))}</tbody>
                 </table>

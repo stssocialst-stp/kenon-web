@@ -918,10 +918,10 @@
       "notFound": "Enregistrement introuvable",
       "back": "Retour à la liste",
       "payStatus": {
-        "0": "En attente",
+        "0": "Rejeté",
         "1": "Accepté",
-        "2": "Rejeté",
-        "3": "Remboursé"
+        "2": "Remboursé",
+        "3": "Annulé"
       },
       "deleteTitle": "Supprimer {{code}} ?",
       "deleteMsg": "L'enregistrement disparaît des listes. Action irréversible ici.",

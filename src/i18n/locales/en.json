@@ -918,10 +918,10 @@
       "notFound": "Record not found",
       "back": "Back to list",
       "payStatus": {
-        "0": "Pending",
+        "0": "Rejected",
         "1": "Accepted",
-        "2": "Rejected",
-        "3": "Refunded"
+        "2": "Refunded",
+        "3": "Cancelled"
       },
       "deleteTitle": "Delete {{code}}?",
       "deleteMsg": "The record is removed from lists. This cannot be undone here.",

@@ -918,10 +918,10 @@
       "notFound": "Registo não encontrado",
       "back": "Voltar à lista",
       "payStatus": {
-        "0": "Pendente",
+        "0": "Rejeitado",
         "1": "Aceite",
-        "2": "Rejeitado",
-        "3": "Reembolsado"
+        "2": "Reembolsado",
+        "3": "Cancelado"
       },
       "deleteTitle": "Eliminar {{code}}?",
       "deleteMsg": "O registo deixa de aparecer nas listas. Esta ação não pode ser desfeita aqui.",
