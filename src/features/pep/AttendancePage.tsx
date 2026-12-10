@@ -1,3 +1,4 @@
+import { toGlobalId } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -30,7 +31,7 @@ export function AttendancePage() {
   const lang = i18n.language
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const session = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id }) })
+  const session = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id: toGlobalId('SessaoPEPGQLType', id) }) })
   const s = session.data?.sessaoPep
   useBreadcrumbs([{ label: t('nav.pep'), to: '/pep/sessions' }, { label: s?.codigoSessao ?? '…', to: `/pep/sessions/${id}` }, { label: t('pep.attendance.title') }])
   const lookups = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), staleTime: 300_000 })

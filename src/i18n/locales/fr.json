@@ -81,7 +81,9 @@
     "comingSoonHint": "Cet écran est déjà conçu et sera développé lors des prochaines étapes.",
     "yes": "Oui",
     "no": "Non",
-    "optional": "facultatif"
+    "optional": "facultatif",
+    "back": "Retour",
+    "typeToSearch": "Saisissez au moins {{n}} caractères…"
   },
   "errors": {
     "loadFailed": "Impossible de charger les données.",

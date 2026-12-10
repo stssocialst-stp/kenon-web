@@ -81,7 +81,9 @@
     "comingSoonHint": "This screen is already designed and will be built in the next steps.",
     "yes": "Yes",
     "no": "No",
-    "optional": "optional"
+    "optional": "optional",
+    "back": "Back",
+    "typeToSearch": "Type at least {{n}} characters to search…"
   },
   "errors": {
     "loadFailed": "Could not load the data.",

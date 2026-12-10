@@ -38,7 +38,7 @@ function IndividualPicker({ picked, onPick, error }: { picked: Ind | null; onPic
   const search = useQuery({ queryKey: ['individuals', 'pick', q], queryFn: () => gqlRequest(IndividualListQuery, { first: 8, search: q }), enabled: !picked && q.length >= 2 })
   const options = (search.data?.individual?.edges ?? []).flatMap((e) => (e?.node ? [e.node as Ind] : []))
   return (
-    <Picker<Ind> label={t('groups.form.individual')} required picked={picked} onPick={onPick} term={term} setTerm={setTerm} options={options} error={error}
+    <Picker<Ind> label={t('groups.form.individual')} required loading={search.isFetching} picked={picked} onPick={onPick} term={term} setTerm={setTerm} options={options} error={error}
       render={(o) => <>{o.firstName} {o.lastName}{o.dob && <span className="text-ink-3"> · {o.dob}</span>}</>}
       describe={(o) => <b>{o.firstName} {o.lastName}</b>} />
   )

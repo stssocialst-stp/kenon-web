@@ -14,3 +14,10 @@ export function toUuid(raw: string): string {
   }
   return raw
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Relay Global ID for a node: plain UUIDs become base64("<Type>:<uuid>"); a global id is returned unchanged. */
+export function toGlobalId(type: string, raw: string): string {
+  return raw && UUID_RE.test(raw) ? btoa(`${type}:${raw}`) : raw
+}

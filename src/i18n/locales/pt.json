@@ -81,7 +81,9 @@
     "comingSoonHint": "Este ecrã já está desenhado e será implementado nas próximas etapas.",
     "yes": "Sim",
     "no": "Não",
-    "optional": "opcional"
+    "optional": "opcional",
+    "back": "Voltar",
+    "typeToSearch": "Escreva pelo menos {{n}} caracteres para pesquisar…"
   },
   "errors": {
     "loadFailed": "Não foi possível carregar os dados.",

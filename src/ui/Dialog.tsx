@@ -1,17 +1,51 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { useViewOnly } from './viewOnly'
 import { useTranslation } from 'react-i18next'
 import { cn } from './cn'
 
 export function Overlay({ children, onClose }: { children: ReactNode; onClose(): void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/45 pt-[12vh] pb-[6vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/45 px-3 pt-[6vh] pb-[6vh] sm:pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       {children}
     </div>
   )
 }
 
 /** Modal dialog: focuses the first control, closes on Escape / backdrop click, restores focus. */
-export function Dialog({ title, children, onClose, actions, className }: { title: string; children?: ReactNode; onClose(): void; actions?: ReactNode; className?: string }) {
+export function Dialog(props: { title: string; children?: ReactNode; onClose(): void; actions?: ReactNode; className?: string }) {
+  // Read-only records ("Visualizar") open as a page over the content area instead of a modal.
+  return useViewOnly() ? <ViewPage {...props} /> : <Modal {...props} />
+}
+
+/** Full-page read-only view over the main area; the topbar and menu stay; Escape or Voltar close it. */
+function ViewPage({ title, children, onClose, actions }: { title: string; children?: ReactNode; onClose(): void; actions?: ReactNode }) {
+  const { t } = useTranslation()
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null
+    ref.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      prev?.focus?.()
+    }
+  }, [onClose])
+  return createPortal(
+    <div ref={ref} tabIndex={-1} role="region" aria-label={title} className="fixed inset-x-0 top-topbar bottom-0 z-[15] overflow-y-auto bg-canvas outline-none lg:left-sidebar">
+      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-4 pt-5 pb-12 sm:px-8 sm:pt-7">
+        <button type="button" className="self-start border-0 bg-transparent p-0 text-[13px] font-semibold text-primary hover:underline" onClick={onClose}>← {t('common.back')}</button>
+        <h1 className="text-[22px] leading-8 font-bold sm:text-[28px] sm:leading-9">{title}</h1>
+        <section className="card p-5 sm:p-7 [&_fieldset]:sm:grid-cols-2 [&_fieldset]:lg:grid-cols-3">{children}</section>
+        {actions && <div className="flex flex-wrap justify-end gap-2">{actions}</div>}
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+function Modal({ title, children, onClose, actions, className }: { title: string; children?: ReactNode; onClose(): void; actions?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
@@ -25,8 +59,8 @@ export function Dialog({ title, children, onClose, actions, className }: { title
   }, [onClose])
   return (
     <Overlay onClose={onClose}>
-      <div className={cn('flex flex-col', !className?.includes('w-[') && 'w-[min(520px,calc(100vw-32px))]', 'gap-3.5 rounded-[10px] bg-white p-[22px] shadow-2xl', className)} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-        <h2 className="text-lg font-bold">{title}</h2>
+      <div className={cn('flex flex-col', !className?.includes('w-[') && 'w-[min(680px,calc(100vw-24px))]', 'gap-5 rounded-xl bg-white p-5 shadow-2xl sm:p-7', className)} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+        <h2 className="text-xl font-bold">{title}</h2>
         {children}
         {actions && <div className="flex justify-end gap-2">{actions}</div>}
       </div>

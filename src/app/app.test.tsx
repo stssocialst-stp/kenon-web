@@ -75,14 +75,15 @@ describe('individuals', () => {
 
     await user.type(screen.getByLabelText(/Nome\(s\) próprio\(s\)/), 'Celeste')
     await user.type(screen.getByLabelText(/Apelido\(s\)/), 'Exemplo')
-    await user.selectOptions(screen.getByLabelText(/^Sexo/), 'F')
+    await user.click(screen.getByLabelText(/^Sexo/))
+    await user.click(await screen.findByRole('option', { name: 'Feminino' }))
     await user.type(screen.getByLabelText(/Data de nascimento/), '1988-06-15')
-    // District has more than 7 options, so it is the searchable list.
-    await waitFor(() => expect(screen.getByLabelText(/^Distrito/).getAttribute('role')).toBe('combobox'))
-    await user.click(screen.getByLabelText(/^Distrito/))
-    await user.type(screen.getByRole('textbox', { name: 'Pesquisar' }), 'lemba')
-    await user.click(screen.getByRole('option', { name: 'Lembá' }))
-    expect(screen.getByLabelText(/^Distrito/)).toHaveTextContent('Lembá')
+    // Searchable select: type in the field itself, then pick.
+    const district = screen.getByLabelText(/^Distrito/)
+    await user.click(district)
+    await user.type(district, 'lemba')
+    await user.click(await screen.findByRole('option', { name: 'Lembá' }))
+    expect(district).toHaveValue('Lembá')
     await user.click(screen.getByRole('button', { name: 'Inscrever indivíduo' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Celeste Exemplo' }, { timeout: 4000 })).toBeInTheDocument()

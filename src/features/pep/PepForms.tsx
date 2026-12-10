@@ -54,7 +54,7 @@ function FormDialog({ title, queryKey, save, validate, onClose, children, wide }
   const submit = () => { const v = validate?.(); if (v) return setError(v); setError(undefined); m.mutate() }
   const ro = useViewOnly()
   return (
-    <Dialog title={title} onClose={onClose} className={wide ? 'w-[min(760px,calc(100vw-32px))]' : undefined}
+    <Dialog title={title} onClose={onClose} className={wide ? 'w-[min(920px,calc(100vw-24px))]' : undefined}
       actions={ro ? <button type="button" className="btn" onClick={onClose}>{t('common.close')}</button> : <>
         <button type="button" className="btn" onClick={onClose}>{t('school.cancelBtn')}</button>
         <button type="button" className="btn btn-primary" disabled={m.isPending} onClick={submit}>{m.isPending ? t('school.saving') : t('pep.forms.save')}</button>

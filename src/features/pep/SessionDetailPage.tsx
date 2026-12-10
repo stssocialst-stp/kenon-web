@@ -1,3 +1,4 @@
+import { toGlobalId } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { rangeFromEnum } from './ToolFormParts'
 import { useAuth } from '../../auth/AuthContext'
@@ -61,7 +62,7 @@ export function SessionDetailPage() {
   const [params, setParams] = useSearchParams()
   const { can } = useAuth()
   const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'summary') as Tab
-  const q = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id }) })
+  const q = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id: toGlobalId('SessaoPEPGQLType', id) }) })
   const s = q.data?.sessaoPep
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const navigate = useNavigate()

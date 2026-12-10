@@ -75,6 +75,7 @@ function ancestors(locationId: number | null): MockLocation[] {
   for (let l = locById(locationId); l; l = locById(l.parentId)) out.push(l)
   return out
 }
+function relayUuid(v: string) { try { const d = atob(v); const i = d.indexOf(':'); return i > 0 ? d.slice(i + 1) : v } catch { return v } }
 function decodeLocationId(v: unknown): number | null {
   if (typeof v === 'number') return v
   if (typeof v !== 'string') return null
@@ -1258,7 +1259,7 @@ export const rootValue = {
     if (!currentUser()?.rights.includes(159022)) throw new Error('Sem permissão para eliminar sessões.')
     db.sessoesPep = db.sessoesPep.filter((s) => s.uuid !== input.id)
   }),
-  sessaoPep: ({ id }: Args) => { requireRight(159001); const x = db.sessoesPep.find((s) => s.uuid === id); return x ? sessaoNode(x) : null },
+  sessaoPep: ({ id }: Args) => { requireRight(159001); const x = db.sessoesPep.find((s) => s.uuid === relayUuid(String(id))); return x ? sessaoNode(x) : null },
   gruposFamiliares: (args: Args) => {
     requireRight(159001)
     let list = [...db.gruposFamiliares]

@@ -122,7 +122,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
                 <label className="check"><input type="radio" checked={source === 'existing'} onChange={() => setSource('existing')} />{t('school.students.linkExisting')}</label>
                 <label className="check"><input type="radio" checked={source === 'new'} onChange={() => { setSource('new'); setInd(null) }} />{t('school.students.createNew')}</label>
               </div>
-              {source === 'existing' && <Picker<Ind> label={t('school.students.individual')} required picked={ind} term={term} setTerm={setTerm} options={indOptions} error={errors.individual}
+              {source === 'existing' && <Picker<Ind> label={t('school.students.individual')} required loading={indSearch.isFetching} picked={ind} term={term} setTerm={setTerm} options={indOptions} error={errors.individual}
                 onPick={(i) => { setInd(i); setErrors((p) => ({ ...p, individual: undefined })); if (i?.sexo && !f.sexo && (SEXOS as readonly string[]).includes(i.sexo)) set('sexo', i.sexo) }}
                 render={(i) => <><b>{i.firstName} {i.lastName}</b> <span className="text-ink-3">· {i.dob ?? ''} · {i.location?.name ?? ''}</span></>}
                 describe={(i) => <><b>{i.firstName} {i.lastName}</b><div className="text-ink-3">{i.dob ?? ''}</div></>} />}

@@ -114,7 +114,7 @@ export function SessionsPage() {
             {list.isLoading && <SkeletonRows cols={7} />}
             {rows.map((s) => {
               const pr = sessionProgress(s)
-              const to = `/pep/sessions/${s.uuid ?? s.id}`
+              const to = `/pep/sessions/${s.id}`
               return (
                 <tr key={s.id}>
                   <td>

@@ -81,12 +81,14 @@
   .icon-btn-sm { @apply size-8; }
   .link-btn { @apply cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-primary underline; }
 
-  .field { @apply flex flex-col gap-1.5 text-[13px] font-semibold text-ink-2; }
-  .field :is(input, select, textarea, .select-trigger) { @apply h-10 w-full rounded-md border border-line-input bg-white px-2.5 text-sm font-normal text-ink disabled:bg-subtle disabled:text-muted-2; }
-  .field select { @apply appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-8; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%236b7280' d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z'/%3E%3C/svg%3E"); }
+  .field { @apply flex flex-col gap-1.5 text-sm font-semibold text-ink-2; }
+  .field :is(input, select, textarea, .select-trigger) { @apply h-11 w-full rounded-lg border border-line-input bg-white px-3.5 text-[15px] font-normal text-ink transition-shadow outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 disabled:bg-subtle disabled:text-muted-2; }
+  .field .select-trigger { @apply pr-9; }
+  .field input[type='checkbox'], .field input[type='radio'] { @apply h-auto w-auto; }
+  .field select { @apply appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%236b7280' d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z'/%3E%3C/svg%3E"); }
   .field textarea { @apply h-auto min-h-24 py-2.5; }
   .field-lg { @apply text-sm text-ink; }
-  .field-lg :is(input, select, .select-trigger) { @apply h-12 px-3.5 text-base; }
+  .field-lg :is(input, select, .select-trigger) { @apply h-12 px-4 text-base; }
   .field [aria-invalid='true'] { @apply border-danger; }
   /* Phones: filter fields take the full row instead of their fixed desktop width. */
   @media (width < 40rem) { form > .field { width: 100%; flex-basis: 100%; } }

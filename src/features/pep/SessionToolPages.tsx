@@ -1,3 +1,4 @@
+import { toGlobalId } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { useState, type FormEvent, type ReactNode } from 'react'
@@ -23,7 +24,7 @@ type Kind = 'execution' | 'supervision'
 function useToolBase(kind: Kind) {
   const { id = '' } = useParams()
   const { t } = useTranslation()
-  const session = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id }) })
+  const session = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id: toGlobalId('SessaoPEPGQLType', id) }) })
   const users = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
   const s = session.data?.sessaoPep ?? null
   const villages = useLocations('W', s?.distrito?.uuid ?? null, !!s?.distrito?.uuid)

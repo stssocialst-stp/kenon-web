@@ -6,6 +6,7 @@ import { MutationFailedError, runAsyncMutation } from '../../api/asyncMutation'
 import { ConfirmDialog } from '../../ui/Dialog'
 import { toast } from '../../ui/toast'
 import { cn } from '../../ui/cn'
+import { ComboBox } from '../../ui/Select'
 import { DeleteAlunoMutation, DeleteModuloEducacionalMutation, SchoolLookupsQuery } from './queries'
 
 export const SEXOS = ['M', 'F', 'I'] as const
@@ -29,35 +30,26 @@ export function Field({ label, error, hint, required, className, children }: { l
 }
 
 /** Search box with a results list; shows the picked item with a "change" button. */
-export function Picker<T extends { id: string }>({ label, picked, onPick, term, setTerm, options, render, describe, error, required, disabled }: {
+export function Picker<T extends { id: string }>({ label, picked, onPick, setTerm, options, render, describe, error, required, disabled, loading }: {
   label: string; picked: T | null; onPick(v: T | null): void; term: string; setTerm(v: string): void; options: T[]
-  render(v: T): ReactNode; describe(v: T): ReactNode; error?: string; required?: boolean; disabled?: boolean
+  render(v: T): ReactNode; describe(v: T): ReactNode; error?: string; required?: boolean; disabled?: boolean; loading?: boolean
 }) {
   const { t } = useTranslation()
   if (picked) return (
     <div className="field">
       <span>{label}{required && <span aria-hidden="true"> *</span>}</span>
-      <div className="flex items-center justify-between gap-3 rounded-md border border-line bg-subtle px-4 py-3">
-        <div className="text-sm">{describe(picked)}</div>
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-subtle px-4 py-3">
+        <div className="text-[15px]">{describe(picked)}</div>
         {!disabled && <button type="button" className="btn btn-sm" onClick={() => { onPick(null); setTerm('') }}>{t('grievances.form.change')}</button>}
       </div>
     </div>
   )
+  // Server-side search: what is typed goes to the API (via setTerm); results are listed as returned.
   return (
-    <div>
-      <Field label={label} error={error} required={required} hint={t('school.pickHint')}>
-        <input value={term} onChange={(e) => setTerm(e.target.value)} role="combobox" aria-expanded={options.length > 0} autoComplete="off" aria-invalid={!!error} />
-      </Field>
-      {options.length > 0 && (
-        <ul role="listbox" className="mt-1 overflow-hidden rounded-md border border-line bg-white shadow-sm">
-          {options.map((o) => (
-            <li key={o.id} role="option" aria-selected={false}>
-              <button type="button" className="w-full cursor-pointer border-0 bg-transparent px-3 py-2 text-left text-sm hover:bg-hover" onClick={() => onPick(o)}>{render(o)}</button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <Field label={label} error={error} required={required} hint={t('school.pickHint')}>
+      <ComboBox items={options.map((o) => ({ value: o.id, label: o.id, content: render(o) }))} value="" onSearch={setTerm} loading={loading}
+        onChange={(v) => { const o = options.find((x) => x.id === v); if (o) onPick(o) }} placeholder={t('common.typeToSearch', { n: 2 })} aria-invalid={!!error} disabled={disabled} />
+    </Field>
   )
 }
 
