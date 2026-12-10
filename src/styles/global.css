@@ -114,9 +114,9 @@
   .table tbody tr:hover td { @apply bg-row-hover; }
   .table .num { @apply text-right tabular-nums; }
 
-  .kv { @apply m-0 grid grid-cols-[140px_1fr] gap-x-3 gap-y-2.5 text-sm; }
+  .kv { @apply m-0 grid grid-cols-[minmax(0,140px)_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm; }
   .kv dt { @apply text-muted-2; }
-  .kv dd { @apply m-0 break-words; }
+  .kv dd { @apply m-0 min-w-0 wrap-anywhere; }
 
   .skeleton { @apply h-3.5 animate-shimmer rounded bg-[linear-gradient(90deg,#eef0ef_25%,#f6f7f6_50%,#eef0ef_75%)] bg-size-[200%_100%]; }
   .spinner { @apply inline-block size-5 animate-spin rounded-full border-2 border-line border-t-primary; }
