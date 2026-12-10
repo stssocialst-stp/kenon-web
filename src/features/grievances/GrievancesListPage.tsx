@@ -151,7 +151,7 @@ export function GrievancesListPage() {
             </tbody>
           </table>
         </ResultsCard>
-        <Preview ticket={current} canEdit={can('ticketCreate')} />
+        <Preview ticket={current} canEdit={can('ticketUpdate')} />
       </div>
     </Page>
   )

@@ -645,7 +645,8 @@
       "change": "Changer",
       "submit": "Enregistrer la plainte"
     },
-    "openedToday": "ouverte aujourd’hui"
+    "openedToday": "ouverte aujourd’hui",
+    "functionalArea": "Domaine fonctionnel"
   },
   "payrolls": {
     "subtitle": "Du calcul au rapprochement : chaque liste passe par En attente, Approuvée et Rapprochée.",

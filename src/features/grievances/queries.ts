@@ -150,3 +150,33 @@ export const CreateCommentMutation = graphql(`
     createComment(input: $input) { clientMutationId internalId }
   }
 `)
+
+export const AdmitTicketMutation = graphql(`
+  mutation AdmitTicket($input: AdmitTicketMutationInput!) {
+    admitTicket(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const ResolveTicketMutation = graphql(`
+  mutation ResolveTicket($input: ResolveTicketMutationInput!) {
+    resolveTicket(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const ReopenTicketMutation = graphql(`
+  mutation ReopenTicket($input: ReopenTicketMutationInput!) {
+    reopenTicket(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const RejectTicketMutation = graphql(`
+  mutation RejectTicket($input: RejectTicketMutationInput!) {
+    rejectTicket(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const FunctionalAreasQuery = graphql(`
+  query FunctionalAreas {
+    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }
+  }
+`)

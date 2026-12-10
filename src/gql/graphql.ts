@@ -4,6 +4,17 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type AdmitTicketMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  functionalAreaId: string;
+  id: string;
+  involvesChildren?: boolean | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  priorityId: string;
+};
+
 export type AlunoEscolaridadeActual =
   | 'ENSINO_SUPERIOR'
   | 'EP1'
@@ -1208,6 +1219,15 @@ export type RejectPayrollMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type RejectTicketMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  rejectionReason: string;
+};
+
 export type RelatorioDistritalBimestralPeriodo =
   | 'BIM1'
   | 'BIM2'
@@ -1224,6 +1244,14 @@ export type RelatorioSupervisaoBimestralPeriodo =
   | 'NOV_DEZ'
   | 'SET_OUT';
 
+export type ReopenTicketMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type ResetPasswordMutationInput = {
   clientMutationId?: string | null | undefined;
   username: string;
@@ -1237,6 +1265,17 @@ export type ResolveTaskMutationInput = {
   clientMutationLabel?: string | null | undefined;
   id: string;
   mutationExtensions?: string | null | undefined;
+};
+
+export type ResolveTicketMutationInput = {
+  agreements: string;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  involvedPartyIds: Array<unknown>;
+  mutationExtensions?: string | null | undefined;
+  resolutionDate?: string | null | undefined;
 };
 
 export type Role =
@@ -2168,6 +2207,39 @@ export type CreateCommentMutationVariables = Exact<{
 
 
 export type CreateCommentMutation = { createComment: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type AdmitTicketMutationVariables = Exact<{
+  input: AdmitTicketMutationInput;
+}>;
+
+
+export type AdmitTicketMutation = { admitTicket: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type ResolveTicketMutationVariables = Exact<{
+  input: ResolveTicketMutationInput;
+}>;
+
+
+export type ResolveTicketMutation = { resolveTicket: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type ReopenTicketMutationVariables = Exact<{
+  input: ReopenTicketMutationInput;
+}>;
+
+
+export type ReopenTicketMutation = { reopenTicket: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type RejectTicketMutationVariables = Exact<{
+  input: RejectTicketMutationInput;
+}>;
+
+
+export type RejectTicketMutation = { rejectTicket: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type FunctionalAreasQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type FunctionalAreasQuery = { role: { edges: Array<{ node: { id: string, uuid: string, name: string } | null } | null> } | null };
 
 export type GroupListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -4158,6 +4230,51 @@ export const CreateCommentDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreateCommentMutation, CreateCommentMutationVariables>;
+export const AdmitTicketDocument = new TypedDocumentString(`
+    mutation AdmitTicket($input: AdmitTicketMutationInput!) {
+  admitTicket(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<AdmitTicketMutation, AdmitTicketMutationVariables>;
+export const ResolveTicketDocument = new TypedDocumentString(`
+    mutation ResolveTicket($input: ResolveTicketMutationInput!) {
+  resolveTicket(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<ResolveTicketMutation, ResolveTicketMutationVariables>;
+export const ReopenTicketDocument = new TypedDocumentString(`
+    mutation ReopenTicket($input: ReopenTicketMutationInput!) {
+  reopenTicket(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<ReopenTicketMutation, ReopenTicketMutationVariables>;
+export const RejectTicketDocument = new TypedDocumentString(`
+    mutation RejectTicket($input: RejectTicketMutationInput!) {
+  rejectTicket(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<RejectTicketMutation, RejectTicketMutationVariables>;
+export const FunctionalAreasDocument = new TypedDocumentString(`
+    query FunctionalAreas {
+  role(first: 100, isBlocked: false) {
+    edges {
+      node {
+        id
+        uuid
+        name
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<FunctionalAreasQuery, FunctionalAreasQueryVariables>;
 export const GroupListDocument = new TypedDocumentString(`
     query GroupList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $hasChild: Boolean, $isIdProblem: Boolean) {
   group(

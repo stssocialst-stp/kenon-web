@@ -645,7 +645,8 @@
       "change": "Trocar",
       "submit": "Registar queixa"
     },
-    "openedToday": "aberta hoje"
+    "openedToday": "aberta hoje",
+    "functionalArea": "Área funcional"
   },
   "payrolls": {
     "subtitle": "Do cálculo à reconciliação: cada folha passa por Pendente, Aprovada e Reconciliada.",

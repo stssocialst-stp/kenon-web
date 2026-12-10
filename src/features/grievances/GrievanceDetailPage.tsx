@@ -13,9 +13,10 @@ import { Alert, BackLink, Card, Page } from '../../ui/layout'
 import { DetailHeader } from '../common/DetailParts'
 import type { TicketStatus } from '../../gql/graphql'
 import { daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
-import { TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
+import { FunctionalAreasQuery, TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
 import { runAsyncMutation } from '../../api/asyncMutation'
 import { SaveDialog } from '../settings/EducationPages'
+import { toUuid } from '../common/relayId'
 
 type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { uuid?: string | null } | null; category?: { uuid?: string | null } | null; channel?: { uuid?: string | null } | null }
 
@@ -34,7 +35,7 @@ function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string;
   return (
     <SaveDialog wide title={tk.code ?? ''} queryKey="ticket" extraKeys={['tickets']} name={tk.code ?? ''} onClose={onClose}
       validate={() => (!f.title.trim() || !f.categoryId || !f.channelId ? t('pep.forms.required') : undefined)}
-      save={() => runAsyncMutation(UpdateTicketMutation, { id: ticketId, title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
+      save={() => runAsyncMutation(UpdateTicketMutation, { id: toUuid(ticketId), title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
       <label className="field sm:col-span-2"><span>{t('grievances.form.titleField')} *</span><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
       {sel('categoryId', t('grievances.category'), lookups.data?.categories, true)}
       {sel('channelId', t('grievances.channel'), lookups.data?.channels, true)}
@@ -44,7 +45,6 @@ function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string;
   )
 }
 import { useTicketChange } from './useTicketChange'
-import { toUuid } from '../common/relayId'
 
 export function GrievanceDetailPage() {
   const { id: rawId = '' } = useParams()
@@ -61,12 +61,13 @@ export function GrievanceDetailPage() {
   const [editing, setEditing] = useState(false)
   const [resolving, setResolving] = useState(false)
   const [resolution, setResolution] = useState('')
+  const [admitting, setAdmitting] = useState(false)
 
   if (q.isLoading) return <Spinner label={t('common.loading')} />
   if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
   if (!tk) return <Page><EmptyState icon="chat" title={t('grievances.notFound')}><Link to="/grievances">{t('grievances.backToList')}</Link></EmptyState></Page>
 
-  const canEdit = can('ticketCreate')
+  const canEdit = can('ticketUpdate'), canComment = can('ticketComment'), canAdmit = can('ticketAdmit'), canResolve = can('ticketResolve')
   const opened = daysSince(tk.dateCreated)
   const due = daysUntil(tk.dueDate)
   const isOpen = ['RECEIVED', 'OPEN', 'IN_PROGRESS'].includes(tk.status)
@@ -98,12 +99,12 @@ export function GrievanceDetailPage() {
               {tk.priority && <span className="badge badge-neutral"><span aria-hidden="true" className="mr-1.5 inline-block size-2 rounded-full" style={{ background: priorityColor(tk.priority.ordem) }} />{t('grievances.priorityBadge', { p: tk.priority.nome.toLowerCase() })}</span>}
             </div>
           </div>
-          {canEdit && (
+          {(canEdit || canAdmit || canResolve) && (
             <div className="flex flex-wrap gap-2">
-              <button className="btn" onClick={() => setEditing(true)}>{t('pep.forms.edit')}</button>
-              {(tk.status === 'RECEIVED' || tk.status === 'OPEN') && <button className="btn" disabled={change.saving} onClick={() => move('IN_PROGRESS')}>{t('grievances.startAnalysis')}</button>}
-              {isOpen && <button className="btn btn-primary" disabled={change.saving} onClick={() => setResolving(true)}>{t('grievances.resolve')}</button>}
-              {!isOpen && <button className="btn" disabled={change.saving} onClick={() => move('IN_PROGRESS')}>{t('grievances.reopen')}</button>}
+              {canEdit && <button className="btn" onClick={() => setEditing(true)}>{t('pep.forms.edit')}</button>}
+              {canAdmit && (tk.status === 'RECEIVED' || tk.status === 'OPEN') && <button className="btn" disabled={change.saving} onClick={() => setAdmitting(true)}>{t('grievances.startAnalysis')}</button>}
+              {canResolve && isOpen && <button className="btn btn-primary" disabled={change.saving} onClick={() => setResolving(true)}>{t('grievances.resolve')}</button>}
+              {canEdit && !isOpen && <button className="btn" disabled={change.saving} onClick={() => move('IN_PROGRESS')}>{t('grievances.reopen')}</button>}
             </div>
           )}
         </div>
@@ -141,7 +142,7 @@ export function GrievanceDetailPage() {
                 </li>
               </ol>
               {comments.isLoading && <p className="mt-2 text-sm text-muted">{t('common.loading')}</p>}
-              {canEdit && (
+              {canComment && (
                 <form onSubmit={submitComment} className="mt-5 flex flex-col gap-2 border-t border-line-soft pt-4">
                   <label className="field">
                     {t('grievances.newComment')}
@@ -184,6 +185,7 @@ export function GrievanceDetailPage() {
           </div>
         </div>
       </Page>
+      {admitting && <AdmitDialog tk={tk} saving={change.saving} onClose={() => setAdmitting(false)} onAdmit={async (admit) => { if (await change.save({ status: 'IN_PROGRESS', admit })) setAdmitting(false) }} />}
       {resolving && (
         <Dialog
           title={t('grievances.resolveTitle')}
@@ -204,5 +206,38 @@ export function GrievanceDetailPage() {
         </Dialog>
       )}
     </>
+  )
+}
+
+/** admitTicket needs a priority and a functional area (a role) on the backend. */
+function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean; onClose(): void; onAdmit(a: { priorityId: string; functionalAreaId: string }): void }) {
+  const { t } = useTranslation()
+  const lookups = useTicketLookups()
+  const roles = useQuery({ queryKey: ['functionalAreas'], queryFn: () => gqlRequest(FunctionalAreasQuery), staleTime: 300_000 })
+  const [priorityId, setPriority] = useState(tk.priority?.uuid ?? '')
+  const [functionalAreaId, setArea] = useState('')
+  return (
+    <Dialog title={t('grievances.startAnalysis')} onClose={onClose}
+      actions={<>
+        <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
+        <button className="btn btn-primary" disabled={saving || !priorityId || !functionalAreaId} onClick={() => onAdmit({ priorityId, functionalAreaId })}>
+          {saving && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.startAnalysis')}
+        </button>
+      </>}>
+      <div className="grid gap-4">
+        <label className="field"><span>{t('grievances.priority')} *</span>
+          <Select value={priorityId} onChange={(e) => setPriority(e.target.value)}>
+            <option value="">{t('common.select')}</option>
+            {lookups.data?.priorities?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
+          </Select>
+        </label>
+        <label className="field"><span>{t('grievances.functionalArea')} *</span>
+          <Select value={functionalAreaId} onChange={(e) => setArea(e.target.value)}>
+            <option value="">{t('common.select')}</option>
+            {(roles.data?.role?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => <option key={r.uuid} value={r.uuid}>{r.name}</option>)}
+          </Select>
+        </label>
+      </div>
+    </Dialog>
   )
 }

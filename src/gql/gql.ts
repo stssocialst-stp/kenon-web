@@ -51,6 +51,11 @@ type Documents = {
     "\n  mutation CreateTicket($input: CreateTicketMutationInput!) {\n    createTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTicketDocument,
     "\n  mutation UpdateTicket($input: UpdateTicketMutationInput!) {\n    updateTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateTicketDocument,
     "\n  mutation CreateComment($input: CreateCommentMutationInput!) {\n    createComment(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateCommentDocument,
+    "\n  mutation AdmitTicket($input: AdmitTicketMutationInput!) {\n    admitTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.AdmitTicketDocument,
+    "\n  mutation ResolveTicket($input: ResolveTicketMutationInput!) {\n    resolveTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.ResolveTicketDocument,
+    "\n  mutation ReopenTicket($input: ReopenTicketMutationInput!) {\n    reopenTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.ReopenTicketDocument,
+    "\n  mutation RejectTicket($input: RejectTicketMutationInput!) {\n    rejectTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.RejectTicketDocument,
+    "\n  query FunctionalAreas {\n    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }\n  }\n": typeof types.FunctionalAreasDocument,
     "\n  query GroupList(\n    $first: Int\n    $offset: Int\n    $search: String\n    $orderBy: [String]\n    $sex: String\n    $parentLocation: String\n    $parentLocationLevel: Int\n    $hasChild: Boolean\n    $isIdProblem: Boolean\n  ) {\n    group(\n      first: $first\n      offset: $offset\n      search: $search\n      orderBy: $orderBy\n      sex: $sex\n      parentLocation: $parentLocation\n      parentLocationLevel: $parentLocationLevel\n      hasChild: $hasChild\n      isIdProblem: $isIdProblem\n      isDeleted: false\n    ) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          location {\n            id\n            name\n            type\n            parent {\n              id\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            dob\n            sexo\n            vulgo\n            numDocId\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": typeof types.GroupListDocument,
     "\n  query GroupDetail($id: ID!) {\n    group(id: $id, first: 1) {\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          dateCreated\n          dateUpdated\n          location {\n            id\n            uuid\n            name\n            type\n            parent {\n              id\n              uuid\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": typeof types.GroupDetailDocument,
     "\n  mutation CreateGroup($input: CreateGroupMutationInput!) {\n    createGroup(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateGroupDocument,
@@ -268,6 +273,11 @@ const documents: Documents = {
     "\n  mutation CreateTicket($input: CreateTicketMutationInput!) {\n    createTicket(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTicketDocument,
     "\n  mutation UpdateTicket($input: UpdateTicketMutationInput!) {\n    updateTicket(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateTicketDocument,
     "\n  mutation CreateComment($input: CreateCommentMutationInput!) {\n    createComment(input: $input) { clientMutationId internalId }\n  }\n": types.CreateCommentDocument,
+    "\n  mutation AdmitTicket($input: AdmitTicketMutationInput!) {\n    admitTicket(input: $input) { clientMutationId internalId }\n  }\n": types.AdmitTicketDocument,
+    "\n  mutation ResolveTicket($input: ResolveTicketMutationInput!) {\n    resolveTicket(input: $input) { clientMutationId internalId }\n  }\n": types.ResolveTicketDocument,
+    "\n  mutation ReopenTicket($input: ReopenTicketMutationInput!) {\n    reopenTicket(input: $input) { clientMutationId internalId }\n  }\n": types.ReopenTicketDocument,
+    "\n  mutation RejectTicket($input: RejectTicketMutationInput!) {\n    rejectTicket(input: $input) { clientMutationId internalId }\n  }\n": types.RejectTicketDocument,
+    "\n  query FunctionalAreas {\n    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }\n  }\n": types.FunctionalAreasDocument,
     "\n  query GroupList(\n    $first: Int\n    $offset: Int\n    $search: String\n    $orderBy: [String]\n    $sex: String\n    $parentLocation: String\n    $parentLocationLevel: Int\n    $hasChild: Boolean\n    $isIdProblem: Boolean\n  ) {\n    group(\n      first: $first\n      offset: $offset\n      search: $search\n      orderBy: $orderBy\n      sex: $sex\n      parentLocation: $parentLocation\n      parentLocationLevel: $parentLocationLevel\n      hasChild: $hasChild\n      isIdProblem: $isIdProblem\n      isDeleted: false\n    ) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          location {\n            id\n            name\n            type\n            parent {\n              id\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            dob\n            sexo\n            vulgo\n            numDocId\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": types.GroupListDocument,
     "\n  query GroupDetail($id: ID!) {\n    group(id: $id, first: 1) {\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          dateCreated\n          dateUpdated\n          location {\n            id\n            uuid\n            name\n            type\n            parent {\n              id\n              uuid\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": types.GroupDetailDocument,
     "\n  mutation CreateGroup($input: CreateGroupMutationInput!) {\n    createGroup(input: $input) { clientMutationId internalId }\n  }\n": types.CreateGroupDocument,
@@ -593,6 +603,26 @@ export function graphql(source: "\n  mutation UpdateTicket($input: UpdateTicketM
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation CreateComment($input: CreateCommentMutationInput!) {\n    createComment(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateCommentDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation AdmitTicket($input: AdmitTicketMutationInput!) {\n    admitTicket(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').AdmitTicketDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ResolveTicket($input: ResolveTicketMutationInput!) {\n    resolveTicket(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').ResolveTicketDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ReopenTicket($input: ReopenTicketMutationInput!) {\n    reopenTicket(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').ReopenTicketDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RejectTicket($input: RejectTicketMutationInput!) {\n    rejectTicket(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').RejectTicketDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query FunctionalAreas {\n    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }\n  }\n"): typeof import('./graphql').FunctionalAreasDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

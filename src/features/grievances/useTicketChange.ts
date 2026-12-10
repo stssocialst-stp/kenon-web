@@ -4,13 +4,16 @@ import { useTranslation } from 'react-i18next'
 import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
 import { toast } from '../../ui/toast'
 import type { TicketStatus } from '../../gql/graphql'
-import { CreateCommentMutation, UpdateTicketMutation } from './queries'
+import { toUuid } from '../common/relayId'
+import { AdmitTicketMutation, CreateCommentMutation, RejectTicketMutation, ReopenTicketMutation, ResolveTicketMutation, UpdateTicketMutation } from './queries'
 
 /**
  * Note: the backend's `resolution` field is a time-to-resolve in "days,hours" format, not a text,
  * so the resolution text is recorded as a comment.
  */
-export interface TicketChange { status?: TicketStatus; comment?: string }
+export interface TicketChange { status?: TicketStatus; comment?: string; admit?: { priorityId: string; functionalAreaId: string } }
+
+const CLOSED: TicketStatus[] = ['RESOLVED', 'CLOSED', 'REJECTED']
 
 /** Status change and/or comment on one grievance, as two async mutations (status first). */
 export function useTicketChange(ticket: { id: string; code?: string | null; status: TicketStatus } | null | undefined) {
@@ -28,11 +31,28 @@ export function useTicketChange(ticket: { id: string; code?: string | null; stat
     setSaving(true)
     setError(null)
     try {
+      const id = toUuid(ticket.id)
+      const label = t('grievances.updateLabel', { code })
+      let commentUsed = false
+      // Each transition goes through its dedicated mutation (and right) on the backend.
       if (statusChanged) {
-        await runAsyncMutation(UpdateTicketMutation, { id: ticket.id, status: change.status }, t('grievances.updateLabel', { code }))
+        const to = change.status!
+        if (to === 'RESOLVED') {
+          await runAsyncMutation(ResolveTicketMutation, { id, agreements: comment || '—', involvedPartyIds: [], resolutionDate: new Date().toISOString().slice(0, 10) }, label)
+          commentUsed = true
+        } else if (to === 'REJECTED') {
+          await runAsyncMutation(RejectTicketMutation, { id, rejectionReason: comment || '—' }, label)
+          commentUsed = true
+        } else if (CLOSED.includes(ticket.status) && to !== 'CLOSED') {
+          await runAsyncMutation(ReopenTicketMutation, { id }, label)
+        } else if (to === 'IN_PROGRESS' && change.admit) {
+          await runAsyncMutation(AdmitTicketMutation, { id, ...change.admit }, label)
+        } else {
+          await runAsyncMutation(UpdateTicketMutation, { id, status: to }, label)
+        }
       }
-      if (comment) {
-        await runAsyncMutation(CreateCommentMutation, { ticketId: ticket.id, comment }, t('grievances.commentLabel', { code }))
+      if (comment && !commentUsed) {
+        await runAsyncMutation(CreateCommentMutation, { ticketId: toUuid(ticket.id), comment }, t('grievances.commentLabel', { code }))
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['tickets'] }),

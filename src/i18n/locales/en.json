@@ -645,7 +645,8 @@
       "change": "Change",
       "submit": "Register grievance"
     },
-    "openedToday": "opened today"
+    "openedToday": "opened today",
+    "functionalArea": "Functional area"
   },
   "payrolls": {
     "subtitle": "From calculation to reconciliation: each payroll goes through Pending, Approved and Reconciled.",
