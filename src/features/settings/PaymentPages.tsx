@@ -89,8 +89,8 @@ export function PaymentPlansPage() {
   const refs = useRefs()
   return (
     <Shell<Plan> kind="paymentPlans" right="paymentPlanManage" deleteRight="paymentPlanDelete" queryKey="setPlans" rows={rows} query={q} name={(r) => r.name ?? r.code ?? ''} search={(r) => `${r.code} ${r.name}`}
-      head={[t('settings.col.name'), t('settings.col.code'), t('settings.pay.benefitPlan'), t('settings.pay.rule'), t('settings.pay.periodicity'), t('settings.pay.validity')]}
-      cells={(r) => [r.name ?? '—', r.code ?? '—', refs.plans.find((p) => p.id === r.benefitPlanId)?.label ?? '—', refs.rules.find((x) => x.uuid === r.calculation)?.label ?? '—', r.periodicity,
+      head={[t('settings.col.name'), t('settings.col.code'), t('settings.pay.benefitPlan'), t('settings.pay.periodicity'), t('settings.pay.validity')]}
+      cells={(r) => [r.name ?? '—', r.code ?? '—', refs.plans.find((p) => p.id === r.benefitPlanId)?.label ?? '—', r.periodicity,
         `${formatDate(r.dateValidFrom, i18n.language)}${r.dateValidTo ? ` – ${formatDate(r.dateValidTo, i18n.language)}` : ''}`]}
       remove={(r) => runAsyncMutation(DeletePaymentPlanMutation, { uuids: [toUuid(r.id)] }, r.name ?? '')}
       form={(row, close) => <PlanDialog row={row} refs={refs} onClose={close} />} />

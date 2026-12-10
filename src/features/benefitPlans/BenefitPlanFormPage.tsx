@@ -45,8 +45,7 @@ export function BenefitPlanFormPage() {
     else if (/\s/.test(form.code)) e.code = 'benefitPlans.form.codeSpaces'
     if (!form.name.trim()) e.name = 'validation.required'
     if (!form.from) e.from = 'validation.required'
-    if (!form.to) e.to = 'validation.required'
-    else if (form.from && form.to < form.from) e.to = 'benefitPlans.form.toBeforeFrom'
+    if (form.to && form.from && form.to < form.from) e.to = 'benefitPlans.form.toBeforeFrom'
     if (form.max && (!/^\d+$/.test(form.max) || Number(form.max) < 1)) e.max = 'benefitPlans.form.positive'
     if (form.ceiling && !(Number(form.ceiling) > 0)) e.ceiling = 'benefitPlans.form.positive'
     setErrors(e)
@@ -61,7 +60,9 @@ export function BenefitPlanFormPage() {
     try {
       const code = form.code.trim().toUpperCase()
       const base = { code, name: form.name.trim(), type: form.type, description: form.description.trim() || null,
-        dateValidFrom: form.from, dateValidTo: form.to,
+        dateValidFrom: form.from,
+        // The schema still declares dateValidTo as Date!; a plan with no end date needs the backend to make it optional.
+        dateValidTo: (form.to || undefined) as string,
         maxBeneficiaries: form.max ? Number(form.max) : null, ceilingPerBeneficiary: form.ceiling || null,
         institution: form.institution.trim() || null }
       if (editId && orig) {
@@ -130,7 +131,7 @@ export function BenefitPlanFormPage() {
           <Card title={`2. ${t('benefitPlans.form.validity')}`}>
             <div className="grid gap-4 md:grid-cols-2">
               {field('from', t('benefitPlans.form.from'), <input type="date" value={form.from} onChange={(e) => set('from', e.target.value)} {...aria('from', true)} />, undefined, true)}
-              {field('to', t('benefitPlans.form.to'), <input type="date" value={form.to} min={form.from || undefined} onChange={(e) => set('to', e.target.value)} {...aria('to', true)} />, undefined, true)}
+              {field('to', t('benefitPlans.form.to'), <input type="date" value={form.to} min={form.from || undefined} onChange={(e) => set('to', e.target.value)} {...aria('to', false)} />, t('benefitPlans.form.toHint'))}
               {field('max', t('benefitPlans.form.max'), <input inputMode="numeric" value={form.max} onChange={(e) => set('max', e.target.value.replace(/\D/g, ''))} {...aria('max')} />, t('benefitPlans.form.maxHint'))}
               {field('ceiling', t('benefitPlans.form.ceiling'), <input inputMode="decimal" value={form.ceiling} onChange={(e) => set('ceiling', e.target.value.replace(',', '.'))} {...aria('ceiling')} />, t('benefitPlans.form.ceilingHint'))}
               {field('institution', t('benefitPlans.form.institution'), <input value={form.institution} onChange={(e) => set('institution', e.target.value)} />, undefined, false, 'md:col-span-2')}

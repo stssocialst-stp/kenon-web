@@ -510,7 +510,8 @@
       "code": "Code",
       "editTitle": "Modifier le programme",
       "updateLabel": "Mettre à jour le programme {{name}}",
-      "updated": "Programme mis à jour."
+      "updated": "Programme mis à jour.",
+      "toHint": "Laisser vide si le plan n’a pas de date de fin."
     },
     "ben": {
       "addIndividual": "Ajouter un bénéficiaire",
@@ -1357,7 +1358,8 @@
       "updated": "Élève mis à jour.",
       "linkExisting": "Lier un individu existant",
       "createNew": "Créer un nouvel individu",
-      "individual": "Individu"
+      "individual": "Individu",
+      "niar": "NIAR"
     },
     "modules": {
       "new": "Nouvel enregistrement",

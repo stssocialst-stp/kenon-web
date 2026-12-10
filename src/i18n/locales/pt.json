@@ -510,7 +510,8 @@
       "code": "Código",
       "editTitle": "Editar Plano de Beneficiários",
       "updateLabel": "Atualizar Plano de Beneficiários {{name}}",
-      "updated": "Plano de Beneficiários atualizado."
+      "updated": "Plano de Beneficiários atualizado.",
+      "toHint": "Deixe em branco se o plano não tiver data de fim."
     },
     "ben": {
       "addIndividual": "Adicionar beneficiário",
@@ -1357,7 +1358,8 @@
       "updated": "Aluno atualizado.",
       "linkExisting": "Ligar a um indivíduo existente",
       "createNew": "Criar novo indivíduo",
-      "individual": "Indivíduo"
+      "individual": "Indivíduo",
+      "niar": "NIAR"
     },
     "modules": {
       "new": "Novo registo",

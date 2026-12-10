@@ -46,6 +46,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const indSearch = useQuery({ queryKey: ['individuals', 'pick', q], queryFn: () => gqlRequest(IndividualListQuery, { first: 8, search: q }), enabled: mode === 'new' && source === 'existing' && !ind && q.length >= 2 })
   const indOptions = (indSearch.data?.individual?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const a = detail.data?.aluno
+  const niar = (a as { niar?: string | null } | null | undefined)?.niar ?? '—'
   useEffect(() => {
     if (!a) return
     setF({
@@ -133,7 +134,10 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
               <Field label={t('school.students.dob')} required={mode === 'new'} error={errors.dob}><input type="date" value={f.dob} disabled={mode !== 'new'} onChange={(e) => set('dob', e.target.value)} /></Field>
               </>}
               <Field label={t('fields.sex')}><Select value={f.sexo} onChange={(e) => set('sexo', e.target.value)}><option value="">—</option>{SEXOS.map((s) => <option key={s} value={s}>{t(`school.sexo.${s}`)}</option>)}</Select></Field>
-              <Field label={t('school.students.idMembro')}><input value={f.idMembroCrianca} onChange={(e) => set('idMembroCrianca', e.target.value)} /></Field>
+              {/* NIAR: not in the GraphQL schema yet; read from the record once the backend exposes it. */}
+              {readOnly
+                ? <Field label={t('school.students.niar')}><input value={niar} readOnly /></Field>
+                : <Field label={t('school.students.idMembro')}><input value={f.idMembroCrianca} onChange={(e) => set('idMembroCrianca', e.target.value)} /></Field>}
               {mode !== 'new' && <Field label={t('school.students.idCrianca')}><input value={f.idDaCrianca} onChange={(e) => set('idDaCrianca', e.target.value)} /></Field>}
               <Field label={t('school.students.guardian')}><input value={f.nomeEncarregado} onChange={(e) => set('nomeEncarregado', e.target.value)} /></Field>
             </div>

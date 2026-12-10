@@ -748,7 +748,7 @@ export const rootValue = {
     const now = new Date().toISOString().slice(0, 19)
     db.benefitPlans.unshift({
       uuid: crypto.randomUUID(), code: String(input.code), name: String(input.name), type: input.type as 'GROUP' | 'INDIVIDUAL',
-      dateValidFrom: `${String(input.dateValidFrom)}T00:00:00`, dateValidTo: `${String(input.dateValidTo)}T00:00:00`,
+      dateValidFrom: `${String(input.dateValidFrom)}T00:00:00`, dateValidTo: input.dateValidTo ? `${String(input.dateValidTo)}T00:00:00` : null,
       maxBeneficiaries: (input.maxBeneficiaries as number) ?? null, ceilingPerBeneficiary: (input.ceilingPerBeneficiary as string) ?? null,
       institution: (input.institution as string) ?? null, description: (input.description as string) ?? null,
       isDeleted: false, version: 1, dateCreated: now, dateUpdated: now, userUpdated: currentUser()!.username, clientMutationId: String(input.clientMutationId),
@@ -761,7 +761,7 @@ export const rootValue = {
     if (db.benefitPlans.some((x) => x !== p && x.code === input.code && !x.isDeleted)) throw new Error(`Já existe um plano com o código ${String(input.code)}.`)
     Object.assign(p, {
       code: String(input.code), name: String(input.name), type: input.type as 'GROUP' | 'INDIVIDUAL',
-      dateValidFrom: `${String(input.dateValidFrom)}T00:00:00`, dateValidTo: `${String(input.dateValidTo)}T00:00:00`,
+      dateValidFrom: `${String(input.dateValidFrom)}T00:00:00`, dateValidTo: input.dateValidTo ? `${String(input.dateValidTo)}T00:00:00` : null,
       maxBeneficiaries: (input.maxBeneficiaries as number) ?? null, ceilingPerBeneficiary: (input.ceilingPerBeneficiary as string) ?? null,
       institution: (input.institution as string) ?? null, description: (input.description as string) ?? null,
       version: p.version + 1, dateUpdated: new Date().toISOString().slice(0, 19), userUpdated: currentUser()!.username,

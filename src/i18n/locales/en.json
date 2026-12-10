@@ -510,7 +510,8 @@
       "code": "Code",
       "editTitle": "Edit programme",
       "updateLabel": "Update programme {{name}}",
-      "updated": "Programme updated."
+      "updated": "Programme updated.",
+      "toHint": "Leave blank if the plan has no end date."
     },
     "ben": {
       "addIndividual": "Add beneficiary",
@@ -1357,7 +1358,8 @@
       "updated": "Student updated.",
       "linkExisting": "Link an existing individual",
       "createNew": "Create a new individual",
-      "individual": "Individual"
+      "individual": "Individual",
+      "niar": "NIAR"
     },
     "modules": {
       "new": "New record",
