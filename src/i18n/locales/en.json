@@ -571,7 +571,10 @@
       "parentLocation": "District",
       "head": "Household head",
       "district": "District",
-      "region": "Region"
+      "region": "Region",
+      "nib": "NIB",
+      "pan": "PAN",
+      "subconta": "Sub-account"
     }
   },
   "grievances": {
@@ -678,7 +681,8 @@
     "rejectTitle": "Reject grievance",
     "rejectReason": "Rejection reason",
     "involvedParties": "Parties involved in the resolution",
-    "childrenHigh": "Grievances involving children must have High priority."
+    "childrenHigh": "Grievances involving children must have High priority.",
+    "flags": "Flag"
   },
   "payrolls": {
     "subtitle": "From calculation to reconciliation: each payroll goes through Pending, Approved and Reconciled.",
@@ -1631,6 +1635,7 @@
       "ticketCategories": "Categories",
       "ticketChannels": "Channels",
       "ticketFlags": "Flags",
+      "ticketInvolvedParties": "Involved parties",
       "ticketPriorities": "Priorities",
       "paymentPlans": "Payment plans",
       "contracts": "Contracts",

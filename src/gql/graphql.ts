@@ -712,6 +712,17 @@ export type CreateTicketFlagMutationInput = {
   nome: string;
 };
 
+export type CreateTicketInvolvedPartyMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+};
+
 export type CreateTicketMutationInput = {
   attachments?: Array<TicketAttachmentInputType | null | undefined> | null | undefined;
   attendingStaffId?: string | null | undefined;
@@ -997,6 +1008,14 @@ export type DeleteTicketChannelMutationInput = {
 };
 
 export type DeleteTicketFlagMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteTicketInvolvedPartyMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
   clientMutationLabel?: string | null | undefined;
@@ -1850,6 +1869,18 @@ export type UpdateTicketFlagMutationInput = {
   nome: string;
 };
 
+export type UpdateTicketInvolvedPartyMutationInput = {
+  ativo?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigo: string;
+  descricao?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  nome: string;
+};
+
 export type UpdateTicketMutationInput = {
   attachments?: Array<TicketAttachmentInputType | null | undefined> | null | undefined;
   attendingStaffId?: string | null | undefined;
@@ -2171,7 +2202,7 @@ export type LocationsQuery = { locations: { edges: Array<{ node: { id: string, u
 export type TicketLookupsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type TicketLookupsQuery = { ticketPriorities: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null } | null> } | null, ticketCategories: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, parent: { id: string, uuid: string } | null } | null } | null> } | null, ticketChannels: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string } | null } | null> } | null };
+export type TicketLookupsQuery = { ticketPriorities: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null } | null> } | null, ticketCategories: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, parent: { id: string, uuid: string } | null } | null } | null> } | null, ticketChannels: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string } | null } | null> } | null, ticketFlags: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string } | null } | null> } | null };
 
 export type TicketListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2182,6 +2213,7 @@ export type TicketListQueryVariables = Exact<{
   priorityId?: string | number | null | undefined;
   categoryId?: string | number | null | undefined;
   channelId?: string | number | null | undefined;
+  flagsId?: string | number | null | undefined;
 }>;
 
 
@@ -2197,7 +2229,7 @@ export type TicketDetailQueryVariables = Exact<{
 }>;
 
 
-export type TicketDetailQuery = { tickets: { edges: Array<{ node: { id: string, code: string | null, title: string | null, description: string | null, status: TicketStatus, resolutionAgreements: string | null, dateCreated: string | null, dateUpdated: string | null, dateOfIncident: string | null, dueDate: string | null, isAnonymous: boolean, involvesChildren: boolean, reporterId: string | null, reporterTypeName: string | null, reporterName: string | null, reporterFirstName: string | null, reporterLastName: string | null, reporterPhone: string | null, reporterIdNumber: string | null, reporterLocality: string | null, attachmentsCount: number | null, reporterDistrict: { id: string, uuid: string, name: string | null } | null, priority: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null, category: { id: string, uuid: string, nome: string } | null, channel: { id: string, uuid: string, nome: string } | null, attendingStaff: { id: string, username: string } | null, userCreated: { username: string } } | null } | null> } | null };
+export type TicketDetailQuery = { tickets: { edges: Array<{ node: { id: string, code: string | null, title: string | null, description: string | null, status: TicketStatus, resolutionAgreements: string | null, dateCreated: string | null, dateUpdated: string | null, dateOfIncident: string | null, dueDate: string | null, isAnonymous: boolean, involvesChildren: boolean, reporterId: string | null, reporterTypeName: string | null, reporterName: string | null, reporterFirstName: string | null, reporterLastName: string | null, reporterPhone: string | null, reporterIdNumber: string | null, reporterLocality: string | null, attachmentsCount: number | null, reporterDistrict: { id: string, uuid: string, name: string | null } | null, priority: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null, category: { id: string, uuid: string, nome: string } | null, channel: { id: string, uuid: string, nome: string } | null, flags: { id: string, uuid: string, nome: string } | null, attendingStaff: { id: string, username: string } | null, userCreated: { username: string } } | null } | null> } | null };
 
 export type TicketByMutationQueryVariables = Exact<{
   clientMutationId: string;
@@ -3185,6 +3217,32 @@ export type DeleteModuloPepCatMutationVariables = Exact<{
 
 export type DeleteModuloPepCatMutation = { deleteModuloPep: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type TicketInvolvedPartiesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketInvolvedPartiesCatalogQuery = { ticketInvolvedParties: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, ativo: boolean, descricao: string | null } | null } | null> } | null };
+
+export type CreateTicketInvolvedPartyCatMutationVariables = Exact<{
+  input: CreateTicketInvolvedPartyMutationInput;
+}>;
+
+
+export type CreateTicketInvolvedPartyCatMutation = { createTicketInvolvedParty: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdateTicketInvolvedPartyCatMutationVariables = Exact<{
+  input: UpdateTicketInvolvedPartyMutationInput;
+}>;
+
+
+export type UpdateTicketInvolvedPartyCatMutation = { updateTicketInvolvedParty: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTicketInvolvedPartyCatMutationVariables = Exact<{
+  input: DeleteTicketInvolvedPartyMutationInput;
+}>;
+
+
+export type DeleteTicketInvolvedPartyCatMutation = { deleteTicketInvolvedParty: { clientMutationId: string | null, internalId: string | null } | null };
+
 export type SettingsContractsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4120,10 +4178,20 @@ export const TicketLookupsDocument = new TypedDocumentString(`
       }
     }
   }
+  ticketFlags(ativo: true, orderBy: ["nome"]) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+      }
+    }
+  }
 }
     `) as unknown as TypedDocumentString<TicketLookupsQuery, TicketLookupsQueryVariables>;
 export const TicketListDocument = new TypedDocumentString(`
-    query TicketList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [TicketStatus], $priorityId: ID, $categoryId: ID, $channelId: ID) {
+    query TicketList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [TicketStatus], $priorityId: ID, $categoryId: ID, $channelId: ID, $flagsId: ID) {
   tickets(
     first: $first
     offset: $offset
@@ -4133,6 +4201,7 @@ export const TicketListDocument = new TypedDocumentString(`
     priorityId: $priorityId
     categoryId: $categoryId
     channelId: $channelId
+    flagsId: $flagsId
   ) {
     totalCount
     edges {
@@ -4236,6 +4305,11 @@ export const TicketDetailDocument = new TypedDocumentString(`
           nome
         }
         channel {
+          id
+          uuid
+          nome
+        }
+        flags {
           id
           uuid
           nome
@@ -6612,6 +6686,47 @@ export const DeleteModuloPepCatDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteModuloPepCatMutation, DeleteModuloPepCatMutationVariables>;
+export const TicketInvolvedPartiesCatalogDocument = new TypedDocumentString(`
+    query TicketInvolvedPartiesCatalog {
+  ticketInvolvedParties(first: 100, orderBy: ["codigo"]) {
+    totalCount
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        ativo
+        descricao
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketInvolvedPartiesCatalogQuery, TicketInvolvedPartiesCatalogQueryVariables>;
+export const CreateTicketInvolvedPartyCatDocument = new TypedDocumentString(`
+    mutation CreateTicketInvolvedPartyCat($input: CreateTicketInvolvedPartyMutationInput!) {
+  createTicketInvolvedParty(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTicketInvolvedPartyCatMutation, CreateTicketInvolvedPartyCatMutationVariables>;
+export const UpdateTicketInvolvedPartyCatDocument = new TypedDocumentString(`
+    mutation UpdateTicketInvolvedPartyCat($input: UpdateTicketInvolvedPartyMutationInput!) {
+  updateTicketInvolvedParty(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateTicketInvolvedPartyCatMutation, UpdateTicketInvolvedPartyCatMutationVariables>;
+export const DeleteTicketInvolvedPartyCatDocument = new TypedDocumentString(`
+    mutation DeleteTicketInvolvedPartyCat($input: DeleteTicketInvolvedPartyMutationInput!) {
+  deleteTicketInvolvedParty(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTicketInvolvedPartyCatMutation, DeleteTicketInvolvedPartyCatMutationVariables>;
 export const SettingsContractsDocument = new TypedDocumentString(`
     query SettingsContracts {
   contract(first: 100, orderBy: ["-dateCreated"], isDeleted: false) {

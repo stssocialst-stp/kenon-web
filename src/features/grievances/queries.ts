@@ -11,6 +11,9 @@ export const TicketLookupsQuery = graphql(`
     ticketChannels(ativo: true, orderBy: ["nome"]) {
       edges { node { id uuid codigo nome } }
     }
+    ticketFlags(ativo: true, orderBy: ["nome"]) {
+      edges { node { id uuid codigo nome } }
+    }
   }
 `)
 
@@ -24,6 +27,7 @@ export const TicketListQuery = graphql(`
     $priorityId: ID
     $categoryId: ID
     $channelId: ID
+    $flagsId: ID
   ) {
     tickets(
       first: $first
@@ -34,6 +38,7 @@ export const TicketListQuery = graphql(`
       priorityId: $priorityId
       categoryId: $categoryId
       channelId: $channelId
+      flagsId: $flagsId
     ) {
       totalCount
       edges {
@@ -98,6 +103,7 @@ export const TicketDetailQuery = graphql(`
           priority { id uuid codigo nome ordem }
           category { id uuid nome }
           channel { id uuid nome }
+          flags { id uuid nome }
           attendingStaff { id username }
           userCreated { username }
           attachmentsCount

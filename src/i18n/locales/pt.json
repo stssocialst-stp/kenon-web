@@ -571,7 +571,10 @@
       "parentLocation": "Distrito",
       "head": "Chefe do agregado",
       "district": "Distrito",
-      "region": "Região"
+      "region": "Região",
+      "nib": "NIB",
+      "pan": "PAN",
+      "subconta": "Subconta"
     }
   },
   "grievances": {
@@ -678,7 +681,8 @@
     "rejectTitle": "Rejeitar reclamação",
     "rejectReason": "Motivo da rejeição",
     "involvedParties": "Envolvidos na resolução",
-    "childrenHigh": "Reclamações que envolvem crianças têm de ter prioridade Alta."
+    "childrenHigh": "Reclamações que envolvem crianças têm de ter prioridade Alta.",
+    "flags": "Sinalizador"
   },
   "payrolls": {
     "subtitle": "Do cálculo à reconciliação: cada folha passa por Pendente, Aprovada e Reconciliada.",
@@ -1631,6 +1635,7 @@
       "ticketCategories": "Categorias",
       "ticketChannels": "Canais",
       "ticketFlags": "Sinalizadores",
+      "ticketInvolvedParties": "Partes envolvidas",
       "ticketPriorities": "Prioridades",
       "paymentPlans": "Planos de pagamento",
       "contracts": "Contratos",

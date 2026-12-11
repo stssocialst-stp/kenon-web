@@ -571,7 +571,10 @@
       "parentLocation": "District",
       "head": "Chef de ménage",
       "district": "District",
-      "region": "Région"
+      "region": "Région",
+      "nib": "NIB",
+      "pan": "PAN",
+      "subconta": "Sous-compte"
     }
   },
   "grievances": {
@@ -678,7 +681,8 @@
     "rejectTitle": "Rejeter la réclamation",
     "rejectReason": "Motif du rejet",
     "involvedParties": "Parties impliquées dans la résolution",
-    "childrenHigh": "Les réclamations impliquant des enfants doivent avoir la priorité Haute."
+    "childrenHigh": "Les réclamations impliquant des enfants doivent avoir la priorité Haute.",
+    "flags": "Signalement"
   },
   "payrolls": {
     "subtitle": "Du calcul au rapprochement : chaque liste passe par En attente, Approuvée et Rapprochée.",
@@ -1631,6 +1635,7 @@
       "ticketCategories": "Catégories",
       "ticketChannels": "Canaux",
       "ticketFlags": "Signalements",
+      "ticketInvolvedParties": "Parties impliquées",
       "ticketPriorities": "Priorités",
       "paymentPlans": "Plans de paiement",
       "contracts": "Contrats",

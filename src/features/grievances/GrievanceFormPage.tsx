@@ -22,6 +22,7 @@ interface Form {
   dateOfIncident: string
   priorityId: string
   categoryId: string
+  flagsId: string
   channelId: string
   reporterName: string
   reporterPhone: string
@@ -33,7 +34,7 @@ interface Form {
   isAnonymous: boolean
   involvesChildren: boolean
 }
-const empty: Form = { title: '', description: '', dateOfIncident: '', priorityId: '', categoryId: '', channelId: '', reporterName: '', reporterPhone: '', reporterDob: '', reporterGender: '', reporterDistrictId: '', reporterLocality: '', reporterIdNumber: '', isAnonymous: false, involvesChildren: false }
+const empty: Form = { title: '', description: '', dateOfIncident: '', priorityId: '', categoryId: '', flagsId: '', channelId: '', reporterName: '', reporterPhone: '', reporterDob: '', reporterGender: '', reporterDistrictId: '', reporterLocality: '', reporterIdNumber: '', isAnonymous: false, involvesChildren: false }
 type Errors = Partial<Record<keyof Form | 'reporter', string>>
 
 export function GrievanceFormPage() {
@@ -109,6 +110,7 @@ export function GrievanceFormPage() {
         description: form.description.trim(),
         status: 'RECEIVED',
         categoryId: form.categoryId,
+        flagsId: form.flagsId || undefined,
         channelId: form.channelId,
         priorityId: form.priorityId || undefined,
         dateOfIncident: form.dateOfIncident || undefined,
@@ -138,7 +140,7 @@ export function GrievanceFormPage() {
     </label>
   )
   const aria = (k: keyof Errors, required = false) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? `err-${k}` : undefined, 'aria-required': required || undefined })
-  const lookupSelect = (k: 'priorityId' | 'categoryId' | 'channelId', options: { uuid: string; nome: string }[] | undefined, required: boolean) => (
+  const lookupSelect = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId', options: { uuid: string; nome: string }[] | undefined, required: boolean) => (
     <Select value={form[k]} onChange={(e) => set(k, e.target.value)} {...aria(k, required)}>
       <option value="">{t('common.select')}</option>
       {options?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
@@ -214,6 +216,7 @@ export function GrievanceFormPage() {
             {field('categoryId', t('grievances.category'), lookupSelect('categoryId', lookups.data?.categories, true), undefined, true)}
             {field('channelId', t('grievances.channel'), lookupSelect('channelId', lookups.data?.channels, true), undefined, true)}
             {field('priorityId', t('grievances.priority'), lookupSelect('priorityId', lookups.data?.priorities, false))}
+            {field('flagsId', t('grievances.flags'), lookupSelect('flagsId', lookups.data?.flags, false))}
           </div>
         </Card>
 

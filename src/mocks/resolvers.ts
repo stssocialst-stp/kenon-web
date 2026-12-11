@@ -290,6 +290,7 @@ function ticketNode(t: Ticket) {
     priority: lookupNode(findLookup(db.ticketPriorities, t.priorityId)),
     category: lookupNode(findLookup(db.ticketCategories, t.categoryId)),
     channel: lookupNode(findLookup(db.ticketChannels, t.channelId)),
+    flags: lookupNode(TICKET_FLAGS.find((f) => f.uuid === t.flagsId) as never),
     attendingStaff: t.attendingStaff ? userNode(t.attendingStaff) : null,
     userCreated: userNode(t.userCreated),
     userUpdated: userNode(t.userCreated),
@@ -307,7 +308,7 @@ function ticketInput(input: Args): Partial<Ticket> {
   if (input.resolution && !/^\d{1,2},\d{1,2}$/.test(String(input.resolution))) throw new Error('validations.TicketValidation.validate_resolution.invalid_format')
   if (input.reporterType && !['User', 'Individual'].includes(String(input.reporterType))) throw new Error('validations.TicketValidation.invalid_reporter_type')
   const out: Partial<Ticket> = {}
-  const keys = ['title', 'description', 'status', 'resolution', 'priorityId', 'categoryId', 'channelId', 'reporterId', 'reporterName', 'reporterPhone', 'isAnonymous', 'involvesChildren', 'dateOfIncident', 'dueDate'] as const
+  const keys = ['title', 'description', 'status', 'resolution', 'priorityId', 'categoryId', 'channelId', 'flagsId', 'reporterId', 'reporterName', 'reporterPhone', 'isAnonymous', 'involvesChildren', 'dateOfIncident', 'dueDate'] as const
   for (const k of keys) if (k in input) (out as Record<string, unknown>)[k] = input[k] ?? null
   return out
 }
@@ -570,6 +571,7 @@ function pushHistory(i: MockIndividual) {
 
 // ---------------------------------------------------------------- root value
 const TIPOS_ENC: { id: string; uuid: string; codigo: string; nome: string; descricao: string | null; ativo: boolean }[] = ['Saúde', 'Registo civil', 'Apoio psicossocial', 'Educação'].map((nome, i) => ({ id: `te-${i + 1}`, uuid: `te-${i + 1}`, codigo: `TE0${i + 1}`, nome, descricao: null, ativo: true }))
+const TICKET_INVOLVED: { uuid: string; codigo: string; nome: string; descricao: string | null; ativo: boolean }[] = [['RECL', 'Reclamante'], ['AGSO', 'Agente social'], ['ESC', 'Escola'], ['BNC', 'Banco']].map(([codigo, nome]) => ({ uuid: crypto.randomUUID(), codigo, nome, descricao: null, ativo: true }))
 const TICKET_FLAGS: { uuid: string; codigo: string; nome: string; descricao: string | null; ativo: boolean }[] = [{ uuid: crypto.randomUUID(), codigo: 'URG', nome: 'Urgente', descricao: null, ativo: true }, { uuid: crypto.randomUUID(), codigo: 'VBG', nome: 'Violência baseada no género', descricao: 'Tratamento confidencial', ativo: true }]
 type CatRow = { uuid: string; id?: string; codigo: string; nome: string; ativo?: boolean } & Record<string, unknown>
 const CAT_FIELDS = ['codigo', 'nome', 'descricao', 'ordem', 'duracaoSemanas', 'ativo']
@@ -827,9 +829,6 @@ export const rootValue = {
   ticketPriorities: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketPriorities, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
   ticketCategories: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketCategories, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
   ticketChannels: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketChannels, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
-  ticketInvolvedParties: (args: Args) => connection([
-    ['Reclamante', 'RECL'], ['Agente social', 'AGSO'], ['Escola', 'ESC'], ['Banco', 'BNC'],
-  ].map(([nome, codigo], i) => ({ id: btoa(`TicketInvolvedPartyGQLType:${i + 1}`), uuid: String(i + 1), codigo, nome, descricao: '', ativo: true })), args, (x) => x),
   tickets: (args: Args) => {
     requireRight(127000)
     let list = db.tickets.filter((t) => !t.isDeleted)
@@ -839,6 +838,7 @@ export const rootValue = {
     if (args.priorityId) list = list.filter((t) => t.priorityId === args.priorityId)
     if (args.categoryId) list = list.filter((t) => t.categoryId === args.categoryId)
     if (args.channelId) list = list.filter((t) => t.channelId === args.channelId)
+    if (args.flagsId) list = list.filter((t) => t.flagsId === args.flagsId)
     if (args.reporterId) list = list.filter((t) => t.reporterId === args.reporterId)
     if (args.search) { const q = norm(String(args.search)); list = list.filter((t) => [t.code, t.title, t.reporterName].some((v) => v && norm(v).includes(q))) }
     const prio = (t: Ticket) => findLookup(db.ticketPriorities, t.priorityId)?.ordem ?? 9
@@ -1195,6 +1195,7 @@ export const rootValue = {
     return connection(rows, args, (x) => x)
   },
   tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(TIPOS_ENC, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]).map((x) => ({ ...pepBase, ...x })), args, (x) => x) },
+  ticketInvolvedParties: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(TICKET_INVOLVED, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode as never) },
   ticketFlags: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(TICKET_FLAGS, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode as never) },
   createEncaminhamento: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159031)) throw new Error('Sem permissão para registar encaminhamentos.')
@@ -1707,6 +1708,9 @@ export const rootValue = {
   createTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento', 159014).create(a),
   updateTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento', 159014).update(a),
   deleteTipoEncaminhamento: (a: { input: Args }) => catalogCrud(() => TIPOS_ENC as unknown as CatRow[], 'um tipo de encaminhamento', 159014).del(a),
+  createTicketInvolvedParty: (a: { input: Args }) => catalogCrud(() => TICKET_INVOLVED as unknown as CatRow[], 'uma parte envolvida', 127002).create(a),
+  updateTicketInvolvedParty: (a: { input: Args }) => catalogCrud(() => TICKET_INVOLVED as unknown as CatRow[], 'uma parte envolvida', 127002).update(a),
+  deleteTicketInvolvedParty: (a: { input: Args }) => catalogCrud(() => TICKET_INVOLVED as unknown as CatRow[], 'uma parte envolvida', 127002).del(a),
   createTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'um sinalizador', 127002).create(a),
   updateTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'um sinalizador', 127002).update(a),
   deleteTicketFlag: (a: { input: Args }) => catalogCrud(() => TICKET_FLAGS as unknown as CatRow[], 'um sinalizador', 127002).del(a),

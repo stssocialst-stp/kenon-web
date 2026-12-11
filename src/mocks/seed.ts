@@ -24,7 +24,7 @@ export interface MockLookup { uuid: string; codigo: string; nome: string; ordem:
 export type TicketStatus = 'RECEIVED' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED' | 'CLOSED'
 export interface MockTicket {
   uuid: string; code: string; title: string; description: string; status: TicketStatus; resolution: string | null; resolutionAgreements: string | null
-  priorityId: string | null; categoryId: string | null; channelId: string | null
+  priorityId: string | null; categoryId: string | null; channelId: string | null; flagsId?: string | null
   reporterId: string | null; reporterName: string | null; reporterPhone: string | null; isAnonymous: boolean; involvesChildren: boolean
   dateOfIncident: string | null; dueDate: string | null; attendingStaff: string | null
   dateCreated: string; dateUpdated: string; userCreated: string; isDeleted: boolean; version: number; clientMutationId?: string

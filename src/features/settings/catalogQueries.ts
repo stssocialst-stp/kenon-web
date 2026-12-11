@@ -161,3 +161,30 @@ export const DeleteModuloPepMutation = graphql(`
     deleteModuloPep(input: $input) { clientMutationId internalId }
   }
 `)
+
+export const TicketInvolvedPartiesCatalogQuery = graphql(`
+  query TicketInvolvedPartiesCatalog {
+    ticketInvolvedParties(first: 100, orderBy: ["codigo"]) {
+      totalCount
+      edges { node { id uuid codigo nome ativo descricao } }
+    }
+  }
+`)
+
+export const CreateTicketInvolvedPartyMutation = graphql(`
+  mutation CreateTicketInvolvedPartyCat($input: CreateTicketInvolvedPartyMutationInput!) {
+    createTicketInvolvedParty(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const UpdateTicketInvolvedPartyMutation = graphql(`
+  mutation UpdateTicketInvolvedPartyCat($input: UpdateTicketInvolvedPartyMutationInput!) {
+    updateTicketInvolvedParty(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const DeleteTicketInvolvedPartyMutation = graphql(`
+  mutation DeleteTicketInvolvedPartyCat($input: DeleteTicketInvolvedPartyMutationInput!) {
+    deleteTicketInvolvedParty(input: $input) { clientMutationId internalId }
+  }
+`)

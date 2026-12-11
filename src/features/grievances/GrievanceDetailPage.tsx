@@ -18,13 +18,13 @@ import { runAsyncMutation } from '../../api/asyncMutation'
 import { SaveDialog } from '../settings/EducationPages'
 import { toUuid } from '../common/relayId'
 
-type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { uuid?: string | null } | null; category?: { uuid?: string | null } | null; channel?: { uuid?: string | null } | null; involvesChildren?: boolean | null }
+type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { uuid?: string | null } | null; category?: { uuid?: string | null } | null; channel?: { uuid?: string | null } | null; flags?: { uuid?: string | null } | null; involvesChildren?: boolean | null }
 
 function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string; onClose(): void }) {
   const { t } = useTranslation()
   const lookups = useTicketLookups()
-  const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.uuid ?? '', categoryId: tk.category?.uuid ?? '', channelId: tk.channel?.uuid ?? '' })
-  const sel = (k: 'priorityId' | 'categoryId' | 'channelId', label: string, opts: { uuid: string; nome: string }[] | undefined, required: boolean) => (
+  const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.uuid ?? '', categoryId: tk.category?.uuid ?? '', channelId: tk.channel?.uuid ?? '', flagsId: tk.flags?.uuid ?? '' })
+  const sel = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId', label: string, opts: { uuid: string; nome: string }[] | undefined, required: boolean) => (
     <label className="field"><span>{label}{required && ' *'}</span>
       <Select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>
         <option value="">{required ? t('common.select') : '—'}</option>
@@ -35,11 +35,12 @@ function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string;
   return (
     <SaveDialog wide title={tk.code ?? ''} queryKey="ticket" extraKeys={['tickets']} name={tk.code ?? ''} onClose={onClose}
       validate={() => (!f.title.trim() || !f.categoryId || !f.channelId ? t('pep.forms.required') : undefined)}
-      save={() => runAsyncMutation(UpdateTicketMutation, { id: toUuid(ticketId), title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
+      save={() => runAsyncMutation(UpdateTicketMutation, { id: toUuid(ticketId), title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId, flagsId: f.flagsId || null }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
       <label className="field sm:col-span-2"><span>{t('grievances.form.titleField')} *</span><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
       {sel('categoryId', t('grievances.category'), lookups.data?.categories, true)}
       {sel('channelId', t('grievances.channel'), lookups.data?.channels, true)}
       {sel('priorityId', t('grievances.priority'), lookups.data?.priorities, false)}
+      {sel('flagsId', t('grievances.flags'), lookups.data?.flags, false)}
       <label className="field sm:col-span-2"><span>{t('grievances.description')}</span><textarea rows={4} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
     </SaveDialog>
   )
@@ -169,6 +170,7 @@ export function GrievanceDetailPage() {
                 <dt>{t('grievances.priority')}</dt><dd>{tk.priority?.nome ?? '—'}</dd>
                 <dt>{t('grievances.category')}</dt><dd>{tk.category?.nome ?? '—'}</dd>
                 <dt>{t('grievances.channel')}</dt><dd>{tk.channel?.nome ?? '—'}</dd>
+                {tk.flags && <><dt>{t('grievances.flags')}</dt><dd><span className="badge badge-warn">{tk.flags.nome}</span></dd></>}
                 <dt>{t('grievances.assignee')}</dt><dd className={tk.attendingStaff ? undefined : 'missing'}>{tk.attendingStaff?.username ?? t('grievances.unassigned')}</dd>
                 <dt>{t('grievances.received')}</dt><dd>{formatDate(tk.dateCreated, lang)}</dd>
                 {tk.dateOfIncident && <><dt>{t('grievances.incidentDate')}</dt><dd>{formatDate(tk.dateOfIncident, lang)}</dd></>}

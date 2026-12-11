@@ -18,7 +18,7 @@ import { daysSince, priorityColor, reporterLabel, STATUS_BADGE, TAB_STATUSES, TI
 import { TicketCountsQuery, TicketListQuery } from './queries'
 import { useTicketChange } from './useTicketChange'
 
-const FILTERS = ['q', 'tab', 'priority', 'category', 'channel'] as const
+const FILTERS = ['q', 'tab', 'priority', 'category', 'channel', 'flag'] as const
 type Row = NonNullable<NonNullable<NonNullable<TicketListResult['tickets']>['edges'][number]>['node']>
 
 export function GrievancesListPage() {
@@ -41,6 +41,7 @@ export function GrievancesListPage() {
     priorityId: filters.priority || undefined,
     categoryId: filters.category || undefined,
     channelId: filters.channel || undefined,
+    flagsId: filters.flag || undefined,
   }
   const list = useQuery({ queryKey: ['tickets', variables], queryFn: () => gqlRequest(TicketListQuery, variables), placeholderData: keepPreviousData })
   const counts = useQuery({ queryKey: ['ticketCounts'], queryFn: () => gqlRequest(TicketCountsQuery) })
@@ -55,9 +56,10 @@ export function GrievancesListPage() {
     filters.q && chip('q', `${t('common.search')}: ${filters.q}`),
     filters.priority && chip('priority', `${t('grievances.priority')}: ${nameOf(lookups.data?.priorities, filters.priority)}`),
     filters.category && chip('category', `${t('grievances.category')}: ${nameOf(lookups.data?.categories, filters.category)}`),
+    filters.flag && chip('flag', `${t('grievances.flags')}: ${nameOf(lookups.data?.flags, filters.flag)}`),
     filters.channel && chip('channel', `${t('grievances.channel')}: ${nameOf(lookups.data?.channels, filters.channel)}`),
   ].filter((c) => !!c)
-  const select = (label: string, key: 'priority' | 'category' | 'channel', options?: { uuid: string; nome: string }[]) => (
+  const select = (label: string, key: 'priority' | 'category' | 'channel' | 'flag', options?: { uuid: string; nome: string }[]) => (
     <label className="field w-40">
       {label}
       <Select value={filters[key]} onChange={(e) => update({ [key]: e.target.value })}>
@@ -102,6 +104,7 @@ export function GrievancesListPage() {
         {select(t('grievances.priority'), 'priority', lookups.data?.priorities)}
         {select(t('grievances.category'), 'category', lookups.data?.categories)}
         {select(t('grievances.channel'), 'channel', lookups.data?.channels)}
+        {select(t('grievances.flags'), 'flag', lookups.data?.flags)}
       </FilterBar>
 
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

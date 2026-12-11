@@ -62,6 +62,7 @@ export function useTicketLookups() {
         priorities: nodes(r.ticketPriorities),
         categories: nodes(r.ticketCategories),
         channels: nodes(r.ticketChannels),
+        flags: nodes(r.ticketFlags),
       }
     },
   })
