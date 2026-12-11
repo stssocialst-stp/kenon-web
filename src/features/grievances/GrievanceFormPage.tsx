@@ -12,6 +12,7 @@ import { cn } from '../../ui/cn'
 import { readIndividual } from '../individuals/mapping'
 import { IndividualDetailQuery, IndividualListQuery } from '../individuals/queries'
 import { useTicketLookups } from './mapping'
+import { useLocations } from '../common/locations'
 import { CreateTicketMutation, TicketByMutationQuery } from './queries'
 
 interface Reporter { uuid: string; name: string; detail: string }
@@ -24,10 +25,15 @@ interface Form {
   channelId: string
   reporterName: string
   reporterPhone: string
+  reporterDob: string
+  reporterGender: string
+  reporterDistrictId: string
+  reporterLocality: string
+  reporterIdNumber: string
   isAnonymous: boolean
   involvesChildren: boolean
 }
-const empty: Form = { title: '', description: '', dateOfIncident: '', priorityId: '', categoryId: '', channelId: '', reporterName: '', reporterPhone: '', isAnonymous: false, involvesChildren: false }
+const empty: Form = { title: '', description: '', dateOfIncident: '', priorityId: '', categoryId: '', channelId: '', reporterName: '', reporterPhone: '', reporterDob: '', reporterGender: '', reporterDistrictId: '', reporterLocality: '', reporterIdNumber: '', isAnonymous: false, involvesChildren: false }
 type Errors = Partial<Record<keyof Form | 'reporter', string>>
 
 export function GrievanceFormPage() {
@@ -63,6 +69,7 @@ export function GrievanceFormPage() {
   })
   const options = (matches.data?.individual?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
 
+  const districts = useLocations('D', null, !form.isAnonymous && !reporter)
   const validate = (): Errors => {
     const e: Errors = {}
     if (!form.title.trim()) e.title = 'validation.required'
@@ -70,6 +77,12 @@ export function GrievanceFormPage() {
     if (!form.categoryId) e.categoryId = 'validation.required'
     if (!form.channelId) e.channelId = 'validation.required'
     if (!form.isAnonymous && !reporter && !form.reporterName.trim()) e.reporter = 'validation.required'
+    if (!form.isAnonymous && !reporter) {
+      if (!form.reporterDob) e.reporterDob = 'validation.required'
+      else if (form.reporterDob > new Date().toISOString().slice(0, 10)) e.reporterDob = 'validation.dobFuture'
+      if (!form.reporterGender) e.reporterGender = 'validation.required'
+      if (!form.reporterDistrictId) e.reporterDistrictId = 'validation.required'
+    }
     if (form.dateOfIncident && form.dateOfIncident > new Date().toISOString().slice(0, 10)) e.dateOfIncident = 'validation.dobFuture'
     return e
   }
@@ -87,7 +100,9 @@ export function GrievanceFormPage() {
     const title = form.title.trim()
     const who = form.isAnonymous ? {} : reporter
       ? { reporterType: 'Individual', reporterId: reporter.uuid, reporterName: reporter.name }
-      : { reporterName: form.reporterName.trim(), reporterPhone: form.reporterPhone.trim() || undefined }
+      : { reporterName: form.reporterName.trim(), reporterPhone: form.reporterPhone.trim() || undefined,
+          reporterDob: form.reporterDob, reporterGender: form.reporterGender, reporterDistrictId: form.reporterDistrictId,
+          reporterLocality: form.reporterLocality.trim() || undefined, reporterIdNumber: form.reporterIdNumber.trim() || undefined }
     try {
       const cmid = await runAsyncMutation(CreateTicketMutation, {
         title,
@@ -183,6 +198,13 @@ export function GrievanceFormPage() {
               </div>
               {field('reporterName', t('grievances.form.reporterName'), <input value={form.reporterName} onChange={(e) => set('reporterName', e.target.value)} />)}
               {field('reporterPhone', t('grievances.form.phone'), <input type="tel" value={form.reporterPhone} onChange={(e) => set('reporterPhone', e.target.value)} />)}
+              {!reporter && <>
+                {field('reporterDob', t('grievances.form.dob'), <input type="date" max={new Date().toISOString().slice(0, 10)} value={form.reporterDob} onChange={(e) => set('reporterDob', e.target.value)} />, undefined, true)}
+                {field('reporterGender', t('grievances.form.gender'), <Select value={form.reporterGender} onChange={(e) => set('reporterGender', e.target.value)}><option value="">—</option><option value="M">{t('grievances.form.male')}</option><option value="F">{t('grievances.form.female')}</option></Select>, undefined, true)}
+                {field('reporterDistrictId', t('grievances.form.district'), <Select value={form.reporterDistrictId} onChange={(e) => set('reporterDistrictId', e.target.value)}><option value="">—</option>{(districts.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select>, undefined, true)}
+                {field('reporterLocality', t('grievances.form.locality'), <input value={form.reporterLocality} onChange={(e) => set('reporterLocality', e.target.value)} />)}
+                {field('reporterIdNumber', t('grievances.form.idNumber'), <input value={form.reporterIdNumber} onChange={(e) => set('reporterIdNumber', e.target.value)} />)}
+              </>}
             </div>
           ))}
         </Card>

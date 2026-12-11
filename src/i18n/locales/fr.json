@@ -663,10 +663,22 @@
       "phone": "Téléphone",
       "anonymous": "Plainte anonyme",
       "change": "Changer",
-      "submit": "Enregistrer la plainte"
+      "submit": "Enregistrer la plainte",
+      "dob": "Date de naissance",
+      "gender": "Genre",
+      "male": "Masculin",
+      "female": "Féminin",
+      "district": "District",
+      "locality": "Localité",
+      "idNumber": "N° d'identification"
     },
     "openedToday": "ouverte aujourd’hui",
-    "functionalArea": "Domaine fonctionnel"
+    "functionalArea": "Domaine fonctionnel",
+    "reject": "Rejeter",
+    "rejectTitle": "Rejeter la réclamation",
+    "rejectReason": "Motif du rejet",
+    "involvedParties": "Parties impliquées dans la résolution",
+    "childrenHigh": "Les réclamations impliquant des enfants doivent avoir la priorité Haute."
   },
   "payrolls": {
     "subtitle": "Du calcul au rapprochement : chaque liste passe par En attente, Approuvée et Rapprochée.",

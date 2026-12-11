@@ -663,10 +663,22 @@
       "phone": "Telefone",
       "anonymous": "Queixa anónima",
       "change": "Trocar",
-      "submit": "Registar queixa"
+      "submit": "Registar queixa",
+      "dob": "Data de nascimento",
+      "gender": "Género",
+      "male": "Masculino",
+      "female": "Feminino",
+      "district": "Distrito",
+      "locality": "Localidade",
+      "idNumber": "N.º de identificação"
     },
     "openedToday": "aberta hoje",
-    "functionalArea": "Área funcional"
+    "functionalArea": "Área funcional",
+    "reject": "Rejeitar",
+    "rejectTitle": "Rejeitar reclamação",
+    "rejectReason": "Motivo da rejeição",
+    "involvedParties": "Envolvidos na resolução",
+    "childrenHigh": "Reclamações que envolvem crianças têm de ter prioridade Alta."
   },
   "payrolls": {
     "subtitle": "Do cálculo à reconciliação: cada folha passa por Pendente, Aprovada e Reconciliada.",

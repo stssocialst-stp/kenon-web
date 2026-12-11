@@ -11,7 +11,7 @@ import { AdmitTicketMutation, CreateCommentMutation, RejectTicketMutation, Reope
  * Note: the backend's `resolution` field is a time-to-resolve in "days,hours" format, not a text,
  * so the resolution text is recorded as a comment.
  */
-export interface TicketChange { status?: TicketStatus; comment?: string; admit?: { priorityId: string; functionalAreaId: string } }
+export interface TicketChange { status?: TicketStatus; comment?: string; admit?: { priorityId: string; functionalAreaId: string }; parties?: string[] }
 
 const CLOSED: TicketStatus[] = ['RESOLVED', 'CLOSED', 'REJECTED']
 
@@ -38,14 +38,14 @@ export function useTicketChange(ticket: { id: string; code?: string | null; stat
       if (statusChanged) {
         const to = change.status!
         if (to === 'RESOLVED') {
-          await runAsyncMutation(ResolveTicketMutation, { id, agreements: comment || '—', involvedPartyIds: [], resolutionDate: new Date().toISOString().slice(0, 10) }, label)
+          await runAsyncMutation(ResolveTicketMutation, { id, agreements: comment || '', involvedPartyIds: change.parties ?? [], resolutionDate: new Date().toISOString().slice(0, 10) }, label)
           commentUsed = true
         } else if (to === 'REJECTED') {
-          await runAsyncMutation(RejectTicketMutation, { id, rejectionReason: comment || '—' }, label)
+          await runAsyncMutation(RejectTicketMutation, { id, rejectionReason: comment || '' }, label)
           commentUsed = true
         } else if (CLOSED.includes(ticket.status) && to !== 'CLOSED') {
           await runAsyncMutation(ReopenTicketMutation, { id }, label)
-        } else if (to === 'IN_PROGRESS' && change.admit) {
+        } else if (change.admit) {
           await runAsyncMutation(AdmitTicketMutation, { id, ...change.admit }, label)
         } else {
           await runAsyncMutation(UpdateTicketMutation, { id, status: to }, label)

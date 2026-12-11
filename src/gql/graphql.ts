@@ -2267,6 +2267,11 @@ export type FunctionalAreasQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type FunctionalAreasQuery = { role: { edges: Array<{ node: { id: string, uuid: string, name: string } | null } | null> } | null };
 
+export type InvolvedPartiesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type InvolvedPartiesQuery = { ticketInvolvedParties: { edges: Array<{ node: { id: string, codigo: string, nome: string } | null } | null> } | null };
+
 export type GroupListQueryVariables = Exact<{
   first?: number | null | undefined;
   offset?: number | null | undefined;
@@ -4347,6 +4352,19 @@ export const FunctionalAreasDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<FunctionalAreasQuery, FunctionalAreasQueryVariables>;
+export const InvolvedPartiesDocument = new TypedDocumentString(`
+    query InvolvedParties {
+  ticketInvolvedParties(first: 100, ativo: true) {
+    edges {
+      node {
+        id
+        codigo
+        nome
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InvolvedPartiesQuery, InvolvedPartiesQueryVariables>;
 export const GroupListDocument = new TypedDocumentString(`
     query GroupList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $hasChild: Boolean, $isIdProblem: Boolean) {
   group(

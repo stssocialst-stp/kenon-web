@@ -663,10 +663,22 @@
       "phone": "Phone",
       "anonymous": "Anonymous grievance",
       "change": "Change",
-      "submit": "Register grievance"
+      "submit": "Register grievance",
+      "dob": "Date of birth",
+      "gender": "Gender",
+      "male": "Male",
+      "female": "Female",
+      "district": "District",
+      "locality": "Locality",
+      "idNumber": "ID number"
     },
     "openedToday": "opened today",
-    "functionalArea": "Functional area"
+    "functionalArea": "Functional area",
+    "reject": "Reject",
+    "rejectTitle": "Reject grievance",
+    "rejectReason": "Rejection reason",
+    "involvedParties": "Parties involved in the resolution",
+    "childrenHigh": "Grievances involving children must have High priority."
   },
   "payrolls": {
     "subtitle": "From calculation to reconciliation: each payroll goes through Pending, Approved and Reconciled.",

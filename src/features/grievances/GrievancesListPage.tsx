@@ -14,7 +14,7 @@ import { cn } from '../../ui/cn'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useListParams } from '../common/useListParams'
 import type { TicketListQuery as TicketListResult, TicketStatus } from '../../gql/graphql'
-import { daysSince, EDITABLE_STATUSES, priorityColor, reporterLabel, STATUS_BADGE, TAB_STATUSES, TICKET_TABS, useTicketLookups, type TicketTab } from './mapping'
+import { daysSince, priorityColor, reporterLabel, STATUS_BADGE, TAB_STATUSES, TICKET_TABS, useTicketLookups, type TicketTab } from './mapping'
 import { TicketCountsQuery, TicketListQuery } from './queries'
 import { useTicketChange } from './useTicketChange'
 
@@ -151,13 +151,13 @@ export function GrievancesListPage() {
             </tbody>
           </table>
         </ResultsCard>
-        <Preview ticket={current} canEdit={can('ticketUpdate')} canReject={can('ticketAdmit')} />
+        <Preview ticket={current} canEdit={can('ticketUpdate')} />
       </div>
     </Page>
   )
 }
 
-function Preview({ ticket, canEdit, canReject }: { ticket: Row | null; canEdit: boolean; canReject: boolean }) {
+function Preview({ ticket, canEdit }: { ticket: Row | null; canEdit: boolean }) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<TicketStatus | ''>('')
   const [comment, setComment] = useState('')
@@ -194,7 +194,7 @@ function Preview({ ticket, canEdit, canReject }: { ticket: Row | null; canEdit: 
           <label className="field">
             {t('grievances.changeStatus')}
             <Select value={status} onChange={(e) => setStatus(e.target.value as TicketStatus)}>
-              {[...new Set([ticket.status, ...EDITABLE_STATUSES.filter((x) => x !== 'REJECTED' || canReject)])].map((s) => <option key={s} value={s}>{t(`grievances.status.${s}`)}</option>)}
+              {[ticket.status, ...quickTargets(ticket.status)].map((s) => <option key={s} value={s}>{t(`grievances.status.${s}`)}</option>)}
             </Select>
           </label>
           <label className="field">
@@ -214,4 +214,12 @@ function Preview({ ticket, canEdit, canReject }: { ticket: Row | null; canEdit: 
       )}
     </aside>
   )
+}
+
+/** Transições rápidas que não exigem dados extra; admitir, rejeitar e resolver fazem-se na página da reclamação. */
+function quickTargets(from: TicketStatus): TicketStatus[] {
+  if (from === 'OPEN') return ['IN_PROGRESS']
+  if (from === 'IN_PROGRESS') return ['OPEN']
+  if (from === 'RESOLVED' || from === 'CLOSED' || from === 'REJECTED') return ['OPEN']
+  return []
 }

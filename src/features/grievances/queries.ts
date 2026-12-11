@@ -180,3 +180,9 @@ export const FunctionalAreasQuery = graphql(`
     role(first: 100, isBlocked: false) { edges { node { id uuid name } } }
   }
 `)
+
+export const InvolvedPartiesQuery = graphql(`
+  query InvolvedParties {
+    ticketInvolvedParties(first: 100, ativo: true) { edges { node { id codigo nome } } }
+  }
+`)

@@ -13,12 +13,12 @@ import { Alert, BackLink, Card, Page } from '../../ui/layout'
 import { DetailHeader } from '../common/DetailParts'
 import type { TicketStatus } from '../../gql/graphql'
 import { daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
-import { FunctionalAreasQuery, TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
+import { InvolvedPartiesQuery, FunctionalAreasQuery, TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
 import { runAsyncMutation } from '../../api/asyncMutation'
 import { SaveDialog } from '../settings/EducationPages'
 import { toUuid } from '../common/relayId'
 
-type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { uuid?: string | null } | null; category?: { uuid?: string | null } | null; channel?: { uuid?: string | null } | null }
+type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { uuid?: string | null } | null; category?: { uuid?: string | null } | null; channel?: { uuid?: string | null } | null; involvesChildren?: boolean | null }
 
 function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string; onClose(): void }) {
   const { t } = useTranslation()
@@ -62,7 +62,11 @@ export function GrievanceDetailPage() {
   const [resolving, setResolving] = useState(false)
   const [resolution, setResolution] = useState('')
   const [admitting, setAdmitting] = useState(false)
+  const [rejecting, setRejecting] = useState(false)
+  const [reason, setReason] = useState('')
+  const [parties, setParties] = useState<string[]>([])
 
+  const involved = useQuery({ queryKey: ['involvedParties'], enabled: resolving, queryFn: () => gqlRequest(InvolvedPartiesQuery), staleTime: 300_000 })
   if (q.isLoading) return <Spinner label={t('common.loading')} />
   if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
   if (!tk) return <Page><EmptyState icon="chat" title={t('grievances.notFound')}><Link to="/grievances">{t('grievances.backToList')}</Link></EmptyState></Page>
@@ -80,7 +84,7 @@ export function GrievanceDetailPage() {
   }
   const submitResolution = async (e: FormEvent) => {
     e.preventDefault()
-    if (await change.save({ status: 'RESOLVED', comment: resolution })) { setResolving(false); setResolution('') }
+    if (await change.save({ status: 'RESOLVED', comment: resolution, parties })) { setResolving(false); setResolution(''); setParties([]) }
   }
 
   return (
@@ -102,8 +106,9 @@ export function GrievanceDetailPage() {
           {(canEdit || canAdmit || canResolve) && (
             <div className="flex flex-wrap gap-2">
               {canEdit && <button className="btn" onClick={() => setEditing(true)}>{t('pep.forms.edit')}</button>}
-              {canAdmit && (tk.status === 'RECEIVED' || tk.status === 'OPEN') && <button className="btn" disabled={change.saving} onClick={() => setAdmitting(true)}>{t('grievances.startAnalysis')}</button>}
-              {canResolve && isOpen && <button className="btn btn-primary" disabled={change.saving} onClick={() => setResolving(true)}>{t('grievances.resolve')}</button>}
+              {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setAdmitting(true)}>{t('grievances.startAnalysis')}</button>}
+              {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setRejecting(true)}>{t('grievances.reject')}</button>}
+              {canResolve && (tk.status === 'OPEN' || tk.status === 'IN_PROGRESS') && <button className="btn btn-primary" disabled={change.saving} onClick={() => setResolving(true)}>{t('grievances.resolve')}</button>}
               {canEdit && !isOpen && <button className="btn" disabled={change.saving} onClick={() => move('IN_PROGRESS')}>{t('grievances.reopen')}</button>}
             </div>
           )}
@@ -185,14 +190,23 @@ export function GrievanceDetailPage() {
           </div>
         </div>
       </Page>
-      {admitting && <AdmitDialog tk={tk} saving={change.saving} onClose={() => setAdmitting(false)} onAdmit={async (admit) => { if (await change.save({ status: 'IN_PROGRESS', admit })) setAdmitting(false) }} />}
+      {admitting && <AdmitDialog tk={tk} saving={change.saving} onClose={() => setAdmitting(false)} onAdmit={async (admit) => { if (await change.save({ status: 'OPEN', admit })) setAdmitting(false) }} />}
+      {rejecting && (
+        <Dialog title={t('grievances.rejectTitle')} onClose={() => setRejecting(false)}
+          actions={<>
+            <button className="btn" onClick={() => setRejecting(false)}>{t('common.cancel')}</button>
+            <button className="btn btn-danger" disabled={change.saving || !reason.trim()} onClick={async () => { if (await change.save({ status: 'REJECTED', comment: reason })) { setRejecting(false); setReason('') } }}>{t('grievances.reject')}</button>
+          </>}>
+          <label className="field">{t('grievances.rejectReason')} *<textarea rows={4} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+        </Dialog>
+      )}
       {resolving && (
         <Dialog
           title={t('grievances.resolveTitle')}
           onClose={() => setResolving(false)}
           actions={<>
             <button className="btn" onClick={() => setResolving(false)}>{t('common.cancel')}</button>
-            <button className="btn btn-primary" form="resolve-form" type="submit" disabled={change.saving || !resolution.trim()}>
+            <button className="btn btn-primary" form="resolve-form" type="submit" disabled={change.saving || !resolution.trim() || parties.length === 0}>
               {change.saving && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.resolve')}
             </button>
           </>}
@@ -202,6 +216,14 @@ export function GrievanceDetailPage() {
               {t('grievances.resolution')}
               <textarea rows={4} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder={t('grievances.resolutionPlaceholder')} />
             </label>
+            <fieldset className="mt-4">
+              <legend className="mb-2 text-sm font-semibold">{t('grievances.involvedParties')} *</legend>
+              <div className="grid gap-1 sm:grid-cols-2">
+                {(involved.data?.ticketInvolvedParties?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((ip) => (
+                  <label key={ip.id} className="check"><input type="checkbox" checked={parties.includes(ip.id)} onChange={() => setParties((l) => (l.includes(ip.id) ? l.filter((x) => x !== ip.id) : [...l, ip.id]))} /> {ip.nome}</label>
+                ))}
+              </div>
+            </fieldset>
           </form>
         </Dialog>
       )}
@@ -217,11 +239,13 @@ function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean
   const [picked, setPriority] = useState('')
   const priorityId = picked || (lookups.data?.priorities?.find((o) => o.uuid === tk.priority?.uuid)?.id ?? '')
   const [functionalAreaId, setArea] = useState('')
+  const high = lookups.data?.priorities?.find((o) => o.codigo === 'ALTA')
+  const childRule = !!tk.involvesChildren && !!priorityId && priorityId !== high?.id
   return (
     <Dialog title={t('grievances.startAnalysis')} onClose={onClose}
       actions={<>
         <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
-        <button className="btn btn-primary" disabled={saving || !priorityId || !functionalAreaId} onClick={() => onAdmit({ priorityId, functionalAreaId })}>
+        <button className="btn btn-primary" disabled={saving || !priorityId || !functionalAreaId || childRule} onClick={() => onAdmit({ priorityId, functionalAreaId })}>
           {saving && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.startAnalysis')}
         </button>
       </>}>
@@ -231,6 +255,7 @@ function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean
             <option value="">{t('common.select')}</option>
             {lookups.data?.priorities?.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
           </Select>
+          {childRule && <span className="text-sm text-danger">{t('grievances.childrenHigh')}</span>}
         </label>
         <label className="field"><span>{t('grievances.functionalArea')} *</span>
           <Select value={functionalAreaId} onChange={(e) => setArea(e.target.value)}>
