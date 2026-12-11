@@ -9,6 +9,7 @@ import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { SetPasswordPage } from '../features/auth/SetPasswordPage'
 import { TaskGroupFormPage } from '../features/settings/TaskGroupFormPage'
 import { TaskDetailPage } from '../features/tasks/TaskDetailPage'
+import { useListUploadAccess } from '../features/payrolls/useListUploadAccess'
 import { PayrollListUploadPage } from '../features/payrolls/PayrollListUploadPage'
 import { HomePage } from '../features/home/HomePage'
 import { IndividualsListPage } from '../features/individuals/IndividualsListPage'
@@ -63,8 +64,9 @@ function RequireAuth() {
 }
 
 function UploadListGuard({ children }: { children: ReactNode }) {
-  const { can, user } = useAuth()
-  return can('payrollListUpload') || user?.isStaff ? <>{children}</> : <ForbiddenPage />
+  const { allowed, loading } = useListUploadAccess()
+  if (loading) return <Spinner />
+  return allowed ? <>{children}</> : <ForbiddenPage />
 }
 
 function Guard({ right, children }: { right: RightName; children: ReactNode }) {

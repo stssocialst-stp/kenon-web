@@ -63,6 +63,7 @@ export const handlers = [
   }),
   http.get('*/api/core/fetch_export', ({ request }) => csvResponse(`${new URL(request.url).searchParams.get('export')}.csv`, 'ID,Nome,Apelido\n1,Maria,Quaresma\n')),
   http.get('*/api/social_protection/download_beneficiary_upload_file/', ({ request }) => csvResponse(new URL(request.url).searchParams.get('filename') ?? 'upload.csv', 'first_name,last_name\nMaria,Quaresma\n')),
+  http.get('*/api/payroll/beneficiarios/importar/acesso/', () => { loadSession(); return HttpResponse.json({ pode_carregar: !!currentUser()?.rights.includes(208001) }) }),
   http.post('*/api/payroll/beneficiarios/importar/', async ({ request }) => {
     loadSession(); await delay(mockConfig.latencyMs)
     const u = currentUser()

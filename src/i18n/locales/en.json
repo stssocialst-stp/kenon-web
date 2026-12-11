@@ -568,7 +568,8 @@
       "code": "NIA / household code",
       "status": "Status",
       "location": "Locality",
-      "parentLocation": "District"
+      "parentLocation": "District",
+      "head": "Household head"
     }
   },
   "grievances": {

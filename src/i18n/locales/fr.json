@@ -568,7 +568,8 @@
       "code": "NIA / code du ménage",
       "status": "Statut",
       "location": "Localité",
-      "parentLocation": "District"
+      "parentLocation": "District",
+      "head": "Chef de ménage"
     }
   },
   "grievances": {

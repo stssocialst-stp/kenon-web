@@ -11,8 +11,6 @@ export interface SessionUser {
   locations: { uuid?: string; name: string; type?: string }[]
   rights: Set<number>
   language: string
-  /** Django is_staff (some REST endpoints accept staff without the right). */
-  isStaff: boolean
 }
 
 type Raw = Record<string, unknown>
@@ -55,6 +53,5 @@ export function toSessionUser(raw: Raw): SessionUser {
     locations,
     rights: new Set(rawRights.map(Number).filter((n) => !Number.isNaN(n))),
     language: str(pick('language')) || 'pt',
-    isStaff: Boolean(pick('is_staff', 'isStaff')),
   }
 }

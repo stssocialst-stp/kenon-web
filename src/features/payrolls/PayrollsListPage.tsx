@@ -1,4 +1,5 @@
 import { Select } from '../../ui/Select'
+import { useListUploadAccess } from './useListUploadAccess'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -27,7 +28,8 @@ const FILTERS = ['q', 'phase', 'cycle'] as const
 export function PayrollsListPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
-  const { can, user } = useAuth()
+  const { can } = useAuth()
+  const uploadAccess = useListUploadAccess()
   useBreadcrumbs([{ label: t('nav.section.payments') }, { label: t('nav.payrolls') }])
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: '-dateCreated' })
   const [search, setSearch] = useState(filters.q)
@@ -80,7 +82,7 @@ export function PayrollsListPage() {
     <Page>
       <PageHeader title={t('nav.payrolls')} subtitle={t('payrolls.subtitle')}
         actions={<div className="flex flex-wrap gap-2">
-          {(can('payrollListUpload') || user?.isStaff) && <Link to="/payrolls/upload-list" className="btn">{t('payrolls.upload.button')}</Link>}
+          {uploadAccess.allowed && <Link to="/payrolls/upload-list" className="btn">{t('payrolls.upload.button')}</Link>}
           {can('payrollCreate') && <Link to="/payrolls/new" className="btn btn-primary">+ {t('payrolls.form.new')}</Link>}
         </div>} />
 

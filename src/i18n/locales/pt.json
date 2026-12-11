@@ -568,7 +568,8 @@
       "code": "NIA / código do agregado",
       "status": "Estado",
       "location": "Localidade",
-      "parentLocation": "Distrito"
+      "parentLocation": "Distrito",
+      "head": "Chefe do agregado"
     }
   },
   "grievances": {
