@@ -227,8 +227,8 @@ function Beneficiaries({ planId, isGroup, planOpen, counts }: { planId: string; 
     try {
       const vars = { plan: planId, status: common.status, parentLocation: common.parentLocation, parentLocationLevel: common.parentLocationLevel }
       const file = isGroup
-        ? (await gqlRequest(GroupBeneficiaryExportQuery, { ...vars, status: vars.status as never, code: term || undefined, fields: ['id', 'group.id', 'json_ext'], fieldsColumns: { id: 'ID', group__id: t('benefitPlans.export.group') } })).groupBeneficiaryExport
-        : (await gqlRequest(BeneficiaryExportQuery, { ...vars, lastName: term || undefined, fields: ['id', 'individual.first_name', 'individual.last_name', 'individual.dob', 'json_ext'], fieldsColumns: { id: 'ID', individual__first_name: t('benefitPlans.export.firstName'), individual__last_name: t('benefitPlans.export.lastName'), individual__dob: t('benefitPlans.export.dob') } })).beneficiaryExport
+        ? (await gqlRequest(GroupBeneficiaryExportQuery, { ...vars, status: vars.status as never, code: term || undefined, fields: ['id', 'group.id', 'json_ext'], fieldsColumns: JSON.stringify({ id: 'ID', group__id: t('benefitPlans.export.group') }) })).groupBeneficiaryExport
+        : (await gqlRequest(BeneficiaryExportQuery, { ...vars, lastName: term || undefined, fields: ['id', 'individual.first_name', 'individual.last_name', 'individual.dob', 'json_ext'], fieldsColumns: JSON.stringify({ id: 'ID', individual__first_name: t('benefitPlans.export.firstName'), individual__last_name: t('benefitPlans.export.lastName'), individual__dob: t('benefitPlans.export.dob') }) })).beneficiaryExport
       if (!file) throw new Error(t('benefitPlans.export.failed'))
       await restDownload(`/api/core/fetch_export?export=${encodeURIComponent(file)}`, `${t('benefitPlans.export.fileName')}.csv`)
     } catch (e) { toast((e as Error).message, 'error') } finally { setExporting(false) }

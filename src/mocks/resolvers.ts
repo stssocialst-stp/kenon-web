@@ -528,6 +528,9 @@ function uploadHistoryNode(u: MockUpload) {
   }
 }
 
+/** Like the backend: fieldsColumns is json.loads()-ed, so it must be a JSON string. */
+function exportCols(a: Args) { if (a.fieldsColumns != null && typeof a.fieldsColumns !== 'string') throw new Error('the JSON object must be str, bytes or bytearray, not dict'); return a.fieldsColumns ? JSON.parse(String(a.fieldsColumns)) : {} }
+
 function startMutation(input: Args, apply: () => void) {
   const user = requireRight()
   const log: MockMutationLog = {
@@ -931,8 +934,8 @@ export const rootValue = {
     const received = list.filter((b) => b.status === 'RECONCILED').reduce((s, b) => s + Number(b.amount), 0)
     return { totalAmountDue: due.toFixed(2), totalAmountReceived: received.toFixed(2) }
   },
-  beneficiaryExport: () => { requireRight(170001); return 'mock-export-beneficiaries' },
-  groupBeneficiaryExport: () => { requireRight(170001); return 'mock-export-groups' },
+  beneficiaryExport: (a: Args) => { requireRight(170001); exportCols(a); return 'mock-export-beneficiaries' },
+  groupBeneficiaryExport: (a: Args) => { requireRight(170001); exportCols(a); return 'mock-export-groups' },
   benefitConsumptionByPayroll: (args: Args) => {
     requireRight(202001)
     let list = db.benefits.filter((b) => b.payrollId === args.payrollUuid)
