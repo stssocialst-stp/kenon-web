@@ -118,7 +118,6 @@ export function PayrollDetailPage() {
               {kpi(t('payrolls.total'), summary.data ? <>{formatAmount(summary.data.benefitsSummary?.totalAmountDue, lang)} <span className="text-base font-medium text-muted">STN</span></> : <span className="skeleton inline-block h-6 w-24" />)}
               {kpi(t('payrolls.excluded'), formatNumber(excluded, lang))}
             </div>
-            <Benefits key={tab} payrollId={ref.uuid} tab={tab} />
           </div>
           <div className="flex flex-col gap-4">
             <Card title={t('grievances.details')} as="aside">
@@ -141,6 +140,7 @@ export function PayrollDetailPage() {
             )}
           </div>
         </div>
+        <Benefits key={tab} payrollId={ref.uuid} tab={tab} />
       </Page>
       {confirm && (
         <ConfirmDialog
