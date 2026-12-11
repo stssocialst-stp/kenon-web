@@ -551,9 +551,21 @@
       "closeLabel": "Clôturer le programme {{name}}",
       "deleteLabel": "Supprimer le programme {{name}}",
       "closed": "Programme clôturé.",
-      "deleted": "Programme supprimé."
+      "deleted": "Programme supprimé.",
+      "createPayroll": "Créer une paie",
+      "createPayrollHint": "Le plan n’a pas de plan de paiement."
     },
-    "noEnd": "Sans date de fin"
+    "noEnd": "Sans date de fin",
+    "export": {
+      "button": "Exporter CSV",
+      "running": "Export…",
+      "failed": "Le serveur n’a renvoyé aucun fichier.",
+      "fileName": "beneficiaires",
+      "group": "Ménage",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "dob": "Date de naissance"
+    }
   },
   "grievances": {
     "title": "Réclamations et recours",
@@ -1910,6 +1922,7 @@
       "PARTIAL_SUCCESS": "Terminé avec erreurs",
       "WAITING_FOR_VERIFICATION": "En attente de validation",
       "FAIL": "Échec"
-    }
+    },
+    "downloadOriginal": "Fichier"
   }
 }

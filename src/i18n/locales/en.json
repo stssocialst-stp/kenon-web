@@ -551,9 +551,21 @@
       "closeLabel": "Close programme {{name}}",
       "deleteLabel": "Delete programme {{name}}",
       "closed": "Programme closed.",
-      "deleted": "Programme deleted."
+      "deleted": "Programme deleted.",
+      "createPayroll": "Create payroll",
+      "createPayrollHint": "The plan has no payment plans."
     },
-    "noEnd": "No end date"
+    "noEnd": "No end date",
+    "export": {
+      "button": "Export CSV",
+      "running": "Exporting…",
+      "failed": "The server returned no file.",
+      "fileName": "beneficiaries",
+      "group": "Household",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "dob": "Date of birth"
+    }
   },
   "grievances": {
     "title": "Grievances and appeals",
@@ -1910,6 +1922,7 @@
       "PARTIAL_SUCCESS": "Done with errors",
       "WAITING_FOR_VERIFICATION": "Awaiting validation",
       "FAIL": "Failed"
-    }
+    },
+    "downloadOriginal": "File"
   }
 }

@@ -551,9 +551,21 @@
       "closeLabel": "Fechar Plano de Beneficiários {{name}}",
       "deleteLabel": "Eliminar Plano de Beneficiários {{name}}",
       "closed": "Plano de Beneficiários fechado.",
-      "deleted": "Plano de Beneficiários eliminado."
+      "deleted": "Plano de Beneficiários eliminado.",
+      "createPayroll": "Criar folha de pagamento",
+      "createPayrollHint": "O plano não tem planos de pagamento."
     },
-    "noEnd": "Sem data de fim"
+    "noEnd": "Sem data de fim",
+    "export": {
+      "button": "Exportar CSV",
+      "running": "A exportar…",
+      "failed": "O servidor não devolveu o ficheiro.",
+      "fileName": "beneficiarios",
+      "group": "Agregado",
+      "firstName": "Nome",
+      "lastName": "Apelido",
+      "dob": "Data de nascimento"
+    }
   },
   "grievances": {
     "title": "Reclamações e recursos",
@@ -1910,6 +1922,7 @@
       "PARTIAL_SUCCESS": "Concluída com erros",
       "WAITING_FOR_VERIFICATION": "Aguarda validação",
       "FAIL": "Falhou"
-    }
+    },
+    "downloadOriginal": "Ficheiro"
   }
 }

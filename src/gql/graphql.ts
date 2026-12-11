@@ -2134,6 +2134,32 @@ export type CloseBenefitPlanMutationVariables = Exact<{
 
 export type CloseBenefitPlanMutation = { closeBenefitPlan: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type BeneficiaryExportQueryVariables = Exact<{
+  plan: string | number;
+  status?: BeneficiaryStatus | null | undefined;
+  lastName?: string | null | undefined;
+  parentLocation?: string | null | undefined;
+  parentLocationLevel?: number | null | undefined;
+  fields?: Array<string | null | undefined> | string | null | undefined;
+  fieldsColumns?: unknown;
+}>;
+
+
+export type BeneficiaryExportQuery = { beneficiaryExport: string | null };
+
+export type GroupBeneficiaryExportQueryVariables = Exact<{
+  plan: string | number;
+  status?: GroupBeneficiaryStatus | null | undefined;
+  code?: string | null | undefined;
+  parentLocation?: string | null | undefined;
+  parentLocationLevel?: number | null | undefined;
+  fields?: Array<string | null | undefined> | string | null | undefined;
+  fieldsColumns?: unknown;
+}>;
+
+
+export type GroupBeneficiaryExportQuery = { groupBeneficiaryExport: string | null };
+
 export type LocationsQueryVariables = Exact<{
   type?: string | null | undefined;
   parentUuid?: string | null | undefined;
@@ -4009,6 +4035,34 @@ export const CloseBenefitPlanDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CloseBenefitPlanMutation, CloseBenefitPlanMutationVariables>;
+export const BeneficiaryExportDocument = new TypedDocumentString(`
+    query BeneficiaryExport($plan: ID!, $status: BeneficiaryStatus, $lastName: String, $parentLocation: String, $parentLocationLevel: Int, $fields: [String], $fieldsColumns: GenericScalar) {
+  beneficiaryExport(
+    benefitPlan_Id: $plan
+    status: $status
+    individual_LastName_Icontains: $lastName
+    parentLocation: $parentLocation
+    parentLocationLevel: $parentLocationLevel
+    isDeleted: false
+    fields: $fields
+    fieldsColumns: $fieldsColumns
+  )
+}
+    `) as unknown as TypedDocumentString<BeneficiaryExportQuery, BeneficiaryExportQueryVariables>;
+export const GroupBeneficiaryExportDocument = new TypedDocumentString(`
+    query GroupBeneficiaryExport($plan: ID!, $status: GroupBeneficiaryStatus, $code: String, $parentLocation: String, $parentLocationLevel: Int, $fields: [String], $fieldsColumns: GenericScalar) {
+  groupBeneficiaryExport(
+    benefitPlan_Id: $plan
+    status: $status
+    group_Code_Icontains: $code
+    parentLocation: $parentLocation
+    parentLocationLevel: $parentLocationLevel
+    isDeleted: false
+    fields: $fields
+    fieldsColumns: $fieldsColumns
+  )
+}
+    `) as unknown as TypedDocumentString<GroupBeneficiaryExportQuery, GroupBeneficiaryExportQueryVariables>;
 export const LocationsDocument = new TypedDocumentString(`
     query Locations($type: String, $parentUuid: String) {
   locations(type: $type, parent_Uuid: $parentUuid, orderBy: ["name"]) {

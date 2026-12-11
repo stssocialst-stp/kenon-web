@@ -19,11 +19,14 @@ import { LOCATION_LEVEL, useLocations } from '../common/locations'
 import { toUuid } from '../common/relayId'
 import { readIndividual } from '../individuals/mapping'
 import { useAuth } from '../../auth/AuthContext'
-import { ImportDialog, UploadHistory } from '../imports/ImportParts'
+import { downloadTemplate, ImportDialog, UploadHistory } from '../imports/ImportParts'
+import { restDownload } from '../../api/rest'
 import { AddBeneficiaryDialog, BENEFICIARY_STATUSES, useChangeStatus, type BeneficiaryStatusValue } from './BeneficiaryActions'
 import { isTestPlan, nowIso, planState, STATE_BADGE } from './mapping'
 import {
   BenefitPlanDetailQuery,
+  BeneficiaryExportQuery,
+  GroupBeneficiaryExportQuery,
   CloseBenefitPlanMutation,
   DeleteBenefitPlanMutation,
   BenefitPlanHistoryQuery,
@@ -99,6 +102,9 @@ export function BenefitPlanDetailPage() {
           <h1 className="text-[26px] leading-[34px] font-bold">{p.name}</h1>
           <span className={`badge ${STATE_BADGE[state]}`}>{t(`benefitPlans.state.${state}`)}</span>
           <div className="ml-auto flex gap-2">
+            {can('payrollCreate') && (p.hasPaymentPlans
+              ? <Link className="btn" to={`/payrolls/new?plan=${encodeURIComponent(p.id)}`}>{t('benefitPlans.actions.createPayroll')}</Link>
+              : <button type="button" className="btn" disabled title={t('benefitPlans.actions.createPayrollHint')}>{t('benefitPlans.actions.createPayroll')}</button>)}
             {can('benefitPlanUpdate') && <Link className="btn" to={`/benefit-plans/${rawId}/edit`}>{t('pep.forms.edit')}</Link>}
             {can('benefitPlanClose') && state !== 'ended' && <button type="button" className="btn" onClick={() => setDialog('close')}>{t('benefitPlans.actions.close')}</button>}
             {can('benefitPlanDelete') && <button type="button" className="btn btn-danger" onClick={() => setDialog('delete')}>{t('benefitPlans.actions.delete')}</button>}
@@ -215,6 +221,18 @@ function Beneficiaries({ planId, isGroup, planOpen, counts }: { planId: string; 
   const toggleRow = (r: (typeof rows)[number], on: boolean) => setSelected((prev) => {
     const n = new Map(prev); if (on) n.set(r.uuid, { uuid: r.uuid, name: rowName(r), dateValidFrom: r.dateValidFrom }); else n.delete(r.uuid); return n
   })
+  const [exporting, setExporting] = useState(false)
+  const exportCsv = async () => {
+    setExporting(true)
+    try {
+      const vars = { plan: planId, status: common.status, parentLocation: common.parentLocation, parentLocationLevel: common.parentLocationLevel }
+      const file = isGroup
+        ? (await gqlRequest(GroupBeneficiaryExportQuery, { ...vars, status: vars.status as never, code: term || undefined, fields: ['id', 'group.id', 'json_ext'], fieldsColumns: { id: 'ID', group__id: t('benefitPlans.export.group') } })).groupBeneficiaryExport
+        : (await gqlRequest(BeneficiaryExportQuery, { ...vars, lastName: term || undefined, fields: ['id', 'individual.first_name', 'individual.last_name', 'individual.dob', 'json_ext'], fieldsColumns: { id: 'ID', individual__first_name: t('benefitPlans.export.firstName'), individual__last_name: t('benefitPlans.export.lastName'), individual__dob: t('benefitPlans.export.dob') } })).beneficiaryExport
+      if (!file) throw new Error(t('benefitPlans.export.failed'))
+      await restDownload(`/api/core/fetch_export?export=${encodeURIComponent(file)}`, `${t('benefitPlans.export.fileName')}.csv`)
+    } catch (e) { toast((e as Error).message, 'error') } finally { setExporting(false) }
+  }
   const applyBulk = async () => { if (await change.run([...selected.values()], bulkStatus)) setSelected(new Map()) }
 
   return (
@@ -237,6 +255,7 @@ function Beneficiaries({ planId, isGroup, planOpen, counts }: { planId: string; 
           })}
         </div>
         <form onSubmit={submit} className="ml-auto flex flex-wrap items-end gap-2">
+          <button type="button" className="btn" disabled={exporting || total === 0} onClick={() => void exportCsv()}>{exporting ? t('benefitPlans.export.running') : t('benefitPlans.export.button')}</button>
           <label className="field w-52">
             {isGroup ? t('benefitPlans.searchGroup') : t('benefitPlans.searchIndividual')}
             <input value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -350,7 +369,10 @@ function PlanImports({ planId, canImport }: { planId: string; canImport: boolean
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-2">{t('imports.planIntro')}</p>
-        {canImport && <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t('imports.new')}</button>}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn" onClick={() => void downloadTemplate('beneficiary', planId)}>{t('imports.template')}</button>
+          {canImport && <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t('imports.new')}</button>}
+        </div>
       </div>
       <UploadHistory kind="beneficiary" planId={planId} />
       {open && <ImportDialog kind="beneficiary" planId={planId} onClose={() => setOpen(false)} />}

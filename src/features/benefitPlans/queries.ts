@@ -283,3 +283,16 @@ export const DeleteBenefitPlanMutation = graphql(`
 export const CloseBenefitPlanMutation = graphql(`
   mutation CloseBenefitPlan($input: CloseBenefitPlanMutationInput!) { closeBenefitPlan(input: $input) { clientMutationId internalId } }
 `)
+
+/** Same exports as the legacy frontend; the result is a file id for /api/core/fetch_export. */
+export const BeneficiaryExportQuery = graphql(`
+  query BeneficiaryExport($plan: ID!, $status: BeneficiaryStatus, $lastName: String, $parentLocation: String, $parentLocationLevel: Int, $fields: [String], $fieldsColumns: GenericScalar) {
+    beneficiaryExport(benefitPlan_Id: $plan, status: $status, individual_LastName_Icontains: $lastName, parentLocation: $parentLocation, parentLocationLevel: $parentLocationLevel, isDeleted: false, fields: $fields, fieldsColumns: $fieldsColumns)
+  }
+`)
+
+export const GroupBeneficiaryExportQuery = graphql(`
+  query GroupBeneficiaryExport($plan: ID!, $status: GroupBeneficiaryStatus, $code: String, $parentLocation: String, $parentLocationLevel: Int, $fields: [String], $fieldsColumns: GenericScalar) {
+    groupBeneficiaryExport(benefitPlan_Id: $plan, status: $status, group_Code_Icontains: $code, parentLocation: $parentLocation, parentLocationLevel: $parentLocationLevel, isDeleted: false, fields: $fields, fieldsColumns: $fieldsColumns)
+  }
+`)

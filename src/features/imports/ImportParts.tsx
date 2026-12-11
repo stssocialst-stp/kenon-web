@@ -29,6 +29,10 @@ const STATUS_BADGE: Record<string, string> = {
 const ACCEPT = '.csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel'
 const MAX_MB = 20
 
+/** Beneficiary/individual CSV template; available whatever the plan state (as in the legacy frontend). */
+export const downloadTemplate = (kind: 'individual' | 'beneficiary', planId?: string) =>
+  restDownload(IMPORT_API.template[kind] + (planId ? `?benefit_plan_uuid=${encodeURIComponent(planId)}` : ''), `${kind}_template.csv`).catch((e: Error) => toast(e.message, 'error'))
+
 export function ImportDialog({ kind, planId, onClose, onDone }: { kind: ImportKind; planId?: string; onClose(): void; onDone?(): void }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
@@ -66,7 +70,7 @@ export function ImportDialog({ kind, planId, onClose, onDone }: { kind: ImportKi
     if (!workflow) return setError(t('imports.pickWorkflow'))
     setError(undefined); send.mutate()
   }
-  const template = () => restDownload(IMPORT_API.template[kind] + (planId ? `?benefit_plan_uuid=${encodeURIComponent(planId)}` : ''), `${kind}_template.csv`).catch((e: Error) => toast(e.message, 'error'))
+  const template = () => downloadTemplate(kind, planId)
 
   return (
     <Dialog title={t(kind === 'individual' ? 'imports.titleIndividuals' : 'imports.titleBeneficiaries')} onClose={onClose} className="w-[min(600px,calc(100vw-32px))]"
@@ -144,6 +148,7 @@ export function UploadHistory({ kind, planId }: { kind: ImportKind; planId?: str
                     {fatal && <span className="text-danger">{fatal}</span>}
                     {invalid > 0 && <button type="button" className="btn btn-sm" onClick={() => void download(u.uuid ?? u.id, u.sourceName)}><Icon name="download" size={14} />{t('imports.invalidRows', { count: invalid })}</button>}
                     {!fatal && !invalid && '—'}
+                    {kind === 'beneficiary' && planId && <button type="button" className="btn btn-sm ml-1" title={t('imports.downloadOriginal')} onClick={() => void restDownload(`/api/social_protection/download_beneficiary_upload_file/?benefit_plan_id=${encodeURIComponent(planId)}&filename=${encodeURIComponent(u.sourceName)}`, u.sourceName).catch((e: Error) => toast(e.message, 'error'))}><Icon name="download" size={14} />{t('imports.downloadOriginal')}</button>}
                   </td>
                   <td className="whitespace-nowrap text-[13px]">{r.userCreated.username}<div className="text-ink-3">{formatDateTime(r.dateCreated, i18n.language)}</div></td>
                 </tr>

@@ -1,7 +1,7 @@
 import { Select } from '../../ui/Select'
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
@@ -36,7 +36,8 @@ export function PayrollFormPage() {
   const queryClient = useQueryClient()
   useBreadcrumbs([{ label: t('nav.section.payments') }, { label: t('nav.payrolls'), to: '/payrolls' }, { label: t('payrolls.form.title') }])
   const [step, setStep] = useState(0)
-  const [form, setForm] = useState<Form>(INITIAL)
+  const [searchParams] = useSearchParams()
+  const [form, setForm] = useState<Form>(() => ({ ...INITIAL, benefitPlan: searchParams.get('plan') ?? '' }))
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({})
   const [submitError, setSubmitError] = useState<string[] | null>(null)
   const [saving, setSaving] = useState(false)

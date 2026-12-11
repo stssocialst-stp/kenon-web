@@ -931,6 +931,8 @@ export const rootValue = {
     const received = list.filter((b) => b.status === 'RECONCILED').reduce((s, b) => s + Number(b.amount), 0)
     return { totalAmountDue: due.toFixed(2), totalAmountReceived: received.toFixed(2) }
   },
+  beneficiaryExport: () => { requireRight(170001); return 'mock-export-beneficiaries' },
+  groupBeneficiaryExport: () => { requireRight(170001); return 'mock-export-groups' },
   benefitConsumptionByPayroll: (args: Args) => {
     requireRight(202001)
     let list = db.benefits.filter((b) => b.payrollId === args.payrollUuid)
