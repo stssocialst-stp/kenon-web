@@ -838,7 +838,9 @@
         "csv": "CSV with a header and one correction per line:",
         "types": "Accepted types: NOME, INDEX_LISTA, NIA, OBITO, SAIDA.",
         "excel": "In Excel, format the NIA, BI, NIB, PAN and INDEX columns as Text so no zeros or digits are lost."
-      }
+      },
+      "finalCheck": "Final check",
+      "rawLog": "Full log"
     }
   },
   "paymentCycles": {

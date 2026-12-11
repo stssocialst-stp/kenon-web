@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { restUpload } from '../../api/rest'
@@ -23,15 +23,65 @@ export function expectedExits(output: string): number | null {
 }
 
 const ALERT = /(CONFLITOS|ERROS|SEM NIB V[ÁA]LIDO)\s*:\s*([1-9]\d*)/i
+/** The backend may send the report with escaped newlines; make them real line breaks. */
+export const reportLines = (text: string) => (/\n/.test(text) ? text : text.replace(/\\r\\n|\\n/g, '\n')).replace(/\r\n?/g, '\n').split('\n')
+
+const SUMMARY: [string, RegExp, 'ok' | 'warn' | 'danger' | null][] = [
+  ['total', /^(Linhas lidas|Total[^:]*|Agregados na lista)$/i, null],
+  ['suspended', /^Suspensos \(fora da lista\)$/i, 'warn'],
+  ['graduated', /^Graduados \(fora da lista\)$/i, 'warn'],
+  ['conflicts', /^CONFLITOS$/i, 'danger'],
+  ['errors', /^ERROS$/i, 'danger'],
+  ['noNib', /^SEM NIB V[ÁA]LIDO$/i, 'danger'],
+]
+/** "Label : number" pairs, split into the headline figures and the "Verificação final" block. */
+export function summarize(text: string) {
+  const head: { key: string; label: string; value: string; tone: string | null }[] = []
+  const final: [string, string][] = []
+  let inFinal = false
+  for (const line of reportLines(text)) {
+    if (/Verifica[çc][ãa]o final/i.test(line)) { inFinal = true; continue }
+    const m = /^\s*([^:]{2,60}?)\s*:\s*(-?[\d.,]+)\s*$/.exec(line)
+    if (!m) continue
+    const [, label, value] = m
+    if (inFinal) { final.push([label.trim(), value]); continue }
+    const hit = SUMMARY.find(([key, re]) => re.test(label.trim()) && !head.some((h) => h.key === key))
+    if (hit) head.push({ key: hit[0], label: label.trim(), value, tone: hit[2] === 'ok' ? 'ok' : Number(value.replace(/\D/g, '')) > 0 ? hit[2] : null })
+  }
+  return { head, final }
+}
+
 function Report({ text }: { text: string }) {
+  const { t } = useTranslation()
+  const { head, final } = summarize(text)
   let inFinal = false
   return (
-    <pre className="max-h-[480px] overflow-auto rounded-lg border border-line bg-neutral-soft p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap">
-      {text.split('\n').map((line, i) => {
-        if (/Verifica[çc][ãa]o final/i.test(line)) inFinal = true
-        return <div key={i} className={cn(ALERT.test(line) && 'bg-danger-soft font-semibold text-danger', inFinal && 'bg-ok-soft font-semibold text-ok')}>{line || ' '}</div>
-      })}
-    </pre>
+    <div className="flex flex-col gap-4">
+      {head.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {head.map((h) => (
+            <div key={h.key} className={cn('rounded-lg border p-3', h.tone === 'danger' ? 'border-[#f5c2c2] bg-danger-soft text-danger' : h.tone === 'warn' ? 'border-warn-line bg-warn-softer text-warn-strong' : 'border-line bg-white')}>
+              <div className="text-xs font-semibold uppercase">{h.label}</div><div className="text-2xl font-bold tabular-nums">{h.value}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {final.length > 0 && (
+        <div className="rounded-lg border border-line bg-ok-soft p-3 text-ok">
+          <div className="mb-1 font-semibold">{t('payrolls.upload.finalCheck')}</div>
+          <dl className="kv">{final.map(([k, v]) => <Fragment key={k}><dt className="text-ok">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></Fragment>)}</dl>
+        </div>
+      )}
+      <details open={head.length === 0}>
+        <summary className="cursor-pointer text-sm font-semibold">{t('payrolls.upload.rawLog')}</summary>
+        <pre className="mt-2 max-h-[480px] overflow-auto rounded-lg border border-line bg-neutral-soft p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap">
+          {reportLines(text).map((line, i) => {
+            if (/Verifica[çc][ãa]o final/i.test(line)) inFinal = true
+            return <div key={i} className={cn('whitespace-pre-wrap', ALERT.test(line) && 'bg-danger-soft font-semibold text-danger', inFinal && 'bg-ok-soft font-semibold text-ok')}>{line || ' '}</div>
+          })}
+        </pre>
+      </details>
+    </div>
   )
 }
 

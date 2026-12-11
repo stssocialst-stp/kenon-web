@@ -838,7 +838,9 @@
         "csv": "CSV com cabeçalho e uma correcção por linha:",
         "types": "Tipos aceites: NOME, INDEX_LISTA, NIA, OBITO, SAIDA.",
         "excel": "No Excel, formate as colunas NIA, BI, NIB, PAN e INDEX como Texto, para não perder zeros nem dígitos."
-      }
+      },
+      "finalCheck": "Verificação final",
+      "rawLog": "Log completo"
     }
   },
   "paymentCycles": {
