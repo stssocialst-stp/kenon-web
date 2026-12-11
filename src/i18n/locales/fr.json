@@ -707,7 +707,16 @@
     "deleteTitle": "Supprimer la réclamation",
     "deleteConfirm": "Supprimer la réclamation {{code}} ? Elle ne figurera plus dans les listes.",
     "deleted": "Réclamation {{code}} supprimée.",
-    "deleteLabel": "Supprimer la réclamation {{code}}"
+    "deleteLabel": "Supprimer la réclamation {{code}}",
+    "print": {
+      "action": "Imprimer",
+      "title": "Fiche de réclamation",
+      "org": "KÉ NON · Mécanisme de gestion des plaintes",
+      "printedAt": "Imprimé le {{date}} par {{user}}",
+      "noComments": "Aucun commentaire.",
+      "signReporter": "Signature du plaignant",
+      "signStaff": "Signature de l'agent"
+    }
   },
   "payrolls": {
     "subtitle": "Du calcul au rapprochement : chaque liste passe par En attente, Approuvée et Rapprochée.",

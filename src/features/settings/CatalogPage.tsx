@@ -21,16 +21,16 @@ import type { RightName as Right } from '../../auth/rights'
 
 type Item = { id: string; uuid: string; codigo: string; nome: string; ativo: boolean; descricao?: string | null; ordem?: number | null; duracaoSemanas?: number | null; parent?: { id: string } | null }
 type Doc = TypedDocumentString<unknown, { input: unknown }>
-type Conf = { list: TypedDocumentString<unknown, {}>; field: string; create: Doc; update: Doc; del: Doc; extra: ('descricao' | 'ordem' | 'duracaoSemanas')[]; lookups: string[]; right: Right }
+type Conf = { list: TypedDocumentString<unknown, {}>; field: string; create: Doc; update: Doc; del: Doc; extra: ('descricao' | 'ordem' | 'duracaoSemanas')[]; lookups: string[]; right: Right; delRight?: Right; relay?: boolean }
 
 const d = (x: unknown) => x as Doc
 const CONF = {
   referralTypes: { right: 'referralTypes', list: Q.ReferralTypesCatalogQuery, field: 'tiposEncaminhamento', create: d(Q.CreateTipoEncaminhamentoMutation), update: d(Q.UpdateTipoEncaminhamentoMutation), del: d(Q.DeleteTipoEncaminhamentoMutation), extra: ['descricao'], lookups: ['pepLookups'] },
-  ticketFlags: { right: 'ticketUpdate', list: Q.TicketFlagsCatalogQuery, field: 'ticketFlags', create: d(Q.CreateTicketFlagMutation), update: d(Q.UpdateTicketFlagMutation), del: d(Q.DeleteTicketFlagMutation), extra: ['descricao'], lookups: [] },
-  ticketCategories: { right: 'ticketUpdate', list: Q.TicketCategoriesCatalogQuery, field: 'ticketCategories', create: d(Q.CreateTicketCategoryMutation), update: d(Q.UpdateTicketCategoryMutation), del: d(Q.DeleteTicketCategoryMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
-  ticketInvolvedParties: { right: 'ticketUpdate', list: Q.TicketInvolvedPartiesCatalogQuery, field: 'ticketInvolvedParties', create: d(Q.CreateTicketInvolvedPartyMutation), update: d(Q.UpdateTicketInvolvedPartyMutation), del: d(Q.DeleteTicketInvolvedPartyMutation), extra: ['descricao'], lookups: ['involvedParties'] },
-  ticketChannels: { right: 'ticketUpdate', list: Q.TicketChannelsCatalogQuery, field: 'ticketChannels', create: d(Q.CreateTicketChannelMutation), update: d(Q.UpdateTicketChannelMutation), del: d(Q.DeleteTicketChannelMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
-  ticketPriorities: { right: 'ticketUpdate', list: Q.TicketPrioritiesCatalogQuery, field: 'ticketPriorities', create: d(Q.CreateTicketPriorityMutation), update: d(Q.UpdateTicketPriorityMutation), del: d(Q.DeleteTicketPriorityMutation), extra: ['ordem'], lookups: ['ticketLookups'] },
+  ticketFlags: { right: 'ticketUpdate', delRight: 'ticketDelete', relay: true, list: Q.TicketFlagsCatalogQuery, field: 'ticketFlags', create: d(Q.CreateTicketFlagMutation), update: d(Q.UpdateTicketFlagMutation), del: d(Q.DeleteTicketFlagMutation), extra: ['descricao'], lookups: [] },
+  ticketCategories: { right: 'ticketUpdate', delRight: 'ticketDelete', relay: true, list: Q.TicketCategoriesCatalogQuery, field: 'ticketCategories', create: d(Q.CreateTicketCategoryMutation), update: d(Q.UpdateTicketCategoryMutation), del: d(Q.DeleteTicketCategoryMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
+  ticketInvolvedParties: { right: 'ticketUpdate', delRight: 'ticketDelete', relay: true, list: Q.TicketInvolvedPartiesCatalogQuery, field: 'ticketInvolvedParties', create: d(Q.CreateTicketInvolvedPartyMutation), update: d(Q.UpdateTicketInvolvedPartyMutation), del: d(Q.DeleteTicketInvolvedPartyMutation), extra: ['descricao'], lookups: ['involvedParties'] },
+  ticketChannels: { right: 'ticketUpdate', delRight: 'ticketDelete', relay: true, list: Q.TicketChannelsCatalogQuery, field: 'ticketChannels', create: d(Q.CreateTicketChannelMutation), update: d(Q.UpdateTicketChannelMutation), del: d(Q.DeleteTicketChannelMutation), extra: ['descricao'], lookups: ['ticketLookups'] },
+  ticketPriorities: { right: 'ticketUpdate', delRight: 'ticketDelete', relay: true, list: Q.TicketPrioritiesCatalogQuery, field: 'ticketPriorities', create: d(Q.CreateTicketPriorityMutation), update: d(Q.UpdateTicketPriorityMutation), del: d(Q.DeleteTicketPriorityMutation), extra: ['ordem'], lookups: ['ticketLookups'] },
   pepModules: { right: 'pepModules', list: Q.PepModulesCatalogQuery, field: 'modulosPep', create: d(Q.CreateModuloPepMutation), update: d(Q.UpdateModuloPepMutation), del: d(Q.DeleteModuloPepMutation), extra: ['descricao', 'ordem', 'duracaoSemanas'], lookups: ['pepLookups'] },
 } as unknown as Record<string, Conf>
 export const CATALOG_KINDS = Object.keys(CONF)
@@ -45,6 +45,7 @@ export function CatalogPage({ kind }: { kind: string }) {
   useBreadcrumbs([{ label: t('nav.settings'), to: '/settings' }, { label: title }])
   const { can } = useAuth()
   const canEdit = can(c.right)
+  const canDelete = can(c.delRight ?? c.right)
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Item | 'new' | null>(null)
   const [viewing, setViewing] = useState<Item | null>(null)
@@ -57,7 +58,8 @@ export function CatalogPage({ kind }: { kind: string }) {
   const refresh = () => Promise.all([['catalog', kind], ...c.lookups.map((k) => [k])].map((k) => qc.invalidateQueries({ queryKey: k })))
   const input = (r: Item, over: Partial<Item> = {}) => {
     const v = { ...r, ...over }
-    return { id: toUuid(v.id), codigo: v.codigo, nome: v.nome, ativo: v.ativo, ...Object.fromEntries(c.extra.map((k) => [k, v[k] ?? null])), ...(kind === 'ticketCategories' ? { parentId: v.parent?.id ? toUuid(v.parent.id) : null } : {}) }
+    const rid = (x: string) => (c.relay ? x : toUuid(x))
+    return { id: rid(v.id), codigo: v.codigo, nome: v.nome, ativo: v.ativo, ...Object.fromEntries(c.extra.map((k) => [k, v[k] ?? null])), ...(kind === 'ticketCategories' ? { parentId: v.parent?.id ? rid(v.parent.id) : null } : {}) }
   }
   const toggle = useMutation({
     mutationFn: (r: Item) => runAsyncMutation(c.update, input(r, { ativo: !r.ativo }), `${title}: ${r.nome}`),
@@ -65,7 +67,7 @@ export function CatalogPage({ kind }: { kind: string }) {
     onError: (e) => toast(errText(e), 'error'),
   })
   const del = useMutation({
-    mutationFn: (r: Item) => runAsyncMutation(c.del, { id: toUuid(r.id) }, `${title}: ${r.nome}`),
+    mutationFn: (r: Item) => runAsyncMutation(c.del, { id: c.relay ? r.id : toUuid(r.id) }, `${title}: ${r.nome}`),
     onSuccess: async (_x, r) => { await refresh(); toast(t('settings.cat.deleted', { name: r.nome }), 'ok'); setDeleting(null) },
     onError: (e) => { toast(errText(e), 'error'); setDeleting(null) },
   })
@@ -91,8 +93,8 @@ export function CatalogPage({ kind }: { kind: string }) {
                   <td className="whitespace-nowrap text-right">
                     <button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}
                     {canEdit && <><button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>{' '}
-                    <button type="button" className="btn btn-sm" disabled={toggle.isPending} onClick={() => toggle.mutate(r)}>{t(r.ativo ? 'settings.cat.deactivate' : 'settings.cat.activate')}</button>{' '}
-                    <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button></>}
+                    <button type="button" className="btn btn-sm" disabled={toggle.isPending} onClick={() => toggle.mutate(r)}>{t(r.ativo ? 'settings.cat.deactivate' : 'settings.cat.activate')}</button>{' '}</>}
+                    {canDelete && <button type="button" className="btn btn-sm btn-danger" onClick={() => setDeleting(r)}>{t('settings.cat.delete')}</button>}
                   </td>
                 </tr>
               ))}

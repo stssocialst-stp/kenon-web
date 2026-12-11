@@ -707,7 +707,16 @@
     "deleteTitle": "Delete grievance",
     "deleteConfirm": "Delete grievance {{code}}? It will no longer appear in lists.",
     "deleted": "Grievance {{code}} deleted.",
-    "deleteLabel": "Delete grievance {{code}}"
+    "deleteLabel": "Delete grievance {{code}}",
+    "print": {
+      "action": "Print",
+      "title": "Grievance record",
+      "org": "KÉ NON · Grievance Redress Mechanism",
+      "printedAt": "Printed on {{date}} by {{user}}",
+      "noComments": "No comments.",
+      "signReporter": "Complainant's signature",
+      "signStaff": "Officer's signature"
+    }
   },
   "payrolls": {
     "subtitle": "From calculation to reconciliation: each payroll goes through Pending, Approved and Reconciled.",

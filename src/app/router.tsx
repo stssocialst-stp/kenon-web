@@ -21,6 +21,7 @@ import { ProfilePage } from '../features/profile/ProfilePage'
 import { BenefitPlanDetailPage } from '../features/benefitPlans/BenefitPlanDetailPage'
 import { BenefitPlansListPage } from '../features/benefitPlans/BenefitPlansListPage'
 import { GrievanceDetailPage } from '../features/grievances/GrievanceDetailPage'
+import { GrievancePrintPage } from '../features/grievances/GrievancePrintPage'
 import { GrievanceFormPage } from '../features/grievances/GrievanceFormPage'
 import { GrievancesListPage } from '../features/grievances/GrievancesListPage'
 import { PayrollDetailPage } from '../features/payrolls/PayrollDetailPage'
@@ -90,6 +91,7 @@ export const routes = [
   {
     element: <RequireAuth />,
     children: [
+      { path: '/grievances/:id/print', element: <Guard right="ticketSearch"><GrievancePrintPage /></Guard> },
       {
         element: <AppShell />,
         children: [

@@ -120,8 +120,9 @@ export function GrievanceDetailPage() {
               {tk.priority && <span className="badge badge-neutral"><span aria-hidden="true" className="mr-1.5 inline-block size-2 rounded-full" style={{ background: priorityColor(tk.priority.ordem) }} />{t('grievances.priorityBadge', { p: tk.priority.nome.toLowerCase() })}</span>}
             </div>
           </div>
-          {(canEdit || canAdmit || canResolve || canDelete) && (
+          {(
             <div className="flex flex-wrap gap-2">
+              <a className="btn" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/grievances/${toUuid(tk.id)}/print`} target="_blank" rel="noopener">{t('grievances.print.action')}</a>
               {canEdit && <button className="btn" onClick={() => setEditing(true)}>{t('pep.forms.edit')}</button>}
               {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setAdmitting(true)}>{t('grievances.startAnalysis')}</button>}
               {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setRejecting(true)}>{t('grievances.reject')}</button>}
