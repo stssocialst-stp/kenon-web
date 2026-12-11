@@ -569,7 +569,9 @@
       "status": "Status",
       "location": "Locality",
       "parentLocation": "District",
-      "head": "Household head"
+      "head": "Household head",
+      "district": "District",
+      "region": "Region"
     }
   },
   "grievances": {

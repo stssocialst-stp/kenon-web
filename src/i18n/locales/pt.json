@@ -569,7 +569,9 @@
       "status": "Estado",
       "location": "Localidade",
       "parentLocation": "Distrito",
-      "head": "Chefe do agregado"
+      "head": "Chefe do agregado",
+      "district": "Distrito",
+      "region": "Região"
     }
   },
   "grievances": {

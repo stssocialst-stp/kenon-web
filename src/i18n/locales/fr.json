@@ -569,7 +569,9 @@
       "status": "Statut",
       "location": "Localité",
       "parentLocation": "District",
-      "head": "Chef de ménage"
+      "head": "Chef de ménage",
+      "district": "District",
+      "region": "Région"
     }
   },
   "grievances": {
