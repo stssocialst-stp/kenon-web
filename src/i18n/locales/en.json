@@ -564,7 +564,11 @@
       "group": "Household",
       "firstName": "First name",
       "lastName": "Last name",
-      "dob": "Date of birth"
+      "dob": "Date of birth",
+      "code": "NIA / household code",
+      "status": "Status",
+      "location": "Locality",
+      "parentLocation": "District"
     }
   },
   "grievances": {

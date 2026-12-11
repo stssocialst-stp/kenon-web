@@ -564,7 +564,11 @@
       "group": "Agregado",
       "firstName": "Nome",
       "lastName": "Apelido",
-      "dob": "Data de nascimento"
+      "dob": "Data de nascimento",
+      "code": "NIA / código do agregado",
+      "status": "Estado",
+      "location": "Localidade",
+      "parentLocation": "Distrito"
     }
   },
   "grievances": {

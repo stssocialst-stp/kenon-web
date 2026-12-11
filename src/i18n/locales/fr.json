@@ -564,7 +564,11 @@
       "group": "Ménage",
       "firstName": "Prénom",
       "lastName": "Nom",
-      "dob": "Date de naissance"
+      "dob": "Date de naissance",
+      "code": "NIA / code du ménage",
+      "status": "Statut",
+      "location": "Localité",
+      "parentLocation": "District"
     }
   },
   "grievances": {
