@@ -2901,6 +2901,8 @@ type BenefitConsumptionGQLType {
   dateValidFrom: DateTime!
   dateValidTo: DateTime
   replacementUuid: UUID
+  nia: String
+  beneficiaryStatus: String
   individual: IndividualGQLType!
   photo: String
   code: String!

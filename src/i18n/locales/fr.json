@@ -841,6 +841,13 @@
       },
       "finalCheck": "Vérification finale",
       "rawLog": "Journal complet"
+    },
+    "beneficiaryStatus": "Statut du bénéficiaire",
+    "benStatus": {
+      "ACTIVE": "Actif",
+      "SUSPENDED": "Suspendu",
+      "GRADUATED": "Diplômé",
+      "POTENTIAL": "Potentiel"
     }
   },
   "paymentCycles": {

@@ -2479,7 +2479,7 @@ export type PayrollBenefitsQueryVariables = Exact<{
 }>;
 
 
-export type PayrollBenefitsQuery = { benefitConsumptionByPayroll: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, amount: string | null, status: BenefitConsumptionStatus, receipt: string | null, paymentDate: string | null, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, vulgo: string | null, distrito: string | null, numDocId: string | null, nib: string | null, jsonExt: string } } | null } | null> } | null };
+export type PayrollBenefitsQuery = { benefitConsumptionByPayroll: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, amount: string | null, status: BenefitConsumptionStatus, receipt: string | null, paymentDate: string | null, nia: string | null, beneficiaryStatus: string | null, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, vulgo: string | null, distrito: string | null, numDocId: string | null, nib: string | null, jsonExt: string } } | null } | null> } | null };
 
 export type RejectPayrollMutationVariables = Exact<{
   input: RejectPayrollMutationInput;
@@ -4914,6 +4914,8 @@ export const PayrollBenefitsDocument = new TypedDocumentString(`
         status
         receipt
         paymentDate
+        nia
+        beneficiaryStatus
         individual {
           id
           uuid

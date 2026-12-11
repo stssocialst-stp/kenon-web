@@ -841,6 +841,13 @@
       },
       "finalCheck": "Final check",
       "rawLog": "Full log"
+    },
+    "beneficiaryStatus": "Beneficiary status",
+    "benStatus": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "GRADUATED": "Graduated",
+      "POTENTIAL": "Potential"
     }
   },
   "paymentCycles": {

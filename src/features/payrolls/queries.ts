@@ -104,6 +104,8 @@ export const PayrollBenefitsQuery = graphql(`
           status
           receipt
           paymentDate
+          nia
+          beneficiaryStatus
           individual { id uuid firstName lastName dob vulgo distrito numDocId nib jsonExt }
         }
       }

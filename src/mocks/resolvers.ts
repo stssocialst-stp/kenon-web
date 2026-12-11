@@ -936,7 +936,8 @@ export const rootValue = {
     let list = db.benefits.filter((b) => b.payrollId === args.payrollUuid)
     if (Array.isArray(args.status_In)) list = list.filter((b) => (args.status_In as string[]).includes(b.status))
     if (args.individual_LastName_Icontains) { const q = norm(String(args.individual_LastName_Icontains)); list = list.filter((b) => norm(db.individuals.find((i) => i.uuid === b.individualId)?.lastName ?? '').includes(q)) }
-    return connection(list, args, benefitNode)
+    const ST = ['ACTIVE', 'ACTIVE', 'ACTIVE', 'SUSPENDED', 'GRADUATED', 'POTENTIAL', null]
+    return connection(list, args, (b) => { const n = parseInt(String(b.individualId).replace(/\D/g, '').slice(0, 6) || '0', 10); return { ...benefitNode(b), nia: n % 9 === 0 ? null : `NIA${String(n).padStart(8, '0').slice(0, 8)}`, beneficiaryStatus: ST[n % ST.length] } })
   },
   task: (args: Args) => {
     requireRight(190001)
