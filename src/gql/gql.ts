@@ -59,6 +59,12 @@ type Documents = {
     "\n  mutation RejectTicket($input: RejectTicketMutationInput!) {\n    rejectTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.RejectTicketDocument,
     "\n  query FunctionalAreas {\n    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }\n  }\n": typeof types.FunctionalAreasDocument,
     "\n  query InvolvedParties {\n    ticketInvolvedParties(first: 100, ativo: true) { edges { node { id codigo nome } } }\n  }\n": typeof types.InvolvedPartiesDocument,
+    "\n  query TicketAttachments($ticket: ID!) {\n    ticketAttachments(ticket_Id: $ticket, first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    }\n  }\n": typeof types.TicketAttachmentsDocument,
+    "\n  query TicketAttachmentDocument($id: ID!) {\n    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }\n  }\n": typeof types.TicketAttachmentDocumentDocument,
+    "\n  query TicketAttachmentTypes {\n    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType } } }\n  }\n": typeof types.TicketAttachmentTypesDocument,
+    "\n  mutation CreateTicketAttachment($input: CreateTicketAttachmentMutationInput!) {\n    createTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTicketAttachmentDocument,
+    "\n  mutation DeleteTicketAttachment($input: DeleteTicketAttachmentMutationInput!) {\n    deleteTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTicketAttachmentDocument,
+    "\n  mutation DeleteTicket($input: DeleteTicketMutationInput!) {\n    deleteTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTicketDocument,
     "\n  query GroupList(\n    $first: Int\n    $offset: Int\n    $search: String\n    $orderBy: [String]\n    $sex: String\n    $parentLocation: String\n    $parentLocationLevel: Int\n    $hasChild: Boolean\n    $isIdProblem: Boolean\n  ) {\n    group(\n      first: $first\n      offset: $offset\n      search: $search\n      orderBy: $orderBy\n      sex: $sex\n      parentLocation: $parentLocation\n      parentLocationLevel: $parentLocationLevel\n      hasChild: $hasChild\n      isIdProblem: $isIdProblem\n      isDeleted: false\n    ) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          location {\n            id\n            name\n            type\n            parent {\n              id\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            dob\n            sexo\n            vulgo\n            numDocId\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": typeof types.GroupListDocument,
     "\n  query GroupDetail($id: ID!) {\n    group(id: $id, first: 1) {\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          dateCreated\n          dateUpdated\n          location {\n            id\n            uuid\n            name\n            type\n            parent {\n              id\n              uuid\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": typeof types.GroupDetailDocument,
     "\n  mutation CreateGroup($input: CreateGroupMutationInput!) {\n    createGroup(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateGroupDocument,
@@ -291,6 +297,12 @@ const documents: Documents = {
     "\n  mutation RejectTicket($input: RejectTicketMutationInput!) {\n    rejectTicket(input: $input) { clientMutationId internalId }\n  }\n": types.RejectTicketDocument,
     "\n  query FunctionalAreas {\n    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }\n  }\n": types.FunctionalAreasDocument,
     "\n  query InvolvedParties {\n    ticketInvolvedParties(first: 100, ativo: true) { edges { node { id codigo nome } } }\n  }\n": types.InvolvedPartiesDocument,
+    "\n  query TicketAttachments($ticket: ID!) {\n    ticketAttachments(ticket_Id: $ticket, first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    }\n  }\n": types.TicketAttachmentsDocument,
+    "\n  query TicketAttachmentDocument($id: ID!) {\n    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }\n  }\n": types.TicketAttachmentDocumentDocument,
+    "\n  query TicketAttachmentTypes {\n    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType } } }\n  }\n": types.TicketAttachmentTypesDocument,
+    "\n  mutation CreateTicketAttachment($input: CreateTicketAttachmentMutationInput!) {\n    createTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTicketAttachmentDocument,
+    "\n  mutation DeleteTicketAttachment($input: DeleteTicketAttachmentMutationInput!) {\n    deleteTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTicketAttachmentDocument,
+    "\n  mutation DeleteTicket($input: DeleteTicketMutationInput!) {\n    deleteTicket(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTicketDocument,
     "\n  query GroupList(\n    $first: Int\n    $offset: Int\n    $search: String\n    $orderBy: [String]\n    $sex: String\n    $parentLocation: String\n    $parentLocationLevel: Int\n    $hasChild: Boolean\n    $isIdProblem: Boolean\n  ) {\n    group(\n      first: $first\n      offset: $offset\n      search: $search\n      orderBy: $orderBy\n      sex: $sex\n      parentLocation: $parentLocation\n      parentLocationLevel: $parentLocationLevel\n      hasChild: $hasChild\n      isIdProblem: $isIdProblem\n      isDeleted: false\n    ) {\n      totalCount\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          location {\n            id\n            name\n            type\n            parent {\n              id\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            dob\n            sexo\n            vulgo\n            numDocId\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": types.GroupListDocument,
     "\n  query GroupDetail($id: ID!) {\n    group(id: $id, first: 1) {\n      edges {\n        node {\n          id\n          uuid\n          code\n          jsonExt\n          dateCreated\n          dateUpdated\n          location {\n            id\n            uuid\n            name\n            type\n            parent {\n              id\n              uuid\n              name\n              type\n            }\n          }\n          head {\n            id\n            uuid\n            firstName\n            lastName\n            jsonExt\n          }\n        }\n      }\n    }\n  }\n": types.GroupDetailDocument,
     "\n  mutation CreateGroup($input: CreateGroupMutationInput!) {\n    createGroup(input: $input) { clientMutationId internalId }\n  }\n": types.CreateGroupDocument,
@@ -655,6 +667,30 @@ export function graphql(source: "\n  query FunctionalAreas {\n    role(first: 10
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query InvolvedParties {\n    ticketInvolvedParties(first: 100, ativo: true) { edges { node { id codigo nome } } }\n  }\n"): typeof import('./graphql').InvolvedPartiesDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TicketAttachments($ticket: ID!) {\n    ticketAttachments(ticket_Id: $ticket, first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    }\n  }\n"): typeof import('./graphql').TicketAttachmentsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TicketAttachmentDocument($id: ID!) {\n    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }\n  }\n"): typeof import('./graphql').TicketAttachmentDocumentDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TicketAttachmentTypes {\n    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType } } }\n  }\n"): typeof import('./graphql').TicketAttachmentTypesDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTicketAttachment($input: CreateTicketAttachmentMutationInput!) {\n    createTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreateTicketAttachmentDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTicketAttachment($input: DeleteTicketAttachmentMutationInput!) {\n    deleteTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteTicketAttachmentDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTicket($input: DeleteTicketMutationInput!) {\n    deleteTicket(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').DeleteTicketDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

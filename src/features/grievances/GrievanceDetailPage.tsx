@@ -1,19 +1,21 @@
 import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
-import { Dialog } from '../../ui/Dialog'
+import { ConfirmDialog, Dialog } from '../../ui/Dialog'
+import { toast } from '../../ui/toast'
+import { AttachmentsCard } from './AttachmentsCard'
 import { EmptyState, ErrorState, Spinner } from '../../ui/states'
 import { formatDate, formatDateTime, initials } from '../../ui/format'
 import { Alert, BackLink, Card, Page } from '../../ui/layout'
 import { DetailHeader } from '../common/DetailParts'
 import type { TicketStatus } from '../../gql/graphql'
 import { daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
-import { InvolvedPartiesQuery, FunctionalAreasQuery, TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
+import { InvolvedPartiesQuery, FunctionalAreasQuery, DeleteTicketMutation, TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
 import { runAsyncMutation } from '../../api/asyncMutation'
 import { SaveDialog } from '../settings/EducationPages'
 import { toUuid } from '../common/relayId'
@@ -54,7 +56,7 @@ export function GrievanceDetailPage() {
   const lang = i18n.language
   const { can } = useAuth()
   const q = useQuery({ queryKey: ['ticket', id], queryFn: () => gqlRequest(TicketDetailQuery, { id }) })
-  const comments = useQuery({ queryKey: ['ticketComments', id], queryFn: () => gqlRequest(TicketCommentsQuery, { ticket: id }) })
+  const comments = useQuery({ queryKey: ['ticketComments', id], enabled: can('ticketCommentsView'), queryFn: () => gqlRequest(TicketCommentsQuery, { ticket: id }) })
   const tk = q.data?.tickets?.edges[0]?.node
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.grievances'), to: '/grievances' }, { label: tk?.code ?? '…' }])
   const change = useTicketChange(tk)
@@ -66,13 +68,17 @@ export function GrievanceDetailPage() {
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const [parties, setParties] = useState<string[]>([])
+  const [deleting, setDeleting] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const navigate = useNavigate()
+  const qc = useQueryClient()
 
   const involved = useQuery({ queryKey: ['involvedParties'], enabled: resolving, queryFn: () => gqlRequest(InvolvedPartiesQuery), staleTime: 300_000 })
   if (q.isLoading) return <Spinner label={t('common.loading')} />
   if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
   if (!tk) return <Page><EmptyState icon="chat" title={t('grievances.notFound')}><Link to="/grievances">{t('grievances.backToList')}</Link></EmptyState></Page>
 
-  const canEdit = can('ticketUpdate'), canComment = can('ticketComment'), canAdmit = can('ticketAdmit'), canResolve = can('ticketResolve')
+  const canEdit = can('ticketUpdate'), canSeeComments = can('ticketCommentsView'), canComment = can('ticketComment') && canSeeComments, canDelete = can('ticketDelete'), canAdmit = can('ticketAdmit'), canResolve = can('ticketResolve')
   const opened = daysSince(tk.dateCreated)
   const due = daysUntil(tk.dueDate)
   const isOpen = ['RECEIVED', 'OPEN', 'IN_PROGRESS'].includes(tk.status)
@@ -86,6 +92,16 @@ export function GrievanceDetailPage() {
   const submitResolution = async (e: FormEvent) => {
     e.preventDefault()
     if (await change.save({ status: 'RESOLVED', comment: resolution, parties })) { setResolving(false); setResolution(''); setParties([]) }
+  }
+
+  const removeTicket = async () => {
+    setDeleteBusy(true)
+    try {
+      await runAsyncMutation(DeleteTicketMutation, { ids: [toUuid(tk.id)] }, t('grievances.deleteLabel', { code: tk.code ?? '' }))
+      toast(t('grievances.deleted', { code: tk.code ?? '' }))
+      await qc.invalidateQueries({ queryKey: ['tickets'] }); void qc.invalidateQueries({ queryKey: ['ticketCounts'] })
+      navigate('/grievances')
+    } catch (e) { toast(e instanceof Error ? e.message : String(e), 'error') } finally { setDeleteBusy(false) }
   }
 
   return (
@@ -104,17 +120,19 @@ export function GrievanceDetailPage() {
               {tk.priority && <span className="badge badge-neutral"><span aria-hidden="true" className="mr-1.5 inline-block size-2 rounded-full" style={{ background: priorityColor(tk.priority.ordem) }} />{t('grievances.priorityBadge', { p: tk.priority.nome.toLowerCase() })}</span>}
             </div>
           </div>
-          {(canEdit || canAdmit || canResolve) && (
+          {(canEdit || canAdmit || canResolve || canDelete) && (
             <div className="flex flex-wrap gap-2">
               {canEdit && <button className="btn" onClick={() => setEditing(true)}>{t('pep.forms.edit')}</button>}
               {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setAdmitting(true)}>{t('grievances.startAnalysis')}</button>}
               {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setRejecting(true)}>{t('grievances.reject')}</button>}
               {canResolve && (tk.status === 'OPEN' || tk.status === 'IN_PROGRESS') && <button className="btn btn-primary" disabled={change.saving} onClick={() => setResolving(true)}>{t('grievances.resolve')}</button>}
+              {canDelete && <button className="btn btn-danger" disabled={change.saving} onClick={() => setDeleting(true)}>{t('grievances.deleteTicket')}</button>}
               {canEdit && !isOpen && <button className="btn" disabled={change.saving} onClick={() => move('IN_PROGRESS')}>{t('grievances.reopen')}</button>}
             </div>
           )}
         </div>
       </DetailHeader>
+      {deleting && <ConfirmDialog danger busy={deleteBusy} title={t('grievances.deleteTitle')} message={t('grievances.deleteConfirm', { code: tk.code ?? '' })} confirmLabel={t('grievances.deleteTicket')} onConfirm={() => void removeTicket()} onCancel={() => setDeleting(false)} />}
       {editing && <EditTicketDialog tk={tk} ticketId={tk.id} onClose={() => setEditing(false)} />}
       <Page>
         {change.error && <Alert kind="error">{change.error.join(' ')}</Alert>}
@@ -128,9 +146,10 @@ export function GrievanceDetailPage() {
                 </div>
               )}
             </Card>
+            <AttachmentsCard ticketUuid={toUuid(tk.id)} code={tk.code ?? ''} />
             <Card title={t('grievances.followUp')}>
               <ol className="flex flex-col gap-4">
-                {list.map((c) => {
+                {canSeeComments && list.map((c) => {
                   const who = [c.commenterFirstName, c.commenterLastName].filter(Boolean).join(' ') || c.userCreated?.username || '—'
                   return (
                     <li key={c.id} className="flex gap-3">

@@ -682,7 +682,32 @@
     "rejectReason": "Motif du rejet",
     "involvedParties": "Parties impliquées dans la résolution",
     "childrenHigh": "Les réclamations impliquant des enfants doivent avoir la priorité Haute.",
-    "flags": "Signalement"
+    "flags": "Signalement",
+    "attachments": {
+      "title": "Pièces jointes",
+      "add": "Ajouter une pièce jointe",
+      "empty": "Aucune pièce jointe.",
+      "open": "Ouvrir",
+      "download": "Télécharger",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer la pièce jointe",
+      "deleteConfirm": "Supprimer la pièce jointe « {{name}} » ?",
+      "deleted": "Pièce jointe supprimée.",
+      "deleteLabel": "Supprimer la pièce jointe {{name}} de la réclamation {{code}}",
+      "added": "Pièce jointe chargée.",
+      "addLabel": "Joindre {{name}} à la réclamation {{code}}",
+      "upload": "Charger",
+      "file": "Fichier",
+      "type": "Type de document",
+      "name": "Nom",
+      "tooBig": "Le fichier dépasse {{mb}} Mo.",
+      "noContent": "Cette pièce jointe n'a pas de contenu téléchargeable."
+    },
+    "deleteTicket": "Supprimer",
+    "deleteTitle": "Supprimer la réclamation",
+    "deleteConfirm": "Supprimer la réclamation {{code}} ? Elle ne figurera plus dans les listes.",
+    "deleted": "Réclamation {{code}} supprimée.",
+    "deleteLabel": "Supprimer la réclamation {{code}}"
   },
   "payrolls": {
     "subtitle": "Du calcul au rapprochement : chaque liste passe par En attente, Approuvée et Rapprochée.",

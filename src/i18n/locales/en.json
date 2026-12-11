@@ -682,7 +682,32 @@
     "rejectReason": "Rejection reason",
     "involvedParties": "Parties involved in the resolution",
     "childrenHigh": "Grievances involving children must have High priority.",
-    "flags": "Flag"
+    "flags": "Flag",
+    "attachments": {
+      "title": "Attachments",
+      "add": "Add attachment",
+      "empty": "No attachments.",
+      "open": "Open",
+      "download": "Download",
+      "delete": "Delete",
+      "deleteTitle": "Delete attachment",
+      "deleteConfirm": "Delete attachment “{{name}}”?",
+      "deleted": "Attachment deleted.",
+      "deleteLabel": "Delete attachment {{name}} from grievance {{code}}",
+      "added": "Attachment uploaded.",
+      "addLabel": "Attach {{name}} to grievance {{code}}",
+      "upload": "Upload",
+      "file": "File",
+      "type": "Document type",
+      "name": "Name",
+      "tooBig": "The file exceeds {{mb}} MB.",
+      "noContent": "This attachment has no content available to download."
+    },
+    "deleteTicket": "Delete",
+    "deleteTitle": "Delete grievance",
+    "deleteConfirm": "Delete grievance {{code}}? It will no longer appear in lists.",
+    "deleted": "Grievance {{code}} deleted.",
+    "deleteLabel": "Delete grievance {{code}}"
   },
   "payrolls": {
     "subtitle": "From calculation to reconciliation: each payroll goes through Pending, Approved and Reconciled.",

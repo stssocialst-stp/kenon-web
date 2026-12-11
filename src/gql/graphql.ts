@@ -678,6 +678,24 @@ export type CreateTaskGroupMutationInput = {
   userIds?: Array<string | null | undefined> | null | undefined;
 };
 
+export type CreateTicketAttachmentMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  date?: string | null | undefined;
+  document?: string | null | undefined;
+  filename?: string | null | undefined;
+  generalType?: string | null | undefined;
+  id?: string | null | undefined;
+  mime?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  predefinedType?: string | null | undefined;
+  ticketUuid?: string | null | undefined;
+  title?: string | null | undefined;
+  type?: string | null | undefined;
+  url?: string | null | undefined;
+};
+
 export type CreateTicketCategoryMutationInput = {
   ativo?: boolean | null | undefined;
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
@@ -991,6 +1009,14 @@ export type DeleteTaskGroupMutationInput = {
   mutationExtensions?: string | null | undefined;
 };
 
+export type DeleteTicketAttachmentMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+};
+
 export type DeleteTicketCategoryMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -1020,6 +1046,14 @@ export type DeleteTicketInvolvedPartyMutationInput = {
   clientMutationId?: string | null | undefined;
   clientMutationLabel?: string | null | undefined;
   id: string;
+  mutationExtensions?: string | null | undefined;
+};
+
+export type DeleteTicketMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  ids?: Array<string | null | undefined> | null | undefined;
   mutationExtensions?: string | null | undefined;
 };
 
@@ -1363,6 +1397,10 @@ export type TaskStatus =
   | 'COMPLETED'
   | 'FAILED'
   | 'RECEIVED';
+
+export type TicketAttachmentGeneralType =
+  | 'FILE'
+  | 'URL';
 
 export type TicketAttachmentInputType = {
   date?: string | null | undefined;
@@ -2303,6 +2341,46 @@ export type InvolvedPartiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type InvolvedPartiesQuery = { ticketInvolvedParties: { edges: Array<{ node: { id: string, codigo: string, nome: string } | null } | null> } | null };
+
+export type TicketAttachmentsQueryVariables = Exact<{
+  ticket: string | number;
+}>;
+
+
+export type TicketAttachmentsQuery = { ticketAttachments: { edges: Array<{ node: { id: string, title: string | null, filename: string | null, mime: string | null, date: string, generalType: TicketAttachmentGeneralType, url: string | null, predefinedType: { id: string, ticketAttachmentType: string } | null } | null } | null> } | null };
+
+export type TicketAttachmentDocumentQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type TicketAttachmentDocumentQuery = { ticketAttachments: { edges: Array<{ node: { id: string, filename: string | null, mime: string | null, document: string | null } | null } | null> } | null };
+
+export type TicketAttachmentTypesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type TicketAttachmentTypesQuery = { ticketAttachmentType: { edges: Array<{ node: { id: string, ticketAttachmentType: string } | null } | null> } | null };
+
+export type CreateTicketAttachmentMutationVariables = Exact<{
+  input: CreateTicketAttachmentMutationInput;
+}>;
+
+
+export type CreateTicketAttachmentMutation = { createTicketAttachment: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTicketAttachmentMutationVariables = Exact<{
+  input: DeleteTicketAttachmentMutationInput;
+}>;
+
+
+export type DeleteTicketAttachmentMutation = { deleteTicketAttachment: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type DeleteTicketMutationVariables = Exact<{
+  input: DeleteTicketMutationInput;
+}>;
+
+
+export type DeleteTicketMutation = { deleteTicket: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type GroupListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -4439,6 +4517,77 @@ export const InvolvedPartiesDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<InvolvedPartiesQuery, InvolvedPartiesQueryVariables>;
+export const TicketAttachmentsDocument = new TypedDocumentString(`
+    query TicketAttachments($ticket: ID!) {
+  ticketAttachments(ticket_Id: $ticket, first: 100) {
+    edges {
+      node {
+        id
+        title
+        filename
+        mime
+        date
+        generalType
+        url
+        predefinedType {
+          id
+          ticketAttachmentType
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketAttachmentsQuery, TicketAttachmentsQueryVariables>;
+export const TicketAttachmentDocumentDocument = new TypedDocumentString(`
+    query TicketAttachmentDocument($id: ID!) {
+  ticketAttachments(id: $id, first: 1) {
+    edges {
+      node {
+        id
+        filename
+        mime
+        document
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketAttachmentDocumentQuery, TicketAttachmentDocumentQueryVariables>;
+export const TicketAttachmentTypesDocument = new TypedDocumentString(`
+    query TicketAttachmentTypes {
+  ticketAttachmentType(ticketGeneralType: FILE, first: 50) {
+    edges {
+      node {
+        id
+        ticketAttachmentType
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<TicketAttachmentTypesQuery, TicketAttachmentTypesQueryVariables>;
+export const CreateTicketAttachmentDocument = new TypedDocumentString(`
+    mutation CreateTicketAttachment($input: CreateTicketAttachmentMutationInput!) {
+  createTicketAttachment(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<CreateTicketAttachmentMutation, CreateTicketAttachmentMutationVariables>;
+export const DeleteTicketAttachmentDocument = new TypedDocumentString(`
+    mutation DeleteTicketAttachment($input: DeleteTicketAttachmentMutationInput!) {
+  deleteTicketAttachment(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTicketAttachmentMutation, DeleteTicketAttachmentMutationVariables>;
+export const DeleteTicketDocument = new TypedDocumentString(`
+    mutation DeleteTicket($input: DeleteTicketMutationInput!) {
+  deleteTicket(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteTicketMutation, DeleteTicketMutationVariables>;
 export const GroupListDocument = new TypedDocumentString(`
     query GroupList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $hasChild: Boolean, $isIdProblem: Boolean) {
   group(

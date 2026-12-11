@@ -682,7 +682,32 @@
     "rejectReason": "Motivo da rejeição",
     "involvedParties": "Envolvidos na resolução",
     "childrenHigh": "Reclamações que envolvem crianças têm de ter prioridade Alta.",
-    "flags": "Sinalizador"
+    "flags": "Sinalizador",
+    "attachments": {
+      "title": "Anexos",
+      "add": "Adicionar anexo",
+      "empty": "Sem anexos.",
+      "open": "Abrir",
+      "download": "Descarregar",
+      "delete": "Eliminar",
+      "deleteTitle": "Eliminar anexo",
+      "deleteConfirm": "Eliminar o anexo «{{name}}»?",
+      "deleted": "Anexo eliminado.",
+      "deleteLabel": "Eliminar anexo {{name}} da reclamação {{code}}",
+      "added": "Anexo carregado.",
+      "addLabel": "Anexar {{name}} à reclamação {{code}}",
+      "upload": "Carregar",
+      "file": "Ficheiro",
+      "type": "Tipo de documento",
+      "name": "Nome",
+      "tooBig": "O ficheiro excede {{mb}} MB.",
+      "noContent": "Este anexo não tem conteúdo disponível para descarregar."
+    },
+    "deleteTicket": "Eliminar",
+    "deleteTitle": "Eliminar reclamação",
+    "deleteConfirm": "Eliminar a reclamação {{code}}? Deixa de aparecer nas listas.",
+    "deleted": "Reclamação {{code}} eliminada.",
+    "deleteLabel": "Eliminar reclamação {{code}}"
   },
   "payrolls": {
     "subtitle": "Do cálculo à reconciliação: cada folha passa por Pendente, Aprovada e Reconciliada.",

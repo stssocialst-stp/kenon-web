@@ -192,3 +192,41 @@ export const InvolvedPartiesQuery = graphql(`
     ticketInvolvedParties(first: 100, ativo: true) { edges { node { id codigo nome } } }
   }
 `)
+
+export const TicketAttachmentsQuery = graphql(`
+  query TicketAttachments($ticket: ID!) {
+    ticketAttachments(ticket_Id: $ticket, first: 100) {
+      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }
+    }
+  }
+`)
+
+export const TicketAttachmentDocumentQuery = graphql(`
+  query TicketAttachmentDocument($id: ID!) {
+    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }
+  }
+`)
+
+export const TicketAttachmentTypesQuery = graphql(`
+  query TicketAttachmentTypes {
+    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType } } }
+  }
+`)
+
+export const CreateTicketAttachmentMutation = graphql(`
+  mutation CreateTicketAttachment($input: CreateTicketAttachmentMutationInput!) {
+    createTicketAttachment(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const DeleteTicketAttachmentMutation = graphql(`
+  mutation DeleteTicketAttachment($input: DeleteTicketAttachmentMutationInput!) {
+    deleteTicketAttachment(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const DeleteTicketMutation = graphql(`
+  mutation DeleteTicket($input: DeleteTicketMutationInput!) {
+    deleteTicket(input: $input) { clientMutationId internalId }
+  }
+`)

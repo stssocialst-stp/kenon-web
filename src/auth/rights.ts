@@ -64,6 +64,8 @@ export const RIGHTS = {
   ticketSearch: 127000,
   ticketCreate: 127001,
   payrollListUpload: 208001,
+  ticketCommentsView: 127004,
+  ticketDelete: 127003,
   ticketComment: 127005,
   ticketResolve: 127006,
   ticketAdmit: 127007,
