@@ -24,6 +24,9 @@ import { toUuid } from '../common/relayId'
 type Tab = 'included' | 'excluded'
 const PAGE_SIZE = 20
 
+/** Temporary NIA until BenefitConsumption exposes it: jsonExt.agregado_id of the paid individual. */
+const niaOf = (j: unknown): string | null => { try { const o = typeof j === 'string' ? JSON.parse(j) : j; const v = o?.agregado_id; return v == null || v === '' ? null : String(v) } catch { return null } }
+
 export function PayrollDetailPage() {
   const { id: rawId = '' } = useParams()
   const id = toUuid(rawId)
@@ -178,8 +181,10 @@ function Benefits({ payrollId, tab }: { payrollId: string; tab: Tab }) {
           <thead>
             <tr>
               <th>{t('fields.code')}</th>
+              <th>NIA</th>
               <th>{t('fields.name')}</th>
-              <th className="hidden 2xl:table-cell">{t('fields.district')}</th>
+              <th>{t('fields.nickname')}</th>
+              <th>{t('fields.district')}</th>
               <th>{t('fields.nib')}</th>
               <th className="text-right">{t('payrolls.amount')}</th>
               <th>{t('fields.status')}</th>
@@ -187,14 +192,16 @@ function Benefits({ payrollId, tab }: { payrollId: string; tab: Tab }) {
             </tr>
           </thead>
           <tbody>
-            {q.isLoading && <SkeletonRows cols={7} />}
+            {q.isLoading && <SkeletonRows cols={9} />}
             {rows.map((b) => {
               const v = readIndividual(b.individual)
               return (
                 <tr key={b.id}>
                   <td className="font-mono text-[13px]">{b.code}</td>
+                  <td className="font-mono text-[13px]">{niaOf(b.individual.jsonExt) ?? '—'}</td>
                   <td><Link to={`/individuals/${b.individual.uuid ?? b.individual.id}`} className="font-semibold text-ink no-underline hover:underline">{v.fullName}</Link></td>
-                  <td className="hidden 2xl:table-cell">{b.individual.distrito ?? v.legacyDistrict ?? '—'}</td>
+                  <td>{b.individual.vulgo || '—'}</td>
+                  <td>{b.individual.distrito ?? v.legacyDistrict ?? '—'}</td>
                   <td className={v.nib ? 'font-mono text-[13px] text-muted' : 'missing'}>{v.nib ? `•••• ${v.nib.slice(-4)}` : t('common.missing')}</td>
                   <td className="num">{formatAmount(b.amount, lang)}</td>
                   <td><span className={`badge ${b.status === 'RECONCILED' ? 'badge-ok' : b.status === 'REJECTED' || b.status === 'DUPLICATE' ? 'badge-danger' : 'badge-neutral'}`}>{t(`payrolls.benefitStatus.${b.status}`)}</span></td>

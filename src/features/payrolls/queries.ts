@@ -104,7 +104,7 @@ export const PayrollBenefitsQuery = graphql(`
           status
           receipt
           paymentDate
-          individual { id uuid firstName lastName dob distrito numDocId nib jsonExt }
+          individual { id uuid firstName lastName dob vulgo distrito numDocId nib jsonExt }
         }
       }
     }
