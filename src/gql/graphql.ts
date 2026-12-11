@@ -2936,17 +2936,18 @@ export type AlunoListQueryVariables = Exact<{
   escolaId?: string | number | null | undefined;
   escolaridadeActual?: AlunoEscolaridadeActual | null | undefined;
   ativo?: boolean | null | undefined;
+  nia?: string | null | undefined;
 }>;
 
 
-export type AlunoListQuery = { alunos: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null } | null> } | null };
+export type AlunoListQuery = { alunos: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, nia: string | null, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null } | null> } | null };
 
 export type AlunoDetailQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type AlunoDetailQuery = { aluno: { id: string, uuid: string, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null };
+export type AlunoDetailQuery = { aluno: { id: string, uuid: string, nia: string | null, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null };
 
 export type ModuloEducacionalDetailQueryVariables = Exact<{
   id: string | number;
@@ -6077,9 +6078,10 @@ export const SchoolFormLookupsDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<SchoolFormLookupsQuery, SchoolFormLookupsQueryVariables>;
 export const AlunoListDocument = new TypedDocumentString(`
-    query AlunoList($first: Int, $offset: Int, $search: String, $sexo: AlunoSexo, $distritoId: ID, $escolaId: ID, $escolaridadeActual: AlunoEscolaridadeActual, $ativo: Boolean) {
+    query AlunoList($first: Int, $offset: Int, $search: String, $sexo: AlunoSexo, $distritoId: ID, $escolaId: ID, $escolaridadeActual: AlunoEscolaridadeActual, $ativo: Boolean, $nia: String) {
   alunos(
     first: $first
+    nia: $nia
     offset: $offset
     search: $search
     sexo: $sexo
@@ -6094,6 +6096,7 @@ export const AlunoListDocument = new TypedDocumentString(`
       node {
         id
         uuid
+        nia
         firstName
         lastName
         dob
@@ -6142,6 +6145,7 @@ export const AlunoDetailDocument = new TypedDocumentString(`
   aluno(id: $id) {
     id
     uuid
+    nia
     firstName
     lastName
     dob

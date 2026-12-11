@@ -552,7 +552,8 @@
       "deleteLabel": "Delete programme {{name}}",
       "closed": "Programme closed.",
       "deleted": "Programme deleted."
-    }
+    },
+    "noEnd": "No end date"
   },
   "grievances": {
     "title": "Grievances and appeals",
@@ -1465,7 +1466,7 @@
       "linkExisting": "Link an existing individual",
       "createNew": "Create a new individual",
       "individual": "Individual",
-      "niar": "NIAR"
+      "niar": "NIA"
     },
     "modules": {
       "new": "New record",

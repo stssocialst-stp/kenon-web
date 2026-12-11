@@ -47,11 +47,11 @@ export const SchoolFormLookupsQuery = graphql(`
 `)
 
 export const AlunoListQuery = graphql(`
-  query AlunoList($first: Int, $offset: Int, $search: String, $sexo: AlunoSexo, $distritoId: ID, $escolaId: ID, $escolaridadeActual: AlunoEscolaridadeActual, $ativo: Boolean) {
-    alunos(first: $first, offset: $offset, search: $search, sexo: $sexo, distritoId: $distritoId, escolaId: $escolaId, escolaridadeActual: $escolaridadeActual, ativo: $ativo, orderBy: ["individual__last_name"]) {
+  query AlunoList($first: Int, $offset: Int, $search: String, $sexo: AlunoSexo, $distritoId: ID, $escolaId: ID, $escolaridadeActual: AlunoEscolaridadeActual, $ativo: Boolean, $nia: String) {
+    alunos(first: $first, nia: $nia, offset: $offset, search: $search, sexo: $sexo, distritoId: $distritoId, escolaId: $escolaId, escolaridadeActual: $escolaridadeActual, ativo: $ativo, orderBy: ["individual__last_name"]) {
       totalCount
       edges { node {
-        id uuid firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
+        id uuid nia firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
         escolaridadeActual dadosEscolaresCorrectos anoLectivo ativo
         distrito { id uuid name } localidade { id name }
         escola { id nome } classe { id nome } classeQueFrequenta { id nome }
@@ -64,7 +64,7 @@ export const AlunoListQuery = graphql(`
 export const AlunoDetailQuery = graphql(`
   query AlunoDetail($id: ID!) {
     aluno(id: $id) {
-      id uuid firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
+      id uuid nia firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
       escolaridadeActual dadosEscolaresCorrectos anoLectivo ativo
       distrito { id uuid name } localidade { id name }
       escola { id nome } classe { id nome } classeQueFrequenta { id nome }

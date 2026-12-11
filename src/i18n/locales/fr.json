@@ -552,7 +552,8 @@
       "deleteLabel": "Supprimer le programme {{name}}",
       "closed": "Programme clôturé.",
       "deleted": "Programme supprimé."
-    }
+    },
+    "noEnd": "Sans date de fin"
   },
   "grievances": {
     "title": "Réclamations et recours",
@@ -1465,7 +1466,7 @@
       "linkExisting": "Lier un individu existant",
       "createNew": "Créer un nouvel individu",
       "individual": "Individu",
-      "niar": "NIAR"
+      "niar": "NIA"
     },
     "modules": {
       "new": "Nouvel enregistrement",

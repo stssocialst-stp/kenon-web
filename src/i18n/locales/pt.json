@@ -552,7 +552,8 @@
       "deleteLabel": "Eliminar Plano de Beneficiários {{name}}",
       "closed": "Plano de Beneficiários fechado.",
       "deleted": "Plano de Beneficiários eliminado."
-    }
+    },
+    "noEnd": "Sem data de fim"
   },
   "grievances": {
     "title": "Reclamações e recursos",
@@ -1465,7 +1466,7 @@
       "linkExisting": "Ligar a um indivíduo existente",
       "createNew": "Criar novo indivíduo",
       "individual": "Indivíduo",
-      "niar": "NIAR"
+      "niar": "NIA"
     },
     "modules": {
       "new": "Novo registo",

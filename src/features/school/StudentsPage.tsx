@@ -18,7 +18,7 @@ import type { AlunoEscolaridadeActual, AlunoSexo } from '../../gql/graphql'
 import { ESCOLARIDADES, SEXOS, useDeleteSchoolRecord, useSchools } from './parts'
 import { AlunoListQuery } from './queries'
 
-const FILTERS = ['q', 'district', 'school', 'level', 'sex', 'inactive'] as const
+const FILTERS = ['q', 'nia', 'district', 'school', 'level', 'sex', 'inactive'] as const
 
 export function StudentsPage() {
   const { t, i18n } = useTranslation()
@@ -27,12 +27,13 @@ export function StudentsPage() {
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.school') }, { label: t('nav.schoolStudents') }])
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: 'name' })
   const [search, setSearch] = useState(filters.q)
+  const [nia, setNia] = useState(filters.nia)
   const districts = useLocations('D')
   const schools = useSchools()
   const district = districts.data?.find((d) => d.uuid === filters.district)
   const school = schools.find((s) => s.uuid === filters.school)
   const vars = {
-    first: pageSize, offset, search: filters.q || undefined, distritoId: district?.id, escolaId: school?.id,
+    first: pageSize, offset, search: filters.q || undefined, nia: filters.nia || undefined, distritoId: district?.id, escolaId: school?.id,
     escolaridadeActual: (filters.level || undefined) as AlunoEscolaridadeActual | undefined, sexo: (filters.sex || undefined) as AlunoSexo | undefined,
     ativo: filters.inactive === '1' ? undefined : true,
   }
@@ -40,9 +41,10 @@ export function StudentsPage() {
   const rows = (list.data?.alunos?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const total = list.data?.alunos?.totalCount ?? 0
   const del = useDeleteSchoolRecord('aluno')
-  const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
+  const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim(), nia: nia.trim() }) }
   const chips = [
     filters.q && { key: 'q', label: `${t('common.search')}: ${filters.q}`, onRemove: () => { setSearch(''); update({ q: null }) } },
+    filters.nia && { key: 'nia', label: `NIA: ${filters.nia}`, onRemove: () => { setNia(''); update({ nia: null }) } },
     filters.district && { key: 'district', label: `${t('fields.district')}: ${district?.name ?? '…'}`, onRemove: () => update({ district: null }) },
     filters.school && { key: 'school', label: `${t('school.school')}: ${school?.nome ?? '…'}`, onRemove: () => update({ school: null }) },
     filters.level && { key: 'level', label: `${t('school.level')}: ${t(`school.levels.${filters.level}`)}`, onRemove: () => update({ level: null }) },
@@ -54,8 +56,9 @@ export function StudentsPage() {
     <Page>
       <PageHeader title={t('nav.schoolStudents')} subtitle={t('school.students.subtitle')}
         actions={can('schoolManage') && <Link to="/school/students/new" className="btn btn-primary">+ {t('school.students.new')}</Link>} />
-      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, school: null, level: null, sex: null, inactive: null }) }}>
+      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); setNia(''); update({ q: null, nia: null, district: null, school: null, level: null, sex: null, inactive: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('school.students.searchPlaceholder')} />
+        <label className="field w-40">NIA<input value={nia} onChange={(e) => setNia(e.target.value)} /></label>
         <label className="field w-40">{t('fields.district')}
           <Select value={filters.district} onChange={(e) => update({ district: e.target.value, school: null })}>
             <option value="">{t('common.all')}</option>
@@ -89,14 +92,15 @@ export function StudentsPage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('school.student')}</th><th>{t('fields.sex')}</th><th>{t('school.students.dob')}</th><th>{t('fields.district')}</th><th>{t('school.school')}</th><th>{t('school.level')}</th><th>{t('fields.status')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
+          <thead><tr><th>{t('school.student')}</th><th>NIA</th><th>{t('fields.sex')}</th><th>{t('school.students.dob')}</th><th>{t('fields.district')}</th><th>{t('school.school')}</th><th>{t('school.level')}</th><th>{t('fields.status')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={8} />}
+            {list.isLoading && <SkeletonRows cols={9} />}
             {rows.map((a) => {
               const name = `${a.firstName ?? ''} ${a.lastName ?? ''}`.trim() || '—'
               return (
                 <tr key={a.id}>
                   <td><Link to={`/school/students/${a.id}`} className="font-semibold text-ink no-underline hover:underline">{name}</Link><div className="font-mono text-[12px] text-ink-3">{a.idDaCrianca ?? ''}</div></td>
+                  <td className="font-mono text-[13px]">{a.nia ?? '—'}</td>
                   <td>{a.sexo ? t(`school.sexo.${a.sexo}`) : '—'}</td>
                   <td className="whitespace-nowrap tabular-nums">{a.dob ? formatDate(a.dob, lang) : '—'}</td>
                   <td>{a.distrito?.name ?? '—'}</td>

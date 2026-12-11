@@ -46,7 +46,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const indSearch = useQuery({ queryKey: ['individuals', 'pick', q], queryFn: () => gqlRequest(IndividualListQuery, { first: 8, search: q }), enabled: mode === 'new' && source === 'existing' && !ind && q.length >= 2 })
   const indOptions = (indSearch.data?.individual?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const a = detail.data?.aluno
-  const niar = (a as { niar?: string | null } | null | undefined)?.niar ?? '—'
+  const niar = a?.nia ?? '—'
   useEffect(() => {
     if (!a) return
     setF({

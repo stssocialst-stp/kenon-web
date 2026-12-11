@@ -1,4 +1,5 @@
 import { Select } from '../../ui/Select'
+import { planEnd } from './openEnd'
 import { useMemo, useState, type FormEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -82,7 +83,7 @@ export function BenefitPlanDetailPage() {
   const c = counts.data
   const active = c?.active?.totalCount ?? null
   const limitReached = active != null && p.maxBeneficiaries != null && active >= p.maxBeneficiaries
-  const period = `${formatDate(p.dateValidFrom, lang)} – ${p.dateValidTo ? formatDate(p.dateValidTo, lang) : '…'}`
+  const period = `${formatDate(p.dateValidFrom, lang)} – ${planEnd(p.dateValidTo) ? formatDate(planEnd(p.dateValidTo), lang) : t('benefitPlans.noEnd')}`
   const kpi = (label: string, value: number | null | undefined, extra?: React.ReactNode) => (
     <div className="card p-4">
       <p className="text-[13px] text-muted">{label}</p>

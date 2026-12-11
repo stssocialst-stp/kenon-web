@@ -465,8 +465,10 @@ function alunoNode(a: Aluno) {
     individual: ind ? individualNode(ind) : null, distrito: locNodeById(a.distritoId), localidade: a.localidade ? { id: a.localidade, name: a.localidade } : null,
     escola: escolaNode(a.escolaId), classe: classeById(a.classeId), classeQueFrequenta: classeById(a.classeQueFrequentaId),
     escolaridadeActual: a.escolaridadeActual || null,
+    nia: alunoNia(a),
   }
 }
+const alunoNia = (a: Aluno) => (parseInt(a.uuid.slice(0, 2), 16) % 5 === 0 ? null : `NIA${parseInt(a.uuid.slice(0, 6), 16).toString().padStart(8, '0').slice(0, 8)}`)
 function readFaltas(input: Args) {
   const all = [...((input.disciplinasBasicas as Args[]) ?? []), ...((input.disciplinasAvancadas as Args[]) ?? [])]
   const seen = new Set<string>()
@@ -1455,6 +1457,7 @@ export const rootValue = {
     requireRight(159001)
     let list = db.alunos.filter((a) => !a.isDeleted)
     if (args.search) { const q = norm(String(args.search)); list = list.filter((a) => norm(alunoName(a)).includes(q) || norm(a.idDaCrianca ?? '').includes(q)) }
+    if (args.nia) { const q = String(args.nia).toLowerCase(); list = list.filter((a) => (alunoNia(a) ?? '').toLowerCase() === q) }
     if (args.sexo) list = list.filter((a) => a.sexo === args.sexo)
     if (args.distritoId) list = list.filter((a) => a.distritoId === decodeLocationId(args.distritoId))
     if (args.escolaId) list = list.filter((a) => a.escolaId === args.escolaId)

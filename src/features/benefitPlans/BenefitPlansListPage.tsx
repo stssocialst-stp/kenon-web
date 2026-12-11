@@ -1,4 +1,5 @@
 import { Select } from '../../ui/Select'
+import { planEnd } from './openEnd'
 import { useAuth } from '../../auth/AuthContext'
 import { useMemo, useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -149,7 +150,7 @@ export function BenefitPlansListPage() {
                     {test && <div className="text-xs text-muted-2">{t('benefitPlans.testHint')}</div>}
                   </td>
                   <td>{t(`benefitPlans.type.${p.type}`)}</td>
-                  <td className="whitespace-nowrap tabular-nums">{formatDate(p.dateValidFrom, lang)} – {p.dateValidTo ? formatDate(p.dateValidTo, lang) : '…'}</td>
+                  <td className="whitespace-nowrap tabular-nums">{formatDate(p.dateValidFrom, lang)} – {planEnd(p.dateValidTo) ? formatDate(planEnd(p.dateValidTo), lang) : t('benefitPlans.noEnd')}</td>
                   <td>
                     <div className="flex justify-between gap-3 text-sm tabular-nums">
                       <span className="font-semibold">{formatNumber(count, lang)}</span>

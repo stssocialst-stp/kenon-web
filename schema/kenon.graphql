@@ -22,7 +22,7 @@ type Query {
   tipoEncaminhamento(id: ID!): TipoEncaminhamentoGQLType
   tiposEncaminhamento(orderBy: [String], offset: Int, before: String, after: String, first: Int, last: Int, codigo: String, codigo_Icontains: String, nome: String, nome_Icontains: String, ativo: Boolean): TipoEncaminhamentoGQLTypeConnection
   aluno(id: ID!): AlunoGQLType
-  alunos(orderBy: [String], search: String, offset: Int, before: String, after: String, first: Int, last: Int, idMembroCrianca: String, idMembroCrianca_Icontains: String, idDaCrianca: String, idDaCrianca_Icontains: String, nomeEncarregado: String, nomeEncarregado_Icontains: String, sexo: AlunoSexo, distritoId: ID, localidadeId: ID, escolaId: ID, escolaridadeActual: AlunoEscolaridadeActual, classeId: ID, classeQueFrequentaId: ID, dadosEscolaresCorrectos: Boolean, anoLectivo: String, ativo: Boolean): AlunoGQLTypeConnection
+  alunos(nia: String, orderBy: [String], search: String, offset: Int, before: String, after: String, first: Int, last: Int, idMembroCrianca: String, idMembroCrianca_Icontains: String, idDaCrianca: String, idDaCrianca_Icontains: String, nomeEncarregado: String, nomeEncarregado_Icontains: String, sexo: AlunoSexo, distritoId: ID, localidadeId: ID, escolaId: ID, escolaridadeActual: AlunoEscolaridadeActual, classeId: ID, classeQueFrequentaId: ID, dadosEscolaresCorrectos: Boolean, anoLectivo: String, ativo: Boolean): AlunoGQLTypeConnection
   moduloEducacional(id: ID!): ModuloEducacionalGQLType
   modulosEducacionais(alunoId: String, escolaId: String, escolaActualId: String, classeId: String, classeQueFrequentaId: String, distritoId: String, localidadeId: String, search: String, orderBy: [String], offset: Int, before: String, after: String, first: Int, last: Int, idMembroCrianca: String, idMembroCrianca_Icontains: String, nome: String, nome_Icontains: String, nomeEncarregado: String, nomeEncarregado_Icontains: String, idDaCrianca: String, idDaCrianca_Icontains: String, sexo: ModuloEducacionalSexo, escolaridadeActual: ModuloEducacionalEscolaridadeActual, dadosEscolarCorrectos: Boolean, dadosEscolaresCorrectos: Boolean, anoRegisto: Int, anoRegisto_Lt: Int, anoRegisto_Lte: Int, anoRegisto_Gt: Int, anoRegisto_Gte: Int, idade: Int, idade_Lt: Int, idade_Lte: Int, idade_Gt: Int, idade_Gte: Int, aproveitamentoPrimeiroTrimestre: ModuloEducacionalAproveitamentoPrimeiroTrimestre, faixaDeFaltas: ModuloEducacionalFaixaDeFaltas): ModuloEducacionalGQLTypeConnection
   grupoFamiliar(id: ID!): GrupoFamiliarGQLType
@@ -3341,6 +3341,7 @@ type AlunoGQLType {
   id: ID!
   uuid: String!
   individual: IndividualGQLType!
+  nia: String
   idMembroCrianca: String
   idDaCrianca: String
   nomeEncarregado: String

@@ -11,6 +11,7 @@ import { toast } from '../../ui/toast'
 import { formatDate, formatNumber } from '../../ui/format'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { cn } from '../../ui/cn'
+import { isOpenEnd, OPEN_END } from './openEnd'
 import { criteriaJsonExt, RULE_FIELDS, type Rule } from './criteria'
 import { BenefitPlanByMutationQuery, BenefitPlanCodeQuery, BenefitPlanDetailQuery, CreateBenefitPlanMutation, UpdateBenefitPlanMutation } from './queries'
 
@@ -35,7 +36,7 @@ export function BenefitPlanFormPage() {
   const orig = existing.data?.benefitPlan?.edges[0]?.node
   useEffect(() => {
     if (!orig) return
-    setForm({ code: orig.code, name: orig.name, type: orig.type as Form['type'], description: orig.description ?? '', from: String(orig.dateValidFrom).slice(0, 10), to: orig.dateValidTo ? String(orig.dateValidTo).slice(0, 10) : '', max: orig.maxBeneficiaries != null ? String(orig.maxBeneficiaries) : '', ceiling: orig.ceilingPerBeneficiary != null ? String(orig.ceilingPerBeneficiary) : '', institution: orig.institution ?? '' })
+    setForm({ code: orig.code, name: orig.name, type: orig.type as Form['type'], description: orig.description ?? '', from: String(orig.dateValidFrom).slice(0, 10), to: orig.dateValidTo && !isOpenEnd(orig.dateValidTo) ? String(orig.dateValidTo).slice(0, 10) : '', max: orig.maxBeneficiaries != null ? String(orig.maxBeneficiaries) : '', ceiling: orig.ceilingPerBeneficiary != null ? String(orig.ceilingPerBeneficiary) : '', institution: orig.institution ?? '' })
   }, [orig])
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })) }
 
@@ -61,8 +62,8 @@ export function BenefitPlanFormPage() {
       const code = form.code.trim().toUpperCase()
       const base = { code, name: form.name.trim(), type: form.type, description: form.description.trim() || null,
         dateValidFrom: form.from,
-        // The schema still declares dateValidTo as Date!; a plan with no end date needs the backend to make it optional.
-        dateValidTo: (form.to || undefined) as string,
+        // dateValidTo is Date! in the schema: an empty end date is sent as the agreed sentinel 2099-12-31.
+        dateValidTo: form.to || OPEN_END,
         maxBeneficiaries: form.max ? Number(form.max) : null, ceilingPerBeneficiary: form.ceiling || null,
         institution: form.institution.trim() || null }
       if (editId && orig) {
