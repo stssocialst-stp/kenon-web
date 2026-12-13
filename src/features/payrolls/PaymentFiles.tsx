@@ -11,6 +11,7 @@ import { Card } from '../../ui/layout'
 import { formatDateTime, parseJsonExt } from '../../ui/format'
 import { toast } from '../../ui/toast'
 import { MakePaymentMutation, ReconciliationUploadsQuery } from './queries'
+import { BISTP, bistpCounts, type BistpSummary } from './mapping'
 
 /** openIMIS payroll REST endpoints for the CSV payment / reconciliation file. */
 export const RECON_API = {
@@ -23,7 +24,7 @@ const BADGE: Record<string, string> = { TRIGGERED: 'badge-neutral', IN_PROGRESS:
  * Side card of an approved/reconciled payroll: send it for payment (BISTP), download the
  * payment file, upload the bank's return file and follow each reconciliation upload.
  */
-export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: string; status: string; paymentDate?: string | null } }) {
+export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: string; status: string; paymentMethod?: string | null; bistpSummary?: BistpSummary } }) {
   const { t, i18n } = useTranslation()
   const { can } = useAuth()
   const qc = useQueryClient()
@@ -31,6 +32,9 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
   const [confirmPay, setConfirmPay] = useState(false)
   const approved = payroll.status === 'APPROVE_FOR_PAYMENT'
   const canManage = can('payrollCreate')
+  const isBistp = payroll.paymentMethod === BISTP
+  const c = bistpCounts(payroll.bistpSummary)
+  const nothingToSend = isBistp && c.toSend === 0
   const uploads = useQuery({
     queryKey: ['reconUploads', payroll.uuid],
     queryFn: () => gqlRequest(ReconciliationUploadsQuery, { payroll: payroll.uuid, first: 5 }),
@@ -47,7 +51,7 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
 
   const pay = useMutation({
     mutationFn: () => runAsyncMutation(MakePaymentMutation, { ids: [payroll.uuid] }, t('payrolls.pay.label', { name: payroll.name })),
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['payroll'] }); toast(t('payrolls.pay.done'), 'ok'); setConfirmPay(false) },
+    onSuccess: async () => { setConfirmPay(false); await Promise.all(['payroll', 'payrollBenefits', 'payrollSummary', 'payrolls'].map((k) => qc.invalidateQueries({ queryKey: [k] }))); toast(t(isBistp ? 'payrolls.pay.doneBistp' : 'payrolls.pay.done'), 'ok') },
     onError: (e) => { setConfirmPay(false); toast(e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message, 'error') },
   })
   const upload = useMutation({
@@ -61,8 +65,8 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
   return (
     <Card title={t('payrolls.recon.title')} as="aside">
       <div className="flex flex-col gap-2">
-        {approved && canManage && <button type="button" className="btn btn-primary justify-center" onClick={() => setConfirmPay(true)} disabled={pay.isPending}>
-          <Icon name="transfer" size={16} />{payroll.paymentDate ? t('payrolls.pay.again') : t('payrolls.pay.send')}
+        {approved && canManage && <button type="button" className="btn btn-primary justify-center" onClick={() => setConfirmPay(true)} disabled={pay.isPending || nothingToSend} title={nothingToSend ? t('payrolls.pay.nothingToSend') : undefined}>
+          <Icon name="transfer" size={16} />{pay.isPending ? t('payrolls.pay.sending') : isBistp ? t(c.sent > 0 ? 'payrolls.pay.againBistp' : 'payrolls.pay.sendBistp', { count: c.toSend }) : t('payrolls.pay.send')}
         </button>}
         <button type="button" className="btn justify-center" onClick={() => void download(`${RECON_API.base}?payroll_id=${encodeURIComponent(payroll.uuid)}&blank=true`, `${payroll.name}.csv`)}>
           <Icon name="download" size={16} />{t('payrolls.recon.export')}
@@ -95,7 +99,7 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
           })}
         </ul>
       )}
-      {confirmPay && <ConfirmDialog title={t('payrolls.pay.title')} message={t('payrolls.pay.message', { name: payroll.name })} confirmLabel={t('payrolls.pay.send')} busy={pay.isPending}
+      {confirmPay && <ConfirmDialog title={t(isBistp ? 'payrolls.pay.titleBistp' : 'payrolls.pay.title')} message={isBistp ? t('payrolls.pay.messageBistp', { name: payroll.name, count: c.toSend }) : t('payrolls.pay.message', { name: payroll.name })} confirmLabel={t(isBistp ? 'payrolls.pay.confirmBistp' : 'payrolls.pay.send')} busy={pay.isPending}
         onConfirm={() => pay.mutate()} onCancel={() => setConfirmPay(false)} />}
     </Card>
   )

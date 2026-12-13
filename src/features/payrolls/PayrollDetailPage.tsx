@@ -1,4 +1,9 @@
 import { PaymentFiles } from './PaymentFiles'
+import { BistpStatusCard } from './BistpStatusCard'
+import { runAsyncMutation } from '../../api/asyncMutation'
+import { Dialog } from '../../ui/Dialog'
+import { toast } from '../../ui/toast'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -15,8 +20,8 @@ import { cn } from '../../ui/cn'
 import { DetailHeader, Tabs } from '../common/DetailParts'
 import { readIndividual } from '../individuals/mapping'
 import type { BenefitConsumptionStatus } from '../../gql/graphql'
-import { EXCLUDED_BENEFIT_STATUSES, formatAmount, INCLUDED_BENEFIT_STATUSES, PAYROLL_STATUS_BADGE, methodKey } from './mapping'
-import { PayrollBenefitsQuery, PayrollDetailQuery, PayrollSummaryQuery } from './queries'
+import { BISTP, bistpBenefitState, bistpCounts, EXCLUDED_BENEFIT_STATUSES, formatAmount, INCLUDED_BENEFIT_STATUSES, PAYROLL_STATUS_BADGE, methodKey } from './mapping'
+import { PayrollBenefitsQuery, PayrollDetailQuery, PayrollSummaryQuery, UpdatePayrollPaymentDateMutation } from './queries'
 import { usePayrollActions, type PayrollAction } from './usePayrollActions'
 
 import { toUuid } from '../common/relayId'
@@ -38,6 +43,7 @@ export function PayrollDetailPage() {
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('included')
   const [confirm, setConfirm] = useState<PayrollAction | null>(null)
+  const [editingDate, setEditingDate] = useState(false)
   const actions = usePayrollActions()
   const q = useQuery({ queryKey: ['payroll', id], queryFn: () => gqlRequest(PayrollDetailQuery, { id }) })
   const summary = useQuery({ queryKey: ['payrollSummary', id], queryFn: () => gqlRequest(PayrollSummaryQuery, { payrollId: id }) })
@@ -49,15 +55,19 @@ export function PayrollDetailPage() {
   if (!p) return <Page><EmptyState icon="card" title={t('payrolls.notFound')}><Link to="/payrolls">{t('payrolls.backToList')}</Link></EmptyState></Page>
 
   const s = p.bistpSummary
-  const excluded = (s?.rejected ?? 0) + (s?.skippedNib ?? 0) + (s?.sendFailed ?? 0)
+  // Benefits without NIB or with a failed batch stay ACCEPTED (still in the included list, counted as "to send").
+  const excluded = s?.rejected ?? 0
   const ref = { uuid: p.uuid ?? p.id, name: p.name, status: p.status }
   const pending = p.status === 'PENDING_APPROVAL'
   const approved = p.status === 'APPROVE_FOR_PAYMENT'
-  const reached = { created: true, approved: approved || p.status === 'RECONCILED', paid: p.status === 'RECONCILED' || !!p.paymentDate, reconciled: p.status === 'RECONCILED' }
+  const isBistp = p.paymentMethod === BISTP
+  const bc = bistpCounts(s)
+  const reached = { created: true, approved: approved || p.status === 'RECONCILED', paid: p.status === 'RECONCILED' || (isBistp ? bc.sent > 0 : !!p.paymentDate), reconciled: p.status === 'RECONCILED' }
+  const canEditDate = can('payrollCreate') && (pending || approved) && !(isBistp && bc.sent > 0)
   const steps: { key: keyof typeof reached; when: string }[] = [
     { key: 'created', when: `${formatDate(p.dateCreated, lang)} · ${p.userCreated?.username ?? ''}` },
     { key: 'approved', when: reached.approved ? '✓' : p.status === 'REJECTED' ? t('payrolls.status.REJECTED') : t('payrolls.steps.waiting') },
-    { key: 'paid', when: p.paymentDate ? formatDate(p.paymentDate, lang) : '—' },
+    { key: 'paid', when: isBistp ? (bc.sent > 0 ? t('payrolls.bistp.sentOf', { sent: formatNumber(bc.sent, lang), total: formatNumber(bc.total, lang) }) : t('payrolls.bistp.notSentShort')) : p.paymentDate ? formatDate(p.paymentDate, lang) : '—' },
     { key: 'reconciled', when: reached.reconciled ? '✓' : '—' },
   ]
   const doConfirm = async () => {
@@ -106,7 +116,7 @@ export function PayrollDetailPage() {
                   <li key={st.key} className="flex items-start gap-2.5">
                     <span aria-hidden="true" className={cn('mt-1 size-3 shrink-0 rounded-full border-2', reached[st.key] ? 'border-primary bg-primary' : 'border-line-strong bg-white')} />
                     <span>
-                      <span className={cn('block text-sm font-semibold', !reached[st.key] && 'text-muted')}>{t(`payrolls.steps.${st.key}`)}</span>
+                      <span className={cn('block text-sm font-semibold', !reached[st.key] && 'text-muted')}>{t(`payrolls.steps.${st.key === 'paid' && isBistp ? 'sentBank' : st.key}`)}</span>
                       <span className="block text-xs text-muted-2">{st.when}</span>
                     </span>
                   </li>
@@ -118,6 +128,7 @@ export function PayrollDetailPage() {
               {kpi(t('payrolls.total'), summary.data ? <>{formatAmount(summary.data.benefitsSummary?.totalAmountDue, lang)} <span className="text-base font-medium text-muted">STN</span></> : <span className="skeleton inline-block h-6 w-24" />)}
               {kpi(t('payrolls.excluded'), formatNumber(excluded, lang))}
             </div>
+            {isBistp && (approved || p.status === 'RECONCILED') && <BistpStatusCard summary={s} status={p.status} />}
           </div>
           <div className="flex flex-col gap-4">
             <Card title={t('grievances.details')} as="aside">
@@ -126,12 +137,12 @@ export function PayrollDetailPage() {
                 <dt>{t('payrolls.cycle')}</dt><dd>{p.paymentCycle ? `${p.paymentCycle.code} (${formatDate(p.paymentCycle.startDate, lang)} – ${formatDate(p.paymentCycle.endDate, lang)})` : '—'}</dd>
                 <dt>{t('payrolls.method')}</dt><dd>{methodKey(p.paymentMethod) ? t(methodKey(p.paymentMethod)!) : (p.paymentMethod ?? '—')}</dd>
                 <dt>{t('payrolls.paymentPoint')}</dt><dd>{p.paymentPoint?.name ?? '—'}</dd>
-                {p.paymentDate && <><dt>{t('payrolls.paymentDate')}</dt><dd>{formatDate(p.paymentDate, lang)}</dd></>}
+                {(p.paymentDate || canEditDate) && <><dt>{t(isBistp ? 'payrolls.scheduledDate' : 'payrolls.paymentDate')}</dt><dd>{p.paymentDate ? formatDate(p.paymentDate, lang) : '—'}{canEditDate && <> · <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-primary underline" onClick={() => setEditingDate(true)}>{t('payrolls.changeDate')}</button></>}</dd></>}
                 {summary.data?.benefitsSummary?.totalAmountReceived && Number(summary.data.benefitsSummary.totalAmountReceived) > 0 && <><dt>{t('payrolls.received')}</dt><dd>{formatAmount(summary.data.benefitsSummary.totalAmountReceived, lang)} STN</dd></>}
                 <dt>{t('payrolls.createdBy')}</dt><dd>{p.userCreated?.username ?? '—'} · {formatDateTime(p.dateCreated, lang)}</dd>
               </dl>
             </Card>
-            {(approved || p.status === 'RECONCILED') && <PaymentFiles payroll={{ uuid: ref.uuid, name: p.name, status: p.status, paymentDate: p.paymentDate }} />}
+            {(approved || p.status === 'RECONCILED') && <PaymentFiles payroll={{ uuid: ref.uuid, name: p.name, status: p.status, paymentMethod: p.paymentMethod, bistpSummary: s }} />}
             {pending && (
               <div className="rounded-lg border border-warn-line bg-warn-softer p-4 text-sm text-warn-strong">
                 <p className="font-semibold">{t('payrolls.pendingHintTitle')}</p>
@@ -140,8 +151,9 @@ export function PayrollDetailPage() {
             )}
           </div>
         </div>
-        <Benefits key={tab} payrollId={ref.uuid} tab={tab} />
+        <Benefits key={tab} payrollId={ref.uuid} tab={tab} bistp={isBistp} />
       </Page>
+      {editingDate && <PaymentDateDialog payrollId={ref.uuid} name={p.name} current={p.paymentDate ?? ''} onClose={() => setEditingDate(false)} />}
       {confirm && (
         <ConfirmDialog
           title={confirm === 'delete' ? t('payrolls.deleteTitle', { name: p.name }) : confirm === 'close' ? t('payrolls.closeTitle') : t(confirm === 'approve' ? 'payrolls.approveTitle' : 'payrolls.rejectTitle', { count: 1 })}
@@ -157,7 +169,7 @@ export function PayrollDetailPage() {
   )
 }
 
-function Benefits({ payrollId, tab }: { payrollId: string; tab: Tab }) {
+function Benefits({ payrollId, tab, bistp }: { payrollId: string; tab: Tab; bistp: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const [page, setPage] = useState(1)
@@ -208,7 +220,7 @@ function Benefits({ payrollId, tab }: { payrollId: string; tab: Tab }) {
                   <td className={v.nib ? 'font-mono text-[13px] text-muted' : 'missing'}>{v.nib ? `•••• ${v.nib.slice(-4)}` : t('common.missing')}</td>
                   <td className="num">{formatAmount(b.amount, lang)}</td>
                   <td>{b.beneficiaryStatus ? <span className={`badge ${BEN_BADGE[b.beneficiaryStatus] ?? 'badge-neutral'}`}>{t(`payrolls.benStatus.${b.beneficiaryStatus}`, { defaultValue: b.beneficiaryStatus })}</span> : '—'}</td>
-                  <td><span className={`badge ${b.status === 'RECONCILED' ? 'badge-ok' : b.status === 'REJECTED' || b.status === 'DUPLICATE' ? 'badge-danger' : 'badge-neutral'}`}>{t(`payrolls.benefitStatus.${b.status}`)}</span></td>
+                  <td>{bistp && b.status !== 'DUPLICATE' && b.status !== 'PENDING_DELETION' ? (() => { const st = bistpBenefitState(b.status, b.jsonExt); return <><span className={`badge ${st.badge}`}>{t(`payrolls.bistp.state.${st.key}`)}</span>{st.reason && <span className="mt-0.5 block text-[12px] text-danger">{st.reason}</span>}</> })() : <span className={`badge ${b.status === 'RECONCILED' ? 'badge-ok' : b.status === 'REJECTED' || b.status === 'DUPLICATE' ? 'badge-danger' : 'badge-neutral'}`}>{t(`payrolls.benefitStatus.${b.status}`)}</span>}</td>
                   {tab === 'included' && <td className="font-mono text-[13px] text-muted">{b.receipt ?? '—'}</td>}
                 </tr>
               )
@@ -220,5 +232,33 @@ function Benefits({ payrollId, tab }: { payrollId: string; tab: Tab }) {
       {!q.isLoading && !q.isError && rows.length === 0 && <EmptyState icon="people" title={t('common.noResults')} />}
       {total > PAGE_SIZE && <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} />}
     </section>
+  )
+}
+
+function PaymentDateDialog({ payrollId, name, current, onClose }: { payrollId: string; name: string; current: string; onClose(): void }) {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const today = new Date().toISOString().slice(0, 10)
+  const [date, setDate] = useState(current && current >= today ? current : '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const save = async () => {
+    setBusy(true); setError(null)
+    try {
+      await runAsyncMutation(UpdatePayrollPaymentDateMutation, { id: payrollId, paymentDate: date }, t('payrolls.changeDateLabel', { name }))
+      await qc.invalidateQueries({ queryKey: ['payroll'] })
+      toast(t('payrolls.changeDateDone'), 'ok'); onClose()
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e)
+      setError(m.includes('payment_date_locked') ? t('payrolls.changeDateLocked') : m.includes('payment_date_in_past') ? t('payrolls.form.datePast') : m)
+    } finally { setBusy(false) }
+  }
+  return (
+    <Dialog title={t('payrolls.changeDate')} onClose={onClose}
+      actions={<><button className="btn" onClick={onClose}>{t('common.cancel')}</button><button className="btn btn-primary" disabled={busy || !date || date < today} onClick={() => void save()}>{t('common.save')}</button></>}>
+      <label className="field">{t('payrolls.scheduledDate')} *<input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+      <p className="mt-2 text-[13px] text-muted">{t('payrolls.changeDateHint')}</p>
+      {error && <p className="mt-2 text-sm text-danger" role="alert">{error}</p>}
+    </Dialog>
   )
 }

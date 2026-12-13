@@ -319,7 +319,8 @@ const cycleNode = (c: (typeof db.paymentCycles)[number] | undefined) => (c ? { .
 function payrollSummary(pr: Payroll) {
   const list = db.benefits.filter((b) => b.payrollId === pr.uuid)
   const n = (st: string[]) => list.filter((b) => st.includes(b.status)).length
-  return { total: list.length, reconciled: n(['RECONCILED']), rejected: n(['REJECTED']), pending: n(['ACCEPTED', 'APPROVE_FOR_PAYMENT', 'CREATED']), skippedNib: n(['DUPLICATE']), sendFailed: 0 }
+  const skip = (r: string) => list.filter((b) => b.status === 'ACCEPTED' && b.jsonExt?.bistp_skip_reason === r).length
+  return { total: list.length, reconciled: n(['RECONCILED']), rejected: n(['REJECTED']), pending: n(['APPROVE_FOR_PAYMENT']), skippedNib: skip('nib_ausente'), sendFailed: skip('batch_falhou') }
 }
 function payrollNode(pr: Payroll) {
   const plan = db.benefitPlans.find((p) => p.uuid === pr.planId)!
@@ -339,7 +340,7 @@ function payrollNode(pr: Payroll) {
   }
 }
 function benefitNode(b: (typeof db.benefits)[number]) {
-  return { ...b, id: b.uuid, individual: () => individualNode(db.individuals.find((i) => i.uuid === b.individualId)!) }
+  return { ...b, id: b.uuid, jsonExt: JSON.stringify(b.jsonExt ?? {}), individual: () => individualNode(db.individuals.find((i) => i.uuid === b.individualId)!) }
 }
 function taskNode(tk: (typeof db.tasks)[number]) {
   return { ...tk, id: tk.uuid, isDeleted: false, version: 1, businessStatus: JSON.stringify(tk.businessStatus), businessData: JSON.stringify(tk.businessData), data: '{}', userCreated: userNode(tk.userCreated), taskGroup: (() => { const g = taskGroups().find((x) => !x.isDeleted && x.sources.includes(tk.source)) ?? taskGroups()[0]; return { id: g.id, uuid: g.id, code: g.code } })() }
@@ -1189,13 +1190,28 @@ export const rootValue = {
     db.tasks.unshift({ uuid: crypto.randomUUID(), source: 'payroll', entityId: pr.uuid, entityString: pr.name, status: 'RECEIVED', businessEvent: 'payroll_approval', businessStatus: {}, businessData: { name: pr.name }, dateCreated: pr.dateCreated, userCreated: pr.userCreated })
   }),
   rejectPayroll: ({ input }: { input: Args }) => startMutation(input, () => setPayrollStatus(input.ids, ['APPROVE_FOR_PAYMENT'], 'REJECTED')),
+  updatePayrollPaymentDate: ({ input }: { input: Args }) => startMutation(input, () => {
+    const pr = db.payrolls.find((p) => p.uuid === input.id)
+    if (!pr) throw new Error('Folha não encontrada.')
+    if (!['PENDING_APPROVAL', 'APPROVE_FOR_PAYMENT'].includes(pr.status) || db.benefits.some((b) => b.payrollId === pr.uuid && b.paymentDate)) throw new Error('payroll.validation.payroll.payment_date_locked')
+    if (String(input.paymentDate) < new Date().toISOString().slice(0, 10)) throw new Error('payroll.validation.payroll.payment_date_in_past')
+    pr.paymentDate = String(input.paymentDate)
+  }),
   makePaymentForPayroll: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(202002)) throw new Error('Sem permissão para enviar pagamentos.')
     for (const id of (input.ids as string[]) ?? []) {
       const pr = db.payrolls.find((p) => p.uuid === id)
       if (!pr) throw new Error('Folha não encontrada.')
       if (pr.status !== 'APPROVE_FOR_PAYMENT') throw new Error(`A folha “${pr.name}” tem de estar aprovada para pagamento.`)
-      pr.paymentDate = new Date().toISOString().slice(0, 10)
+      if (pr.paymentMethod !== 'StrategyBistpPayment') { pr.paymentDate = new Date().toISOString().slice(0, 10); continue }
+      // Like StrategyBistpPayment: ACCEPTED benefits with NIB go to the bank (APPROVE_FOR_PAYMENT), the rest stay ACCEPTED with a reason.
+      for (const b of db.benefits.filter((x) => x.payrollId === pr.uuid && x.status === 'ACCEPTED')) {
+        const ind = db.individuals.find((i) => i.uuid === b.individualId)
+        if (!ind?.nib) { b.jsonExt = { ...b.jsonExt, bistp_skip_reason: 'nib_ausente' }; continue }
+        if (Number(ind.nib.slice(-1)) === 7) { b.status = 'REJECTED'; b.jsonExt = { ...b.jsonExt, bistp_rejection_reason: 'Conta bloqueada' }; continue }
+        b.status = 'APPROVE_FOR_PAYMENT'; b.paymentDate = pr.paymentDate ?? new Date().toISOString().slice(0, 10)
+        delete b.jsonExt?.bistp_skip_reason
+      }
     }
   }),
   csvReconciliationUpload: (args: Args) => {

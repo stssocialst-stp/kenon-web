@@ -778,7 +778,8 @@
       "approved": "Aprovada",
       "paid": "Paga",
       "reconciled": "Reconciliada",
-      "waiting": "à espera"
+      "waiting": "à espera",
+      "sentBank": "Enviada ao banco"
     },
     "stage": "Fase",
     "total": "Montante total",
@@ -863,7 +864,15 @@
       "title": "Enviar para pagamento?",
       "message": "Os benefícios aprovados de \"{{name}}\" vão ser enviados para pagamento (BISTP).",
       "label": "Enviar {{name}} para pagamento",
-      "done": "Folha enviada para pagamento."
+      "done": "Folha enviada para pagamento.",
+      "sendBistp": "Enviar ao BISTP ({{count}})",
+      "againBistp": "Reenviar pendentes ao BISTP ({{count}})",
+      "sending": "A enviar…",
+      "nothingToSend": "Não há benefícios por enviar.",
+      "titleBistp": "Enviar ao BISTP?",
+      "messageBistp": "{{count}} benefícios de \"{{name}}\" vão ser enviados ao banco (BISTP). Os que já foram aceites não são reenviados.",
+      "confirmBistp": "Enviar ao BISTP",
+      "doneBistp": "Envio ao BISTP concluído. Veja o resultado no cartão \"Envio ao BISTP\"."
     },
     "deleteLabel": "Eliminar folha {{name}}",
     "deleted": "Pedido de eliminação registado.",
@@ -917,7 +926,36 @@
       "SUSPENDED": "Suspenso",
       "GRADUATED": "Graduado",
       "POTENTIAL": "Potencial"
-    }
+    },
+    "bistp": {
+      "title": "Envio ao BISTP",
+      "notSentTitle": "Ainda não enviada ao banco",
+      "notSent": "A folha está aprovada mas nenhum pagamento foi aceite pelo BISTP. Use \"Enviar ao BISTP\".",
+      "partial": "{{count}} benefícios ainda não chegaram ao banco (sem NIB ou envio falhado). Pode reenviar.",
+      "total": "Total",
+      "paid": "Pagos",
+      "atBank": "No banco",
+      "toSend": "Por enviar",
+      "rejected": "Recusados",
+      "toSendDetail": "Por enviar inclui {{noNib}} sem NIB e {{failed}} com envio falhado.",
+      "progress": "Pagos pelo banco",
+      "sentOf": "{{sent}} de {{total}} no banco",
+      "notSentShort": "Não enviada",
+      "state": {
+        "paid": "Pago",
+        "atBank": "No banco",
+        "rejected": "Recusado pelo banco",
+        "noNib": "Sem NIB",
+        "sendFailed": "Envio falhou",
+        "toSend": "Por enviar"
+      }
+    },
+    "scheduledDate": "Data prevista de pagamento",
+    "changeDate": "Alterar data",
+    "changeDateLabel": "Alterar data de pagamento de {{name}}",
+    "changeDateDone": "Data de pagamento atualizada.",
+    "changeDateLocked": "Já não é possível alterar a data: há pagamentos aceites pelo banco ou a folha está fechada.",
+    "changeDateHint": "Só pode ser alterada antes de o banco aceitar o primeiro pagamento."
   },
   "paymentCycles": {
     "subtitle": "Períodos de pagamento usados para gerar as folhas.",

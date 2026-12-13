@@ -104,6 +104,7 @@ export const PayrollBenefitsQuery = graphql(`
           status
           receipt
           paymentDate
+          jsonExt
           nia
           beneficiaryStatus
           individual { id uuid firstName lastName dob vulgo distrito numDocId nib jsonExt }
@@ -161,6 +162,12 @@ export const PayrollFormOptionsQuery = graphql(`
 export const CreatePayrollMutation = graphql(`
   mutation CreatePayroll($input: CreatePayrollMutationInput!) {
     createPayroll(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const UpdatePayrollPaymentDateMutation = graphql(`
+  mutation UpdatePayrollPaymentDate($input: UpdatePayrollPaymentDateMutationInput!) {
+    updatePayrollPaymentDate(input: $input) { clientMutationId internalId }
   }
 `)
 

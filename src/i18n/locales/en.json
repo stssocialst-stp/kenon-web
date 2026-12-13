@@ -778,7 +778,8 @@
       "approved": "Approved",
       "paid": "Paid",
       "reconciled": "Reconciled",
-      "waiting": "waiting"
+      "waiting": "waiting",
+      "sentBank": "Sent to the bank"
     },
     "stage": "Stage",
     "total": "Total amount",
@@ -863,7 +864,15 @@
       "title": "Send for payment?",
       "message": "The approved benefits of \"{{name}}\" will be sent for payment (BISTP).",
       "label": "Send {{name}} for payment",
-      "done": "Payroll sent for payment."
+      "done": "Payroll sent for payment.",
+      "sendBistp": "Send to BISTP ({{count}})",
+      "againBistp": "Resend pending to BISTP ({{count}})",
+      "sending": "Sending…",
+      "nothingToSend": "There are no benefits left to send.",
+      "titleBistp": "Send to BISTP?",
+      "messageBistp": "{{count}} benefits of \"{{name}}\" will be sent to the bank (BISTP). Already accepted ones are not resent.",
+      "confirmBistp": "Send to BISTP",
+      "doneBistp": "Sending to BISTP finished. See the result in the \"Sending to BISTP\" card."
     },
     "deleteLabel": "Delete payroll {{name}}",
     "deleted": "Deletion request registered.",
@@ -917,7 +926,36 @@
       "SUSPENDED": "Suspended",
       "GRADUATED": "Graduated",
       "POTENTIAL": "Potential"
-    }
+    },
+    "bistp": {
+      "title": "Sending to BISTP",
+      "notSentTitle": "Not sent to the bank yet",
+      "notSent": "The payroll is approved but no payment has been accepted by BISTP. Use \"Send to BISTP\".",
+      "partial": "{{count}} benefits have not reached the bank (no NIB or failed sending). You can resend.",
+      "total": "Total",
+      "paid": "Paid",
+      "atBank": "At the bank",
+      "toSend": "To send",
+      "rejected": "Rejected",
+      "toSendDetail": "To send includes {{noNib}} without NIB and {{failed}} with failed sending.",
+      "progress": "Paid by the bank",
+      "sentOf": "{{sent}} of {{total}} at the bank",
+      "notSentShort": "Not sent",
+      "state": {
+        "paid": "Paid",
+        "atBank": "At the bank",
+        "rejected": "Rejected by the bank",
+        "noNib": "No NIB",
+        "sendFailed": "Sending failed",
+        "toSend": "To send"
+      }
+    },
+    "scheduledDate": "Scheduled payment date",
+    "changeDate": "Change date",
+    "changeDateLabel": "Change payment date of {{name}}",
+    "changeDateDone": "Payment date updated.",
+    "changeDateLocked": "The date can no longer be changed: payments were accepted by the bank or the payroll is closed.",
+    "changeDateHint": "It can only be changed before the bank accepts the first payment."
   },
   "paymentCycles": {
     "subtitle": "Payment periods used to generate payrolls.",

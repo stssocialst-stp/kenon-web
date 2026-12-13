@@ -1755,6 +1755,15 @@ export type UpdatePaymentPointMutationInput = {
   ppmId: string;
 };
 
+export type UpdatePayrollPaymentDateMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  id: string;
+  mutationExtensions?: string | null | undefined;
+  paymentDate: string;
+};
+
 export type UpdateRelatorioDistritalMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -2620,7 +2629,7 @@ export type PayrollBenefitsQueryVariables = Exact<{
 }>;
 
 
-export type PayrollBenefitsQuery = { benefitConsumptionByPayroll: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, amount: string | null, status: BenefitConsumptionStatus, receipt: string | null, paymentDate: string | null, nia: string | null, beneficiaryStatus: string | null, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, vulgo: string | null, distrito: string | null, numDocId: string | null, nib: string | null, jsonExt: string } } | null } | null> } | null };
+export type PayrollBenefitsQuery = { benefitConsumptionByPayroll: { totalCount: number | null, edges: Array<{ node: { id: string, code: string, amount: string | null, status: BenefitConsumptionStatus, receipt: string | null, paymentDate: string | null, jsonExt: string | null, nia: string | null, beneficiaryStatus: string | null, individual: { id: string, uuid: string | null, firstName: string, lastName: string, dob: string, vulgo: string | null, distrito: string | null, numDocId: string | null, nib: string | null, jsonExt: string } } | null } | null> } | null };
 
 export type RejectPayrollMutationVariables = Exact<{
   input: RejectPayrollMutationInput;
@@ -2659,6 +2668,13 @@ export type CreatePayrollMutationVariables = Exact<{
 
 
 export type CreatePayrollMutation = { createPayroll: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type UpdatePayrollPaymentDateMutationVariables = Exact<{
+  input: UpdatePayrollPaymentDateMutationInput;
+}>;
+
+
+export type UpdatePayrollPaymentDateMutation = { updatePayrollPaymentDate: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type MakePaymentForPayrollMutationVariables = Exact<{
   input: MakePaymentForPayrollMutationInput;
@@ -5209,6 +5225,7 @@ export const PayrollBenefitsDocument = new TypedDocumentString(`
         status
         receipt
         paymentDate
+        jsonExt
         nia
         beneficiaryStatus
         individual {
@@ -5315,6 +5332,14 @@ export const CreatePayrollDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreatePayrollMutation, CreatePayrollMutationVariables>;
+export const UpdatePayrollPaymentDateDocument = new TypedDocumentString(`
+    mutation UpdatePayrollPaymentDate($input: UpdatePayrollPaymentDateMutationInput!) {
+  updatePayrollPaymentDate(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<UpdatePayrollPaymentDateMutation, UpdatePayrollPaymentDateMutationVariables>;
 export const MakePaymentForPayrollDocument = new TypedDocumentString(`
     mutation MakePaymentForPayroll($input: MakePaymentForPayrollMutationInput!) {
   makePaymentForPayroll(input: $input) {

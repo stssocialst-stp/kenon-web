@@ -36,7 +36,7 @@ export interface MockPayroll {
   uuid: string; name: string; planId: string; cycleId: string; status: PayrollStatus; paymentMethod: string; paymentPoint: string | null
   paymentDate: string | null; dateCreated: string; userCreated: string; isDeleted: boolean
 }
-export interface MockBenefit { uuid: string; payrollId: string; individualId: string; code: string; amount: string; status: string; receipt: string | null; paymentDate: string | null }
+export interface MockBenefit { uuid: string; payrollId: string; individualId: string; code: string; amount: string; status: string; receipt: string | null; paymentDate: string | null; jsonExt?: Record<string, unknown> }
 export interface MockTask {
   uuid: string; source: string; entityId: string; entityString: string; status: 'RECEIVED' | 'ACCEPTED' | 'COMPLETED' | 'FAILED'
   businessEvent: string; businessStatus: Record<string, string>; businessData: Record<string, unknown>; dateCreated: string; userCreated: string
@@ -252,13 +252,14 @@ export function createSeed(seed = 20261207) {
     ['PFV_AGO', 4, 'PENDING_APPROVAL', 'Numerário'],
     ['PFV_AGO', 2, 'REJECTED', 'Numerário'],
   ]
-  payrollDefs.forEach(([code, ci, status, method], n) => {
+  payrollDefs.forEach(([code, ci, status, rawMethod], n) => {
+    const method = rawMethod === 'Transferência bancária' ? 'StrategyBistpPayment' : rawMethod
     const p = byCode(code)
     const c = paymentCycles[ci]
     const created = `${c.startDate}T10:${String(10 + n).padStart(2, '0')}:00`
     const pr: MockPayroll = {
       uuid: uuid(), name: `${p.name} — ${monthNames[ci]} 2026`, planId: p.uuid, cycleId: c.uuid, status, paymentMethod: method,
-      paymentPoint: method === 'Numerário' ? 'Balcão de Água Grande' : 'BISTP', paymentDate: status === 'RECONCILED' ? c.endDate : null,
+      paymentPoint: method === 'Numerário' ? 'Balcão de Água Grande' : 'BISTP', paymentDate: status === 'RECONCILED' || method === 'StrategyBistpPayment' ? c.endDate : null,
       dateCreated: created, userCreated: 'admin', isDeleted: false,
     }
     payrolls.push(pr)
@@ -271,7 +272,7 @@ export function createSeed(seed = 20261207) {
       benefits.push({
         uuid: uuid(), payrollId: pr.uuid, individualId, code: `BC-${String(n + 1).padStart(2, '0')}${String(k + 1).padStart(4, '0')}`,
         amount: p.type === 'GROUP' ? '1500.00' : '800.00',
-        status: status === 'RECONCILED' ? (noNib ? 'REJECTED' : 'RECONCILED') : status === 'APPROVE_FOR_PAYMENT' ? 'APPROVE_FOR_PAYMENT' : status === 'REJECTED' ? 'REJECTED' : noNib ? 'DUPLICATE' : 'ACCEPTED',
+        status: status === 'RECONCILED' ? (noNib ? 'REJECTED' : 'RECONCILED') : status === 'APPROVE_FOR_PAYMENT' ? (method === 'StrategyBistpPayment' ? 'ACCEPTED' : 'APPROVE_FOR_PAYMENT') : status === 'REJECTED' ? 'REJECTED' : noNib ? 'DUPLICATE' : 'ACCEPTED',
         receipt: status === 'RECONCILED' && !noNib ? `RC${digits(8)}` : null, paymentDate: status === 'RECONCILED' && !noNib ? c.endDate : null,
       })
     })

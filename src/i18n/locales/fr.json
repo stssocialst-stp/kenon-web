@@ -778,7 +778,8 @@
       "approved": "Approuvée",
       "paid": "Payée",
       "reconciled": "Rapprochée",
-      "waiting": "en attente"
+      "waiting": "en attente",
+      "sentBank": "Envoyée à la banque"
     },
     "stage": "Étape",
     "total": "Montant total",
@@ -863,7 +864,15 @@
       "title": "Envoyer au paiement ?",
       "message": "Les prestations approuvées de « {{name}} » seront envoyées au paiement (BISTP).",
       "label": "Envoyer {{name}} au paiement",
-      "done": "Liste envoyée au paiement."
+      "done": "Liste envoyée au paiement.",
+      "sendBistp": "Envoyer à BISTP ({{count}})",
+      "againBistp": "Renvoyer les restants à BISTP ({{count}})",
+      "sending": "Envoi…",
+      "nothingToSend": "Aucune prestation à envoyer.",
+      "titleBistp": "Envoyer à BISTP ?",
+      "messageBistp": "{{count}} prestations de « {{name}} » seront envoyées à la banque (BISTP). Celles déjà acceptées ne sont pas renvoyées.",
+      "confirmBistp": "Envoyer à BISTP",
+      "doneBistp": "Envoi à BISTP terminé. Voir le résultat dans la carte « Envoi à BISTP »."
     },
     "deleteLabel": "Supprimer la paie {{name}}",
     "deleted": "Demande de suppression enregistrée.",
@@ -917,7 +926,36 @@
       "SUSPENDED": "Suspendu",
       "GRADUATED": "Diplômé",
       "POTENTIAL": "Potentiel"
-    }
+    },
+    "bistp": {
+      "title": "Envoi à BISTP",
+      "notSentTitle": "Pas encore envoyée à la banque",
+      "notSent": "La liste de paie est approuvée mais aucun paiement n'a été accepté par BISTP. Utilisez « Envoyer à BISTP ».",
+      "partial": "{{count}} prestations ne sont pas arrivées à la banque (sans NIB ou envoi échoué). Vous pouvez renvoyer.",
+      "total": "Total",
+      "paid": "Payées",
+      "atBank": "À la banque",
+      "toSend": "À envoyer",
+      "rejected": "Refusées",
+      "toSendDetail": "À envoyer inclut {{noNib}} sans NIB et {{failed}} en échec d’envoi.",
+      "progress": "Payées par la banque",
+      "sentOf": "{{sent}} sur {{total}} à la banque",
+      "notSentShort": "Non envoyée",
+      "state": {
+        "paid": "Payé",
+        "atBank": "À la banque",
+        "rejected": "Refusé par la banque",
+        "noNib": "Sans NIB",
+        "sendFailed": "Échec d'envoi",
+        "toSend": "À envoyer"
+      }
+    },
+    "scheduledDate": "Date de paiement prévue",
+    "changeDate": "Modifier la date",
+    "changeDateLabel": "Modifier la date de paiement de {{name}}",
+    "changeDateDone": "Date de paiement mise à jour.",
+    "changeDateLocked": "La date ne peut plus être modifiée : des paiements ont été acceptés par la banque ou la liste est clôturée.",
+    "changeDateHint": "Elle ne peut être modifiée qu’avant que la banque accepte le premier paiement."
   },
   "paymentCycles": {
     "subtitle": "Périodes de paiement utilisées pour générer les listes.",

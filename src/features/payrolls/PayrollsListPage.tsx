@@ -1,4 +1,6 @@
 import { Select } from '../../ui/Select'
+import { BistpProgress } from './BistpStatusCard'
+import { BISTP, bistpCounts } from './mapping'
 import { useListUploadAccess } from './useListUploadAccess'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -168,7 +170,7 @@ export function PayrollsListPage() {
                 <td className="font-mono text-[13px]">{r.paymentCycle?.code ?? '—'}</td>
                 <td className="num">{formatNumber(r.bistpSummary?.total, lang)}</td>
                 <td>{methodKey(r.paymentMethod) ? t(methodKey(r.paymentMethod)!) : (r.paymentMethod ?? '—')}</td>
-                <td className="whitespace-nowrap"><span className={`badge ${PAYROLL_STATUS_BADGE[r.status]}`}>{t(`payrolls.status.${r.status}`)}</span></td>
+                <td className="whitespace-nowrap"><span className={`badge ${PAYROLL_STATUS_BADGE[r.status]}`}>{t(`payrolls.status.${r.status}`)}</span>{r.paymentMethod === BISTP && (r.status === 'APPROVE_FOR_PAYMENT' || r.status === 'RECONCILED') && (bistpCounts(r.bistpSummary).sent === 0 ? <span className="badge badge-warn ml-1.5">{t('payrolls.bistp.notSentShort')}</span> : <span className="mt-1 block"><BistpProgress summary={r.bistpSummary} /></span>)}</td>
                 <td className="text-right"><Link to={`/payrolls/${r.uuid ?? r.id}`} className="btn btn-sm">{t('common.viewShort')}</Link></td>
               </tr>
             ))}
