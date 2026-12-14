@@ -22,16 +22,20 @@ export function Dialog(props: { title: string; children?: ReactNode; onClose(): 
 function ViewPage({ title, children, onClose, actions }: { title: string; children?: ReactNode; onClose(): void; actions?: ReactNode }) {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  // Runs once per opening: callers pass inline onClose, so depending on it re-ran this on every
+  // keystroke and stole the focus from the field being typed in.
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     ref.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current()
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
       prev?.focus?.()
     }
-  }, [onClose])
+  }, [])
   return createPortal(
     <div ref={ref} tabIndex={-1} role="region" aria-label={title} className="fixed inset-x-0 top-topbar bottom-0 z-[15] overflow-y-auto bg-canvas outline-none lg:left-sidebar">
       <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-4 pt-5 pb-12 sm:px-8 sm:pt-7">
@@ -47,16 +51,19 @@ function ViewPage({ title, children, onClose, actions }: { title: string; childr
 
 function Modal({ title, children, onClose, actions, className }: { title: string; children?: ReactNode; onClose(): void; actions?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  // Runs once per opening (see ViewPage): re-running it on each render moved the focus while typing.
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>('input, button, [tabindex]')?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    ref.current?.querySelector<HTMLElement>('input, textarea, select, button, [tabindex]')?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current()
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
       prev?.focus?.()
     }
-  }, [onClose])
+  }, [])
   return (
     <Overlay onClose={onClose}>
       <div className={cn('flex flex-col', !className?.includes('w-[') && 'w-[min(680px,calc(100vw-24px))]', 'gap-5 rounded-xl bg-white p-5 shadow-2xl sm:p-7', className)} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
