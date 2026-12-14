@@ -1720,7 +1720,8 @@
       "contracts": "Contratos",
       "paymentPoints": "Pontos de pagamento",
       "apiImport": "Importar dados (API)",
-      "opensearch": "Configuração do OpenSearch"
+      "opensearch": "Configuração do OpenSearch",
+      "ticketAttachmentTypes": "Tipos de anexo"
     },
     "cat": {
       "subtitle": "Crie, edite, ative ou desative os valores desta lista.",
@@ -1884,6 +1885,11 @@
         "V": "Aldeia"
       },
       "parent": "Pertence a"
+    },
+    "attType": {
+      "general": "Tipo geral",
+      "FILE": "Ficheiro",
+      "URL": "Ligação (URL)"
     }
   },
   "roles": {

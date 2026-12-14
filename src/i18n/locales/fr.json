@@ -1720,7 +1720,8 @@
       "contracts": "Contrats",
       "paymentPoints": "Points de paiement",
       "apiImport": "Importer des données (API)",
-      "opensearch": "Configuration OpenSearch"
+      "opensearch": "Configuration OpenSearch",
+      "ticketAttachmentTypes": "Types de pièce jointe"
     },
     "cat": {
       "subtitle": "Créez, modifiez, activez ou désactivez les valeurs de cette liste.",
@@ -1884,6 +1885,11 @@
         "V": "Village"
       },
       "parent": "Appartient à"
+    },
+    "attType": {
+      "general": "Type général",
+      "FILE": "Fichier",
+      "URL": "Lien (URL)"
     }
   },
   "roles": {

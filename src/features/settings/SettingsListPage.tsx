@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { NotFoundPage } from '../common/ComingSoonPage'
 import { CATALOG_KINDS, CatalogPage } from './CatalogPage'
+import { AttachmentTypesPage } from './AttachmentTypesPage'
 import { PaymentPlansPage, PaymentPointsPage } from './PaymentPages'
 import { TaskGroupsPage } from './TaskGroupsPage'
 import { OpenSearchPage } from './OpenSearchPage'
@@ -21,6 +22,7 @@ export function SettingsListPage() {
   if (kind === 'paymentPoints') return <PaymentPointsPage />
   if (kind === 'paymentPlans') return <PaymentPlansPage />
   if (kind === 'subjects') return <SubjectsPage />
+  if (kind === 'ticketAttachmentTypes') return <AttachmentTypesPage />
   if (kind === 'grades') return <GradesPage />
   if (kind === 'districtCoordinations') return <CoordinationsPage />
   if (CATALOG_KINDS.includes(kind ?? '')) return <CatalogPage kind={kind!} key={kind} />

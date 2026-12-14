@@ -1720,7 +1720,8 @@
       "contracts": "Contracts",
       "paymentPoints": "Payment points",
       "apiImport": "Import data (API)",
-      "opensearch": "OpenSearch configuration"
+      "opensearch": "OpenSearch configuration",
+      "ticketAttachmentTypes": "Attachment types"
     },
     "cat": {
       "subtitle": "Create, edit, activate or deactivate the values in this list.",
@@ -1884,6 +1885,11 @@
         "V": "Village"
       },
       "parent": "Belongs to"
+    },
+    "attType": {
+      "general": "General type",
+      "FILE": "File",
+      "URL": "Link (URL)"
     }
   },
   "roles": {
