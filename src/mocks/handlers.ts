@@ -59,7 +59,11 @@ export const handlers = [
       const i = db.individuals.find((x) => x.uuid === b.individualId)
       return [b.code, i ? `${i.firstName} ${i.lastName}` : '', i?.nib ?? '', b.amount, b.status, '', b.receipt ?? '', b.paymentDate ?? ''].map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')
     })
-    return csvResponse(`${pr.name.replace(/[^\w-]+/g, '_')}.csv`, RECON_COLUMNS.join(',') + '\n' + lines.join('\n') + '\n')
+    const xlsx = new URL(request.url).searchParams.get('format') === 'xlsx'
+    const base = `reconciliacao_${pr.name.replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 7)}`
+    // Mocks have no xlsx writer: same content, xlsx name and type, so the download path is exercised.
+    if (xlsx) return new HttpResponse(RECON_COLUMNS.join('\t') + '\n', { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="${base}.xlsx"` } })
+    return csvResponse(`${base}.csv`, RECON_COLUMNS.join(',') + '\n' + lines.join('\n') + '\n')
   }),
   http.get('*/api/core/fetch_export', ({ request }) => csvResponse(`${new URL(request.url).searchParams.get('export')}.csv`, 'ID,Nome,Apelido\n1,Maria,Quaresma\n')),
   http.get('*/api/social_protection/download_beneficiary_upload_file/', ({ request }) => csvResponse(new URL(request.url).searchParams.get('filename') ?? 'upload.csv', 'first_name,last_name\nMaria,Quaresma\n')),

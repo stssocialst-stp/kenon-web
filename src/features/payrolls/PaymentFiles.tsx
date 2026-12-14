@@ -71,6 +71,9 @@ export function PaymentFiles({ payroll }: { payroll: { uuid: string; name: strin
         <button type="button" className="btn justify-center" onClick={() => void download(`${RECON_API.base}?payroll_id=${encodeURIComponent(payroll.uuid)}&blank=true`, `${payroll.name}.csv`)}>
           <Icon name="download" size={16} />{t('payrolls.recon.export')}
         </button>
+        <button type="button" className="btn justify-center" onClick={() => void download(`${RECON_API.base}?payroll_id=${encodeURIComponent(payroll.uuid)}&blank=true&format=xlsx`, `${payroll.name}.xlsx`)}>
+          <Icon name="download" size={16} />{t('payrolls.recon.exportXlsx')}
+        </button>
         {approved && canManage && <>
           <button type="button" className="btn justify-center" disabled={upload.isPending} onClick={() => fileRef.current?.click()}>
             <Icon name="upload" size={16} />{upload.isPending ? t('imports.sending') : t('payrolls.recon.import')}

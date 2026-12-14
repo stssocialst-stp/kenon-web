@@ -863,7 +863,8 @@
       "sent": "Fichier retour envoyé. Le rapprochement tourne en arrière-plan.",
       "hint": "Téléchargez le CSV, remplissez les colonnes « paid » (oui/non) et « receipt » avec le retour de la banque et réimportez-le.",
       "hintClosed": "Liste clôturée : vous pouvez seulement télécharger le fichier.",
-      "result": "{{reconciled}} rapprochés sur {{rows}} lignes"
+      "result": "{{reconciled}} rapprochés sur {{rows}} lignes",
+      "exportXlsx": "Télécharger Excel (.xlsx)"
     },
     "pay": {
       "send": "Envoyer au paiement",

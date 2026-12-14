@@ -863,7 +863,8 @@
       "sent": "Return file sent. Reconciliation runs in the background.",
       "hint": "Download the CSV, fill the \"paid\" (yes/no) and \"receipt\" columns with the bank's return and upload it again.",
       "hintClosed": "Payroll closed: you can only download the file.",
-      "result": "{{reconciled}} reconciled out of {{rows}} rows"
+      "result": "{{reconciled}} reconciled out of {{rows}} rows",
+      "exportXlsx": "Download Excel (.xlsx)"
     },
     "pay": {
       "send": "Send for payment",

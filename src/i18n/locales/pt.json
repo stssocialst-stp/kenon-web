@@ -863,7 +863,8 @@
       "sent": "Ficheiro de retorno enviado. A reconciliação corre em segundo plano.",
       "hint": "Descarregue o CSV, preencha as colunas \"paid\" (sim/não) e \"receipt\" com o retorno do banco e volte a importá-lo.",
       "hintClosed": "Folha fechada: só pode descarregar o ficheiro.",
-      "result": "{{reconciled}} reconciliados de {{rows}} linhas"
+      "result": "{{reconciled}} reconciliados de {{rows}} linhas",
+      "exportXlsx": "Descarregar Excel (.xlsx)"
     },
     "pay": {
       "send": "Enviar para pagamento",

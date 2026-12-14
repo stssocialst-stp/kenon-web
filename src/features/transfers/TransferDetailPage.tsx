@@ -70,7 +70,7 @@ export function TransferDetailPage({ kind }: { kind: TransferKind }) {
   if (!r) return <Page><EmptyState icon="transfer" title={t('transfers.detail.notFound')}><Link to={`/transfers?tab=${listTab}`}>{t('transfers.detail.back')}</Link></EmptyState></Page>
 
   const st = code(r.status)
-  const cur = r.currencyCode
+  const cur = r.currencyCode || 'STN'
   const money = (v: unknown) => (v == null || v === '' ? '—' : <>{formatAmount(v as string, lang)} <span className="text-muted">{cur}</span></>)
   const subject = nameOf(r.subject)
   const subjectId = obj(r.subject).id as string | undefined
