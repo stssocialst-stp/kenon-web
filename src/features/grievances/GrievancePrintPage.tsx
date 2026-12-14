@@ -62,12 +62,17 @@ export function GrievancePrintPage() {
           {row(t('grievances.received'), formatDate(tk.dateCreated, lang))}
           {row(t('grievances.incidentDate'), tk.dateOfIncident && formatDate(tk.dateOfIncident, lang))}
           {row(t('grievances.dueDate'), tk.dueDate && formatDate(tk.dueDate, lang))}
-          {row(t('grievances.category'), tk.category?.nome)}
+          {row(t('grievances.category'), tk.category && (tk.category.parent ? `${tk.category.parent.nome} › ${tk.category.nome}` : tk.category.nome))}
           {row(t('grievances.channel'), tk.channel?.nome)}
           {row(t('grievances.priority'), tk.priority?.nome)}
           {tk.flags && row(t('grievances.flags'), tk.flags.nome)}
           {row(t('grievances.assignee'), tk.attendingStaff?.username)}
           {tk.involvesChildren && row(t('grievances.involvesChildren'), t('common.yes'))}
+          {tk.functionalArea && row(t('grievances.functionalArea'), tk.functionalArea.name)}
+          {tk.admissionDate && row(t('grievances.admitted'), `${formatDate(tk.admissionDate, lang)}${tk.admittedBy ? ` · ${tk.admittedBy.username}` : ''}`)}
+          {tk.rejectionReason && row(t('grievances.rejectReason'), tk.rejectionReason)}
+          {tk.resolutionDate && row(t('grievances.resolutionDate'), `${formatDate(tk.resolutionDate, lang)}${tk.resolvedBy ? ` · ${tk.resolvedBy.username}` : ''}`)}
+          {(tk.involvedParties?.edges.length ?? 0) > 0 && row(t('grievances.involvedParties'), tk.involvedParties!.edges.flatMap((e) => (e?.node ? [e.node.nome] : [])).join(', '))}
         </dl>
       </section>
 
@@ -76,10 +81,14 @@ export function GrievancePrintPage() {
         <dl className="grid grid-cols-[170px_1fr] gap-x-4 gap-y-1">
           {row(t('grievances.form.reporterName'), reporterLabel(tk, t('grievances.anonymous')))}
           {!tk.isAnonymous && <>
+            {tk.reporterNia && row('NIA', tk.reporterNia)}
             {row(t('grievances.form.idNumber'), tk.reporterIdNumber)}
+            {tk.reporterGender && row(t('grievances.form.gender'), t(`grievances.form.${tk.reporterGender === 'F' ? 'female' : 'male'}`))}
+            {tk.reporterDob && row(t('grievances.form.dob'), formatDate(String(tk.reporterDob), lang))}
             {row(t('grievances.form.district'), tk.reporterDistrict?.name)}
             {row(t('grievances.form.locality'), tk.reporterLocality)}
             {row(t('grievances.form.phone'), tk.reporterPhone)}
+            {tk.reporterOtherContact && row(t('grievances.form.otherContact'), tk.reporterOtherContact)}
           </>}
         </dl>
       </section>
