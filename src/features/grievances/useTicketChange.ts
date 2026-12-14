@@ -57,8 +57,9 @@ export function useTicketChange(ticket: { id: string; code?: string | null; stat
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['tickets'] }),
         queryClient.invalidateQueries({ queryKey: ['ticketCounts'] }),
-        queryClient.invalidateQueries({ queryKey: ['ticket', ticket.id] }),
-        queryClient.invalidateQueries({ queryKey: ['ticketComments', ticket.id] }),
+        // The detail page keys its queries by the plain uuid, ticket.id is the Relay id: invalidate by prefix.
+        queryClient.invalidateQueries({ queryKey: ['ticket'] }),
+        queryClient.invalidateQueries({ queryKey: ['ticketComments'] }),
       ])
       toast(statusChanged ? t('grievances.updated') : t('grievances.commented'), 'ok')
       return true
