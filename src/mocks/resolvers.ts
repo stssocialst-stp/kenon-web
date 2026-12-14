@@ -288,7 +288,7 @@ function ticketNode(t: Ticket) {
     id: t.uuid,
     jsonExt: '{}',
     priority: lookupNode(findLookup(db.ticketPriorities, t.priorityId)),
-    category: lookupNode(findLookup(db.ticketCategories, t.categoryId)),
+    category: (() => { const c = db.ticketCategories.find((l) => l.uuid === t.categoryId); return c ? { ...lookupNode(c), parent: c.parentId ? lookupNode(db.ticketCategories.find((x) => x.uuid === c.parentId)) : null } : null })(),
     channel: lookupNode(findLookup(db.ticketChannels, t.channelId)),
     flags: lookupNode(TICKET_FLAGS.find((f) => f.uuid === t.flagsId) as never),
     attendingStaff: t.attendingStaff ? userNode(t.attendingStaff) : null,
@@ -297,9 +297,17 @@ function ticketNode(t: Ticket) {
     reporterTypeName: reporter ? 'individual' : null,
     reporterFirstName: reporter?.firstName ?? null,
     reporterLastName: reporter?.lastName ?? null,
-    reporterIdNumber: reporter ? ((reporter.jsonExt as Record<string, unknown>).num_doc_id as string | null) ?? null : null,
-    reporterLocality: null,
-    reporterDistrict: reporter ? locationNode(ancestors(reporter.locationId).find((l) => l.type === 'D') ?? null) : null,
+    reporterDistrict: reporter ? locationNode(ancestors(reporter.locationId).find((l) => l.type === 'D') ?? null) : t.reporterDistrictId ? locationNode(db.locations.find((l) => relayId('LocationGQLType', l.legacyId) === t.reporterDistrictId) ?? null) : null,
+    reporterLocality: t.reporterLocality ?? null,
+    reporterIdNumber: reporter ? ((reporter.jsonExt as Record<string, unknown>).num_doc_id as string | null) ?? null : t.reporterIdNumber ?? null,
+    reporterGender: t.reporterGender ?? null,
+    reporterDob: t.reporterDob ?? reporter?.dob ?? null,
+    reporterOtherContact: t.reporterOtherContact ?? null,
+    reporterNia: reporter ? ((reporter.jsonExt as Record<string, unknown>).agregado_id as string | null) ?? null : null,
+    functionalArea: t.functionalAreaId ? (() => { const r = db.roles.find((x) => btoa(`RoleGQLType:${x.legacyId}`) === t.functionalAreaId); return r ? roleNode(r) : null })() : null,
+    admittedBy: t.admittedBy ? userNode(t.admittedBy) : null,
+    resolvedBy: t.resolvedBy ? userNode(t.resolvedBy) : null,
+    involvedParties: (a: Args) => connection(TICKET_INVOLVED.filter((ip) => (t.involvedPartyIds ?? []).includes(ip.uuid)), a, lookupNode as never),
     attachmentsCount: ATTACHMENTS.filter((a) => a.ticketId === t.uuid && !a.deleted).length,
   }
 }
@@ -308,7 +316,7 @@ function ticketInput(input: Args): Partial<Ticket> {
   if (input.resolution && !/^\d{1,2},\d{1,2}$/.test(String(input.resolution))) throw new Error('validations.TicketValidation.validate_resolution.invalid_format')
   if (input.reporterType && !['User', 'Individual'].includes(String(input.reporterType))) throw new Error('validations.TicketValidation.invalid_reporter_type')
   const out: Partial<Ticket> = {}
-  const keys = ['title', 'description', 'status', 'resolution', 'priorityId', 'categoryId', 'channelId', 'flagsId', 'reporterId', 'reporterName', 'reporterPhone', 'isAnonymous', 'involvesChildren', 'dateOfIncident', 'dueDate'] as const
+  const keys = ['title', 'description', 'status', 'resolution', 'priorityId', 'categoryId', 'channelId', 'flagsId', 'reporterId', 'reporterName', 'reporterPhone', 'reporterDob', 'reporterGender', 'reporterDistrictId', 'reporterLocality', 'reporterIdNumber', 'reporterOtherContact', 'isAnonymous', 'involvesChildren', 'dateOfIncident', 'dueDate'] as const
   for (const k of keys) if (k in input) (out as Record<string, unknown>)[k] = input[k] ?? null
   return out
 }
@@ -830,7 +838,17 @@ export const rootValue = {
   updateBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => changeBeneficiary(input)),
   updateGroupBeneficiary: ({ input }: { input: Args }) => startMutation(input, () => changeBeneficiary(input)),
   ticketPriorities: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketPriorities, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
-  ticketCategories: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketCategories, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
+  ticketCategories: (args: Args) => {
+    requireRight(127000)
+    let list = activeOnly(db.ticketCategories, args)
+    if (args.parentId_Isnull === true) list = list.filter((c) => !c.parentId)
+    const node = (c: (typeof db.ticketCategories)[number]): Record<string, unknown> => ({
+      ...lookupNode(c),
+      parent: c.parentId ? lookupNode(db.ticketCategories.find((p) => p.uuid === c.parentId)) : null,
+      subcategories: (a: Args) => connection(db.ticketCategories.filter((s) => s.parentId === c.uuid), a, node),
+    })
+    return connection(sortBy(list, args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, node)
+  },
   ticketChannels: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(db.ticketChannels, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode) },
   tickets: (args: Args) => {
     requireRight(127000)
@@ -842,6 +860,16 @@ export const rootValue = {
     if (args.categoryId) list = list.filter((t) => t.categoryId === args.categoryId)
     if (args.channelId) list = list.filter((t) => t.channelId === args.channelId)
     if (args.flagsId) list = list.filter((t) => t.flagsId === args.flagsId)
+    if (args.involvesChildren != null) list = list.filter((t) => t.involvesChildren === args.involvesChildren)
+    if (args.isAnonymous != null) list = list.filter((t) => t.isAnonymous === args.isAnonymous)
+    if (args.functionalAreaId) list = list.filter((t) => t.functionalAreaId === args.functionalAreaId)
+    if (args.reporterDistrictId) list = list.filter((t) => t.reporterDistrictId === args.reporterDistrictId)
+    if (args.myQueue) {
+      // Like the backend: 127007 sees RECEIVED ones; everybody sees pending ones of their own roles (admin sees all pending).
+      const u = currentUser()!
+      const myRoles = db.roles.filter((r) => u.username === 'admin' || (u.roles ?? []).includes(r.name)).map((r) => btoa(`RoleGQLType:${r.legacyId}`))
+      list = list.filter((t) => (t.status === 'RECEIVED' && u.rights.includes(127007)) || (['OPEN', 'IN_PROGRESS'].includes(t.status) && (u.username === 'admin' || myRoles.includes(t.functionalAreaId ?? ''))))
+    }
     if (args.reporterId) list = list.filter((t) => t.reporterId === args.reporterId)
     if (args.search) { const q = norm(String(args.search)); list = list.filter((t) => [t.code, t.title, t.reporterName].some((v) => v && norm(v).includes(q))) }
     const prio = (t: Ticket) => findLookup(db.ticketPriorities, t.priorityId)?.ordem ?? 9
@@ -888,7 +916,9 @@ export const rootValue = {
     if (!t) throw new Error('Reclamação não encontrada.')
     if (t.status !== 'RECEIVED') throw new Error('Só é possível admitir reclamações recebidas.')
     if (!input.priorityId || !input.functionalAreaId) throw new Error('Prioridade e área funcional são obrigatórias.')
-    Object.assign(t, { status: 'OPEN', priorityId: relayUuid(String(input.priorityId)), attendingStaff: t.attendingStaff ?? currentUser()!.username, version: t.version + 1 })
+    const children = input.involvesChildren != null ? !!input.involvesChildren : t.involvesChildren
+    if (children && db.ticketPriorities.find((p) => p.uuid === relayUuid(String(input.priorityId)))?.codigo !== 'ALTA') throw new Error('Reclamações que envolvem crianças têm de ter prioridade Alta.')
+    Object.assign(t, { involvesChildren: children, functionalAreaId: String(input.functionalAreaId), admittedBy: currentUser()!.username, admissionDate: new Date().toISOString().slice(0, 10), status: 'OPEN', priorityId: relayUuid(String(input.priorityId)), attendingStaff: t.attendingStaff ?? currentUser()!.username, version: t.version + 1 })
   }),
   resolveTicket: ({ input }: { input: Args }) => startMutation(input, () => {
     requireRight(127006)
@@ -896,7 +926,7 @@ export const rootValue = {
     if (!t) throw new Error('Reclamação não encontrada.')
     if (t.status !== 'OPEN' && t.status !== 'IN_PROGRESS') throw new Error('Só é possível resolver reclamações abertas ou em curso.')
     if (!String(input.agreements ?? '').trim() || !(input.involvedPartyIds as unknown[])?.length) throw new Error('Acordos e partes envolvidas são obrigatórios.')
-    Object.assign(t, { status: 'RESOLVED', resolutionAgreements: String(input.agreements), version: t.version + 1 })
+    Object.assign(t, { resolutionDate: String(input.resolutionDate ?? new Date().toISOString().slice(0, 10)), resolvedBy: currentUser()!.username, involvedPartyIds: (input.involvedPartyIds as string[]).map((x) => relayUuid(String(x))), status: 'RESOLVED', resolutionAgreements: String(input.agreements), version: t.version + 1 })
   }),
   rejectTicket: ({ input }: { input: Args }) => startMutation(input, () => {
     requireRight(127007)
@@ -904,7 +934,7 @@ export const rootValue = {
     if (!t) throw new Error('Reclamação não encontrada.')
     if (t.status !== 'RECEIVED') throw new Error('Só é possível rejeitar reclamações recebidas.')
     if (!String(input.rejectionReason ?? '').trim()) throw new Error('O motivo da rejeição é obrigatório.')
-    Object.assign(t, { status: 'REJECTED', version: t.version + 1 })
+    Object.assign(t, { rejectionReason: String(input.rejectionReason), status: 'REJECTED', version: t.version + 1 })
     db.comments.push({ uuid: crypto.randomUUID(), ticketId: t.uuid, comment: String(input.rejectionReason), isResolution: false, dateCreated: new Date().toISOString(), user: currentUser()!.username })
   }),
   reopenTicket: ({ input }: { input: Args }) => startMutation(input, () => {

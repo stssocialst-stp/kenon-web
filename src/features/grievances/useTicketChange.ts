@@ -11,7 +11,7 @@ import { AdmitTicketMutation, CreateCommentMutation, RejectTicketMutation, Reope
  * Note: the backend's `resolution` field is a time-to-resolve in "days,hours" format, not a text,
  * so the resolution text is recorded as a comment.
  */
-export interface TicketChange { status?: TicketStatus; comment?: string; admit?: { priorityId: string; functionalAreaId: string }; parties?: string[] }
+export interface TicketChange { status?: TicketStatus; comment?: string; admit?: { priorityId: string; functionalAreaId: string; involvesChildren: boolean }; parties?: string[]; resolutionDate?: string }
 
 const CLOSED: TicketStatus[] = ['RESOLVED', 'CLOSED', 'REJECTED']
 
@@ -38,7 +38,7 @@ export function useTicketChange(ticket: { id: string; code?: string | null; stat
       if (statusChanged) {
         const to = change.status!
         if (to === 'RESOLVED') {
-          await runAsyncMutation(ResolveTicketMutation, { id, agreements: comment || '', involvedPartyIds: change.parties ?? [], resolutionDate: new Date().toISOString().slice(0, 10) }, label)
+          await runAsyncMutation(ResolveTicketMutation, { id, agreements: comment || '', involvedPartyIds: change.parties ?? [], resolutionDate: change.resolutionDate || new Date().toISOString().slice(0, 10) }, label)
           commentUsed = true
         } else if (to === 'REJECTED') {
           await runAsyncMutation(RejectTicketMutation, { id, rejectionReason: comment || '' }, label)

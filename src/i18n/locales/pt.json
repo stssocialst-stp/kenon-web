@@ -583,16 +583,16 @@
     "new": "Nova queixa",
     "searchPlaceholder": "Código, título ou reclamante",
     "tab": {
-      "open": "Abertas",
+      "mine": "A minha fila",
       "received": "Recebidas",
-      "inProgress": "Em análise",
+      "pending": "Pendentes",
       "resolved": "Resolvidas",
-      "closed": "Fechadas"
+      "closed": "Rejeitadas"
     },
     "status": {
-      "RECEIVED": "Recebida",
-      "OPEN": "Aberta",
-      "IN_PROGRESS": "Em análise",
+      "RECEIVED": "Recebido (a aguardar admissão)",
+      "OPEN": "Pendente (em resolução)",
+      "IN_PROGRESS": "Pendente (em resolução)",
       "RESOLVED": "Resolvida",
       "REJECTED": "Rejeitada",
       "CLOSED": "Fechada"
@@ -673,7 +673,8 @@
       "female": "Feminino",
       "district": "Distrito",
       "locality": "Localidade",
-      "idNumber": "N.º de identificação"
+      "idNumber": "N.º de identificação",
+      "otherContact": "Outro contacto"
     },
     "openedToday": "aberta hoje",
     "functionalArea": "Área funcional",
@@ -716,7 +717,11 @@
       "noComments": "Sem comentários.",
       "signReporter": "Assinatura do reclamante",
       "signStaff": "Assinatura do técnico"
-    }
+    },
+    "subcategory": "Subcategoria",
+    "resolutionDate": "Data de resolução",
+    "admitted": "Admitida",
+    "identified": "Identificado"
   },
   "payrolls": {
     "subtitle": "Do cálculo à reconciliação: cada folha passa por Pendente, Aprovada e Reconciliada.",
@@ -1731,7 +1736,9 @@
       "f": {
         "descricao": "Descrição",
         "ordem": "Ordem",
-        "duracaoSemanas": "Duração (semanas)"
+        "duracaoSemanas": "Duração (semanas)",
+        "parent": "Categoria-mãe",
+        "noParent": "— Nenhuma (categoria principal) —"
       }
     },
     "edu": {

@@ -583,19 +583,19 @@
     "new": "Nouvelle plainte",
     "searchPlaceholder": "Code, titre ou plaignant",
     "tab": {
-      "open": "Ouvertes",
+      "mine": "Ma file",
       "received": "Reçues",
-      "inProgress": "En analyse",
+      "pending": "En attente",
       "resolved": "Résolues",
-      "closed": "Fermées"
+      "closed": "Rejetées"
     },
     "status": {
-      "RECEIVED": "Reçue",
-      "OPEN": "Ouverte",
-      "IN_PROGRESS": "En analyse",
+      "RECEIVED": "Reçue (en attente d'admission)",
+      "OPEN": "En attente (en résolution)",
+      "IN_PROGRESS": "En attente (en résolution)",
       "RESOLVED": "Résolue",
       "REJECTED": "Rejetée",
-      "CLOSED": "Fermée"
+      "CLOSED": "Clôturée"
     },
     "priority": "Priorité",
     "category": "Catégorie",
@@ -673,7 +673,8 @@
       "female": "Féminin",
       "district": "District",
       "locality": "Localité",
-      "idNumber": "N° d'identification"
+      "idNumber": "N° d'identification",
+      "otherContact": "Autre contact"
     },
     "openedToday": "ouverte aujourd’hui",
     "functionalArea": "Domaine fonctionnel",
@@ -716,7 +717,11 @@
       "noComments": "Aucun commentaire.",
       "signReporter": "Signature du plaignant",
       "signStaff": "Signature de l'agent"
-    }
+    },
+    "subcategory": "Sous-catégorie",
+    "resolutionDate": "Date de résolution",
+    "admitted": "Admise",
+    "identified": "Identifié"
   },
   "payrolls": {
     "subtitle": "Du calcul au rapprochement : chaque liste passe par En attente, Approuvée et Rapprochée.",
@@ -1731,7 +1736,9 @@
       "f": {
         "descricao": "Description",
         "ordem": "Ordre",
-        "duracaoSemanas": "Durée (semaines)"
+        "duracaoSemanas": "Durée (semaines)",
+        "parent": "Catégorie parente",
+        "noParent": "— Aucune (catégorie principale) —"
       }
     },
     "edu": {

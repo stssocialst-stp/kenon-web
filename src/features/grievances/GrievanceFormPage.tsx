@@ -11,7 +11,7 @@ import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { cn } from '../../ui/cn'
 import { readIndividual } from '../individuals/mapping'
 import { IndividualDetailQuery, IndividualListQuery } from '../individuals/queries'
-import { useTicketLookups } from './mapping'
+import { mainCategories, subcategoriesOf, useTicketLookups } from './mapping'
 import { useLocations } from '../common/locations'
 import { CreateTicketMutation, TicketByMutationQuery } from './queries'
 
@@ -26,6 +26,8 @@ interface Form {
   channelId: string
   reporterName: string
   reporterPhone: string
+  reporterOtherContact: string
+  mainCategoryId: string
   reporterDob: string
   reporterGender: string
   reporterDistrictId: string
@@ -34,7 +36,7 @@ interface Form {
   isAnonymous: boolean
   involvesChildren: boolean
 }
-const empty: Form = { title: '', description: '', dateOfIncident: '', priorityId: '', categoryId: '', flagsId: '', channelId: '', reporterName: '', reporterPhone: '', reporterDob: '', reporterGender: '', reporterDistrictId: '', reporterLocality: '', reporterIdNumber: '', isAnonymous: false, involvesChildren: false }
+const empty: Form = { title: '', description: '', dateOfIncident: '', priorityId: '', categoryId: '', flagsId: '', channelId: '', reporterName: '', reporterPhone: '', reporterOtherContact: '', mainCategoryId: '', reporterDob: '', reporterGender: '', reporterDistrictId: '', reporterLocality: '', reporterIdNumber: '', isAnonymous: false, involvesChildren: false }
 type Errors = Partial<Record<keyof Form | 'reporter', string>>
 
 export function GrievanceFormPage() {
@@ -71,11 +73,13 @@ export function GrievanceFormPage() {
   const options = (matches.data?.individual?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
 
   const districts = useLocations('D', null, !form.isAnonymous && !reporter)
+  const subs = form.mainCategoryId ? subcategoriesOf(lookups.data?.categories, form.mainCategoryId) : []
   const validate = (): Errors => {
     const e: Errors = {}
     if (!form.title.trim()) e.title = 'validation.required'
     if (!form.description.trim()) e.description = 'validation.required'
-    if (!form.categoryId) e.categoryId = 'validation.required'
+    if (!form.mainCategoryId) e.mainCategoryId = 'validation.required'
+    else if (!form.categoryId) e.categoryId = 'validation.required'
     if (!form.channelId) e.channelId = 'validation.required'
     if (!form.isAnonymous && !reporter && !form.reporterName.trim()) e.reporter = 'validation.required'
     if (!form.isAnonymous && !reporter) {
@@ -101,7 +105,7 @@ export function GrievanceFormPage() {
     const title = form.title.trim()
     const who = form.isAnonymous ? {} : reporter
       ? { reporterType: 'Individual', reporterId: reporter.uuid, reporterName: reporter.name }
-      : { reporterName: form.reporterName.trim(), reporterPhone: form.reporterPhone.trim() || undefined,
+      : { reporterName: form.reporterName.trim(), reporterPhone: form.reporterPhone.trim() || undefined, reporterOtherContact: form.reporterOtherContact.trim() || undefined,
           reporterDob: form.reporterDob, reporterGender: form.reporterGender, reporterDistrictId: form.reporterDistrictId,
           reporterLocality: form.reporterLocality.trim() || undefined, reporterIdNumber: form.reporterIdNumber.trim() || undefined }
     try {
@@ -140,10 +144,10 @@ export function GrievanceFormPage() {
     </label>
   )
   const aria = (k: keyof Errors, required = false) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? `err-${k}` : undefined, 'aria-required': required || undefined })
-  const lookupSelect = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId', options: { uuid: string; nome: string }[] | undefined, required: boolean) => (
+  const lookupSelect = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId' | 'mainCategoryId', options: { id: string; nome: string }[] | undefined, required: boolean) => (
     <Select value={form[k]} onChange={(e) => set(k, e.target.value)} {...aria(k, required)}>
       <option value="">{t('common.select')}</option>
-      {options?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
+      {options?.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
     </Select>
   )
   const grid = 'grid gap-4 md:grid-cols-2'
@@ -200,6 +204,7 @@ export function GrievanceFormPage() {
               </div>
               {field('reporterName', t('grievances.form.reporterName'), <input value={form.reporterName} onChange={(e) => set('reporterName', e.target.value)} />)}
               {field('reporterPhone', t('grievances.form.phone'), <input type="tel" value={form.reporterPhone} onChange={(e) => set('reporterPhone', e.target.value)} />)}
+              {field('reporterOtherContact', t('grievances.form.otherContact'), <input value={form.reporterOtherContact} onChange={(e) => set('reporterOtherContact', e.target.value)} />)}
               {!reporter && <>
                 {field('reporterDob', t('grievances.form.dob'), <input type="date" max={new Date().toISOString().slice(0, 10)} value={form.reporterDob} onChange={(e) => set('reporterDob', e.target.value)} />, undefined, true)}
                 {field('reporterGender', t('grievances.form.gender'), <Select value={form.reporterGender} onChange={(e) => set('reporterGender', e.target.value)}><option value="">—</option><option value="M">{t('grievances.form.male')}</option><option value="F">{t('grievances.form.female')}</option></Select>, undefined, true)}
@@ -213,7 +218,8 @@ export function GrievanceFormPage() {
 
         <Card title={`3. ${t('grievances.form.classification')}`}>
           <div className="grid gap-4 md:grid-cols-3">
-            {field('categoryId', t('grievances.category'), lookupSelect('categoryId', lookups.data?.categories, true), undefined, true)}
+            {field('mainCategoryId', t('grievances.category'), <Select value={form.mainCategoryId} onChange={(e) => { const v = e.target.value; setForm((f) => ({ ...f, mainCategoryId: v, categoryId: v && subcategoriesOf(lookups.data?.categories, v).length === 0 ? v : '' })) }} aria-required><option value="">{t('common.select')}</option>{mainCategories(lookups.data?.categories).map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}</Select>, undefined, true)}
+            {subs.length > 0 && field('categoryId', t('grievances.subcategory'), lookupSelect('categoryId', subs, true), undefined, true)}
             {field('channelId', t('grievances.channel'), lookupSelect('channelId', lookups.data?.channels, true), undefined, true)}
             {field('priorityId', t('grievances.priority'), lookupSelect('priorityId', lookups.data?.priorities, false))}
             {field('flagsId', t('grievances.flags'), lookupSelect('flagsId', lookups.data?.flags, false))}

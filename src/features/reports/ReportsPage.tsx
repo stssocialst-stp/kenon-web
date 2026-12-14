@@ -104,7 +104,7 @@ export function ReportsPage() {
     loading = tickets.isLoading; error = tickets.error; retry = () => void tickets.refetch()
     const d = tickets.data
     const rows = [
-      [t('grievances.tab.received'), n(d?.received?.totalCount)], [t('grievances.tab.inProgress'), n(d?.inProgress?.totalCount)],
+      [t('grievances.tab.received'), n(d?.received?.totalCount)], [t('grievances.tab.pending'), n(d?.pending?.totalCount)],
       [t('grievances.tab.resolved'), n(d?.resolved?.totalCount)], [t('grievances.tab.closed'), n(d?.closed?.totalCount)],
     ]
     table = { head: [t('fields.status'), t('reports.col.tickets')], rows, numeric: [1], total: [t('reports.total'), sum(rows, 1)] }

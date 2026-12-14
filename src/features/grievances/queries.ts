@@ -28,6 +28,11 @@ export const TicketListQuery = graphql(`
     $categoryId: ID
     $channelId: ID
     $flagsId: ID
+    $myQueue: Boolean
+    $involvesChildren: Boolean
+    $isAnonymous: Boolean
+    $functionalAreaId: ID
+    $reporterDistrictId: ID
   ) {
     tickets(
       first: $first
@@ -39,6 +44,11 @@ export const TicketListQuery = graphql(`
       categoryId: $categoryId
       channelId: $channelId
       flagsId: $flagsId
+      myQueue: $myQueue
+      involvesChildren: $involvesChildren
+      isAnonymous: $isAnonymous
+      functionalAreaId: $functionalAreaId
+      reporterDistrictId: $reporterDistrictId
     ) {
       totalCount
       edges {
@@ -66,9 +76,9 @@ export const TicketListQuery = graphql(`
 
 export const TicketCountsQuery = graphql(`
   query TicketCounts {
-    open: tickets(status_In: [RECEIVED, OPEN, IN_PROGRESS], first: 1) { totalCount }
-    received: tickets(status_In: [RECEIVED, OPEN], first: 1) { totalCount }
-    inProgress: tickets(status_In: [IN_PROGRESS], first: 1) { totalCount }
+    mine: tickets(myQueue: true, first: 1) { totalCount }
+    received: tickets(status_In: [RECEIVED], first: 1) { totalCount }
+    pending: tickets(status_In: [OPEN, IN_PROGRESS], first: 1) { totalCount }
     resolved: tickets(status_In: [RESOLVED], first: 1) { totalCount }
     closed: tickets(status_In: [CLOSED, REJECTED], first: 1) { totalCount }
   }
@@ -100,8 +110,19 @@ export const TicketDetailQuery = graphql(`
           reporterIdNumber
           reporterLocality
           reporterDistrict { id uuid name }
+          reporterNia
+          reporterGender
+          reporterDob
+          reporterOtherContact
+          functionalArea { id name }
+          admittedBy { username }
+          admissionDate
+          rejectionReason
+          resolutionDate
+          resolvedBy { username }
+          involvedParties { edges { node { id nome } } }
           priority { id uuid codigo nome ordem }
-          category { id uuid nome }
+          category { id uuid nome parent { id nome } }
           channel { id uuid nome }
           flags { id uuid nome }
           attendingStaff { id username }

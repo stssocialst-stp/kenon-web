@@ -583,16 +583,16 @@
     "new": "New grievance",
     "searchPlaceholder": "Code, title or complainant",
     "tab": {
-      "open": "Open",
+      "mine": "My queue",
       "received": "Received",
-      "inProgress": "In review",
+      "pending": "Pending",
       "resolved": "Resolved",
-      "closed": "Closed"
+      "closed": "Rejected"
     },
     "status": {
-      "RECEIVED": "Received",
-      "OPEN": "Open",
-      "IN_PROGRESS": "In review",
+      "RECEIVED": "Received (awaiting admission)",
+      "OPEN": "Pending (being resolved)",
+      "IN_PROGRESS": "Pending (being resolved)",
       "RESOLVED": "Resolved",
       "REJECTED": "Rejected",
       "CLOSED": "Closed"
@@ -673,7 +673,8 @@
       "female": "Female",
       "district": "District",
       "locality": "Locality",
-      "idNumber": "ID number"
+      "idNumber": "ID number",
+      "otherContact": "Other contact"
     },
     "openedToday": "opened today",
     "functionalArea": "Functional area",
@@ -716,7 +717,11 @@
       "noComments": "No comments.",
       "signReporter": "Complainant's signature",
       "signStaff": "Officer's signature"
-    }
+    },
+    "subcategory": "Subcategory",
+    "resolutionDate": "Resolution date",
+    "admitted": "Admitted",
+    "identified": "Identified"
   },
   "payrolls": {
     "subtitle": "From calculation to reconciliation: each payroll goes through Pending, Approved and Reconciled.",
@@ -1731,7 +1736,9 @@
       "f": {
         "descricao": "Description",
         "ordem": "Order",
-        "duracaoSemanas": "Duration (weeks)"
+        "duracaoSemanas": "Duration (weeks)",
+        "parent": "Parent category",
+        "noParent": "— None (main category) —"
       }
     },
     "edu": {

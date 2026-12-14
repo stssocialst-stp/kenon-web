@@ -1,3 +1,4 @@
+import { Select } from '../../ui/Select'
 import type { ReactNode } from 'react'
 import { useViewOnly } from '../../ui/viewOnly'
 import { ViewDialog } from '../../ui/ViewDialog'
@@ -107,13 +108,13 @@ export function CatalogPage({ kind }: { kind: string }) {
         ...c.extra.map((k): [string, ReactNode] => [t(`settings.cat.f.${k}`), viewing[k]]),
         [t('fields.status'), t(viewing.ativo ? 'settings.active' : 'settings.cat.inactive')],
       ]} />}
-      {editing && <CatalogDialog conf={c} title={title} nextOrder={rows.reduce((m, r) => Math.max(m, r.ordem ?? 0), 0) + 1} row={editing === 'new' ? undefined : editing} toInput={input} onSaved={refresh} onClose={() => setEditing(null)} />}
+      {editing && <CatalogDialog conf={c} title={title} nextOrder={rows.reduce((m, r) => Math.max(m, r.ordem ?? 0), 0) + 1} row={editing === 'new' ? undefined : editing} toInput={input} onSaved={refresh} onClose={() => setEditing(null)} parents={kind === 'ticketCategories' ? rows.filter((r) => !r.parent) : undefined} />}
       {deleting && <ConfirmDialog danger title={t('settings.cat.deleteTitle', { name: deleting.nome })} message={t('settings.cat.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(deleting)} onCancel={() => setDeleting(null)} />}
     </Page>
   )
 }
 
-function CatalogDialog({ conf, title, nextOrder, row, toInput, onSaved, onClose }: { conf: Conf; title: string; nextOrder: number; row?: Item; toInput(r: Item): Record<string, unknown>; onSaved(): Promise<unknown>; onClose(): void }) {
+function CatalogDialog({ conf, title, nextOrder, row, toInput, onSaved, onClose, parents }: { conf: Conf; title: string; nextOrder: number; row?: Item; toInput(r: Item): Record<string, unknown>; onSaved(): Promise<unknown>; onClose(): void; parents?: Item[] }) {
   const { t } = useTranslation()
   const ro = useViewOnly()
   const [f, setF] = useState<Item>(row ?? { id: '', uuid: '', codigo: '', nome: '', ativo: true, descricao: '', ordem: conf.extra.includes('ordem') ? nextOrder : null, duracaoSemanas: null })
@@ -141,6 +142,7 @@ function CatalogDialog({ conf, title, nextOrder, row, toInput, onSaved, onClose 
         <label className="field"><span>{t('settings.col.name')} *</span><input value={f.nome} onChange={(e) => set('nome', e.target.value)} /></label>
         {conf.extra.includes('ordem') && <label className="field"><span>{t('settings.cat.f.ordem')}</span><input type="number" min={0} value={f.ordem ?? ''} onChange={(e) => set('ordem', num(e.target.value))} /></label>}
         {conf.extra.includes('duracaoSemanas') && <label className="field"><span>{t('settings.cat.f.duracaoSemanas')}</span><input type="number" min={0} value={f.duracaoSemanas ?? ''} onChange={(e) => set('duracaoSemanas', num(e.target.value))} /></label>}
+        {parents && <label className="field sm:col-span-2"><span>{t('settings.cat.f.parent')}</span><Select value={f.parent?.id ?? ''} onChange={(e) => set('parent', e.target.value ? { id: e.target.value } : null)}><option value="">{t('settings.cat.f.noParent')}</option>{parents.filter((p) => p.id !== row?.id).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</Select></label>}
         {conf.extra.includes('descricao') && <label className="field sm:col-span-2"><span>{t('settings.cat.f.descricao')}</span><textarea rows={3} value={f.descricao ?? ''} onChange={(e) => set('descricao', e.target.value)} /></label>}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} /> {t('settings.active')}</label>
       </fieldset>

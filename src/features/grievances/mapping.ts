@@ -3,12 +3,13 @@ import { gqlRequest } from '../../api/client'
 import type { TicketStatus } from '../../gql/graphql'
 import { TicketLookupsQuery } from './queries'
 
-export const TICKET_TABS = ['open', 'received', 'inProgress', 'resolved', 'closed'] as const
+/** Roteiro work lists. "mine" is tickets(myQueue: true): Received ones for 127007, plus Pending ones of the user's functional areas. */
+export const TICKET_TABS = ['mine', 'received', 'pending', 'resolved', 'closed'] as const
 export type TicketTab = (typeof TICKET_TABS)[number]
-export const TAB_STATUSES: Record<TicketTab, TicketStatus[]> = {
-  open: ['RECEIVED', 'OPEN', 'IN_PROGRESS'],
-  received: ['RECEIVED', 'OPEN'],
-  inProgress: ['IN_PROGRESS'],
+export const TAB_STATUSES: Record<TicketTab, TicketStatus[] | undefined> = {
+  mine: undefined,
+  received: ['RECEIVED'],
+  pending: ['OPEN', 'IN_PROGRESS'],
   resolved: ['RESOLVED'],
   closed: ['CLOSED', 'REJECTED'],
 }
@@ -49,6 +50,18 @@ export function reporterLabel(t: { isAnonymous?: boolean | null; reporterName?: 
   if (t.isAnonymous) return anonymous
   const full = [t.reporterFirstName, t.reporterLastName].filter(Boolean).join(' ')
   return full || t.reporterName || null
+}
+
+type Cat = { id: string; uuid: string; nome: string; parent?: { id: string } | null }
+/** Roteiro: main categories (no parent) and their subcategories. A main category without subcategories ("Outros") is chosen directly. */
+export const mainCategories = <T extends Cat>(all: T[] | undefined) => (all ?? []).filter((c) => !c.parent)
+export const subcategoriesOf = <T extends Cat>(all: T[] | undefined, mainId: string) => (all ?? []).filter((c) => c.parent?.id === mainId)
+/** Leaf categories ("Main › Sub", or the main one when it has no subcategories), for flat selects. */
+export function leafCategories<T extends Cat>(all: T[] | undefined): { id: string; uuid: string; nome: string }[] {
+  return mainCategories(all).flatMap((m) => {
+    const subs = subcategoriesOf(all, m.id)
+    return subs.length ? subs.map((s) => ({ id: s.id, uuid: s.uuid, nome: `${m.nome} › ${s.nome}` })) : [{ id: m.id, uuid: m.uuid, nome: m.nome }]
+  })
 }
 
 export function useTicketLookups() {

@@ -20,7 +20,7 @@ export interface MockBenefitPlan {
 export type BeneficiaryStatus = 'POTENTIAL' | 'ACTIVE' | 'GRADUATED' | 'SUSPENDED'
 /** One row per (plan, group) or (plan, individual): `subjectId` is the group or individual uuid. */
 export interface MockBeneficiary { uuid: string; planId: string; subjectId: string; status: BeneficiaryStatus; dateValidFrom: string; isDeleted: boolean }
-export interface MockLookup { uuid: string; codigo: string; nome: string; ordem: number }
+export interface MockLookup { uuid: string; codigo: string; nome: string; ordem: number; parentId?: string | null }
 export type TicketStatus = 'RECEIVED' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED' | 'CLOSED'
 export interface MockTicket {
   uuid: string; code: string; title: string; description: string; status: TicketStatus; resolution: string | null; resolutionAgreements: string | null
@@ -28,6 +28,8 @@ export interface MockTicket {
   reporterId: string | null; reporterName: string | null; reporterPhone: string | null; isAnonymous: boolean; involvesChildren: boolean
   dateOfIncident: string | null; dueDate: string | null; attendingStaff: string | null
   dateCreated: string; dateUpdated: string; userCreated: string; isDeleted: boolean; version: number; clientMutationId?: string
+  reporterDob?: string | null; reporterGender?: string | null; reporterDistrictId?: string | null; reporterLocality?: string | null; reporterIdNumber?: string | null; reporterOtherContact?: string | null
+  functionalAreaId?: string | null; admittedBy?: string | null; admissionDate?: string | null; rejectionReason?: string | null; resolutionDate?: string | null; resolvedBy?: string | null; involvedPartyIds?: string[]
 }
 export interface MockComment { uuid: string; ticketId: string; comment: string; isResolution: boolean; dateCreated: string; user: string }
 export interface MockPaymentCycle { uuid: string; code: string; startDate: string; endDate: string; status: 'PENDING' | 'ACTIVE' | 'SUSPENDED'; dateCreated: string }
@@ -380,7 +382,10 @@ export function createSeed(seed = 20261207) {
   // ---- Grievances (MRR)
   const lookup = (rows: [string, string][]): MockLookup[] => rows.map(([codigo, nome], i) => ({ uuid: uuid(), codigo, nome, ordem: i + 1 }))
   const ticketPriorities = lookup([['ALTA', 'Alta'], ['MEDIA', 'Média'], ['BAIXA', 'Baixa']])
-  const ticketCategories = lookup([['PAG', 'Pagamentos'], ['ELEG', 'Elegibilidade'], ['DADOS', 'Dados pessoais'], ['PEP', 'PEP+'], ['OUTRO', 'Outros']])
+  // Roteiro: subcategories first (seed tickets use indexes 0-3), then the main categories; "Outros" has no subcategories.
+  const ticketCategories = lookup([['PAG_ATR', 'Pagamento em atraso'], ['SOC_EXC', 'Exclusão indevida'], ['SOC_DAD', 'Dados pessoais incorretos'], ['DES_PEP', 'Atividades PEP+'], ['OUTROS', 'Outros'], ['PAG_VAL', 'Valor incorreto'], ['PAG', 'Problemas de Pagamento'], ['SOC', 'Social'], ['DES', 'Desempenho do Projeto']])
+  const catParent: Record<string, string> = { PAG_ATR: 'PAG', PAG_VAL: 'PAG', SOC_EXC: 'SOC', SOC_DAD: 'SOC', DES_PEP: 'DES' }
+  ticketCategories.forEach((c) => { c.parentId = catParent[c.codigo] ? ticketCategories.find((p) => p.codigo === catParent[c.codigo])!.uuid : null })
   const ticketChannels = lookup([['PRES', 'Presencial'], ['TEL', 'Telefone'], ['LV', 'Linha verde'], ['AGC', 'Agente comunitário']])
   const ticketDefs: [string, number, number, number, TicketStatus, number][] = [
     ['Pagamento de novembro não recebido', 0, 0, 0, 'RECEIVED', 2],

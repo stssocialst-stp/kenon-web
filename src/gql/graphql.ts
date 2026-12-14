@@ -1415,6 +1415,10 @@ export type TicketAttachmentInputType = {
   url?: string | null | undefined;
 };
 
+export type TicketReporterGender =
+  | 'F'
+  | 'M';
+
 export type TicketStatus =
   | 'CLOSED'
   | 'IN_PROGRESS'
@@ -2261,6 +2265,11 @@ export type TicketListQueryVariables = Exact<{
   categoryId?: string | number | null | undefined;
   channelId?: string | number | null | undefined;
   flagsId?: string | number | null | undefined;
+  myQueue?: boolean | null | undefined;
+  involvesChildren?: boolean | null | undefined;
+  isAnonymous?: boolean | null | undefined;
+  functionalAreaId?: string | number | null | undefined;
+  reporterDistrictId?: string | number | null | undefined;
 }>;
 
 
@@ -2269,14 +2278,14 @@ export type TicketListQuery = { tickets: { totalCount: number | null, edges: Arr
 export type TicketCountsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type TicketCountsQuery = { open: { totalCount: number | null } | null, received: { totalCount: number | null } | null, inProgress: { totalCount: number | null } | null, resolved: { totalCount: number | null } | null, closed: { totalCount: number | null } | null };
+export type TicketCountsQuery = { mine: { totalCount: number | null } | null, received: { totalCount: number | null } | null, pending: { totalCount: number | null } | null, resolved: { totalCount: number | null } | null, closed: { totalCount: number | null } | null };
 
 export type TicketDetailQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type TicketDetailQuery = { tickets: { edges: Array<{ node: { id: string, code: string | null, title: string | null, description: string | null, status: TicketStatus, resolutionAgreements: string | null, dateCreated: string | null, dateUpdated: string | null, dateOfIncident: string | null, dueDate: string | null, isAnonymous: boolean, involvesChildren: boolean, reporterId: string | null, reporterTypeName: string | null, reporterName: string | null, reporterFirstName: string | null, reporterLastName: string | null, reporterPhone: string | null, reporterIdNumber: string | null, reporterLocality: string | null, attachmentsCount: number | null, reporterDistrict: { id: string, uuid: string, name: string | null } | null, priority: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null, category: { id: string, uuid: string, nome: string } | null, channel: { id: string, uuid: string, nome: string } | null, flags: { id: string, uuid: string, nome: string } | null, attendingStaff: { id: string, username: string } | null, userCreated: { username: string } } | null } | null> } | null };
+export type TicketDetailQuery = { tickets: { edges: Array<{ node: { id: string, code: string | null, title: string | null, description: string | null, status: TicketStatus, resolutionAgreements: string | null, dateCreated: string | null, dateUpdated: string | null, dateOfIncident: string | null, dueDate: string | null, isAnonymous: boolean, involvesChildren: boolean, reporterId: string | null, reporterTypeName: string | null, reporterName: string | null, reporterFirstName: string | null, reporterLastName: string | null, reporterPhone: string | null, reporterIdNumber: string | null, reporterLocality: string | null, reporterNia: string | null, reporterGender: TicketReporterGender | null, reporterDob: string | null, reporterOtherContact: string | null, admissionDate: string | null, rejectionReason: string | null, resolutionDate: string | null, attachmentsCount: number | null, reporterDistrict: { id: string, uuid: string, name: string | null } | null, functionalArea: { id: string, name: string } | null, admittedBy: { username: string } | null, resolvedBy: { username: string } | null, involvedParties: { edges: Array<{ node: { id: string, nome: string } | null } | null> }, priority: { id: string, uuid: string, codigo: string, nome: string, ordem: number } | null, category: { id: string, uuid: string, nome: string, parent: { id: string, nome: string } | null } | null, channel: { id: string, uuid: string, nome: string } | null, flags: { id: string, uuid: string, nome: string } | null, attendingStaff: { id: string, username: string } | null, userCreated: { username: string } } | null } | null> } | null };
 
 export type TicketByMutationQueryVariables = Exact<{
   clientMutationId: string;
@@ -4285,7 +4294,7 @@ export const TicketLookupsDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<TicketLookupsQuery, TicketLookupsQueryVariables>;
 export const TicketListDocument = new TypedDocumentString(`
-    query TicketList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [TicketStatus], $priorityId: ID, $categoryId: ID, $channelId: ID, $flagsId: ID) {
+    query TicketList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [TicketStatus], $priorityId: ID, $categoryId: ID, $channelId: ID, $flagsId: ID, $myQueue: Boolean, $involvesChildren: Boolean, $isAnonymous: Boolean, $functionalAreaId: ID, $reporterDistrictId: ID) {
   tickets(
     first: $first
     offset: $offset
@@ -4296,6 +4305,11 @@ export const TicketListDocument = new TypedDocumentString(`
     categoryId: $categoryId
     channelId: $channelId
     flagsId: $flagsId
+    myQueue: $myQueue
+    involvesChildren: $involvesChildren
+    isAnonymous: $isAnonymous
+    functionalAreaId: $functionalAreaId
+    reporterDistrictId: $reporterDistrictId
   ) {
     totalCount
     edges {
@@ -4339,13 +4353,13 @@ export const TicketListDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<TicketListQuery, TicketListQueryVariables>;
 export const TicketCountsDocument = new TypedDocumentString(`
     query TicketCounts {
-  open: tickets(status_In: [RECEIVED, OPEN, IN_PROGRESS], first: 1) {
+  mine: tickets(myQueue: true, first: 1) {
     totalCount
   }
-  received: tickets(status_In: [RECEIVED, OPEN], first: 1) {
+  received: tickets(status_In: [RECEIVED], first: 1) {
     totalCount
   }
-  inProgress: tickets(status_In: [IN_PROGRESS], first: 1) {
+  pending: tickets(status_In: [OPEN, IN_PROGRESS], first: 1) {
     totalCount
   }
   resolved: tickets(status_In: [RESOLVED], first: 1) {
@@ -4386,6 +4400,31 @@ export const TicketDetailDocument = new TypedDocumentString(`
           uuid
           name
         }
+        reporterNia
+        reporterGender
+        reporterDob
+        reporterOtherContact
+        functionalArea {
+          id
+          name
+        }
+        admittedBy {
+          username
+        }
+        admissionDate
+        rejectionReason
+        resolutionDate
+        resolvedBy {
+          username
+        }
+        involvedParties {
+          edges {
+            node {
+              id
+              nome
+            }
+          }
+        }
         priority {
           id
           uuid
@@ -4397,6 +4436,10 @@ export const TicketDetailDocument = new TypedDocumentString(`
           id
           uuid
           nome
+          parent {
+            id
+            nome
+          }
         }
         channel {
           id

@@ -1,5 +1,5 @@
 import { Select } from '../../ui/Select'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -14,23 +14,23 @@ import { formatDate, formatDateTime, initials } from '../../ui/format'
 import { Alert, BackLink, Card, Page } from '../../ui/layout'
 import { DetailHeader } from '../common/DetailParts'
 import type { TicketStatus } from '../../gql/graphql'
-import { daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
+import { leafCategories, daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
 import { InvolvedPartiesQuery, FunctionalAreasQuery, DeleteTicketMutation, TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
 import { runAsyncMutation } from '../../api/asyncMutation'
 import { SaveDialog } from '../settings/EducationPages'
 import { toUuid } from '../common/relayId'
 
-type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { uuid?: string | null } | null; category?: { uuid?: string | null } | null; channel?: { uuid?: string | null } | null; flags?: { uuid?: string | null } | null; involvesChildren?: boolean | null }
+type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { id: string } | null; category?: { id: string } | null; channel?: { id: string } | null; flags?: { id: string } | null; involvesChildren?: boolean | null }
 
 function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string; onClose(): void }) {
   const { t } = useTranslation()
   const lookups = useTicketLookups()
-  const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.uuid ?? '', categoryId: tk.category?.uuid ?? '', channelId: tk.channel?.uuid ?? '', flagsId: tk.flags?.uuid ?? '' })
-  const sel = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId', label: string, opts: { uuid: string; nome: string }[] | undefined, required: boolean) => (
+  const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.id ?? '', categoryId: tk.category?.id ?? '', channelId: tk.channel?.id ?? '', flagsId: tk.flags?.id ?? '' })
+  const sel = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId', label: string, opts: { id: string; nome: string }[] | undefined, required: boolean) => (
     <label className="field"><span>{label}{required && ' *'}</span>
       <Select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>
         <option value="">{required ? t('common.select') : '—'}</option>
-        {opts?.map((o) => <option key={o.uuid} value={o.uuid}>{o.nome}</option>)}
+        {opts?.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
       </Select>
     </label>
   )
@@ -39,7 +39,7 @@ function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string;
       validate={() => (!f.title.trim() || !f.categoryId || !f.channelId ? t('pep.forms.required') : undefined)}
       save={() => runAsyncMutation(UpdateTicketMutation, { id: toUuid(ticketId), title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId, flagsId: f.flagsId || null }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
       <label className="field sm:col-span-2"><span>{t('grievances.form.titleField')} *</span><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
-      {sel('categoryId', t('grievances.category'), lookups.data?.categories, true)}
+      {sel('categoryId', t('grievances.category'), leafCategories(lookups.data?.categories), true)}
       {sel('channelId', t('grievances.channel'), lookups.data?.channels, true)}
       {sel('priorityId', t('grievances.priority'), lookups.data?.priorities, false)}
       {sel('flagsId', t('grievances.flags'), lookups.data?.flags, false)}
@@ -68,6 +68,7 @@ export function GrievanceDetailPage() {
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const [parties, setParties] = useState<string[]>([])
+  const [resolvedOn, setResolvedOn] = useState(new Date().toISOString().slice(0, 10))
   const [deleting, setDeleting] = useState(false)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const navigate = useNavigate()
@@ -91,7 +92,7 @@ export function GrievanceDetailPage() {
   }
   const submitResolution = async (e: FormEvent) => {
     e.preventDefault()
-    if (await change.save({ status: 'RESOLVED', comment: resolution, parties })) { setResolving(false); setResolution(''); setParties([]) }
+    if (await change.save({ status: 'RESOLVED', comment: resolution, parties, resolutionDate: resolvedOn })) { setResolving(false); setResolution(''); setParties([]) }
   }
 
   const removeTicket = async () => {
@@ -188,7 +189,7 @@ export function GrievanceDetailPage() {
               <dl className="kv">
                 <dt>{t('fields.status')}</dt><dd>{t(`grievances.status.${tk.status}`)}</dd>
                 <dt>{t('grievances.priority')}</dt><dd>{tk.priority?.nome ?? '—'}</dd>
-                <dt>{t('grievances.category')}</dt><dd>{tk.category?.nome ?? '—'}</dd>
+                <dt>{t('grievances.category')}</dt><dd>{tk.category ? (tk.category.parent ? `${tk.category.parent.nome} › ${tk.category.nome}` : tk.category.nome) : '—'}</dd>
                 <dt>{t('grievances.channel')}</dt><dd>{tk.channel?.nome ?? '—'}</dd>
                 {tk.flags && <><dt>{t('grievances.flags')}</dt><dd><span className="badge badge-warn">{tk.flags.nome}</span></dd></>}
                 <dt>{t('grievances.assignee')}</dt><dd className={tk.attendingStaff ? undefined : 'missing'}>{tk.attendingStaff?.username ?? t('grievances.unassigned')}</dd>
@@ -200,11 +201,17 @@ export function GrievanceDetailPage() {
                   {due != null && isOpen && <> · {due < 0 ? t('grievances.overdue') : t('grievances.daysLeft', { count: due })}</>}
                 </dd>
                 {tk.involvesChildren && <><dt>{t('grievances.involvesChildren')}</dt><dd>✓</dd></>}
+                {tk.functionalArea && <><dt>{t('grievances.functionalArea')}</dt><dd>{tk.functionalArea.name}</dd></>}
+                {tk.admissionDate && <><dt>{t('grievances.admitted')}</dt><dd>{formatDate(tk.admissionDate, lang)}{tk.admittedBy && ` · ${tk.admittedBy.username}`}</dd></>}
+                {tk.rejectionReason && <><dt>{t('grievances.rejectReason')}</dt><dd>{tk.rejectionReason}</dd></>}
+                {tk.resolutionDate && <><dt>{t('grievances.resolutionDate')}</dt><dd>{formatDate(tk.resolutionDate, lang)}{tk.resolvedBy && ` · ${tk.resolvedBy.username}`}</dd></>}
+                {(tk.involvedParties?.edges.length ?? 0) > 0 && <><dt>{t('grievances.involvedParties')}</dt><dd>{tk.involvedParties!.edges.flatMap((e) => (e?.node ? [e.node.nome] : [])).join(', ')}</dd></>}
               </dl>
             </Card>
             <Card title={t('grievances.reporter')} as="aside">
               <p className="font-semibold">{reporter ?? '—'}</p>
-              <p className="mt-0.5 text-sm text-muted">{[tk.reporterIdNumber, tk.reporterDistrict?.name ?? tk.reporterLocality, tk.reporterPhone].filter(Boolean).join(' · ')}</p>
+              <p className="mt-0.5 text-sm text-muted">{[tk.reporterNia && `NIA ${tk.reporterNia}`, tk.reporterIdNumber, tk.reporterGender && t(`grievances.form.${tk.reporterGender === 'F' ? 'female' : 'male'}`), tk.reporterDob && formatDate(String(tk.reporterDob), lang)].filter(Boolean).join(' · ')}</p>
+              <p className="text-sm text-muted">{[tk.reporterDistrict?.name, tk.reporterLocality, tk.reporterPhone, tk.reporterOtherContact].filter(Boolean).join(' · ')}</p>
               {tk.reporterTypeName === 'individual' && tk.reporterId && !tk.isAnonymous && (
                 <Link to={`/individuals/${tk.reporterId}`} className="btn btn-sm mt-3">{t('grievances.openIndividual')}</Link>
               )}
@@ -238,6 +245,7 @@ export function GrievanceDetailPage() {
               {t('grievances.resolution')}
               <textarea rows={4} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder={t('grievances.resolutionPlaceholder')} />
             </label>
+            <label className="field mt-4 w-48">{t('grievances.resolutionDate')}<input type="date" max={new Date().toISOString().slice(0, 10)} value={resolvedOn} onChange={(e) => setResolvedOn(e.target.value)} /></label>
             <fieldset className="mt-4">
               <legend className="mb-2 text-sm font-semibold">{t('grievances.involvedParties')} *</legend>
               <div className="grid gap-1 sm:grid-cols-2">
@@ -254,24 +262,28 @@ export function GrievanceDetailPage() {
 }
 
 /** admitTicket decodes both ids, so they go as Relay ids. It needs a priority and a functional area (a role) on the backend. */
-function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean; onClose(): void; onAdmit(a: { priorityId: string; functionalAreaId: string }): void }) {
+function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean; onClose(): void; onAdmit(a: { priorityId: string; functionalAreaId: string; involvesChildren: boolean }): void }) {
   const { t } = useTranslation()
   const lookups = useTicketLookups()
   const roles = useQuery({ queryKey: ['functionalAreas'], queryFn: () => gqlRequest(FunctionalAreasQuery), staleTime: 300_000 })
   const [picked, setPriority] = useState('')
-  const priorityId = picked || (lookups.data?.priorities?.find((o) => o.uuid === tk.priority?.uuid)?.id ?? '')
+  const priorityId = picked || (tk.priority?.id ?? '')
   const [functionalAreaId, setArea] = useState('')
   const high = lookups.data?.priorities?.find((o) => o.codigo === 'ALTA')
-  const childRule = !!tk.involvesChildren && !!priorityId && priorityId !== high?.id
+  const [children, setChildren] = useState(!!tk.involvesChildren)
+  // Grievances involving children must be High priority: pick it automatically.
+  useEffect(() => { if (children && high) setPriority(high.id) }, [children, high])
+  const childRule = children && !!priorityId && priorityId !== high?.id
   return (
     <Dialog title={t('grievances.startAnalysis')} onClose={onClose}
       actions={<>
         <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
-        <button className="btn btn-primary" disabled={saving || !priorityId || !functionalAreaId || childRule} onClick={() => onAdmit({ priorityId, functionalAreaId })}>
+        <button className="btn btn-primary" disabled={saving || !priorityId || !functionalAreaId || childRule} onClick={() => onAdmit({ priorityId, functionalAreaId, involvesChildren: children })}>
           {saving && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.startAnalysis')}
         </button>
       </>}>
       <div className="grid gap-4">
+        <label className="check"><input type="checkbox" checked={children} onChange={(e) => setChildren(e.target.checked)} /> {t('grievances.involvesChildren')}</label>
         <label className="field"><span>{t('grievances.priority')} *</span>
           <Select value={priorityId} onChange={(e) => setPriority(e.target.value)}>
             <option value="">{t('common.select')}</option>
