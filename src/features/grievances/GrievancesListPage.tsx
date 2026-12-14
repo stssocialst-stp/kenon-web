@@ -14,12 +14,12 @@ import { cn } from '../../ui/cn'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useListParams } from '../common/useListParams'
 import type { TicketListQuery as TicketListResult, TicketStatus } from '../../gql/graphql'
-import { leafCategories, daysSince, priorityColor, reporterLabel, STATUS_BADGE, TAB_STATUSES, TICKET_TABS, useTicketLookups, type TicketTab } from './mapping'
+import { useStaffUsers, leafCategories, daysSince, priorityColor, reporterLabel, STATUS_BADGE, TAB_STATUSES, TICKET_TABS, useTicketLookups, type TicketTab } from './mapping'
 import { FunctionalAreasQuery, TicketCountsQuery, TicketListQuery } from './queries'
 import { useLocations } from '../common/locations'
 import { useTicketChange } from './useTicketChange'
 
-const FILTERS = ['q', 'tab', 'priority', 'category', 'channel', 'flag', 'area', 'district', 'children', 'anon'] as const
+const FILTERS = ['q', 'tab', 'priority', 'category', 'channel', 'flag', 'area', 'district', 'staff', 'children', 'anon'] as const
 type Row = NonNullable<NonNullable<NonNullable<TicketListResult['tickets']>['edges'][number]>['node']>
 
 export function GrievancesListPage() {
@@ -33,6 +33,7 @@ export function GrievancesListPage() {
   const tab = (TICKET_TABS.includes(filters.tab as TicketTab) ? filters.tab : 'mine') as TicketTab
   const lookups = useTicketLookups()
   const districts = useLocations('D')
+  const staff = useStaffUsers()
   const areas = useQuery({ queryKey: ['functionalAreas'], staleTime: 300_000, queryFn: () => gqlRequest(FunctionalAreasQuery), select: (d) => (d.role?.edges ?? []).flatMap((e) => (e?.node ? [{ id: e.node.id, nome: e.node.name ?? '' }] : [])) })
 
   const variables = {
@@ -48,6 +49,7 @@ export function GrievancesListPage() {
     myQueue: tab === 'mine' || undefined,
     functionalAreaId: filters.area || undefined,
     reporterDistrictId: filters.district || undefined,
+    attendingStaffId: filters.staff || undefined,
     involvesChildren: filters.children === '1' || undefined,
     isAnonymous: filters.anon === '1' ? true : filters.anon === '0' ? false : undefined,
   }
@@ -67,11 +69,12 @@ export function GrievancesListPage() {
     filters.flag && chip('flag', `${t('grievances.flags')}: ${nameOf(lookups.data?.flags, filters.flag)}`),
     filters.area && chip('area', `${t('grievances.functionalArea')}: ${nameOf(areas.data, filters.area)}`),
     filters.district && chip('district', `${t('grievances.form.district')}: ${districts.data?.find((d) => d.id === filters.district)?.name ?? '…'}`),
+    filters.staff && chip('staff', `${t('grievances.assignee')}: ${nameOf(staff.data, filters.staff)}`),
     filters.children && chip('children', t('grievances.involvesChildren')),
     filters.anon && chip('anon', filters.anon === '1' ? t('grievances.anonymous') : t('grievances.identified')),
     filters.channel && chip('channel', `${t('grievances.channel')}: ${nameOf(lookups.data?.channels, filters.channel)}`),
   ].filter((c) => !!c)
-  const select = (label: string, key: 'priority' | 'category' | 'channel' | 'flag' | 'area' | 'district', options?: { id: string; nome: string }[]) => (
+  const select = (label: string, key: 'priority' | 'category' | 'channel' | 'flag' | 'area' | 'district' | 'staff', options?: { id: string; nome: string }[]) => (
     <label className="field w-40">
       {label}
       <Select value={filters[key]} onChange={(e) => update({ [key]: e.target.value })}>
@@ -111,13 +114,14 @@ export function GrievancesListPage() {
         })}
       </div>
 
-      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, priority: null, category: null, channel: null, flag: null, area: null, district: null, children: null, anon: null }) }}>
+      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, priority: null, category: null, channel: null, flag: null, area: null, district: null, staff: null, children: null, anon: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('grievances.searchPlaceholder')} />
         {select(t('grievances.priority'), 'priority', lookups.data?.priorities)}
         {select(t('grievances.category'), 'category', leafCategories(lookups.data?.categories))}
         {select(t('grievances.channel'), 'channel', lookups.data?.channels)}
         {select(t('grievances.flags'), 'flag', lookups.data?.flags)}
         {select(t('grievances.functionalArea'), 'area', areas.data)}
+        {select(t('grievances.assignee'), 'staff', staff.data)}
         {select(t('grievances.form.district'), 'district', districts.data?.map((d) => ({ id: d.id, nome: d.name ?? '' })))}
         <label className="field w-40">{t('grievances.reporter')}
           <Select value={filters.anon} onChange={(e) => update({ anon: e.target.value })}>

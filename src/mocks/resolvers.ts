@@ -318,6 +318,11 @@ function ticketInput(input: Args): Partial<Ticket> {
   const out: Partial<Ticket> = {}
   const keys = ['title', 'description', 'status', 'resolution', 'priorityId', 'categoryId', 'channelId', 'flagsId', 'reporterId', 'reporterName', 'reporterPhone', 'reporterDob', 'reporterGender', 'reporterDistrictId', 'reporterLocality', 'reporterIdNumber', 'reporterOtherContact', 'isAnonymous', 'involvesChildren', 'dateOfIncident', 'dueDate'] as const
   for (const k of keys) if (k in input) (out as Record<string, unknown>)[k] = input[k] ?? null
+  if ('attendingStaffId' in input) {
+    const u = input.attendingStaffId ? db.adminUsers.find((x) => x.uuid === input.attendingStaffId) : null
+    if (input.attendingStaffId && !u) throw new Error('Utilizador não encontrado.')
+    out.attendingStaff = u?.username ?? null
+  }
   return out
 }
 
@@ -864,6 +869,7 @@ export const rootValue = {
     if (args.isAnonymous != null) list = list.filter((t) => t.isAnonymous === args.isAnonymous)
     if (args.functionalAreaId) list = list.filter((t) => t.functionalAreaId === args.functionalAreaId)
     if (args.reporterDistrictId) list = list.filter((t) => t.reporterDistrictId === args.reporterDistrictId)
+    if (args.attendingStaff_Id) { const u = db.adminUsers.find((x) => x.uuid === args.attendingStaff_Id); list = list.filter((t) => !!u && t.attendingStaff === u.username) }
     if (args.myQueue) {
       // Like the backend: 127007 sees RECEIVED ones; everybody sees pending ones of their own roles (admin sees all pending).
       const u = currentUser()!
@@ -908,7 +914,6 @@ export const rootValue = {
     const t = db.tickets.find((x) => x.uuid === input.id)
     if (!t) throw new Error('Reclamação não encontrada.')
     Object.assign(t, ticketInput(input), { dateUpdated: new Date().toISOString(), version: t.version + 1 })
-    if (t.status !== 'RECEIVED' && !t.attendingStaff) t.attendingStaff = currentUser()!.username
   }),
   admitTicket: ({ input }: { input: Args }) => startMutation(input, () => {
     requireRight(127007)
@@ -918,7 +923,7 @@ export const rootValue = {
     if (!input.priorityId || !input.functionalAreaId) throw new Error('Prioridade e área funcional são obrigatórias.')
     const children = input.involvesChildren != null ? !!input.involvesChildren : t.involvesChildren
     if (children && db.ticketPriorities.find((p) => p.uuid === relayUuid(String(input.priorityId)))?.codigo !== 'ALTA') throw new Error('Reclamações que envolvem crianças têm de ter prioridade Alta.')
-    Object.assign(t, { involvesChildren: children, functionalAreaId: String(input.functionalAreaId), admittedBy: currentUser()!.username, admissionDate: new Date().toISOString().slice(0, 10), status: 'OPEN', priorityId: relayUuid(String(input.priorityId)), attendingStaff: t.attendingStaff ?? currentUser()!.username, version: t.version + 1 })
+    Object.assign(t, { involvesChildren: children, functionalAreaId: String(input.functionalAreaId), admittedBy: currentUser()!.username, admissionDate: new Date().toISOString().slice(0, 10), status: 'OPEN', priorityId: relayUuid(String(input.priorityId)), version: t.version + 1 })
   }),
   resolveTicket: ({ input }: { input: Args }) => startMutation(input, () => {
     requireRight(127006)

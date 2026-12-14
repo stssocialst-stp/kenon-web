@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { gqlRequest } from '../../api/client'
 import type { TicketStatus } from '../../gql/graphql'
-import { TicketLookupsQuery } from './queries'
+import { StaffUsersQuery, TicketLookupsQuery } from './queries'
+import { fetchAllNodes } from '../../api/fetchAll'
+import { toUuid } from '../common/relayId'
 
 /** Roteiro work lists. "mine" is tickets(myQueue: true): Received ones for 127007, plus Pending ones of the user's functional areas. */
 export const TICKET_TABS = ['mine', 'received', 'pending', 'resolved', 'closed'] as const
@@ -78,5 +80,18 @@ export function useTicketLookups() {
         flags: nodes(r.ticketFlags),
       }
     },
+  })
+}
+
+/** Users that can be the responsible (attendingStaff) of a ticket. `id` is the plain uuid updateTicket expects. */
+export function useStaffUsers(enabled = true) {
+  return useQuery({
+    queryKey: ['staffUsers'],
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => (await fetchAllNodes(StaffUsersQuery, {}, (r) => r.users)).nodes.map((u) => {
+      const full = [u.iUser?.otherNames, u.iUser?.lastName].filter(Boolean).join(' ')
+      return { id: toUuid(u.id), username: u.username, nome: full ? `${full} (${u.username})` : u.username }
+    }),
   })
 }

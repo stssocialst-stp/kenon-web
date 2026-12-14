@@ -33,6 +33,7 @@ export const TicketListQuery = graphql(`
     $isAnonymous: Boolean
     $functionalAreaId: ID
     $reporterDistrictId: ID
+    $attendingStaffId: ID
   ) {
     tickets(
       first: $first
@@ -49,6 +50,7 @@ export const TicketListQuery = graphql(`
       isAnonymous: $isAnonymous
       functionalAreaId: $functionalAreaId
       reporterDistrictId: $reporterDistrictId
+      attendingStaff_Id: $attendingStaffId
     ) {
       totalCount
       edges {
@@ -249,5 +251,14 @@ export const DeleteTicketAttachmentMutation = graphql(`
 export const DeleteTicketMutation = graphql(`
   mutation DeleteTicket($input: DeleteTicketMutationInput!) {
     deleteTicket(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const StaffUsersQuery = graphql(`
+  query StaffUsers($first: Int, $offset: Int) {
+    users(first: $first, offset: $offset, orderBy: ["iUser__last_name"]) {
+      totalCount
+      edges { node { id username iUser { otherNames lastName } } }
+    }
   }
 `)

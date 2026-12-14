@@ -605,6 +605,8 @@
     "openFor": "Ouverte depuis",
     "anonymous": "Anonyme",
     "unassigned": "Non attribuée",
+    "assignToMe": "M’attribuer",
+    "assignedToMe": "Attribuée à vous.",
     "assignee": "Responsable",
     "received": "Reçue",
     "dueDate": "Échéance",

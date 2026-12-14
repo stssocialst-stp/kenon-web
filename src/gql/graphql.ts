@@ -2270,6 +2270,7 @@ export type TicketListQueryVariables = Exact<{
   isAnonymous?: boolean | null | undefined;
   functionalAreaId?: string | number | null | undefined;
   reporterDistrictId?: string | number | null | undefined;
+  attendingStaffId?: string | number | null | undefined;
 }>;
 
 
@@ -2399,6 +2400,14 @@ export type DeleteTicketMutationVariables = Exact<{
 
 
 export type DeleteTicketMutation = { deleteTicket: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type StaffUsersQueryVariables = Exact<{
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
+}>;
+
+
+export type StaffUsersQuery = { users: { totalCount: number | null, edges: Array<{ node: { id: string, username: string, iUser: { otherNames: string, lastName: string } | null } | null } | null> } | null };
 
 export type GroupListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -4294,7 +4303,7 @@ export const TicketLookupsDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<TicketLookupsQuery, TicketLookupsQueryVariables>;
 export const TicketListDocument = new TypedDocumentString(`
-    query TicketList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [TicketStatus], $priorityId: ID, $categoryId: ID, $channelId: ID, $flagsId: ID, $myQueue: Boolean, $involvesChildren: Boolean, $isAnonymous: Boolean, $functionalAreaId: ID, $reporterDistrictId: ID) {
+    query TicketList($first: Int, $offset: Int, $orderBy: [String], $search: String, $statusIn: [TicketStatus], $priorityId: ID, $categoryId: ID, $channelId: ID, $flagsId: ID, $myQueue: Boolean, $involvesChildren: Boolean, $isAnonymous: Boolean, $functionalAreaId: ID, $reporterDistrictId: ID, $attendingStaffId: ID) {
   tickets(
     first: $first
     offset: $offset
@@ -4310,6 +4319,7 @@ export const TicketListDocument = new TypedDocumentString(`
     isAnonymous: $isAnonymous
     functionalAreaId: $functionalAreaId
     reporterDistrictId: $reporterDistrictId
+    attendingStaff_Id: $attendingStaffId
   ) {
     totalCount
     edges {
@@ -4647,6 +4657,23 @@ export const DeleteTicketDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteTicketMutation, DeleteTicketMutationVariables>;
+export const StaffUsersDocument = new TypedDocumentString(`
+    query StaffUsers($first: Int, $offset: Int) {
+  users(first: $first, offset: $offset, orderBy: ["iUser__last_name"]) {
+    totalCount
+    edges {
+      node {
+        id
+        username
+        iUser {
+          otherNames
+          lastName
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<StaffUsersQuery, StaffUsersQueryVariables>;
 export const GroupListDocument = new TypedDocumentString(`
     query GroupList($first: Int, $offset: Int, $search: String, $orderBy: [String], $sex: String, $parentLocation: String, $parentLocationLevel: Int, $hasChild: Boolean, $isIdProblem: Boolean) {
   group(

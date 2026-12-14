@@ -14,19 +14,20 @@ import { formatDate, formatDateTime, initials } from '../../ui/format'
 import { Alert, BackLink, Card, Page } from '../../ui/layout'
 import { DetailHeader } from '../common/DetailParts'
 import type { TicketStatus } from '../../gql/graphql'
-import { leafCategories, daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
+import { useStaffUsers, leafCategories, daysSince, daysUntil, priorityColor, reporterLabel, STATUS_BADGE, useTicketLookups } from './mapping'
 import { InvolvedPartiesQuery, FunctionalAreasQuery, DeleteTicketMutation, TicketCommentsQuery, TicketDetailQuery, UpdateTicketMutation } from './queries'
 import { runAsyncMutation } from '../../api/asyncMutation'
 import { SaveDialog } from '../settings/EducationPages'
 import { toUuid } from '../common/relayId'
 
-type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { id: string } | null; category?: { id: string } | null; channel?: { id: string } | null; flags?: { id: string } | null; involvesChildren?: boolean | null }
+type Tk = { id: string; code?: string | null; title?: string | null; description?: string | null; priority?: { id: string } | null; category?: { id: string } | null; channel?: { id: string } | null; flags?: { id: string } | null; involvesChildren?: boolean | null; attendingStaff?: { id: string; username: string } | null }
 
 function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string; onClose(): void }) {
   const { t } = useTranslation()
   const lookups = useTicketLookups()
-  const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.id ?? '', categoryId: tk.category?.id ?? '', channelId: tk.channel?.id ?? '', flagsId: tk.flags?.id ?? '' })
-  const sel = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId', label: string, opts: { id: string; nome: string }[] | undefined, required: boolean) => (
+  const [f, setF] = useState({ title: tk.title ?? '', description: tk.description ?? '', priorityId: tk.priority?.id ?? '', categoryId: tk.category?.id ?? '', channelId: tk.channel?.id ?? '', flagsId: tk.flags?.id ?? '', attendingStaffId: tk.attendingStaff ? toUuid(tk.attendingStaff.id) : '' })
+  const staff = useStaffUsers()
+  const sel = (k: 'priorityId' | 'categoryId' | 'channelId' | 'flagsId' | 'attendingStaffId', label: string, opts: { id: string; nome: string }[] | undefined, required: boolean) => (
     <label className="field"><span>{label}{required && ' *'}</span>
       <Select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}>
         <option value="">{required ? t('common.select') : '—'}</option>
@@ -37,12 +38,13 @@ function EditTicketDialog({ tk, ticketId, onClose }: { tk: Tk; ticketId: string;
   return (
     <SaveDialog wide title={tk.code ?? ''} queryKey="ticket" extraKeys={['tickets']} name={tk.code ?? ''} onClose={onClose}
       validate={() => (!f.title.trim() || !f.categoryId || !f.channelId ? t('pep.forms.required') : undefined)}
-      save={() => runAsyncMutation(UpdateTicketMutation, { id: toUuid(ticketId), title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId, flagsId: f.flagsId || null }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
+      save={() => runAsyncMutation(UpdateTicketMutation, { id: toUuid(ticketId), title: f.title.trim(), description: f.description.trim(), priorityId: f.priorityId || null, categoryId: f.categoryId, channelId: f.channelId, flagsId: f.flagsId || null, attendingStaffId: f.attendingStaffId || null }, t('grievances.updateLabel', { code: tk.code ?? '' }))}>
       <label className="field sm:col-span-2"><span>{t('grievances.form.titleField')} *</span><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
       {sel('categoryId', t('grievances.category'), leafCategories(lookups.data?.categories), true)}
       {sel('channelId', t('grievances.channel'), lookups.data?.channels, true)}
       {sel('priorityId', t('grievances.priority'), lookups.data?.priorities, false)}
       {sel('flagsId', t('grievances.flags'), lookups.data?.flags, false)}
+      {sel('attendingStaffId', t('grievances.assignee'), staff.data, false)}
       <label className="field sm:col-span-2"><span>{t('grievances.description')}</span><textarea rows={4} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
     </SaveDialog>
   )
@@ -54,7 +56,7 @@ export function GrievanceDetailPage() {
   const id = toUuid(rawId)
   const { t, i18n } = useTranslation()
   const lang = i18n.language
-  const { can } = useAuth()
+  const { can, user } = useAuth()
   const q = useQuery({ queryKey: ['ticket', id], queryFn: () => gqlRequest(TicketDetailQuery, { id }) })
   const comments = useQuery({ queryKey: ['ticketComments', id], enabled: can('ticketCommentsView'), queryFn: () => gqlRequest(TicketCommentsQuery, { ticket: id }) })
   const tk = q.data?.tickets?.edges[0]?.node
@@ -74,6 +76,9 @@ export function GrievanceDetailPage() {
   const navigate = useNavigate()
   const qc = useQueryClient()
 
+  const staff = useStaffUsers(can('ticketUpdate'))
+  const me = staff.data?.find((u) => u.username === user?.username)
+  const [assigning, setAssigning] = useState(false)
   const involved = useQuery({ queryKey: ['involvedParties'], enabled: resolving, queryFn: () => gqlRequest(InvolvedPartiesQuery), staleTime: 300_000 })
   if (q.isLoading) return <Spinner label={t('common.loading')} />
   if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
@@ -93,6 +98,16 @@ export function GrievanceDetailPage() {
   const submitResolution = async (e: FormEvent) => {
     e.preventDefault()
     if (await change.save({ status: 'RESOLVED', comment: resolution, parties, resolutionDate: resolvedOn })) { setResolving(false); setResolution(''); setParties([]) }
+  }
+
+  const assignToMe = async () => {
+    if (!me) return
+    setAssigning(true)
+    try {
+      await runAsyncMutation(UpdateTicketMutation, { id: toUuid(tk.id), attendingStaffId: me.id }, t('grievances.updateLabel', { code: tk.code ?? '' }))
+      await Promise.all([qc.invalidateQueries({ queryKey: ['ticket'] }), qc.invalidateQueries({ queryKey: ['tickets'] })])
+      toast(t('grievances.assignedToMe'), 'ok')
+    } catch (e) { toast(e instanceof Error ? e.message : String(e), 'error') } finally { setAssigning(false) }
   }
 
   const removeTicket = async () => {
@@ -124,6 +139,7 @@ export function GrievanceDetailPage() {
           {(
             <div className="flex flex-wrap gap-2">
               <a className="btn" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/grievances/${toUuid(tk.id)}/print`} target="_blank" rel="noopener">{t('grievances.print.action')}</a>
+              {canEdit && isOpen && me && toUuid(tk.attendingStaff?.id ?? '') !== me.id && <button className="btn" disabled={assigning} onClick={() => void assignToMe()}>{assigning && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.assignToMe')}</button>}
               {canEdit && <button className="btn" onClick={() => setEditing(true)}>{t('pep.forms.edit')}</button>}
               {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setAdmitting(true)}>{t('grievances.startAnalysis')}</button>}
               {canAdmit && tk.status === 'RECEIVED' && <button className="btn" disabled={change.saving} onClick={() => setRejecting(true)}>{t('grievances.reject')}</button>}
@@ -262,13 +278,17 @@ export function GrievanceDetailPage() {
 }
 
 /** admitTicket decodes both ids, so they go as Relay ids. It needs a priority and a functional area (a role) on the backend. */
-function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean; onClose(): void; onAdmit(a: { priorityId: string; functionalAreaId: string; involvesChildren: boolean }): void }) {
+function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean; onClose(): void; onAdmit(a: { priorityId: string; functionalAreaId: string; involvesChildren: boolean; attendingStaffId?: string }): void }) {
   const { t } = useTranslation()
   const lookups = useTicketLookups()
   const roles = useQuery({ queryKey: ['functionalAreas'], queryFn: () => gqlRequest(FunctionalAreasQuery), staleTime: 300_000 })
   const [picked, setPriority] = useState('')
   const priorityId = picked || (tk.priority?.id ?? '')
   const [functionalAreaId, setArea] = useState('')
+  const { can } = useAuth()
+  const canAssign = can('ticketUpdate')
+  const staff = useStaffUsers(canAssign)
+  const [assignee, setAssignee] = useState('')
   const high = lookups.data?.priorities?.find((o) => o.codigo === 'ALTA')
   const [children, setChildren] = useState(!!tk.involvesChildren)
   // Grievances involving children must be High priority: pick it automatically.
@@ -278,7 +298,7 @@ function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean
     <Dialog title={t('grievances.startAnalysis')} onClose={onClose}
       actions={<>
         <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
-        <button className="btn btn-primary" disabled={saving || !priorityId || !functionalAreaId || childRule} onClick={() => onAdmit({ priorityId, functionalAreaId, involvesChildren: children })}>
+        <button className="btn btn-primary" disabled={saving || !priorityId || !functionalAreaId || childRule} onClick={() => onAdmit({ priorityId, functionalAreaId, involvesChildren: children, attendingStaffId: assignee || undefined })}>
           {saving && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.startAnalysis')}
         </button>
       </>}>
@@ -297,6 +317,14 @@ function AdmitDialog({ tk, saving, onClose, onAdmit }: { tk: Tk; saving: boolean
             {(roles.data?.role?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </Select>
         </label>
+        {canAssign && (
+          <label className="field"><span>{t('grievances.assignee')}</span>
+            <Select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+              <option value="">{t('grievances.unassigned')}</option>
+              {staff.data?.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
+            </Select>
+          </label>
+        )}
       </div>
     </Dialog>
   )
