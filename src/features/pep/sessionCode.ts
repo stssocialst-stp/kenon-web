@@ -4,7 +4,7 @@ export const WEEKDAY_CODES = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'] a
 
 export function sessionCode(district: string, module: string, isoDate: string, index = 0): string {
   const [y, m] = isoDate.split('-').map(Number)
-  const base = `${district}-${module}-${MONTH_CODES[(m ?? 1) - 1]}-${y}`
+  const base = `${district.trim()}-${module.trim().replace(/\s+/g, "")}-${MONTH_CODES[(m ?? 1) - 1]}-${y}`
   return index > 0 ? `${base}-${index + 1}` : base
 }
 

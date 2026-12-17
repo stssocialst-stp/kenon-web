@@ -28,7 +28,9 @@ export function useFamilyNames(families: Fam[]) {
   const pending = heads.some((h) => h.isLoading)
   /** Real name only (to save): '' while unknown, never a placeholder. */
   const value = (x: Fam) => (hasFamilyName(x.nomeFamilia) ? x.nomeFamilia.trim() : looked.get(x.familiaId) ?? '')
+  /** To save: the backend requires a name, so an unknown family keeps its id. */
+  const toSave = (x: Fam) => value(x) || x.familiaId
   /** What to show: the name, or "A carregar…" / "Família desconhecida". */
   const label = (x: Fam) => value(x) || (pending ? t('common.loading') : t('pep.forms.unknownFamily'))
-  return Object.assign(label, { value })
+  return Object.assign(label, { value, toSave })
 }

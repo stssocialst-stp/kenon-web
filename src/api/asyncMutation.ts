@@ -48,6 +48,12 @@ export class MutationTimeoutError extends Error {
 }
 
 /** The backend stores errors as a JSON list of {message, detail}; fall back to the raw text. */
+/** "['numero_familias', 'Número de famílias deve ser maior que 0']" → "Número de famílias deve ser maior que 0". */
+function tidy(x: string): string {
+  const m = /^\[\s*'([a-z_]+)'\s*,\s*'(.+)'\s*\]$/s.exec(x.trim())
+  return m ? m[2] : x
+}
+
 export function parseMutationError(raw: string | null | undefined): string[] {
   if (!raw) return []
   try {
@@ -56,7 +62,8 @@ export function parseMutationError(raw: string | null | undefined): string[] {
     return list.map((e) => {
       if (typeof e === 'string') return e
       const o = e as { message?: string; detail?: string }
-      return [o.message, o.detail].filter(Boolean).join(' — ')
+      // Same text twice is common; Django validation also comes as "['field', 'message']": keep the message.
+      return [...new Set([o.message, o.detail].filter(Boolean).map((x) => tidy(String(x))))].join(' — ')
     })
   } catch {
     return [raw]

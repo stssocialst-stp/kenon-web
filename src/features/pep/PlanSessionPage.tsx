@@ -12,7 +12,7 @@ import { formatDate } from '../../ui/format'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { cn } from '../../ui/cn'
 import { decodeId, useLocations } from '../common/locations'
-import { CreateSessaoPepMutation, GrupoFamiliarListQuery, PepLookupsQuery, PepUsersQuery } from './queries'
+import { CreateSessaoPepMutation, GrupoFamiliarListQuery, SessaoListQuery, PepLookupsQuery, PepUsersQuery } from './queries'
 import { MONTH_CODES, sessionCode, weekdayCode } from './sessionCode'
 
 type Planned = { key: number; date: string; time: string; zone: string; travel: string; groupId: string; supervised: boolean }
@@ -66,6 +66,7 @@ export function PlanSessionPage() {
       if (!s.zone.trim()) e[`${s.key}.zone`] = 'validation.required'
       if (s.travel === '' || Number(s.travel) < 0) e[`${s.key}.travel`] = 'validation.required'
       if (!s.groupId) e[`${s.key}.groupId`] = 'validation.required'
+      else if (!(groups.find((g) => g.id === s.groupId)?.numeroFamilias)) e[`${s.key}.groupId`] = 'pep.plan.groupEmpty'
     }
     setErrors(e)
     return Object.keys(e).length === 0
@@ -78,9 +79,13 @@ export function PlanSessionPage() {
     setSaving(true)
     let done = 0
     try {
+      // Codes are unique: when the base is taken (same district, module and month), continue its -n series.
+      const taken = new Set((await gqlRequest(SessaoListQuery, { first: 100, offset: 0, codigo: baseCode.trim() })).sessoesPep?.edges.flatMap((e) => (e?.node ? [e.node.codigoSessao] : [])) ?? [])
+      const codes: string[] = []
+      for (let n = 0; codes.length < sessions.length; n++) { const c = n === 0 ? baseCode.trim() : `${baseCode.trim()}-${n + 1}`; if (!taken.has(c)) codes.push(c) }
       for (const [i, s] of sessions.entries()) {
         const g = groups.find((x) => x.id === s.groupId)!
-        const codigo = i === 0 ? baseCode : `${baseCode}-${i + 1}`
+        const codigo = codes[i]
         await runAsyncMutation(CreateSessaoPepMutation, {
           codigoSessao: codigo,
           dataPlanejamento: head.planningDate,

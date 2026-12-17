@@ -40,7 +40,7 @@ export function AttendancePage() {
   const [q, setQ] = useState('')
   const families = useQuery({
     queryKey: ['groups', 'attendance', s?.distrito?.uuid, q],
-    queryFn: () => gqlRequest(GroupListQuery, { first: 50, offset: 0, search: q || undefined, parentLocation: s!.distrito!.uuid, parentLocationLevel: LOCATION_LEVEL.D, orderBy: ['head__last_name'] }),
+    queryFn: () => gqlRequest(GroupListQuery, { first: 50, offset: 0, search: q || undefined, parentLocation: s!.distrito!.uuid, parentLocationLevel: LOCATION_LEVEL.D, orderBy: ['code'] }),
     enabled: !!s?.distrito?.uuid,
   })
   const [marks, setMarks] = useState<Record<string, Mark & { name: string }>>({})

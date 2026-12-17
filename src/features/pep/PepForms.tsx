@@ -111,7 +111,7 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
       validate={() => (!row && (!f.session || !fam || !f.code.trim() || !f.reason.trim()) ? t('pep.forms.required') : undefined)}
       save={() => row
         ? runAsyncMutation(UpdateEncaminhamentoMutation, { id: toUuid(row.id), ...common }, t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }))
-        : runAsyncMutation(CreateEncaminhamentoMutation, { sessaoId: toUuid(f.session), familiaId: fam!.familiaId, nomeFamilia: famName.value(fam!), codigoEncaminhamento: f.code.trim(), descricao: f.reason.trim(), ...common }, t('pep.forms.referralNew'))}>
+        : runAsyncMutation(CreateEncaminhamentoMutation, { sessaoId: toUuid(f.session), familiaId: fam!.familiaId, nomeFamilia: famName.toSave(fam!), codigoEncaminhamento: f.code.trim(), descricao: f.reason.trim(), ...common }, t('pep.forms.referralNew'))}>
       {row ? (
         <p className="text-ink-2 sm:col-span-2"><b className="text-ink">{row.nomeFamilia}</b> · {row.descricao}{row.sessao ? ` · ${row.sessao.codigoSessao}` : ''}</p>
       ) : (<>

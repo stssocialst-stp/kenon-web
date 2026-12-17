@@ -1318,7 +1318,8 @@
       "created_other": "{{count}} sessions planifiées.",
       "partial": "{{done}} sur {{total}} sessions ont été enregistrées ; les autres restent dans le formulaire.",
       "dateBeforePlanning": "La session ne peut pas précéder la planification.",
-      "new": "Planifier des sessions"
+      "new": "Planifier des sessions",
+      "groupEmpty": "Ce groupe n’a aucune famille. Choisissez-en un autre ou ajoutez des familles."
     },
     "attendance": {
       "title": "Enregistrer les présences",

@@ -1318,7 +1318,8 @@
       "created_other": "{{count}} sessions planned.",
       "partial": "{{done}} of {{total}} sessions were saved; the rest stay in the form.",
       "dateBeforePlanning": "The session cannot be before the planning date.",
-      "new": "Plan sessions"
+      "new": "Plan sessions",
+      "groupEmpty": "This group has no families. Pick another or add families to the group."
     },
     "attendance": {
       "title": "Record attendance",

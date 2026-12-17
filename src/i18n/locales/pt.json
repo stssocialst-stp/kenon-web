@@ -1318,7 +1318,8 @@
       "created_other": "{{count}} sessões planeadas.",
       "partial": "{{done}} de {{total}} sessões foram guardadas; as restantes ficaram no formulário.",
       "dateBeforePlanning": "A sessão não pode ser antes do planeamento.",
-      "new": "Planear sessões"
+      "new": "Planear sessões",
+      "groupEmpty": "Este grupo não tem famílias. Escolha outro ou registe as famílias no grupo."
     },
     "attendance": {
       "title": "Registar presenças",
