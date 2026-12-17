@@ -40,7 +40,15 @@ export function AttendancePage() {
   const [q, setQ] = useState('')
   const families = useQuery({
     queryKey: ['groups', 'attendance', s?.distrito?.uuid, q],
-    queryFn: () => gqlRequest(GroupListQuery, { first: 50, offset: 0, search: q || undefined, parentLocation: s!.distrito!.uuid, parentLocationLevel: LOCATION_LEVEL.D, orderBy: ['code'] }),
+    // parentLocation + level D only matches households placed in a village of the district; many are placed on the
+    // district itself, which level V matches (location__uuid). Ask both and merge.
+    queryFn: async () => {
+      const ask = (level: number) => gqlRequest(GroupListQuery, { first: 50, offset: 0, search: q || undefined, parentLocation: s!.distrito!.uuid, parentLocationLevel: level, orderBy: ['code'] })
+      const [byVillage, byDistrict] = await Promise.all([ask(LOCATION_LEVEL.D), ask(LOCATION_LEVEL.V)])
+      const seen = new Set<string>()
+      const edges = [...(byDistrict.group?.edges ?? []), ...(byVillage.group?.edges ?? [])].filter((e) => !!e?.node && !seen.has(e.node.id) && !!seen.add(e.node.id))
+      return { group: { totalCount: edges.length, edges } }
+    },
     enabled: !!s?.distrito?.uuid,
   })
   const [marks, setMarks] = useState<Record<string, Mark & { name: string }>>({})
