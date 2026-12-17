@@ -329,3 +329,11 @@ export const SupervisoesListQuery = graphql(`
     }
   }
 `)
+
+/** Head of each family (group) by uuid, for presences saved without nomeFamilia. */
+export const FamilyHeadQuery = graphql(`
+  query PepFamilyHead($id: ID) {
+    individual(id: $id, first: 1) { edges { node { uuid firstName lastName } } }
+    group(id: $id, first: 1) { edges { node { uuid code head { firstName lastName } } } }
+  }
+`)

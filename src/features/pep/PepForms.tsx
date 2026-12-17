@@ -1,7 +1,7 @@
 import { ComboBox, Select as SearchableSelect } from '../../ui/Select'
 import { useViewOnly } from '../../ui/viewOnly'
 import { useState, type ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueries, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { fetchAllNodes } from '../../api/fetchAll'
@@ -19,6 +19,7 @@ import {
   CreateEncaminhamentoMutation, CreateRelatorioDistritalMutation, CreateRelatorioSupervisaoMutation, CreateRoteiroReuniaoMutation,
   PepLookupsQuery, PepUsersQuery, SessaoDetailQuery, SessaoListQuery,
   UpdateEncaminhamentoMutation, UpdateRelatorioDistritalMutation, UpdateRelatorioSupervisaoMutation, UpdateRoteiroReuniaoMutation,
+  FamilyHeadQuery,
 } from './queries'
 
 type Node<C> = C extends { edges: (infer E)[] } ? NonNullable<NonNullable<E> extends { node?: infer N } ? N : never> : never
@@ -103,13 +104,22 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
   const detail = useQuery({ queryKey: ['pepSession', f.session], queryFn: () => gqlRequest(SessaoDetailQuery, { id: f.session }), enabled: !row && !!f.session })
   const families = (detail.data?.sessaoPep?.presencas.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const fam = families.find((x) => x.familiaId === f.family)
+  // Older presences were saved without nomeFamilia: look the family head up by the group uuid.
+  const unnamed = families.filter((x) => !x.nomeFamilia).map((x) => x.familiaId)
+  const heads = useQueries({ queries: unnamed.map((id) => ({ queryKey: ['pepFamilyHead', id], staleTime: 600_000, queryFn: () => gqlRequest(FamilyHeadQuery, { id }) })) })
+  const headName = new Map(heads.flatMap((h, i) => {
+    // familiaId is the head's individual uuid (Registo de Presença); older rows may hold the group uuid.
+    const p = h.data?.individual?.edges[0]?.node ?? h.data?.group?.edges[0]?.node?.head
+    return p ? [[unnamed[i], t('pep.attendance.familyName', { name: `${p.firstName} ${p.lastName}` })] as const] : []
+  }))
+  const famName = (x: { familiaId: string; nomeFamilia?: string | null }) => x.nomeFamilia || headName.get(x.familiaId) || t('common.loading')
   const common = { tipoEncaminhamentoId: f.type || null, status: f.status, tecnicoResponsavelId: f.tech ? toUuid(f.tech) : null, observacoes: f.notes.trim() || null }
   return (
     <FormDialog title={row ? t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }) : t('pep.forms.referralNew')} queryKey={['pepReferrals']} onClose={onClose}
       validate={() => (!row && (!f.session || !fam || !f.code.trim() || !f.reason.trim()) ? t('pep.forms.required') : undefined)}
       save={() => row
         ? runAsyncMutation(UpdateEncaminhamentoMutation, { id: toUuid(row.id), ...common }, t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }))
-        : runAsyncMutation(CreateEncaminhamentoMutation, { sessaoId: toUuid(f.session), familiaId: fam!.familiaId, nomeFamilia: fam!.nomeFamilia ?? "", codigoEncaminhamento: f.code.trim(), descricao: f.reason.trim(), ...common }, t('pep.forms.referralNew'))}>
+        : runAsyncMutation(CreateEncaminhamentoMutation, { sessaoId: toUuid(f.session), familiaId: fam!.familiaId, nomeFamilia: famName(fam!), codigoEncaminhamento: f.code.trim(), descricao: f.reason.trim(), ...common }, t('pep.forms.referralNew'))}>
       {row ? (
         <p className="text-ink-2 sm:col-span-2"><b className="text-ink">{row.nomeFamilia}</b> · {row.descricao}{row.sessao ? ` · ${row.sessao.codigoSessao}` : ''}</p>
       ) : (<>
@@ -119,7 +129,7 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
             items={(sessions.data?.sessoesPep?.edges ?? []).flatMap((e) => (e?.node ? [{ value: e.node.id, label: `${e.node.codigoSessao} · ${e.node.grupoFamilia?.nome ?? ''}` }] : []))} />
         </label>
         <Select label={t('pep.referrals.family')} value={f.family} onChange={set('family')} empty={f.session && !families.length && !detail.isLoading ? t('pep.forms.noFamilies') : t('pep.forms.choose')}
-          options={families.map((x) => ({ value: x.familiaId, label: x.nomeFamilia ?? x.familiaId }))} />
+          options={families.map((x) => ({ value: x.familiaId, label: famName(x) }))} />
         <Text label={t('pep.referrals.code')} value={f.code} onChange={set('code')} />
         <Text label={t('pep.referrals.reason')} value={f.reason} onChange={set('reason')} full />
       </>)}

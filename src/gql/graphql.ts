@@ -2990,6 +2990,13 @@ export type SupervisoesListQueryVariables = Exact<{
 
 export type SupervisoesListQuery = { supervisoesSessao: { totalCount: number | null, edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, supervisor: { username: string } | null, sessao: { id: string, codigoSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
 
+export type PepFamilyHeadQueryVariables = Exact<{
+  id?: string | number | null | undefined;
+}>;
+
+
+export type PepFamilyHeadQuery = { individual: { edges: Array<{ node: { uuid: string | null, firstName: string, lastName: string } | null } | null> } | null, group: { edges: Array<{ node: { uuid: string | null, code: string, head: { firstName: string, lastName: string } | null } | null } | null> } | null };
+
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
 }>;
@@ -6142,6 +6149,31 @@ export const SupervisoesListDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<SupervisoesListQuery, SupervisoesListQueryVariables>;
+export const PepFamilyHeadDocument = new TypedDocumentString(`
+    query PepFamilyHead($id: ID) {
+  individual(id: $id, first: 1) {
+    edges {
+      node {
+        uuid
+        firstName
+        lastName
+      }
+    }
+  }
+  group(id: $id, first: 1) {
+    edges {
+      node {
+        uuid
+        code
+        head {
+          firstName
+          lastName
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PepFamilyHeadQuery, PepFamilyHeadQueryVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {
