@@ -1435,7 +1435,8 @@
         "apreciacaoRelatorios": "Appréciation des rapports",
         "planoAcao": "Plan d'action",
         "proximaReuniao": "Ordre du jour suivant"
-      }
+      },
+      "unknownFamily": "Famille inconnue"
     },
     "json": {
       "add": "Ajouter",

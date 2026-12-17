@@ -1,7 +1,7 @@
 import { ComboBox, Select as SearchableSelect } from '../../ui/Select'
 import { useViewOnly } from '../../ui/viewOnly'
 import { useState, type ReactNode } from 'react'
-import { useMutation, useQuery, useQueries, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { fetchAllNodes } from '../../api/fetchAll'
@@ -19,8 +19,8 @@ import {
   CreateEncaminhamentoMutation, CreateRelatorioDistritalMutation, CreateRelatorioSupervisaoMutation, CreateRoteiroReuniaoMutation,
   PepLookupsQuery, PepUsersQuery, SessaoDetailQuery, SessaoListQuery,
   UpdateEncaminhamentoMutation, UpdateRelatorioDistritalMutation, UpdateRelatorioSupervisaoMutation, UpdateRoteiroReuniaoMutation,
-  FamilyHeadQuery,
 } from './queries'
+import { useFamilyNames } from './familyNames'
 
 type Node<C> = C extends { edges: (infer E)[] } ? NonNullable<NonNullable<E> extends { node?: infer N } ? N : never> : never
 export type ReferralRow = Node<NonNullable<RefQ['encaminhamentosSessao']>>
@@ -104,15 +104,7 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
   const detail = useQuery({ queryKey: ['pepSession', f.session], queryFn: () => gqlRequest(SessaoDetailQuery, { id: f.session }), enabled: !row && !!f.session })
   const families = (detail.data?.sessaoPep?.presencas.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const fam = families.find((x) => x.familiaId === f.family)
-  // Older presences were saved without nomeFamilia: look the family head up by the group uuid.
-  const unnamed = families.filter((x) => !x.nomeFamilia).map((x) => x.familiaId)
-  const heads = useQueries({ queries: unnamed.map((id) => ({ queryKey: ['pepFamilyHead', id], staleTime: 600_000, queryFn: () => gqlRequest(FamilyHeadQuery, { id }) })) })
-  const headName = new Map(heads.flatMap((h, i) => {
-    // familiaId is the head's individual uuid (Registo de Presença); older rows may hold the group uuid.
-    const p = h.data?.individual?.edges[0]?.node ?? h.data?.group?.edges[0]?.node?.head
-    return p ? [[unnamed[i], t('pep.attendance.familyName', { name: `${p.firstName} ${p.lastName}` })] as const] : []
-  }))
-  const famName = (x: { familiaId: string; nomeFamilia?: string | null }) => x.nomeFamilia || headName.get(x.familiaId) || t('common.loading')
+  const famName = useFamilyNames(families)
   const common = { tipoEncaminhamentoId: f.type || null, status: f.status, tecnicoResponsavelId: f.tech ? toUuid(f.tech) : null, observacoes: f.notes.trim() || null }
   return (
     <FormDialog title={row ? t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }) : t('pep.forms.referralNew')} queryKey={['pepReferrals']} onClose={onClose}

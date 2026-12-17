@@ -19,6 +19,7 @@ import { cn } from '../../ui/cn'
 import { DetailHeader, Tabs } from '../common/DetailParts'
 import { DeleteSessaoPepMutation, SessaoDetailQuery, UpdateSessaoPepMutation } from './queries'
 import { sessionProgress, STEP_KEYS } from './progress'
+import { useFamilyNames } from './familyNames'
 
 const TABS = ['summary', 'attendance', 'execution', 'supervision'] as const
 type Tab = (typeof TABS)[number]
@@ -74,6 +75,7 @@ export function SessionDetailPage() {
   })
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.pep') }, { label: t('nav.pepSessions'), to: '/pep/sessions' }, { label: s?.codigoSessao ?? '…' }])
 
+  const famName = useFamilyNames((q.data?.sessaoPep?.presencas?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])))
   if (q.isLoading) return <Spinner label={t('common.loading')} />
   if (q.isError) return <Page><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Page>
   if (!s) return <Page><EmptyState icon="calendar" title={t('pep.sessions.notFound')}><Link to="/pep/sessions">{t('pep.sessions.backToList')}</Link></EmptyState></Page>
@@ -159,7 +161,7 @@ export function SessionDetailPage() {
                     <tbody>
                       {presencas.map((p) => (
                         <tr key={p.id}>
-                          <td><Link to={`/individuals/${p.familiaId}`} className="font-semibold text-ink no-underline hover:underline">{p.nomeFamilia ?? p.familiaId}</Link></td>
+                          <td><Link to={`/individuals/${p.familiaId}`} className="font-semibold text-ink no-underline hover:underline">{famName(p)}</Link></td>
                           <td><span className={`badge ${ESTADO_BADGE[p.estado] ?? 'badge-neutral'}`}>{t(`pep.sessions.estado.${p.estado}`)}</span></td>
                           <td className="font-mono text-[13px]">{p.codigoEncaminhamento ?? '—'}{p.tipoEncaminhamento && <span className="ml-1 font-sans text-muted">· {p.tipoEncaminhamento.nome}</span>}</td>
                           <td className="text-muted">{p.observacoes ?? '—'}</td>

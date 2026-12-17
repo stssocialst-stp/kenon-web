@@ -1435,7 +1435,8 @@
         "apreciacaoRelatorios": "Report review",
         "planoAcao": "Action plan",
         "proximaReuniao": "Next meeting agenda"
-      }
+      },
+      "unknownFamily": "Unknown family"
     },
     "json": {
       "add": "Add",

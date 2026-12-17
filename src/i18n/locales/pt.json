@@ -1435,7 +1435,8 @@
         "apreciacaoRelatorios": "Apreciação dos relatórios",
         "planoAcao": "Plano de ação",
         "proximaReuniao": "Agenda da próxima reunião"
-      }
+      },
+      "unknownFamily": "Família desconhecida"
     },
     "json": {
       "add": "Adicionar",
