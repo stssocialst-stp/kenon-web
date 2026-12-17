@@ -120,10 +120,10 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
             onSearch={setSessionQ} minChars={0} loading={sessions.isFetching} selectedLabel={sessionLabel} placeholder={t('pep.forms.findSession')}
             items={(sessions.data?.sessoesPep?.edges ?? []).flatMap((e) => (e?.node ? [{ value: e.node.id, label: `${e.node.codigoSessao} · ${e.node.grupoFamilia?.nome ?? ''}` }] : []))} />
         </label>
-        <Select label={t('pep.referrals.family')} value={f.family} onChange={set('family')} empty={f.session && !families.length && !detail.isLoading ? t('pep.forms.noFamilies') : t('pep.forms.choose')}
+        <Select label={`${t('pep.referrals.family')} *`} value={f.family} onChange={set('family')} empty={f.session && !families.length && !detail.isLoading ? t('pep.forms.noFamilies') : t('pep.forms.choose')}
           options={families.map((x) => ({ value: x.familiaId, label: famName(x) }))} />
-        <Text label={t('pep.referrals.code')} value={f.code} onChange={set('code')} />
-        <Text label={t('pep.referrals.reason')} value={f.reason} onChange={set('reason')} full />
+        <Text label={`${t('pep.referrals.code')} *`} value={f.code} onChange={set('code')} />
+        <Text label={`${t('pep.referrals.reason')} *`} value={f.reason} onChange={set('reason')} full />
       </>)}
       <Select label={t('pep.referrals.type')} value={f.type} onChange={set('type')} empty="—" options={types} />
       <Select label={t('fields.status')} value={f.status} onChange={set('status')} options={STATUSES.map((s) => ({ value: s, label: t(`pep.referrals.status.${s}`) }))} />
@@ -179,7 +179,7 @@ export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onCl
         <Select label={t('pep.reports.year')} value={f.year} onChange={set('year')} options={YEARS.map((y) => ({ value: String(y), label: String(y) }))} />
       </div>
       {row ? <p className="text-ink-2 sm:col-span-2">{t('pep.forms.fixedOnEdit')}</p> : (<>
-        <Select label={t('pep.reports.coordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
+        <Select label={`${t('pep.reports.coordinator')} *`} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
         <Select label={t('pep.forms.adminTech')} value={f.admin} onChange={set('admin')} empty="—" options={users.map((u) => ({ value: u.id, label: u.label }))} />
       </>)}
       {DIST_NUMS.map((k) => <Num key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} />)}
@@ -220,13 +220,13 @@ export function SupervisionReportDialog({ row, onClose }: { row?: SupervisionRow
     <FormDialog wide title={row?.distrito ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepSup']} onClose={onClose}
       validate={() => (!f.district || f.sessions === '' || f.trainers === '' ? t('pep.forms.required') : undefined)}
       save={() => row ? runAsyncMutation(UpdateRelatorioSupervisaoMutation, { id: toUuid(row.id), ...input }, label) : runAsyncMutation(CreateRelatorioSupervisaoMutation, input, label)}>
-      <Select label={t('fields.district')} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
+      <Select label={`${t('fields.district')} *`} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
       <div className="grid grid-cols-2 gap-3">
         <Select label={t('pep.reports.period')} value={f.period} onChange={set('period')} options={SUP_PERIODS.map((p) => ({ value: p, label: t(`pep.reports.periods.${p}`) }))} />
         <Select label={t('pep.reports.year')} value={f.year} onChange={set('year')} options={YEARS.map((y) => ({ value: String(y), label: String(y) }))} />
       </div>
-      <Num label={t('pep.reports.sessions')} value={f.sessions} onChange={set('sessions')} />
-      <Num label={t('pep.reports.trainers')} value={f.trainers} onChange={set('trainers')} />
+      <Num label={`${t('pep.reports.sessions')} *`} value={f.sessions} onChange={set('sessions')} />
+      <Num label={`${t('pep.reports.trainers')} *`} value={f.trainers} onChange={set('trainers')} />
       <UserChecklist title={t('pep.json.supervisores')} users={users} value={sups} onChange={setSups} />
       <AvaliacoesEditor rows={avals} users={users} onChange={setAvals} />
       <PassosEditor rows={passos} onChange={setPassos} />
@@ -264,10 +264,10 @@ export function MeetingDialog({ row, onClose }: { row?: MeetingRow; onClose(): v
       validate={() => (!f.date || !f.time || !f.coordinator ? t('pep.forms.required') : f.next && f.next <= f.date ? t('pep.forms.nextAfter') : undefined)}
       save={() => row ? runAsyncMutation(UpdateRoteiroReuniaoMutation, { id: toUuid(row.id), ...input }, label) : runAsyncMutation(CreateRoteiroReuniaoMutation, input, label)}>
       <div className="grid grid-cols-2 gap-3">
-        <label className="field"><span>{t('pep.reports.meetingDate')}</span><input type="date" value={f.date} onChange={(e) => set('date')(e.target.value)} /></label>
-        <label className="field"><span>{t('pep.reports.time')}</span><input type="time" value={f.time} onChange={(e) => set('time')(e.target.value)} /></label>
+        <label className="field"><span>{t('pep.reports.meetingDate')} *</span><input type="date" value={f.date} onChange={(e) => set('date')(e.target.value)} /></label>
+        <label className="field"><span>{t('pep.reports.time')} *</span><input type="time" value={f.time} onChange={(e) => set('time')(e.target.value)} /></label>
       </div>
-      <Select label={t('pep.forms.nationalCoordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
+      <Select label={`${t('pep.forms.nationalCoordinator')} *`} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
       {MEET_TEXT.map((k) => <Text key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} area />)}
       <label className="field"><span>{t('pep.reports.nextMeeting')}</span><input type="date" value={f.next} onChange={(e) => set('next')(e.target.value)} /></label>
       <UserChecklist title={t('pep.json.participantes')} users={users} value={parts} onChange={setParts} />
