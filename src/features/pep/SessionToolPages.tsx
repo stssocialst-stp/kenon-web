@@ -1,3 +1,4 @@
+import { toUuid } from '../common/relayId'
 import { toGlobalId } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { fetchAllNodes } from '../../api/fetchAll'
@@ -202,7 +203,7 @@ export function SupervisionPage() {
     setErrors(errs)
     if (Object.keys(errs).length || !s) return
     void sub.run(() => runAsyncMutation(CreateSupervisaoSessaoMutation, {
-      sessaoId: s.id, supervisorId: supervisor, formadorId: formador, grupoId: s.grupoFamilia?.id ?? null,
+      sessaoId: s.id, supervisorId: supervisor, formadorId: formador, grupoId: s.grupoFamilia?.id ? toUuid(s.grupoFamilia.id) : null,
       dataSupervisao: f.date, dataModuloAnterior: f.prevDate || null, identificadorGrupo: groupCode.trim(),
       numeroParticipantes: f.participantes || null, praticasPositivasEstrategias: toCheckJson(estrategias), desafiosTransmissao: toCheckJson(desafios),
       necessitaEncaminhamento: f.encaminhamento, feedbackPontosFortes: f.strengths.trim(), feedbackDesafios: f.challenges.trim() || null,
