@@ -1,4 +1,4 @@
-import { Select as SearchableSelect } from '../../ui/Select'
+import { ComboBox, Select as SearchableSelect } from '../../ui/Select'
 import { useViewOnly } from '../../ui/viewOnly'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -98,6 +98,7 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
   })
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v, ...(k === 'session' ? { family: '' } : {}) }))
   const [sessionQ, setSessionQ] = useState('')
+  const [sessionLabel, setSessionLabel] = useState('')
   const sessions = useQuery({ queryKey: ['pepRefSessions', sessionQ], queryFn: () => gqlRequest(SessaoListQuery, { first: 20, offset: 0, codigo: sessionQ || undefined }), enabled: !row })
   const detail = useQuery({ queryKey: ['pepSession', f.session], queryFn: () => gqlRequest(SessaoDetailQuery, { id: f.session }), enabled: !row && !!f.session })
   const families = (detail.data?.sessaoPep?.presencas.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
@@ -112,9 +113,11 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
       {row ? (
         <p className="text-ink-2 sm:col-span-2"><b className="text-ink">{row.nomeFamilia}</b> · {row.descricao}{row.sessao ? ` · ${row.sessao.codigoSessao}` : ''}</p>
       ) : (<>
-        <label className="field"><span>{t('pep.forms.findSession')}</span><input value={sessionQ} onChange={(e) => setSessionQ(e.target.value)} placeholder={t('pep.referrals.session')} /></label>
-        <Select label={t('pep.referrals.session')} value={f.session} onChange={set('session')} empty={t('pep.forms.choose')}
-          options={(sessions.data?.sessoesPep?.edges ?? []).flatMap((e) => (e?.node ? [{ value: e.node.id, label: `${e.node.codigoSessao} · ${e.node.grupoFamilia?.nome ?? ''}` }] : []))} />
+        <label className="field"><span>{t('pep.referrals.session')} *</span>
+          <ComboBox aria-label={t('pep.referrals.session')} value={f.session} onChange={(v, it) => { set('session')(v); setSessionLabel(it.label) }}
+            onSearch={setSessionQ} minChars={0} loading={sessions.isFetching} selectedLabel={sessionLabel} placeholder={t('pep.forms.findSession')}
+            items={(sessions.data?.sessoesPep?.edges ?? []).flatMap((e) => (e?.node ? [{ value: e.node.id, label: `${e.node.codigoSessao} · ${e.node.grupoFamilia?.nome ?? ''}` }] : []))} />
+        </label>
         <Select label={t('pep.referrals.family')} value={f.family} onChange={set('family')} empty={f.session && !families.length && !detail.isLoading ? t('pep.forms.noFamilies') : t('pep.forms.choose')}
           options={families.map((x) => ({ value: x.familiaId, label: x.nomeFamilia ?? x.familiaId }))} />
         <Text label={t('pep.referrals.code')} value={f.code} onChange={set('code')} />
