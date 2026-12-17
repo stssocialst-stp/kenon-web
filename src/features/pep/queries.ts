@@ -334,6 +334,12 @@ export const SupervisoesListQuery = graphql(`
 export const FamilyHeadQuery = graphql(`
   query PepFamilyHead($id: ID) {
     individual(id: $id, first: 1) { edges { node { uuid firstName lastName } } }
+  }
+`)
+
+/** Fallback when familiaId is a group uuid. Separate request, so a refusal on one does not hide the other. */
+export const FamilyGroupHeadQuery = graphql(`
+  query PepFamilyGroupHead($id: ID) {
     group(id: $id, first: 1) { edges { node { uuid code head { firstName lastName } } } }
   }
 `)

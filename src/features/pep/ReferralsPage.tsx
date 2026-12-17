@@ -16,6 +16,7 @@ import type { EncaminhamentoSessaoStatus } from '../../gql/graphql'
 import { EncaminhamentoListQuery } from './queries'
 import { useAuth } from '../../auth/AuthContext'
 import { ReferralDialog, type ReferralRow } from './PepForms'
+import { useFamilyNames } from './familyNames'
 
 const FILTERS = ['q', 'status'] as const
 const STATUSES: EncaminhamentoSessaoStatus[] = ['PEND', 'PROC', 'CONC', 'CANC']
@@ -30,6 +31,7 @@ export function ReferralsPage() {
   const vars = { first: pageSize, offset, search: filters.q || undefined, status: (filters.status || undefined) as EncaminhamentoSessaoStatus | undefined }
   const list = useQuery({ queryKey: ['pepReferrals', vars], queryFn: () => gqlRequest(EncaminhamentoListQuery, vars), placeholderData: keepPreviousData })
   const rows = (list.data?.encaminhamentosSessao?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const famName = useFamilyNames(rows)
   const total = list.data?.encaminhamentosSessao?.totalCount ?? 0
   const { can } = useAuth()
   const canEdit = can('pepAttendance')
@@ -70,7 +72,7 @@ export function ReferralsPage() {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="font-mono text-[13px]">{r.codigoEncaminhamento}</td>
-                <td><Link to={`/individuals/${r.familiaId}`} className="font-semibold text-ink no-underline hover:underline">{r.nomeFamilia}</Link></td>
+                <td><Link to={`/individuals/${r.familiaId}`} className="font-semibold text-ink no-underline hover:underline">{famName(r)}</Link></td>
                 <td>{r.tipoEncaminhamento?.nome ?? '—'}</td>
                 <td className="text-ink-2">{r.descricao}</td>
                 <td>{r.sessao ? <Link to={`/pep/sessions/${r.sessao.id}`} className="font-mono text-[13px] text-primary">{r.sessao.codigoSessao}</Link> : '—'}</td>

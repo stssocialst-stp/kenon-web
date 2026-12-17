@@ -8,6 +8,7 @@ import { useBreadcrumbs } from '../../layout/breadcrumbs'
 import { Pagination } from '../../ui/Pagination'
 import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
 import { formatDate } from '../../ui/format'
+import { useFamilyNames } from './familyNames'
 import { ViewDialog } from '../../ui/ViewDialog'
 import { Page, PageHeader } from '../../ui/layout'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
@@ -61,6 +62,7 @@ export function AttendanceListPage() {
   const vars = { first: pageSize, offset, search: filters.q || undefined, estado: (filters.estado || undefined) as PresencaSessaoEstado | undefined }
   const list = useQuery({ queryKey: ['pepPresencas', vars], queryFn: () => gqlRequest(PresencasListQuery, vars), placeholderData: keepPreviousData })
   const rows = (list.data?.presencasSessao?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const famName = useFamilyNames(rows)
   const total = list.data?.presencasSessao?.totalCount ?? 0
   const [view, setView] = useState<(typeof rows)[number] | null>(null)
   const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
@@ -86,18 +88,18 @@ export function AttendanceListPage() {
             <td>{sessionLink(p.sessao, 'attendance')}</td>
             <td>{p.sessao ? formatDate(p.sessao.dataSessao, lang) : '—'}</td>
             <td>{p.sessao?.distrito?.name ?? '—'}</td>
-            <td><span className="font-semibold">{p.nomeFamilia ?? '—'}</span> <span className="font-mono text-[12px] text-muted">{p.familiaId}</span></td>
+            <td><span className="font-semibold">{famName(p)}</span> <span className="font-mono text-[12px] text-muted">{p.familiaId}</span></td>
             <td><span className={`badge ${ESTADO_BADGE[p.estado]}`}>{t(`pep.sessions.estado.${p.estado}`)}</span></td>
             <td className="font-mono text-[13px]">{p.codigoEncaminhamento ?? '—'}</td>
             <td className="text-right"><button type="button" className="btn btn-sm" onClick={() => setView(p)}>{t('common.viewShort')}</button></td>
           </tr>
         ))}
       </ToolList>
-      {view && <ViewDialog title={view.nomeFamilia ?? view.familiaId} onClose={() => setView(null)}
+      {view && <ViewDialog title={famName(view)} onClose={() => setView(null)}
         footer={view.sessao && <Link className="btn" to={`/pep/sessions/${view.sessao.id}?tab=attendance`}>{t('pep.toolLists.openSession')}</Link>}
         items={[
           [t('pep.sessions.session'), view.sessao?.codigoSessao], [t('pep.sessions.date'), view.sessao ? formatDate(view.sessao.dataSessao, lang) : null],
-          [t('pep.sessions.family'), `${view.nomeFamilia ?? ''} (${view.familiaId})`], [t('pep.sessions.state'), t(`pep.sessions.estado.${view.estado}`)],
+          [t('pep.sessions.family'), `${famName(view)} (${view.familiaId})`], [t('pep.sessions.state'), t(`pep.sessions.estado.${view.estado}`)],
           [t('pep.sessions.referralCode'), view.codigoEncaminhamento], [t('pep.toolLists.referralType'), view.tipoEncaminhamento?.nome],
           [t('pep.sessions.notes'), view.observacoes],
         ]} />}

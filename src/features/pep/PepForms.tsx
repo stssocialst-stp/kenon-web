@@ -105,13 +105,13 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
   const families = (detail.data?.sessaoPep?.presencas.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const fam = families.find((x) => x.familiaId === f.family)
   const famName = useFamilyNames(families)
-  const common = { tipoEncaminhamentoId: f.type || null, status: f.status, tecnicoResponsavelId: f.tech ? toUuid(f.tech) : null, observacoes: f.notes.trim() || null }
+  const common = { tipoEncaminhamentoId: f.type ? toUuid(f.type) : null, status: f.status, tecnicoResponsavelId: f.tech ? toUuid(f.tech) : null, observacoes: f.notes.trim() || null }
   return (
     <FormDialog title={row ? t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }) : t('pep.forms.referralNew')} queryKey={['pepReferrals']} onClose={onClose}
       validate={() => (!row && (!f.session || !fam || !f.code.trim() || !f.reason.trim()) ? t('pep.forms.required') : undefined)}
       save={() => row
         ? runAsyncMutation(UpdateEncaminhamentoMutation, { id: toUuid(row.id), ...common }, t('pep.forms.referralEdit', { code: row.codigoEncaminhamento }))
-        : runAsyncMutation(CreateEncaminhamentoMutation, { sessaoId: toUuid(f.session), familiaId: fam!.familiaId, nomeFamilia: famName(fam!), codigoEncaminhamento: f.code.trim(), descricao: f.reason.trim(), ...common }, t('pep.forms.referralNew'))}>
+        : runAsyncMutation(CreateEncaminhamentoMutation, { sessaoId: toUuid(f.session), familiaId: fam!.familiaId, nomeFamilia: famName.value(fam!), codigoEncaminhamento: f.code.trim(), descricao: f.reason.trim(), ...common }, t('pep.forms.referralNew'))}>
       {row ? (
         <p className="text-ink-2 sm:col-span-2"><b className="text-ink">{row.nomeFamilia}</b> · {row.descricao}{row.sessao ? ` · ${row.sessao.codigoSessao}` : ''}</p>
       ) : (<>

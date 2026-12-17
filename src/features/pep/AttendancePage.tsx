@@ -1,3 +1,4 @@
+import { toUuid } from '../common/relayId'
 import { toGlobalId } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
@@ -68,7 +69,7 @@ export function AttendancePage() {
       for (const [fid, m] of selected) {
         await runAsyncMutation(CreatePresencaSessaoMutation, {
           sessaoId: s.id, familiaId: fid, nomeFamilia: m.name, grupoId: s.grupoFamilia?.id ?? null, estado: m.estado,
-          tipoEncaminhamentoId: m.estado === 'ENCA' ? m.tipo : null,
+          tipoEncaminhamentoId: m.estado === 'ENCA' && m.tipo ? toUuid(m.tipo) : null,
           codigoEncaminhamento: m.estado === 'ENCA' ? m.codigo.trim() || null : null,
           observacoes: m.notes.trim() || null,
         }, t('pep.attendance.label', { name: m.name, code: s.codigoSessao }))
