@@ -106,7 +106,7 @@ function PlanDialog({ row, refs, onClose }: { row?: Plan; refs: ReturnType<typeo
   })
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const input = {
-    code: f.code.trim(), name: f.name.trim(), calculation: f.calculation, benefitPlanId: f.benefitPlanId, benefitPlanType_Model: 'benefitplan',
+    code: f.code.trim(), name: f.name.trim(), calculation: f.calculation, benefitPlanId: f.benefitPlanId, benefitPlanType: 'benefitplan',
     periodicity: Math.max(1, Math.trunc(Number(f.periodicity) || 1)), dateValidFrom: f.from, dateValidTo: f.to || null, jsonExt: f.params.trim() || null,
   }
   return (

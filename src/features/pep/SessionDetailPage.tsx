@@ -33,7 +33,8 @@ function SessaoDialog({ s, onClose }: { s: Sessao; onClose(): void }) {
   const [f, setF] = useState({ dataSessao: s.dataSessao, horaSessao: String(s.horaSessao ?? '').slice(0, 5), zona: s.zona ?? '', numeroFamilias: String(s.numeroFamilias ?? ''), tempoDeslocamento: s.tempoDeslocamento != null ? String(s.tempoDeslocamento) : '', temSupervisao: s.temSupervisao, status: s.status, feedbackDocumentacao: s.feedbackDocumentacao ?? '', observacoes: s.observacoes ?? '' })
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const input = {
-    id: s.uuid ?? s.id, dataSessao: f.dataSessao, diaSemana: DAYS[new Date(f.dataSessao + 'T00:00:00').getDay()], horaSessao: f.horaSessao ? `${f.horaSessao}:00` : null,
+    // pep_plus looks sessions and groups up by their integer id: the Relay id decodes to it, the uuid does not.
+    id: toUuid(s.id), dataSessao: f.dataSessao, diaSemana: DAYS[new Date(f.dataSessao + 'T00:00:00').getDay()], horaSessao: f.horaSessao ? `${f.horaSessao}:00` : null,
     zona: f.zona || null, numeroFamilias: f.numeroFamilias ? Number(f.numeroFamilias) : null, tempoDeslocamento: f.tempoDeslocamento ? Number(f.tempoDeslocamento) : null,
     temSupervisao: f.temSupervisao, status: f.status, feedbackDocumentacao: f.feedbackDocumentacao || null, observacoes: f.observacoes || null,
   }
@@ -69,7 +70,7 @@ export function SessionDetailPage() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const del = useMutation({
-    mutationFn: () => runAsyncMutation(DeleteSessaoPepMutation, { id: toUuid(s!.uuid ?? s!.id) }, s!.codigoSessao),
+    mutationFn: () => runAsyncMutation(DeleteSessaoPepMutation, { id: toUuid(s!.id) }, s!.codigoSessao),
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['pepSessions'] }); toast(t('pep.sessionForm.deleted'), 'ok'); navigate('/pep/sessions', { replace: true }) },
     onError: (e) => toast((e as Error).message, 'error'),
   })

@@ -87,7 +87,7 @@ export function AttachmentsCard({ ticketUuid, code }: { ticketUuid: string; code
 function AddAttachmentDialog({ ticketUuid, code, onClose, onDone }: { ticketUuid: string; code: string; onClose(): void; onDone(): Promise<unknown> }) {
   const { t } = useTranslation()
   const types = useQuery({ queryKey: ['ticketAttachmentTypes'], staleTime: 600_000, queryFn: () => gqlRequest(TicketAttachmentTypesQuery) })
-  const typeList = (types.data?.ticketAttachmentType?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const typeList = (types.data?.ticketAttachmentType?.edges ?? []).flatMap((e) => (e?.node && !e.node.validityTo ? [e.node] : []))
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState('')
   const [type, setType] = useState('')

@@ -232,7 +232,7 @@ export const TicketAttachmentDocumentQuery = graphql(`
 
 export const TicketAttachmentTypesQuery = graphql(`
   query TicketAttachmentTypes {
-    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType } } }
+    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType validityTo } } }
   }
 `)
 

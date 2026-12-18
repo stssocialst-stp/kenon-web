@@ -14,7 +14,7 @@ const KEY = 'catalog-ticketAttachmentTypes'
 export function AttachmentTypesPage() {
   const { t } = useTranslation()
   const q = useQuery({ queryKey: [KEY], queryFn: () => gqlRequest(TicketAttachmentTypesCatalogQuery) })
-  const rows = (q.data?.ticketAttachmentType?.edges ?? []).flatMap((e) => (e?.node ? [e.node as Row] : []))
+  const rows = (q.data?.ticketAttachmentType?.edges ?? []).flatMap((e) => (e?.node && !e.node.validityTo ? [e.node as Row] : []))  // deleted types keep coming back with validityTo set
   return (
     <Shell<Row> kind="ticketAttachmentTypes" right="ticketUpdate" deleteRight="ticketDelete" queryKey={KEY} rows={rows} query={q}
       name={(r) => r.ticketAttachmentType} search={(r) => r.ticketAttachmentType}

@@ -38,7 +38,7 @@ function GrupoDialog({ row, onClose }: { row: Grupo | null; onClose(): void }) {
   return (
     <SaveDialog title={row ? row.codigo : t('pep.groups.new')} queryKey="pepGroups" name={input.nome} onClose={onClose}
       validate={() => (!input.nome || !distrito ? t('pep.forms.required') : familias && !/^\d+$/.test(familias) ? t('benefitPlans.form.positive') : undefined)}
-      save={() => row ? runAsyncMutation(UpdateGrupoFamiliarMutation, { id: toUuid(row.uuid ?? row.id), ...input }, input.nome) : runAsyncMutation(CreateGrupoFamiliarMutation, input, input.nome)}>
+      save={() => row ? runAsyncMutation(UpdateGrupoFamiliarMutation, { id: toUuid(row.id), ...input }, input.nome) : runAsyncMutation(CreateGrupoFamiliarMutation, input, input.nome)}>
       <label className="field sm:col-span-2"><span>{t('pep.groups.name')} *</span><input value={nome} onChange={(e) => setNome(e.target.value)} /></label>
       <label className="field"><span>{t('fields.district')} *</span>
         <Select value={distrito} onChange={(e) => { setDistrito(e.target.value); setLocalidade('') }}>
@@ -80,7 +80,7 @@ export function FamilyGroupsPage() {
   const [removing, setRemoving] = useState<Grupo | null>(null)
   const [viewing, setViewing] = useState<Grupo | null>(null)
   const del = useMutation({
-    mutationFn: (g: Grupo) => runAsyncMutation(DeleteGrupoFamiliarMutation, { id: toUuid(g.uuid ?? g.id) }, g.nome),
+    mutationFn: (g: Grupo) => runAsyncMutation(DeleteGrupoFamiliarMutation, { id: toUuid(g.id) }, g.nome),
     onSuccess: async () => { setRemoving(null); await qc.invalidateQueries({ queryKey: ['pepGroups'] }); toast(t('pep.groups.deleted'), 'ok') },
     onError: (e) => toast((e as Error).message, 'error'),
   })
