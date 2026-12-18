@@ -217,16 +217,18 @@ export const InvolvedPartiesQuery = graphql(`
 `)
 
 export const TicketAttachmentsQuery = graphql(`
+  # ticketAttachments(ticket_Id:) always fails on the server (its resolver reads a "ticket_id" argument that does
+  # not exist): read them through the ticket instead.
   query TicketAttachments($ticket: ID!) {
-    ticketAttachments(ticket_Id: $ticket, first: 100) {
+    tickets(id: $ticket, first: 1) { edges { node { id attachments(first: 100) {
       edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }
-    }
+    } } } }
   }
 `)
 
 export const TicketAttachmentDocumentQuery = graphql(`
-  query TicketAttachmentDocument($id: ID!) {
-    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }
+  query TicketAttachmentDocument($ticket: ID!, $id: ID!) {
+    tickets(id: $ticket, first: 1) { edges { node { id attachments(id: $id, first: 1) { edges { node { id filename mime document } } } } } }
   }
 `)
 

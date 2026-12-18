@@ -2399,14 +2399,15 @@ export type TicketAttachmentsQueryVariables = Exact<{
 }>;
 
 
-export type TicketAttachmentsQuery = { ticketAttachments: { edges: Array<{ node: { id: string, title: string | null, filename: string | null, mime: string | null, date: string, generalType: TicketAttachmentGeneralType, url: string | null, predefinedType: { id: string, ticketAttachmentType: string } | null } | null } | null> } | null };
+export type TicketAttachmentsQuery = { tickets: { edges: Array<{ node: { id: string, attachments: { edges: Array<{ node: { id: string, title: string | null, filename: string | null, mime: string | null, date: string, generalType: TicketAttachmentGeneralType, url: string | null, predefinedType: { id: string, ticketAttachmentType: string } | null } | null } | null> } } | null } | null> } | null };
 
 export type TicketAttachmentDocumentQueryVariables = Exact<{
+  ticket: string | number;
   id: string | number;
 }>;
 
 
-export type TicketAttachmentDocumentQuery = { ticketAttachments: { edges: Array<{ node: { id: string, filename: string | null, mime: string | null, document: string | null } | null } | null> } | null };
+export type TicketAttachmentDocumentQuery = { tickets: { edges: Array<{ node: { id: string, attachments: { edges: Array<{ node: { id: string, filename: string | null, mime: string | null, document: string | null } | null } | null> } } | null } | null> } | null };
 
 export type TicketAttachmentTypesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4661,19 +4662,26 @@ export const InvolvedPartiesDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<InvolvedPartiesQuery, InvolvedPartiesQueryVariables>;
 export const TicketAttachmentsDocument = new TypedDocumentString(`
     query TicketAttachments($ticket: ID!) {
-  ticketAttachments(ticket_Id: $ticket, first: 100) {
+  tickets(id: $ticket, first: 1) {
     edges {
       node {
         id
-        title
-        filename
-        mime
-        date
-        generalType
-        url
-        predefinedType {
-          id
-          ticketAttachmentType
+        attachments(first: 100) {
+          edges {
+            node {
+              id
+              title
+              filename
+              mime
+              date
+              generalType
+              url
+              predefinedType {
+                id
+                ticketAttachmentType
+              }
+            }
+          }
         }
       }
     }
@@ -4681,14 +4689,21 @@ export const TicketAttachmentsDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<TicketAttachmentsQuery, TicketAttachmentsQueryVariables>;
 export const TicketAttachmentDocumentDocument = new TypedDocumentString(`
-    query TicketAttachmentDocument($id: ID!) {
-  ticketAttachments(id: $id, first: 1) {
+    query TicketAttachmentDocument($ticket: ID!, $id: ID!) {
+  tickets(id: $ticket, first: 1) {
     edges {
       node {
         id
-        filename
-        mime
-        document
+        attachments(id: $id, first: 1) {
+          edges {
+            node {
+              id
+              filename
+              mime
+              document
+            }
+          }
+        }
       }
     }
   }

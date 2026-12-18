@@ -28,7 +28,7 @@ export function AttachmentsCard({ ticketUuid, code }: { ticketUuid: string; code
   const qc = useQueryClient()
   const canAdd = can('ticketCreate') && can('ticketUpdate'), canDelete = can('ticketUpdate')
   const list = useQuery({ queryKey: ['ticketAttachments', ticketUuid], queryFn: () => gqlRequest(TicketAttachmentsQuery, { ticket: ticketUuid }) })
-  const rows = (list.data?.ticketAttachments?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const rows = (list.data?.tickets?.edges[0]?.node?.attachments.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -36,7 +36,7 @@ export function AttachmentsCard({ ticketUuid, code }: { ticketUuid: string; code
 
   const download = async (id: string, fallback: string) => {
     try {
-      const n = (await gqlRequest(TicketAttachmentDocumentQuery, { id })).ticketAttachments?.edges[0]?.node
+      const n = (await gqlRequest(TicketAttachmentDocumentQuery, { ticket: ticketUuid, id })).tickets?.edges[0]?.node?.attachments.edges[0]?.node
       if (!n?.document) { toast(t('grievances.attachments.noContent'), 'error'); return }
       const bin = Uint8Array.from(atob(n.document), (c) => c.charCodeAt(0))
       const url = URL.createObjectURL(new Blob([bin], { type: n.mime || 'application/octet-stream' }))

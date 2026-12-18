@@ -33,7 +33,7 @@ export function GrievancePrintPage() {
   if (q.isLoading) return <Spinner label={t('common.loading')} />
   if (!tk) return <p className="p-8">{t('grievances.notFound')}</p>
   const list = (comments.data?.comments?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).reverse()
-  const files = (attachments.data?.ticketAttachments?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  const files = (attachments.data?.tickets?.edges[0]?.node?.attachments.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const row = (label: string, value: React.ReactNode) => <><dt className="font-semibold text-ink-2">{label}</dt><dd>{value || '—'}</dd></>
   const section = 'mt-6 break-inside-avoid'
   const h2 = 'mb-2 border-b border-line pb-1 text-base font-bold'

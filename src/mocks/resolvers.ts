@@ -309,6 +309,7 @@ function ticketNode(t: Ticket) {
     resolvedBy: t.resolvedBy ? userNode(t.resolvedBy) : null,
     involvedParties: (a: Args) => connection(TICKET_INVOLVED.filter((ip) => (t.involvedPartyIds ?? []).includes(ip.uuid)), a, lookupNode as never),
     attachmentsCount: ATTACHMENTS.filter((a) => a.ticketId === t.uuid && !a.deleted).length,
+    attachments: (args: Args) => connection(ATTACHMENTS.filter((x) => x.ticketId === t.uuid && !x.deleted && (!args.id || x.id === relayUuid(String(args.id)))), args, (x) => ({ ...x, predefinedType: { id: '1', ticketAttachmentType: x.type }, validityFrom: x.date })),
   }
 }
 function ticketInput(input: Args): Partial<Ticket> {

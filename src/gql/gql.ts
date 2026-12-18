@@ -59,8 +59,8 @@ type Documents = {
     "\n  mutation RejectTicket($input: RejectTicketMutationInput!) {\n    rejectTicket(input: $input) { clientMutationId internalId }\n  }\n": typeof types.RejectTicketDocument,
     "\n  query FunctionalAreas {\n    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }\n  }\n": typeof types.FunctionalAreasDocument,
     "\n  query InvolvedParties {\n    ticketInvolvedParties(first: 100, ativo: true) { edges { node { id codigo nome } } }\n  }\n": typeof types.InvolvedPartiesDocument,
-    "\n  query TicketAttachments($ticket: ID!) {\n    ticketAttachments(ticket_Id: $ticket, first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    }\n  }\n": typeof types.TicketAttachmentsDocument,
-    "\n  query TicketAttachmentDocument($id: ID!) {\n    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }\n  }\n": typeof types.TicketAttachmentDocumentDocument,
+    "\n  # ticketAttachments(ticket_Id:) always fails on the server (its resolver reads a \"ticket_id\" argument that does\n  # not exist): read them through the ticket instead.\n  query TicketAttachments($ticket: ID!) {\n    tickets(id: $ticket, first: 1) { edges { node { id attachments(first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    } } } }\n  }\n": typeof types.TicketAttachmentsDocument,
+    "\n  query TicketAttachmentDocument($ticket: ID!, $id: ID!) {\n    tickets(id: $ticket, first: 1) { edges { node { id attachments(id: $id, first: 1) { edges { node { id filename mime document } } } } } }\n  }\n": typeof types.TicketAttachmentDocumentDocument,
     "\n  query TicketAttachmentTypes {\n    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType validityTo } } }\n  }\n": typeof types.TicketAttachmentTypesDocument,
     "\n  mutation CreateTicketAttachment($input: CreateTicketAttachmentMutationInput!) {\n    createTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTicketAttachmentDocument,
     "\n  mutation DeleteTicketAttachment($input: DeleteTicketAttachmentMutationInput!) {\n    deleteTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": typeof types.DeleteTicketAttachmentDocument,
@@ -305,8 +305,8 @@ const documents: Documents = {
     "\n  mutation RejectTicket($input: RejectTicketMutationInput!) {\n    rejectTicket(input: $input) { clientMutationId internalId }\n  }\n": types.RejectTicketDocument,
     "\n  query FunctionalAreas {\n    role(first: 100, isBlocked: false) { edges { node { id uuid name } } }\n  }\n": types.FunctionalAreasDocument,
     "\n  query InvolvedParties {\n    ticketInvolvedParties(first: 100, ativo: true) { edges { node { id codigo nome } } }\n  }\n": types.InvolvedPartiesDocument,
-    "\n  query TicketAttachments($ticket: ID!) {\n    ticketAttachments(ticket_Id: $ticket, first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    }\n  }\n": types.TicketAttachmentsDocument,
-    "\n  query TicketAttachmentDocument($id: ID!) {\n    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }\n  }\n": types.TicketAttachmentDocumentDocument,
+    "\n  # ticketAttachments(ticket_Id:) always fails on the server (its resolver reads a \"ticket_id\" argument that does\n  # not exist): read them through the ticket instead.\n  query TicketAttachments($ticket: ID!) {\n    tickets(id: $ticket, first: 1) { edges { node { id attachments(first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    } } } }\n  }\n": types.TicketAttachmentsDocument,
+    "\n  query TicketAttachmentDocument($ticket: ID!, $id: ID!) {\n    tickets(id: $ticket, first: 1) { edges { node { id attachments(id: $id, first: 1) { edges { node { id filename mime document } } } } } }\n  }\n": types.TicketAttachmentDocumentDocument,
     "\n  query TicketAttachmentTypes {\n    ticketAttachmentType(ticketGeneralType: FILE, first: 50) { edges { node { id ticketAttachmentType validityTo } } }\n  }\n": types.TicketAttachmentTypesDocument,
     "\n  mutation CreateTicketAttachment($input: CreateTicketAttachmentMutationInput!) {\n    createTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTicketAttachmentDocument,
     "\n  mutation DeleteTicketAttachment($input: DeleteTicketAttachmentMutationInput!) {\n    deleteTicketAttachment(input: $input) { clientMutationId internalId }\n  }\n": types.DeleteTicketAttachmentDocument,
@@ -686,11 +686,11 @@ export function graphql(source: "\n  query InvolvedParties {\n    ticketInvolved
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query TicketAttachments($ticket: ID!) {\n    ticketAttachments(ticket_Id: $ticket, first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    }\n  }\n"): typeof import('./graphql').TicketAttachmentsDocument;
+export function graphql(source: "\n  # ticketAttachments(ticket_Id:) always fails on the server (its resolver reads a \"ticket_id\" argument that does\n  # not exist): read them through the ticket instead.\n  query TicketAttachments($ticket: ID!) {\n    tickets(id: $ticket, first: 1) { edges { node { id attachments(first: 100) {\n      edges { node { id title filename mime date generalType url predefinedType { id ticketAttachmentType } } }\n    } } } }\n  }\n"): typeof import('./graphql').TicketAttachmentsDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query TicketAttachmentDocument($id: ID!) {\n    ticketAttachments(id: $id, first: 1) { edges { node { id filename mime document } } }\n  }\n"): typeof import('./graphql').TicketAttachmentDocumentDocument;
+export function graphql(source: "\n  query TicketAttachmentDocument($ticket: ID!, $id: ID!) {\n    tickets(id: $ticket, first: 1) { edges { node { id attachments(id: $id, first: 1) { edges { node { id filename mime document } } } } } }\n  }\n"): typeof import('./graphql').TicketAttachmentDocumentDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
