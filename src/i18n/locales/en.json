@@ -341,7 +341,8 @@
     "updated": "{{name}}'s data updated.",
     "restore": "Restore",
     "restoreLabel": "Restore {{name}}",
-    "restored": "{{name}} restored."
+    "restored": "{{name}} restored.",
+    "updatePending": "Change to {{name}} sent for approval. It shows once approved in \"My tasks\"."
   },
   "groups": {
     "subtitle": "Households in the Single Social Registry, with head, composition and PMT score.",
@@ -2038,5 +2039,17 @@
       "FAIL": "Failed"
     },
     "downloadOriginal": "File"
+  },
+  "backendErrors": {
+    "tasks_management": {
+      "validation": {
+        "another_task_pending": "A change to this record is already waiting for approval. Approve or reject it in \"My tasks\" first."
+      }
+    },
+    "ticket": {
+      "mutation": {
+        "failed_to_attach_document": "The document could not be attached."
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
+import { TaskListQuery } from '../tasks/queries'
 import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
 import { ConfirmDialog } from '../../ui/Dialog'
@@ -129,7 +130,9 @@ function Form({ initial, existing }: { initial: IndividualForm; existing: { uuid
         await runAsyncMutation(UpdateIndividualMutation, { ...base, id: existing.uuid }, t('individuals.updateLabel', { name }))
         await queryClient.invalidateQueries({ queryKey: ['individual', existing.uuid] })
         await queryClient.invalidateQueries({ queryKey: ['individuals'] })
-        toast(t('individuals.updated', { name }), 'ok')
+        // With maker-checker on, the update only opens a task: say so, or the edit looks lost.
+        const pending = await gqlRequest(TaskListQuery, { first: 1, offset: 0, status: 'ACCEPTED', entityIds: [existing.uuid] }).then((r) => (r.task?.totalCount ?? 0) > 0).catch(() => false)
+        toast(t(pending ? 'individuals.updatePending' : 'individuals.updated', { name }), 'ok')
         setForm(initial) // clear dirty state before leaving
         navigate(`/individuals/${existing.uuid}`, { replace: true, flushSync: true })
       } else {

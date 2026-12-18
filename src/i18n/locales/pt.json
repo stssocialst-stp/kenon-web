@@ -341,7 +341,8 @@
     "updated": "Dados de {{name}} atualizados.",
     "restore": "Restaurar",
     "restoreLabel": "Restaurar {{name}}",
-    "restored": "{{name}} restaurado."
+    "restored": "{{name}} restaurado.",
+    "updatePending": "Alteração de {{name}} enviada para aprovação. Fica visível depois de aprovada em \"As minhas tarefas\"."
   },
   "groups": {
     "subtitle": "Agregados do Cadastro Social Único, com chefe, composição e pontuação PMT.",
@@ -2038,5 +2039,17 @@
       "FAIL": "Falhou"
     },
     "downloadOriginal": "Ficheiro"
+  },
+  "backendErrors": {
+    "tasks_management": {
+      "validation": {
+        "another_task_pending": "Já existe uma alteração deste registo à espera de aprovação. Aprove-a ou rejeite-a em \"As minhas tarefas\" antes de fazer outra."
+      }
+    },
+    "ticket": {
+      "mutation": {
+        "failed_to_attach_document": "Não foi possível anexar o documento."
+      }
+    }
   }
 }

@@ -341,7 +341,8 @@
     "updated": "Données de {{name}} mises à jour.",
     "restore": "Restaurer",
     "restoreLabel": "Restaurer {{name}}",
-    "restored": "{{name}} restauré."
+    "restored": "{{name}} restauré.",
+    "updatePending": "Modification de {{name}} envoyée pour approbation. Visible après approbation dans « Mes tâches »."
   },
   "groups": {
     "subtitle": "Ménages du Registre social unique, avec chef, composition et score PMT.",
@@ -2038,5 +2039,17 @@
       "FAIL": "Échec"
     },
     "downloadOriginal": "Fichier"
+  },
+  "backendErrors": {
+    "tasks_management": {
+      "validation": {
+        "another_task_pending": "Une modification de cet enregistrement attend déjà une approbation. Approuvez-la ou rejetez-la dans « Mes tâches » d’abord."
+      }
+    },
+    "ticket": {
+      "mutation": {
+        "failed_to_attach_document": "Le document n’a pas pu être joint."
+      }
+    }
   }
 }

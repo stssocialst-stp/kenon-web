@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 /**
  * openIMIS mutations are asynchronous: the mutation only returns the
  * `clientMutationId`, the work happens server-side and its outcome is written
@@ -51,7 +52,10 @@ export class MutationTimeoutError extends Error {
 /** "['numero_familias', 'Número de famílias deve ser maior que 0']" → "Número de famílias deve ser maior que 0". */
 function tidy(x: string): string {
   const m = /^\[\s*'([a-z_]+)'\s*,\s*'(.+)'\s*\]$/s.exec(x.trim())
-  return m ? m[2] : x
+  const text = m ? m[2] : x
+  // Backend i18n keys (e.g. ['tasks_management.validation.another_task_pending']): show our wording when we have one.
+  const key = /([a-z_]+\.[a-z_.]+)/.exec(text)?.[1]
+  return key && i18n.exists(`backendErrors.${key}`) ? i18n.t(`backendErrors.${key}`) : text
 }
 
 export function parseMutationError(raw: string | null | undefined): string[] {
