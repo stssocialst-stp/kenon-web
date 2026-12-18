@@ -1,4 +1,5 @@
 import { toGlobalId, toUuid } from '../common/relayId'
+import { decodeId } from '../common/locations'
 import { Select } from '../../ui/Select'
 import { rangeFromEnum } from './ToolFormParts'
 import { useAuth } from '../../auth/AuthContext'
@@ -25,7 +26,7 @@ const TABS = ['summary', 'attendance', 'execution', 'supervision'] as const
 type Tab = (typeof TABS)[number]
 const ESTADO_BADGE: Record<string, string> = { PRES: 'badge-ok', FALT: 'badge-danger', ENCA: 'badge-warn', MIGR: 'badge-neutral' }
 
-type Sessao = { uuid?: string | null; id: string; codigoSessao: string; dataSessao: string; horaSessao?: unknown; zona?: string | null; numeroFamilias: number; tempoDeslocamento?: number | null; temSupervisao: boolean; status: string; feedbackDocumentacao?: string | null; observacoes?: string | null }
+type Sessao = { uuid?: string | null; id: string; codigoSessao: string; dataSessao: string; horaSessao?: unknown; zona?: string | null; numeroFamilias: number; tempoDeslocamento?: number | null; temSupervisao: boolean; status: string; feedbackDocumentacao?: string | null; observacoes?: string | null; dataPlanejamento?: string | null; mesModuloAnterior?: string | null; distrito?: { id: string } | null; modulo?: { id: string } | null; grupoFamilia?: { id: string } | null; coordenadorDistrital?: { id: string } | null; tecnicoSocial?: { id: string } | null; tecnicosFormadores?: ({ id: string } | null)[] | null }
 const DAYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB']
 
 function SessaoDialog({ s, onClose }: { s: Sessao; onClose(): void }) {
@@ -36,7 +37,12 @@ function SessaoDialog({ s, onClose }: { s: Sessao; onClose(): void }) {
     // pep_plus looks sessions and groups up by their integer id: the Relay id decodes to it, the uuid does not.
     id: toUuid(s.id), dataSessao: f.dataSessao, diaSemana: DAYS[new Date(f.dataSessao + 'T00:00:00').getDay()], horaSessao: f.horaSessao ? `${f.horaSessao}:00` : null,
     zona: f.zona || null, numeroFamilias: f.numeroFamilias ? Number(f.numeroFamilias) : null, tempoDeslocamento: f.tempoDeslocamento ? Number(f.tempoDeslocamento) : null,
-    temSupervisao: f.temSupervisao, status: f.status, feedbackDocumentacao: f.feedbackDocumentacao || null, observacoes: f.observacoes || null,
+    temSupervisao: f.temSupervisao, status: f.status,
+    // pep_plus validates the whole session on update, so resend the planning fields the dialog does not edit.
+    dataPlanejamento: s.dataPlanejamento ?? null, mesModuloAnterior: s.mesModuloAnterior ?? null,
+    distritoId: s.distrito?.id ?? null, moduloId: s.modulo ? String(decodeId(s.modulo.id) ?? s.modulo.id) : null,
+    grupoFamiliaId: s.grupoFamilia?.id ?? null, coordenadorDistritalId: s.coordenadorDistrital?.id ?? null,
+    tecnicoSocialId: s.tecnicoSocial?.id ?? null, tecnicosFormadoresIds: s.tecnicosFormadores?.flatMap((u) => (u ? [u.id] : [])) ?? [], feedbackDocumentacao: f.feedbackDocumentacao || null, observacoes: f.observacoes || null,
   }
   return (
     <SaveDialog wide title={s.codigoSessao} queryKey="pepSession" extraKeys={['pepSessions']} name={s.codigoSessao} onClose={onClose}
