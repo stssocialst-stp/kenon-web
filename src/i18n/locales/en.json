@@ -1622,6 +1622,18 @@
       "updateLabel": "Update attendance for {{name}}",
       "created": "Record created.",
       "updated": "Record updated."
+    },
+    "changeGroup": {
+      "title": "Change household",
+      "label": "Move {{name}} to household {{code}}",
+      "done": "Household changed. The NIA was updated.",
+      "isHead": "The student is head of the current household and cannot be moved. Change the head of that household first.",
+      "confirmAnyway": "Move anyway",
+      "submit": "Move",
+      "hint": "The NIA is the household code. To change the NIA of {{name}} (current: {{nia}}), link them to the correct household.",
+      "target": "New household",
+      "search": "Search by NIA or name",
+      "beneficiaryWarn": "One of the households has an active benefit plan. The change may affect eligibility and payments. Confirm to continue."
     }
   },
   "reports": {

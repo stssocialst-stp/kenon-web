@@ -105,3 +105,9 @@ export const UpdateModuloEducacionalMutation = graphql(`
 export const DeleteModuloEducacionalMutation = graphql(`
   mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }
 `)
+
+export const ChangeIndividualGroupMutation = graphql(`
+  mutation ChangeIndividualGroup($input: ChangeIndividualGroupMutationInput!) {
+    changeIndividualGroup(input: $input) { clientMutationId internalId }
+  }
+`)

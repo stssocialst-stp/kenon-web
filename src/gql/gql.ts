@@ -167,6 +167,7 @@ type Documents = {
     "\n  mutation CreateModuloEducacional($input: CreateModuloEducacionalMutationInput!) { createModuloEducacional(input: $input) { clientMutationId internalId } }\n": typeof types.CreateModuloEducacionalDocument,
     "\n  mutation UpdateModuloEducacional($input: UpdateModuloEducacionalMutationInput!) { updateModuloEducacional(input: $input) { clientMutationId internalId } }\n": typeof types.UpdateModuloEducacionalDocument,
     "\n  mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }\n": typeof types.DeleteModuloEducacionalDocument,
+    "\n  mutation ChangeIndividualGroup($input: ChangeIndividualGroupMutationInput!) {\n    changeIndividualGroup(input: $input) { clientMutationId internalId }\n  }\n": typeof types.ChangeIndividualGroupDocument,
     "\n  query ReferralTypesCatalog {\n    tiposEncaminhamento(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": typeof types.ReferralTypesCatalogDocument,
     "\n  mutation CreateTipoEncaminhamentoCat($input: CreateTipoEncaminhamentoMutationInput!) {\n    createTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateTipoEncaminhamentoCatDocument,
     "\n  mutation UpdateTipoEncaminhamentoCat($input: UpdateTipoEncaminhamentoMutationInput!) {\n    updateTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": typeof types.UpdateTipoEncaminhamentoCatDocument,
@@ -413,6 +414,7 @@ const documents: Documents = {
     "\n  mutation CreateModuloEducacional($input: CreateModuloEducacionalMutationInput!) { createModuloEducacional(input: $input) { clientMutationId internalId } }\n": types.CreateModuloEducacionalDocument,
     "\n  mutation UpdateModuloEducacional($input: UpdateModuloEducacionalMutationInput!) { updateModuloEducacional(input: $input) { clientMutationId internalId } }\n": types.UpdateModuloEducacionalDocument,
     "\n  mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }\n": types.DeleteModuloEducacionalDocument,
+    "\n  mutation ChangeIndividualGroup($input: ChangeIndividualGroupMutationInput!) {\n    changeIndividualGroup(input: $input) { clientMutationId internalId }\n  }\n": types.ChangeIndividualGroupDocument,
     "\n  query ReferralTypesCatalog {\n    tiposEncaminhamento(first: 100, orderBy: [\"codigo\"]) {\n      totalCount\n      edges { node { id uuid codigo nome ativo descricao } }\n    }\n  }\n": types.ReferralTypesCatalogDocument,
     "\n  mutation CreateTipoEncaminhamentoCat($input: CreateTipoEncaminhamentoMutationInput!) {\n    createTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": types.CreateTipoEncaminhamentoCatDocument,
     "\n  mutation UpdateTipoEncaminhamentoCat($input: UpdateTipoEncaminhamentoMutationInput!) {\n    updateTipoEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": types.UpdateTipoEncaminhamentoCatDocument,
@@ -1115,6 +1117,10 @@ export function graphql(source: "\n  mutation UpdateModuloEducacional($input: Up
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }\n"): typeof import('./graphql').DeleteModuloEducacionalDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ChangeIndividualGroup($input: ChangeIndividualGroupMutationInput!) {\n    changeIndividualGroup(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').ChangeIndividualGroupDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

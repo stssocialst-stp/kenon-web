@@ -5738,6 +5738,7 @@ type Mutation {
   deleteTipoEncaminhamento(input: DeleteTipoEncaminhamentoMutationInput!): DeleteTipoEncaminhamentoMutationPayload
   createAluno(input: CreateAlunoMutationInput!): CreateAlunoMutationPayload
   updateAluno(input: UpdateAlunoMutationInput!): UpdateAlunoMutationPayload
+  changeIndividualGroup(input: ChangeIndividualGroupMutationInput!): ChangeIndividualGroupMutationPayload
   deleteAluno(input: DeleteAlunoMutationInput!): DeleteAlunoMutationPayload
   createModuloEducacional(input: CreateModuloEducacionalMutationInput!): CreateModuloEducacionalMutationPayload
   updateModuloEducacional(input: UpdateModuloEducacionalMutationInput!): UpdateModuloEducacionalMutationPayload
@@ -11755,4 +11756,19 @@ input DeleteTicketAttachmentTypeMutationInput {
   mutationExtensions: ParsedJSONString
   clientMutationId: String
   id: String!
+}
+
+type ChangeIndividualGroupMutationPayload {
+  clientMutationId: String
+  internalId: String
+}
+
+input ChangeIndividualGroupMutationInput {
+  clientMutationLabel: String
+  clientMutationDetails: [String]
+  mutationExtensions: ParsedJSONString
+  individualId: UUID!
+  targetGroupId: UUID!
+  allowBeneficiaryGroup: Boolean
+  clientMutationId: String
 }

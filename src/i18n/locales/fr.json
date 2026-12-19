@@ -1622,6 +1622,18 @@
       "updateLabel": "Mettre à jour l'assiduité de {{name}}",
       "created": "Enregistrement créé.",
       "updated": "Enregistrement mis à jour."
+    },
+    "changeGroup": {
+      "title": "Changer de ménage",
+      "label": "Déplacer {{name}} vers le ménage {{code}}",
+      "done": "Ménage modifié. Le NIA a été mis à jour.",
+      "isHead": "L'élève est chef du ménage actuel et ne peut pas être déplacé. Changez d'abord le chef de ce ménage.",
+      "confirmAnyway": "Déplacer quand même",
+      "submit": "Déplacer",
+      "hint": "Le NIA est le code du ménage. Pour changer le NIA de {{name}} (actuel : {{nia}}), associez-le au bon ménage.",
+      "target": "Nouveau ménage",
+      "search": "Rechercher par NIA ou nom",
+      "beneficiaryWarn": "Un des ménages a un plan de prestations actif. Le changement peut affecter l'éligibilité et les paiements. Confirmez pour continuer."
     }
   },
   "reports": {

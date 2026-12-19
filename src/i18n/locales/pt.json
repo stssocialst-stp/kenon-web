@@ -1622,6 +1622,18 @@
       "updateLabel": "Atualizar assiduidade de {{name}}",
       "created": "Registo criado.",
       "updated": "Registo atualizado."
+    },
+    "changeGroup": {
+      "title": "Mudar de agregado",
+      "label": "Mudar {{name}} para o agregado {{code}}",
+      "done": "Agregado alterado. O NIA foi atualizado.",
+      "isHead": "O aluno é chefe do agregado atual e não pode ser mudado. Altere primeiro o chefe desse agregado.",
+      "confirmAnyway": "Mudar mesmo assim",
+      "submit": "Mudar",
+      "hint": "O NIA é o código do agregado. Para alterar o NIA de {{name}} (atual: {{nia}}), associe-o ao agregado correto.",
+      "target": "Novo agregado",
+      "search": "Pesquisar por NIA ou nome",
+      "beneficiaryWarn": "Um dos agregados tem um plano de benefícios ativo. A mudança pode afetar a elegibilidade e os pagamentos. Confirme para continuar."
     }
   },
   "reports": {

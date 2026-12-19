@@ -15,7 +15,10 @@ import { useLocations } from '../common/locations'
 import { IndividualListQuery } from '../individuals/queries'
 import type { IndividualListQuery as IndividualListResult } from '../../gql/graphql'
 import { ESCOLARIDADES, Field, Picker, SEXOS, useDebounced, useDeleteSchoolRecord, useSchools } from './parts'
-import { AlunoDetailQuery, CreateAlunoMutation, SchoolFormLookupsQuery, UpdateAlunoMutation } from './queries'
+import { ComboBox } from '../../ui/Select'
+import { Dialog } from '../../ui/Dialog'
+import { GroupListQuery } from '../groups/queries'
+import { AlunoDetailQuery, ChangeIndividualGroupMutation, CreateAlunoMutation, SchoolFormLookupsQuery, UpdateAlunoMutation } from './queries'
 
 type Form = {
   firstName: string; lastName: string; dob: string; sexo: string; idMembroCrianca: string; idDaCrianca: string; nomeEncarregado: string
@@ -48,6 +51,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const indOptions = (indSearch.data?.individual?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const a = detail.data?.aluno
   const niar = a?.nia ?? '—'
+  const [moving, setMoving] = useState(false)
   useEffect(() => {
     if (!a) return
     setF({
@@ -112,9 +116,11 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       <BackLink to="/school/students">{t('nav.schoolStudents')}</BackLink>
       <PageHeader title={title} subtitle={a?.idDaCrianca ?? undefined}
         actions={readOnly && <div className="flex gap-2">
+          {can('schoolManage') && a?.individual?.uuid && <button type="button" className="btn" onClick={() => setMoving(true)}>{t('school.changeGroup.title')}</button>}
           {can('schoolManage') && <Link to={`/school/students/${id}/edit`} className="btn">{t('school.editBtn')}</Link>}
           {can('schoolDelete') && <button type="button" className="btn btn-danger" onClick={() => del.ask(toUuid(a!.id), name)}>{t('school.deleteBtn')}</button>}
         </div>} />
+      {moving && a?.individual?.uuid && <ChangeGroupDialog individualId={a.individual.uuid} name={name} nia={a.nia ?? ''} onClose={() => setMoving(false)} />}
       <form onSubmit={submit} noValidate>
         <fieldset disabled={readOnly || save.isPending} className="grid gap-5">
           <Card title={t('school.students.identity')}>
@@ -171,5 +177,40 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       </form>
       {del.dialog}
     </Page>
+  )
+}
+
+/** Moves the student's individual to another household: the NIA is the household code, so this is how the NIA changes. */
+function ChangeGroupDialog({ individualId, name, nia, onClose }: { individualId: string; name: string; nia: string; onClose(): void }) {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const [q, setQ] = useState('')
+  const [target, setTarget] = useState('')
+  const [label, setLabel] = useState('')
+  const [confirmBenef, setConfirmBenef] = useState(false)
+  const [error, setError] = useState<string>()
+  const groups = useQuery({ queryKey: ['groups', 'pick', q], queryFn: () => gqlRequest(GroupListQuery, { first: 20, search: q || undefined }), enabled: q.length >= 2 })
+  const items = (groups.data?.group?.edges ?? []).flatMap((e) => (e?.node?.uuid && e.node.code !== nia ? [{ value: e.node.uuid, label: `${e.node.code}${e.node.location ? ` · ${e.node.location.name}` : ''}` }] : []))
+  const m = useMutation({
+    mutationFn: (allow: boolean) => runAsyncMutation(ChangeIndividualGroupMutation, { individualId, targetGroupId: target, allowBeneficiaryGroup: allow || undefined }, t('school.changeGroup.label', { name, code: label.split(' · ')[0] })),
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['aluno'] }); await qc.invalidateQueries({ queryKey: ['alunos'] }); toast(t('school.changeGroup.done'), 'ok'); onClose() },
+    onError: (e) => {
+      const d = e instanceof MutationFailedError ? e.details.join(' ') : (e as Error).message
+      if (d.includes('group_has_active_beneficiary')) { setConfirmBenef(true); setError(undefined) }
+      else setError(d.includes('individual_is_head') ? t('school.changeGroup.isHead') : d)
+    },
+  })
+  return (
+    <Dialog title={t('school.changeGroup.title')} onClose={onClose}
+      actions={<><button type="button" className="btn" onClick={onClose}>{t('school.cancelBtn')}</button>
+        <button type="button" className={confirmBenef ? 'btn btn-danger' : 'btn btn-primary'} disabled={!target || m.isPending} onClick={() => m.mutate(confirmBenef)}>
+          {m.isPending ? t('school.saving') : confirmBenef ? t('school.changeGroup.confirmAnyway') : t('school.changeGroup.submit')}</button></>}>
+      <p className="mb-3 text-sm text-muted">{t('school.changeGroup.hint', { name, nia })}</p>
+      <label className="field"><span>{t('school.changeGroup.target')} *</span>
+        <ComboBox aria-label={t('school.changeGroup.target')} value={target} onChange={(v, it) => { setTarget(v); setLabel(it.label); setConfirmBenef(false) }} onSearch={setQ} minChars={2} loading={groups.isFetching} selectedLabel={label} placeholder={t('school.changeGroup.search')} items={items} />
+      </label>
+      {confirmBenef && <p className="mt-3 rounded-md border border-line bg-surface-2 p-3 text-sm" role="alert">{t('school.changeGroup.beneficiaryWarn')}</p>}
+      {error && <p className="field-error mt-3" role="alert">{error}</p>}
+    </Dialog>
   )
 }

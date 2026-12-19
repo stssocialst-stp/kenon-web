@@ -81,6 +81,16 @@ export type BillStatus =
   | 'A_6'
   | 'A_7';
 
+export type ChangeIndividualGroupMutationInput = {
+  allowBeneficiaryGroup?: boolean | null | undefined;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  individualId: string;
+  mutationExtensions?: string | null | undefined;
+  targetGroupId: string;
+};
+
 export type ChangePasswordMutationInput = {
   clientMutationId?: string | null | undefined;
   newPassword: string;
@@ -3221,6 +3231,13 @@ export type DeleteModuloEducacionalMutationVariables = Exact<{
 
 
 export type DeleteModuloEducacionalMutation = { deleteModuloEducacional: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type ChangeIndividualGroupMutationVariables = Exact<{
+  input: ChangeIndividualGroupMutationInput;
+}>;
+
+
+export type ChangeIndividualGroupMutation = { changeIndividualGroup: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type ReferralTypesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6819,6 +6836,14 @@ export const DeleteModuloEducacionalDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteModuloEducacionalMutation, DeleteModuloEducacionalMutationVariables>;
+export const ChangeIndividualGroupDocument = new TypedDocumentString(`
+    mutation ChangeIndividualGroup($input: ChangeIndividualGroupMutationInput!) {
+  changeIndividualGroup(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<ChangeIndividualGroupMutation, ChangeIndividualGroupMutationVariables>;
 export const ReferralTypesCatalogDocument = new TypedDocumentString(`
     query ReferralTypesCatalog {
   tiposEncaminhamento(first: 100, orderBy: ["codigo"]) {
