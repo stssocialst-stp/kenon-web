@@ -84,19 +84,20 @@ export function SchoolAttendancePage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('school.student')}</th><th className="text-right">{t('school.age')}</th><th>{t('school.school')}</th><th>{t('school.grade')}</th><th>{t('school.absences')}</th><th className="hidden 2xl:table-cell">{t('school.performance')}</th><th>{t('school.dataOk')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
+          <thead><tr><th>{t('school.student')}</th><th>NIA</th><th className="text-right">{t('school.age')}</th><th>{t('school.school')}</th><th>{t('school.grade')}</th><th>{t('school.absences')}</th><th className="hidden 2xl:table-cell">{t('school.performance')}</th><th>{t('school.dataOk')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={8} />}
+            {list.isLoading && <SkeletonRows cols={9} />}
             {rows.map((m) => {
               return (
                 <tr key={m.id}>
                   <td>
                     <Link to={`/school-attendance/${m.id}`} className="font-semibold text-ink no-underline hover:underline">{m.nome}</Link>
-                    <div className="text-[12px] text-ink-3">{m.aluno?.distrito?.name ?? ''}{m.nomeEncarregado ? ` · ${m.nomeEncarregado}` : ''}</div>
+                    <div className="text-[12px] text-ink-3">{m.aluno?.distrito?.name ?? (m.escolaActual ?? m.escola)?.distrito?.name ?? ''}{m.nomeEncarregado ? ` · ${m.nomeEncarregado}` : ''}</div>
                   </td>
+                  <td className="font-mono text-[13px]">{m.aluno?.nia ?? '—'}</td>
                   <td className="num">{m.idade ?? '—'}</td>
                   <td>{(m.escolaActual ?? m.escola)?.nome ?? '—'}</td>
-                  <td>{m.classeQueFrequenta?.nome ?? '—'}</td>
+                  <td>{(m.classeQueFrequenta ?? m.classe)?.nome ?? '—'}</td>
                   <td>{m.faixaDeFaltas ? <span className={`badge whitespace-nowrap ${FAIXA_BADGE[m.faixaDeFaltas]}`}>{t(`school.faixa.${m.faixaDeFaltas}`)}</span> : '—'}</td>
                   <td className="hidden text-ink-2 2xl:table-cell">{m.aproveitamentoPrimeiroTrimestre || '—'}</td>
                   <td><span className={`badge whitespace-nowrap ${m.dadosEscolaresCorrectos ? 'badge-ok' : 'badge-warn'}`}>{m.dadosEscolaresCorrectos ? t('school.correct') : t('school.toCheck')}</span></td>

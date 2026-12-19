@@ -26,10 +26,11 @@ export const ModulosEducacionaisQuery = graphql(`
           aproveitamentoPrimeiroTrimestre
           dadosEscolaresCorrectos
           escolaridadeActual
-          escola { id nome }
-          escolaActual { id nome }
+          escola { id nome distrito { id name } }
+          escolaActual { id nome distrito { id name } }
+          classe { id nome }
           classeQueFrequenta { id nome }
-          aluno { id individual { id uuid } distrito { id name } }
+          aluno { id nia individual { id uuid } distrito { id name } }
         }
       }
     }
@@ -54,7 +55,7 @@ export const AlunoListQuery = graphql(`
         id uuid nia firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
         escolaridadeActual dadosEscolaresCorrectos anoLectivo ativo
         distrito { id uuid name } localidade { id name }
-        escola { id nome } classe { id nome } classeQueFrequenta { id nome }
+        escola { id nome distrito { id name } } classe { id nome } classeQueFrequenta { id nome }
         individual { id uuid }
       } }
     }
