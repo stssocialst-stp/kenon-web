@@ -1,3 +1,4 @@
+import { toUuid } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -80,7 +81,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
         if (source === 'existing') return runAsyncMutation(CreateAlunoMutation, { ...common, individualId: ind!.uuid }, t('school.students.createLabel', { name: `${ind!.firstName} ${ind!.lastName}` }))
         return runAsyncMutation(CreateAlunoMutation, { ...common, firstName: f.firstName.trim(), lastName: f.lastName.trim(), dob: f.dob }, label)
       }
-      return runAsyncMutation(UpdateAlunoMutation, { ...common, id: a!.uuid, idDaCrianca: orNull(f.idDaCrianca) }, t('school.students.updateLabel', { name }))
+      return runAsyncMutation(UpdateAlunoMutation, { ...common, id: toUuid(a!.id), idDaCrianca: orNull(f.idDaCrianca) }, t('school.students.updateLabel', { name }))
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['alunos'] })
@@ -112,7 +113,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       <PageHeader title={title} subtitle={a?.idDaCrianca ?? undefined}
         actions={readOnly && <div className="flex gap-2">
           {can('schoolManage') && <Link to={`/school/students/${id}/edit`} className="btn">{t('school.editBtn')}</Link>}
-          {can('schoolDelete') && <button type="button" className="btn btn-danger" onClick={() => del.ask(a!.uuid, name)}>{t('school.deleteBtn')}</button>}
+          {can('schoolDelete') && <button type="button" className="btn btn-danger" onClick={() => del.ask(toUuid(a!.id), name)}>{t('school.deleteBtn')}</button>}
         </div>} />
       <form onSubmit={submit} noValidate>
         <fieldset disabled={readOnly || save.isPending} className="grid gap-5">

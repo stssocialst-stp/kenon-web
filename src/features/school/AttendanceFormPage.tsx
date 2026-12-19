@@ -1,3 +1,4 @@
+import { toUuid } from '../common/relayId'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -81,7 +82,7 @@ export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) 
           informacoesLocalizacao: JSON.stringify({ distrito: a.distrito?.name ?? null, localidade: a.localidade?.name ?? null, pontoReferencia: a.pontoReferencia ?? null, meioResidencia: a.meioResidencia ?? null }),
         }, t('school.modules.createLabel', { name: common.nome }))
       }
-      return runAsyncMutation(UpdateModuloEducacionalMutation, { ...common, id: m!.uuid }, t('school.modules.updateLabel', { name: common.nome }))
+      return runAsyncMutation(UpdateModuloEducacionalMutation, { ...common, id: toUuid(m!.id) }, t('school.modules.updateLabel', { name: common.nome }))
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['schoolModules'] })
@@ -120,7 +121,7 @@ export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) 
       <PageHeader title={title}
         actions={readOnly && <div className="flex gap-2">
           {can('schoolManage') && <Link to={`/school-attendance/${id}/edit`} className="btn">{t('school.editBtn')}</Link>}
-          {can('schoolDelete') && <button type="button" className="btn btn-danger" onClick={() => del.ask(m!.uuid, m!.nome)}>{t('school.deleteBtn')}</button>}
+          {can('schoolDelete') && <button type="button" className="btn btn-danger" onClick={() => del.ask(toUuid(m!.id), m!.nome)}>{t('school.deleteBtn')}</button>}
         </div>} />
       <form onSubmit={submit} noValidate>
         <fieldset disabled={readOnly || save.isPending} className="grid gap-5">

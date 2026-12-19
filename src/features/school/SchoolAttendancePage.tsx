@@ -1,3 +1,4 @@
+import { toUuid } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -103,7 +104,7 @@ export function SchoolAttendancePage() {
                     <div className="flex justify-end gap-1">
                       <Link to={`/school-attendance/${m.id}`} className="btn btn-sm" aria-label={t('common.view', { name: m.nome })} title={t('common.viewShort')}><Icon name="eye" size={16} /></Link>
                       {can('schoolManage') && <Link to={`/school-attendance/${m.id}/edit`} className="btn btn-sm" aria-label={t('school.edit', { name: m.nome })} title={t('school.edit', { name: m.nome })}><Icon name="pencil" size={16} /></Link>}
-                      {can('schoolDelete') && <button type="button" className="btn btn-sm" aria-label={t('school.remove', { name: m.nome })} title={t('school.remove', { name: m.nome })} onClick={() => del.ask(m.uuid, m.nome)}><Icon name="trash" size={16} /></button>}
+                      {can('schoolDelete') && <button type="button" className="btn btn-sm" aria-label={t('school.remove', { name: m.nome })} title={t('school.remove', { name: m.nome })} onClick={() => del.ask(toUuid(m.id), m.nome)}><Icon name="trash" size={16} /></button>}
                     </div>
                   </td>
                 </tr>
