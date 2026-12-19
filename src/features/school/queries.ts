@@ -10,8 +10,8 @@ export const SchoolLookupsQuery = graphql(`
 `)
 
 export const ModulosEducacionaisQuery = graphql(`
-  query ModulosEducacionais($first: Int, $offset: Int, $search: String, $escolaId: String, $distritoId: String, $faixa: ModuloEducacionalFaixaDeFaltas, $alunoId: String) {
-    modulosEducacionais(first: $first, offset: $offset, search: $search, escolaId: $escolaId, distritoId: $distritoId, faixaDeFaltas: $faixa, alunoId: $alunoId, orderBy: ["nome"]) {
+  query ModulosEducacionais($first: Int, $offset: Int, $search: String, $escolaId: String, $distritoId: String, $faixa: ModuloEducacionalFaixaDeFaltas, $nia: String) {
+    modulosEducacionais(first: $first, offset: $offset, search: $search, escolaId: $escolaId, distritoId: $distritoId, faixaDeFaltas: $faixa, nia: $nia, orderBy: ["nome"]) {
       totalCount
       edges {
         node {
@@ -104,8 +104,4 @@ export const UpdateModuloEducacionalMutation = graphql(`
 `)
 export const DeleteModuloEducacionalMutation = graphql(`
   mutation DeleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) { deleteModuloEducacional(input: $input) { clientMutationId internalId } }
-`)
-
-export const AlunoIdsByNiaQuery = graphql(`
-  query AlunoIdsByNia($nia: String) { alunos(nia: $nia, first: 20) { edges { node { id } } } }
 `)

@@ -16,7 +16,7 @@ import { useLocations } from '../common/locations'
 import { useListParams } from '../common/useListParams'
 import type { ModuloEducacionalFaixaDeFaltas } from '../../gql/graphql'
 import { useDeleteSchoolRecord, useSchools } from './parts'
-import { AlunoIdsByNiaQuery, ModulosEducacionaisQuery } from './queries'
+import { ModulosEducacionaisQuery } from './queries'
 
 const FILTERS = ['q', 'nia', 'school', 'district', 'faixa'] as const
 const FAIXAS: ModuloEducacionalFaixaDeFaltas[] = ['LOW', 'MEDIUM', 'HIGH']
@@ -35,21 +35,10 @@ export function SchoolAttendancePage() {
   const district = districts.data?.find((d) => d.uuid === filters.district)
   const school = schools.find((s) => s.uuid === filters.school)
   const vars = {
-    first: pageSize, offset, search: filters.q || undefined, escolaId: school?.id, distritoId: district?.id,
+    first: pageSize, offset, search: filters.q || undefined, nia: filters.nia || undefined, escolaId: school?.id, distritoId: district?.id,
     faixa: (filters.faixa || undefined) as ModuloEducacionalFaixaDeFaltas | undefined,
   }
-  // The backend has no NIA filter here: resolve the NIA to students (it can repeat) and filter by each alunoId.
-  const list = useQuery({
-    queryKey: ['schoolModules', vars, filters.nia],
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      if (!filters.nia) return gqlRequest(ModulosEducacionaisQuery, vars)
-      const ids = ((await gqlRequest(AlunoIdsByNiaQuery, { nia: filters.nia })).alunos?.edges ?? []).flatMap((e) => (e?.node ? [e.node.id] : []))
-      const pages = await Promise.all(ids.map((alunoId) => gqlRequest(ModulosEducacionaisQuery, { ...vars, offset: 0, alunoId })))
-      const edges = pages.flatMap((r) => r.modulosEducacionais?.edges ?? [])
-      return { modulosEducacionais: { totalCount: edges.length, edges } }
-    },
-  })
+  const list = useQuery({ queryKey: ['schoolModules', vars], queryFn: () => gqlRequest(ModulosEducacionaisQuery, vars), placeholderData: keepPreviousData })
   const rows = (list.data?.modulosEducacionais?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const total = list.data?.modulosEducacionais?.totalCount ?? 0
   const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim(), nia: nia.trim() }) }
