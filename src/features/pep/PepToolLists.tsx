@@ -1,20 +1,23 @@
 import { Select } from '../../ui/Select'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { ComboBox } from '../../ui/Select'
+import { Dialog } from '../../ui/Dialog'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
 import { Pagination } from '../../ui/Pagination'
 import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
 import { formatDate } from '../../ui/format'
+import { useAuth } from '../../auth/AuthContext'
 import { useFamilyNames } from './familyNames'
 import { ViewDialog } from '../../ui/ViewDialog'
 import { Page, PageHeader } from '../../ui/layout'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
 import { useListParams } from '../common/useListParams'
 import type { PresencaSessaoEstado } from '../../gql/graphql'
-import { ExecucoesListQuery, PresencasListQuery, SupervisoesListQuery } from './queries'
+import { SessaoListQuery, ExecucoesListQuery, PresencasListQuery, SupervisoesListQuery } from './queries'
 import { rangeFromEnum } from './ToolFormParts'
 
 const ESTADOS: PresencaSessaoEstado[] = ['PRES', 'FALT', 'ENCA', 'MIGR']
@@ -22,15 +25,41 @@ const ESTADO_BADGE: Record<string, string> = { PRES: 'badge-ok', FALT: 'badge-da
 
 const yes = (t: (k: string) => string, v: boolean) => (v ? t('common.yes') : t('common.no'))
 
-function ToolList({ titleKey, subtitleKey, count, head, children, list, rows, page, pageSize, total, update, filters }: {
-  titleKey: string; subtitleKey: string; count: string; head: string[]; children: ReactNode; list: { isError: boolean; error: unknown; isLoading: boolean; isFetching: boolean; refetch(): unknown }
+const RIGHT = { attendance: 'pepAttendance', execution: 'pepExecution', supervision: 'pepSupervision' } as const
+
+function PickSessionDialog({ tab, onClose }: { tab: string; onClose(): void }) {
+  const { t } = useTranslation()
+  const nav = useNavigate()
+  const what = t(`pep.toolLists.pick.${tab}`)
+  const [q, setQ] = useState('')
+  const [v, setV] = useState('')
+  const list = useQuery({ queryKey: ['pepSessions', 'pick', q], queryFn: () => gqlRequest(SessaoListQuery, { first: 20, codigo: q || undefined }) })
+  const items = (list.data?.sessoesPep?.edges ?? []).flatMap((e) => (e?.node ? [{ value: e.node.id, label: e.node.codigoSessao }] : []))
+  return (
+    <Dialog title={t('pep.toolLists.pick.title', { what })} onClose={onClose}
+      actions={<><button type="button" className="btn" onClick={onClose}>{t('school.cancelBtn')}</button>
+        <button type="button" className="btn btn-primary" disabled={!v} onClick={() => nav(`/pep/sessions/${v}/${tab}`)}>{t('pep.toolLists.pick.continue')}</button></>}>
+      <p className="mb-3 text-sm text-muted">{t('pep.toolLists.pick.hint', { what })}</p>
+      <label className="field"><span>{t('pep.referrals.session')} *</span>
+        <ComboBox aria-label={t('pep.referrals.session')} value={v} onChange={(x) => setV(x)} onSearch={setQ} minChars={0} loading={list.isFetching} placeholder={t('pep.forms.findSession')} items={items} />
+      </label>
+    </Dialog>
+  )
+}
+
+function ToolList({ tab, titleKey, subtitleKey, count, head, children, list, rows, page, pageSize, total, update, filters }: {
+  tab: string; titleKey: string; subtitleKey: string; count: string; head: string[]; children: ReactNode; list: { isError: boolean; error: unknown; isLoading: boolean; isFetching: boolean; refetch(): unknown }
   rows: unknown[]; page: number; pageSize: number; total: number; update(p: Record<string, string | number | null>): void; filters: ReactNode
 }) {
   const { t } = useTranslation()
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.pep') }, { label: t(titleKey) }])
+  const { can } = useAuth()
+  const [pick, setPick] = useState(false)
   return (
     <Page>
-      <PageHeader title={t(titleKey)} subtitle={t(subtitleKey)} />
+      <PageHeader title={t(titleKey)} subtitle={t(subtitleKey)}
+        actions={can(RIGHT[tab as keyof typeof RIGHT]) ? <button type="button" className="btn btn-primary" onClick={() => setPick(true)}>+ {t('pep.toolLists.pick.title', { what: t(`pep.toolLists.pick.${tab}`) })}</button> : undefined} />
+      {pick && <PickSessionDialog tab={tab} onClose={() => setPick(false)} />}
       {filters}
       {list.isError && <ErrorState error={list.error as Error} onRetry={() => void list.refetch()} />}
       <ResultsCard total={total} label={count} fetching={list.isFetching && !list.isLoading}
@@ -72,7 +101,7 @@ export function AttendanceListPage() {
   ].filter((c) => !!c)
   return (
     <>
-      <ToolList titleKey="nav.pepAttendance" subtitleKey="pep.toolLists.attendanceSub" count={t('pep.toolLists.count', { count: total })} list={list} rows={rows} page={page} pageSize={pageSize} total={total} update={update}
+      <ToolList tab="attendance" titleKey="nav.pepAttendance" subtitleKey="pep.toolLists.attendanceSub" count={t('pep.toolLists.count', { count: total })} list={list} rows={rows} page={page} pageSize={pageSize} total={total} update={update}
         head={[t('pep.sessions.session'), t('pep.sessions.date'), t('fields.district'), t('pep.sessions.family'), t('pep.sessions.state'), t('pep.sessions.referralCode')]}
         filters={<FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, estado: null }) }}>
           <SearchField value={search} onChange={setSearch} placeholder={t('pep.toolLists.familySearch')} />
@@ -120,7 +149,7 @@ export function ExecutionListPage() {
   const range = (v: string) => t(`pep.tools.range.${rangeFromEnum(v)}`)
   return (
     <>
-      <ToolList titleKey="nav.pepExecution" subtitleKey="pep.toolLists.executionSub" count={t('pep.toolLists.count', { count: total })} list={list} rows={rows} page={page} pageSize={pageSize} total={total} update={update}
+      <ToolList tab="execution" titleKey="nav.pepExecution" subtitleKey="pep.toolLists.executionSub" count={t('pep.toolLists.count', { count: total })} list={list} rows={rows} page={page} pageSize={pageSize} total={total} update={update}
         head={[t('pep.sessions.session'), t('pep.sessions.executedOn'), t('fields.district'), t('pep.sessions.trainer'), t('pep.tools.caregivers'), t('pep.sessions.needsReferral')]}
         filters={<FilterBar onSubmit={(e) => e.preventDefault()} chips={filters.ref ? [{ key: 'ref', label: t('pep.sessions.needsReferral'), onRemove: () => update({ ref: null }) }] : []} onClearAll={() => update({ ref: null })}>
           <label className="check h-10"><input type="checkbox" checked={filters.ref === '1'} onChange={(e) => update({ ref: e.target.checked ? '1' : null })} />{t('pep.sessions.needsReferral')}</label>
@@ -162,7 +191,7 @@ export function SupervisionListPage() {
   const range = (v: string) => t(`pep.tools.range.${rangeFromEnum(v)}`)
   return (
     <>
-      <ToolList titleKey="nav.pepSupervision" subtitleKey="pep.toolLists.supervisionSub" count={t('pep.toolLists.count', { count: total })} list={list} rows={rows} page={page} pageSize={pageSize} total={total} update={update}
+      <ToolList tab="supervision" titleKey="nav.pepSupervision" subtitleKey="pep.toolLists.supervisionSub" count={t('pep.toolLists.count', { count: total })} list={list} rows={rows} page={page} pageSize={pageSize} total={total} update={update}
         head={[t('pep.sessions.session'), t('pep.sessions.date'), t('fields.district'), t('pep.toolLists.supervisor'), t('pep.toolLists.participants'), t('pep.sessions.needsReferral')]}
         filters={<FilterBar onSubmit={(e) => e.preventDefault()} chips={filters.ref ? [{ key: 'ref', label: t('pep.sessions.needsReferral'), onRemove: () => update({ ref: null }) }] : []} onClearAll={() => update({ ref: null })}>
           <label className="check h-10"><input type="checkbox" checked={filters.ref === '1'} onChange={(e) => update({ ref: e.target.checked ? '1' : null })} />{t('pep.sessions.needsReferral')}</label>

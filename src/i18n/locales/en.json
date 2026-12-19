@@ -1500,7 +1500,15 @@
       "openSession": "Open session",
       "referralType": "Referral type",
       "supervisor": "Supervisor",
-      "participants": "Participants"
+      "participants": "Participants",
+      "pick": {
+        "title": "Record {{what}}",
+        "attendance": "attendance",
+        "execution": "execution",
+        "supervision": "supervision",
+        "hint": "{{what}} is always recorded inside a session. Choose the session to continue.",
+        "continue": "Continue"
+      }
     }
   },
   "school": {

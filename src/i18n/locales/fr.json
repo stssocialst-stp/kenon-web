@@ -1500,7 +1500,15 @@
       "openSession": "Ouvrir la session",
       "referralType": "Type d'orientation",
       "supervisor": "Superviseur",
-      "participants": "Participants"
+      "participants": "Participants",
+      "pick": {
+        "title": "Enregistrer {{what}}",
+        "attendance": "les présences",
+        "execution": "l'exécution",
+        "supervision": "la supervision",
+        "hint": "L'enregistrement de {{what}} se fait toujours dans une session. Choisissez la session pour continuer.",
+        "continue": "Continuer"
+      }
     }
   },
   "school": {

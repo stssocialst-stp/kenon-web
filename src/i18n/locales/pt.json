@@ -1500,7 +1500,15 @@
       "openSession": "Abrir sessão",
       "referralType": "Tipo de encaminhamento",
       "supervisor": "Supervisor",
-      "participants": "Participantes"
+      "participants": "Participantes",
+      "pick": {
+        "title": "Registar {{what}}",
+        "attendance": "presenças",
+        "execution": "execução",
+        "supervision": "supervisão",
+        "hint": "O registo de {{what}} faz-se sempre dentro de uma sessão. Escolha a sessão para continuar.",
+        "continue": "Continuar"
+      }
     }
   },
   "school": {
