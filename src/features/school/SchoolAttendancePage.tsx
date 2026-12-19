@@ -112,7 +112,11 @@ export function SchoolAttendancePage() {
                   <td className="num">{m.idade ?? '—'}</td>
                   <td>{(m.escolaActual ?? m.escola)?.nome ?? '—'}</td>
                   <td>{(m.classeQueFrequenta ?? m.classe)?.nome ?? '—'}</td>
-                  <td>{m.faixaDeFaltas ? <span className={`badge whitespace-nowrap ${FAIXA_BADGE[m.faixaDeFaltas]}`}>{t(`school.faixa.${m.faixaDeFaltas}`)}</span> : '—'}</td>
+                  <td className="whitespace-nowrap">
+                    {/* faixaDeFaltas is not filled by the backend yet: always show the total absences from the subjects. */}
+                    <span className="num">{(m.disciplinas ?? []).reduce((n, d) => n + (d?.numeroDeFaltas ?? 0), 0)}</span>
+                    {m.faixaDeFaltas && <span className={`badge ml-2 ${FAIXA_BADGE[m.faixaDeFaltas]}`}>{t(`school.faixa.${m.faixaDeFaltas}`)}</span>}
+                  </td>
                   <td className="hidden text-ink-2 2xl:table-cell">{m.aproveitamentoPrimeiroTrimestre || '—'}</td>
                   <td><span className={`badge whitespace-nowrap ${m.dadosEscolaresCorrectos ? 'badge-ok' : 'badge-warn'}`}>{m.dadosEscolaresCorrectos ? t('school.correct') : t('school.toCheck')}</span></td>
                   <td>

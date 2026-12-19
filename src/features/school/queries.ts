@@ -23,6 +23,7 @@ export const ModulosEducacionaisQuery = graphql(`
           anoRegisto
           nomeEncarregado
           faixaDeFaltas
+          disciplinas { numeroDeFaltas }
           aproveitamentoPrimeiroTrimestre
           dadosEscolaresCorrectos
           escolaridadeActual
