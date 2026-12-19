@@ -3140,6 +3140,7 @@ export type ModulosEducacionaisQueryVariables = Exact<{
   escolaId?: string | null | undefined;
   distritoId?: string | null | undefined;
   faixa?: ModuloEducacionalFaixaDeFaltas | null | undefined;
+  alunoId?: string | null | undefined;
 }>;
 
 
@@ -3220,6 +3221,13 @@ export type DeleteModuloEducacionalMutationVariables = Exact<{
 
 
 export type DeleteModuloEducacionalMutation = { deleteModuloEducacional: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type AlunoIdsByNiaQueryVariables = Exact<{
+  nia?: string | null | undefined;
+}>;
+
+
+export type AlunoIdsByNiaQuery = { alunos: { edges: Array<{ node: { id: string } | null } | null> } | null };
 
 export type ReferralTypesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6496,7 +6504,7 @@ export const SchoolLookupsDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<SchoolLookupsQuery, SchoolLookupsQueryVariables>;
 export const ModulosEducacionaisDocument = new TypedDocumentString(`
-    query ModulosEducacionais($first: Int, $offset: Int, $search: String, $escolaId: String, $distritoId: String, $faixa: ModuloEducacionalFaixaDeFaltas) {
+    query ModulosEducacionais($first: Int, $offset: Int, $search: String, $escolaId: String, $distritoId: String, $faixa: ModuloEducacionalFaixaDeFaltas, $alunoId: String) {
   modulosEducacionais(
     first: $first
     offset: $offset
@@ -6504,6 +6512,7 @@ export const ModulosEducacionaisDocument = new TypedDocumentString(`
     escolaId: $escolaId
     distritoId: $distritoId
     faixaDeFaltas: $faixa
+    alunoId: $alunoId
     orderBy: ["nome"]
   ) {
     totalCount
@@ -6814,6 +6823,17 @@ export const DeleteModuloEducacionalDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DeleteModuloEducacionalMutation, DeleteModuloEducacionalMutationVariables>;
+export const AlunoIdsByNiaDocument = new TypedDocumentString(`
+    query AlunoIdsByNia($nia: String) {
+  alunos(nia: $nia, first: 20) {
+    edges {
+      node {
+        id
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AlunoIdsByNiaQuery, AlunoIdsByNiaQueryVariables>;
 export const ReferralTypesCatalogDocument = new TypedDocumentString(`
     query ReferralTypesCatalog {
   tiposEncaminhamento(first: 100, orderBy: ["codigo"]) {

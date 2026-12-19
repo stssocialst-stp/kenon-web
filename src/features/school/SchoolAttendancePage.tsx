@@ -16,9 +16,9 @@ import { useLocations } from '../common/locations'
 import { useListParams } from '../common/useListParams'
 import type { ModuloEducacionalFaixaDeFaltas } from '../../gql/graphql'
 import { useDeleteSchoolRecord, useSchools } from './parts'
-import { ModulosEducacionaisQuery } from './queries'
+import { AlunoIdsByNiaQuery, ModulosEducacionaisQuery } from './queries'
 
-const FILTERS = ['q', 'school', 'district', 'faixa'] as const
+const FILTERS = ['q', 'nia', 'school', 'district', 'faixa'] as const
 const FAIXAS: ModuloEducacionalFaixaDeFaltas[] = ['LOW', 'MEDIUM', 'HIGH']
 const FAIXA_BADGE: Record<ModuloEducacionalFaixaDeFaltas, string> = { LOW: 'badge-ok', MEDIUM: 'badge-warn', HIGH: 'badge-danger' }
 
@@ -29,6 +29,7 @@ export function SchoolAttendancePage() {
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.school') }, { label: t('nav.schoolAttendance') }])
   const { page, pageSize, offset, filters, update } = useListParams(FILTERS, { sort: 'nome' })
   const [search, setSearch] = useState(filters.q)
+  const [nia, setNia] = useState(filters.nia)
   const districts = useLocations('D')
   const schools = useSchools()
   const district = districts.data?.find((d) => d.uuid === filters.district)
@@ -37,12 +38,24 @@ export function SchoolAttendancePage() {
     first: pageSize, offset, search: filters.q || undefined, escolaId: school?.id, distritoId: district?.id,
     faixa: (filters.faixa || undefined) as ModuloEducacionalFaixaDeFaltas | undefined,
   }
-  const list = useQuery({ queryKey: ['schoolModules', vars], queryFn: () => gqlRequest(ModulosEducacionaisQuery, vars), placeholderData: keepPreviousData })
+  // The backend has no NIA filter here: resolve the NIA to students (it can repeat) and filter by each alunoId.
+  const list = useQuery({
+    queryKey: ['schoolModules', vars, filters.nia],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      if (!filters.nia) return gqlRequest(ModulosEducacionaisQuery, vars)
+      const ids = ((await gqlRequest(AlunoIdsByNiaQuery, { nia: filters.nia })).alunos?.edges ?? []).flatMap((e) => (e?.node ? [e.node.id] : []))
+      const pages = await Promise.all(ids.map((alunoId) => gqlRequest(ModulosEducacionaisQuery, { ...vars, offset: 0, alunoId })))
+      const edges = pages.flatMap((r) => r.modulosEducacionais?.edges ?? [])
+      return { modulosEducacionais: { totalCount: edges.length, edges } }
+    },
+  })
   const rows = (list.data?.modulosEducacionais?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const total = list.data?.modulosEducacionais?.totalCount ?? 0
-  const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim() }) }
+  const submit = (e: FormEvent) => { e.preventDefault(); update({ q: search.trim(), nia: nia.trim() }) }
   const chips = [
     filters.q && { key: 'q', label: `${t('common.search')}: ${filters.q}`, onRemove: () => { setSearch(''); update({ q: null }) } },
+    filters.nia && { key: 'nia', label: `NIA: ${filters.nia}`, onRemove: () => { setNia(''); update({ nia: null }) } },
     filters.district && { key: 'district', label: `${t('fields.district')}: ${district?.name ?? '…'}`, onRemove: () => update({ district: null }) },
     filters.school && { key: 'school', label: `${t('school.school')}: ${school?.nome ?? '…'}`, onRemove: () => update({ school: null }) },
     filters.faixa && { key: 'faixa', label: `${t('school.absences')}: ${t(`school.faixa.${filters.faixa}`)}`, onRemove: () => update({ faixa: null }) },
@@ -53,8 +66,9 @@ export function SchoolAttendancePage() {
     <Page>
       <PageHeader title={t('nav.schoolAttendance')} subtitle={t('school.subtitle')}
         actions={can('schoolManage') && <Link to="/school-attendance/new" className="btn btn-primary">+ {t('school.modules.new')}</Link>} />
-      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, school: null, district: null, faixa: null }) }}>
+      <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); setNia(''); update({ q: null, nia: null, school: null, district: null, faixa: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('school.searchPlaceholder')} />
+        <label className="field w-40">NIA<input value={nia} onChange={(e) => setNia(e.target.value)} /></label>
         <label className="field w-40">
           {t('fields.district')}
           <Select value={filters.district} onChange={(e) => update({ district: e.target.value, school: null })}>
