@@ -48,3 +48,19 @@ export function decodeId(id: string): number | null {
     return null
   }
 }
+
+/**
+ * Localities under a district. STP localities are loaded as type V directly under the district;
+ * older records may still be type W, so both are fetched and merged.
+ */
+export function useLocalities(parentUuid?: string | null, enabled = true) {
+  return useQuery({
+    queryKey: ['locations', 'VW', parentUuid ?? null],
+    queryFn: async () => {
+      const [v, w] = await Promise.all((['V', 'W'] as const).map((type) => gqlRequest(LocationsQuery, { type, parentUuid: parentUuid ?? undefined })))
+      return [v, w].flatMap((d) => (d.locations?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))).sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'pt'))
+    },
+    staleTime: 60 * 60 * 1000,
+    enabled,
+  })
+}

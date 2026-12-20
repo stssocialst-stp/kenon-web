@@ -6,7 +6,7 @@ import { gqlRequest } from '../../api/client'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { runAsyncMutation } from '../../api/asyncMutation'
 import { formatDate } from '../../ui/format'
-import { decodeId, useLocations } from '../common/locations'
+import { decodeId, useLocations, useLocalities } from '../common/locations'
 import { toUuid } from '../common/relayId'
 import { BenefitPlanListQuery } from '../benefitPlans/queries'
 import { PepUsersQuery } from '../pep/queries'
@@ -39,7 +39,7 @@ function PointDialog({ row, onClose }: { row?: Point; onClose(): void }) {
   const districts = useLocations('D')
   const loc = row?.location
   const [f, setF] = useState({ name: row?.name ?? '', district: (loc?.type === 'D' ? loc.uuid : loc?.parent?.uuid) ?? '', locality: loc?.type === 'W' ? loc.id : '', ppm: row?.ppm?.id ?? '' })
-  const localities = useLocations('W', f.district || null, !!f.district)
+  const localities = useLocalities(f.district || null, !!f.district)
   const locationId = decodeId(f.locality || districts.data?.find((d) => d.uuid === f.district)?.id || '')
   const input = { name: f.name.trim(), locationId: locationId ?? 0, ppmId: f.ppm ? toUuid(f.ppm) : '' }
   return (

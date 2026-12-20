@@ -16,7 +16,7 @@ import { Spinner } from '../../ui/states'
 import { ErrorState } from '../../ui/states'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { cn } from '../../ui/cn'
-import { useLocations } from '../common/locations'
+import { useLocalities } from '../common/locations'
 import { CreateExecucaoSessaoMutation, CreateSupervisaoSessaoMutation, PepUsersQuery, SessaoDetailQuery } from './queries'
 import { CAREGIVER_RANGES, CheckList, ScoreList, toCheckJson, toScoreJson, type CheckItem, type ScoreItem } from './ToolFormParts'
 
@@ -28,7 +28,7 @@ function useToolBase(kind: Kind) {
   const session = useQuery({ queryKey: ['pepSession', id], queryFn: () => gqlRequest(SessaoDetailQuery, { id: toGlobalId('SessaoPEPGQLType', id) }) })
   const users = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
   const s = session.data?.sessaoPep ?? null
-  const villages = useLocations('W', s?.distrito?.uuid ?? null, !!s?.distrito?.uuid)
+  const villages = useLocalities(s?.distrito?.uuid ?? null, !!s?.distrito?.uuid)
   useBreadcrumbs([{ label: t('nav.pep'), to: '/pep/sessions' }, { label: s?.codigoSessao ?? '…', to: `/pep/sessions/${id}` }, { label: t(`pep.tools.${kind}.title`) }])
   const userList = users.data?.nodes ?? []
   const userName = (u: (typeof userList)[number]) => (u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username)

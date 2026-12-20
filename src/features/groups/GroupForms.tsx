@@ -6,7 +6,7 @@ import { gqlRequest } from '../../api/client'
 import { MutationFailedError, runAsyncMutation } from '../../api/asyncMutation'
 import { Dialog } from '../../ui/Dialog'
 import { toast } from '../../ui/toast'
-import { decodeId, useLocations } from '../common/locations'
+import { decodeId, useLocations, useLocalities } from '../common/locations'
 import { toUuid } from '../common/relayId'
 import { IndividualListQuery } from '../individuals/queries'
 import { Picker, useDebounced } from '../school/parts'
@@ -64,7 +64,7 @@ export function GroupDialog({ group, onClose, onCreated }: {
   const [locality, setLocality] = useState(loc?.type === 'W' ? loc.id : '')
   const [head, setHead] = useState<Ind | null>(null)
   const districts = useLocations('D')
-  const localities = useLocations('W', district || null, !!district)
+  const localities = useLocalities(district || null, !!district)
   const locationId = decodeId(locality || districts.data?.find((d) => d.uuid === district)?.id || '') ?? undefined
   const { m, error, setError } = useSave(
     () => group

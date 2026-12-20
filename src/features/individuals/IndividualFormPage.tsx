@@ -13,7 +13,7 @@ import { Alert, BackLink, Card, Columns, Page, PageHeader } from '../../ui/layou
 import { ErrorState, Spinner } from '../../ui/states'
 import { ageFrom, formatDate } from '../../ui/format'
 import { toast } from '../../ui/toast'
-import { decodeId, useLocations } from '../common/locations'
+import { decodeId, useLocations, useLocalities } from '../common/locations'
 import { buildJsonExt, emptyForm, readIndividual, validate, type FormErrors, type IndividualForm } from './mapping'
 import { CreateIndividualMutation, DuplicateCandidatesQuery, IndividualByMutationQuery, IndividualDetailQuery, UpdateIndividualMutation } from './queries'
 import { toUuid } from '../common/relayId'
@@ -82,7 +82,7 @@ function Form({ initial, existing }: { initial: IndividualForm; existing: { uuid
 
   const districts = useLocations('D')
   const districtUuid = districts.data?.find((d) => d.id === form.districtId)?.uuid
-  const municipalities = useLocations('W', districtUuid, !!districtUuid)
+  const municipalities = useLocalities(districtUuid, !!districtUuid)
 
   const set = <K extends keyof IndividualForm>(k: K, v: IndividualForm[K]) => {
     setForm((f) => ({ ...f, [k]: v }))

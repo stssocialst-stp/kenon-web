@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
 import { formatNumber } from '../../ui/format'
 import { Page, PageHeader } from '../../ui/layout'
 import { FilterBar, ResultsCard, SearchField } from '../common/ListParts'
-import { useLocations } from '../common/locations'
+import { useLocations, useLocalities } from '../common/locations'
 import { useListParams } from '../common/useListParams'
 import { CreateGrupoFamiliarMutation, DeleteGrupoFamiliarMutation, GrupoFamiliarListQuery, UpdateGrupoFamiliarMutation } from './queries'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -33,7 +33,7 @@ function GrupoDialog({ row, onClose }: { row: Grupo | null; onClose(): void }) {
   const [familias, setFamilias] = useState(row?.numeroFamilias != null ? String(row.numeroFamilias) : '')
   const [ativo, setAtivo] = useState(row?.ativo ?? true)
   const dUuid = districts.data?.find((d) => d.id === distrito)?.uuid
-  const locs = useLocations('W', dUuid, !!dUuid)
+  const locs = useLocalities(dUuid, !!dUuid)
   const input = { nome: nome.trim(), distritoId: distrito, localidadeId: localidade || null, numeroFamilias: familias ? Number(familias) : null, ativo }
   return (
     <SaveDialog title={row ? row.codigo : t('pep.groups.new')} queryKey="pepGroups" name={input.nome} onClose={onClose}

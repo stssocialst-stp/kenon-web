@@ -11,7 +11,7 @@ import { useBreadcrumbs } from '../../layout/breadcrumbs'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { ErrorState, Spinner } from '../../ui/states'
 import { toast } from '../../ui/toast'
-import { useLocations } from '../common/locations'
+import { useLocations, useLocalities } from '../common/locations'
 import { IndividualListQuery } from '../individuals/queries'
 import type { IndividualListQuery as IndividualListResult } from '../../gql/graphql'
 import { ESCOLARIDADES, Field, Picker, SEXOS, useDebounced, useDeleteSchoolRecord, useSchools } from './parts'
@@ -65,7 +65,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const title = mode === 'new' ? t('school.students.new') : name || t('school.student')
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.schoolStudents'), to: '/school/students' }, { label: title }])
   const districts = useLocations('D')
-  const localities = useLocations('V', f.distrito || null, !!f.distrito)
+  const localities = useLocalities(f.distrito || null, !!f.distrito)
   const district = districts.data?.find((d) => d.uuid === f.distrito)
   const schools = useSchools()
   const classes = (lookups.data?.classes?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))

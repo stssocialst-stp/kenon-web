@@ -16,7 +16,7 @@ import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
 import { toast } from '../../ui/toast'
 import { Page, PageHeader } from '../../ui/layout'
 import { ResultsCard, SearchField } from '../common/ListParts'
-import { useLocations } from '../common/locations'
+import { useLocations, useLocalities } from '../common/locations'
 import { toUuid } from '../common/relayId'
 import { PepUsersQuery } from '../pep/queries'
 import {
@@ -314,7 +314,7 @@ function SchoolDialog({ row, onClose }: { row?: School; onClose(): void }) {
   const { t } = useTranslation()
   const districts = useLocations('D')
   const [f, setF] = useState({ nome: row?.nome ?? '', codigo: row?.codigo ?? '', nivel: row?.nivel ?? 'EP1', district: row?.distrito?.uuid ?? '', locality: row?.localidade?.uuid ?? '', ativo: row?.ativo ?? true })
-  const localities = useLocations('W', f.district || null, !!f.district)
+  const localities = useLocalities(f.district || null, !!f.district)
   const district = districts.data?.find((d) => d.uuid === f.district)
   const locality = localities.data?.find((d) => d.uuid === f.locality)
   const input = { nome: f.nome.trim(), codigo: f.codigo.trim() || null, nivel: f.nivel, distritoId: district?.id ?? null, localidadeId: locality?.id ?? null, ativo: f.ativo }
