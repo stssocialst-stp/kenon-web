@@ -4,7 +4,7 @@
  * Confirmed with the backend: core, individual, grievance, payroll and
  * social_protection use the openIMIS 25.04 defaults. PEP+ codes come from
  * openimis-be-pep_plus_py (pep_plus/apps.py): every PEP+ query, including school
- * attendance, is gated by 159001. Everything that checks a right goes through
+ * attendance until it got its own read right (159060), is gated by 159001. A right listed as an array is satisfied by any of its codes. Everything that checks a right goes through
  * this file, so a change here is enough.
  */
 export const RIGHTS = {
@@ -57,7 +57,8 @@ export const RIGHTS = {
   etlRun: 953002,
   dashboardSearch: 199001,
   dashboardUpdate: 199003,
-  schoolAttendanceSearch: 159001,
+  // Read access to Assiduidade Escolar: 159060 (gql_query_modulo_educacional_perms) or any school mutation right.
+  schoolAttendanceSearch: [159060, 159061, 159062, 159063],
   schoolManage: 159061,
   schoolDelete: 159062,
   schoolAbsences: 159063,
@@ -96,3 +97,6 @@ export const RIGHTS = {
 
 export type RightName = keyof typeof RIGHTS
 export type RightCode = (typeof RIGHTS)[RightName]
+
+/** True when the user's rights satisfy a right: one code, or any code of an array. */
+export const hasRight = (rights: Set<number>, right: RightName) => { const c: number | readonly number[] = RIGHTS[right]; return typeof c === 'number' ? rights.has(c) : c.some((x) => rights.has(x)) }

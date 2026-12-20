@@ -4,7 +4,7 @@ import { graphql } from '../gql'
 import { GraphQLRequestError, gqlRequest, setCsrfToken } from '../api/client'
 import { restGet } from '../api/rest'
 import { journal } from '../api/journal'
-import { RIGHTS, type RightName } from './rights'
+import { hasRight, type RightName } from './rights'
 import { toSessionUser, type SessionUser } from './session'
 
 export const CURRENT_USER_URL = '/api/core/users/current_user/'
@@ -130,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [queryClient])
 
-  const can = useCallback((right: RightName) => !!user?.rights.has(RIGHTS[right]), [user])
+  const can = useCallback((right: RightName) => !!user && hasRight(user.rights, right), [user])
 
   const value = useMemo(() => ({ status, user, expired, login, logout, can }), [status, user, expired, login, logout, can])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

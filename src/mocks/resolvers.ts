@@ -14,6 +14,13 @@ const relayId = (type: string, id: number | string) => btoa(`${type}:${id}`)
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 // ---------------------------------------------------------------- auth helpers
+const SCHOOL_READ = [159060, 159061, 159062, 159063]
+function requireAnyRight(rights: number[]) {
+  const u = currentUser()
+  if (!u) throw new GraphQLError('Unauthorized')
+  if (!db.session!.accessValid) throw new GraphQLError('Signature has expired')
+  if (!rights.some((r) => u.rights.includes(r))) throw new GraphQLError('Unauthorized')
+}
 function requireRight(right?: number) {
   const u = currentUser()
   if (!u) throw new GraphQLError('Unauthorized')
@@ -1484,7 +1491,7 @@ export const rootValue = {
     const list = db.relatoriosSupervisao.filter((r) => !args.ano || r.ano === args.ano)
     return connection(list, args, (r) => ({ ...pepBase, supervisores: '[]', avaliacoesTecnicos: '[]', sessoesPep: '[]', modulosDificuldade: '[]', ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
   },
-  escolas: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.escolas, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, (e) => escolaNode(e.uuid)!) },
+  escolas: (args: Args) => { requireAnyRight(SCHOOL_READ); return connection(sortBy(activeOnly(db.escolas, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, (e) => escolaNode(e.uuid)!) },
   createEscola: ({ input }: { input: Args }) => startMutation(input, () => {
     needRight(159012, 'gerir escolas')
     if (input.codigo && db.escolas.some((e) => e.codigo === input.codigo)) throw new Error(`Já existe uma escola com o código ${String(input.codigo)}.`)
@@ -1503,7 +1510,7 @@ export const rootValue = {
     if (i < 0) throw new Error('Escola não encontrada.')
     db.escolas.splice(i, 1)
   }),
-  classes: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.classes, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, classeNode) },
+  classes: (args: Args) => { requireAnyRight(SCHOOL_READ); return connection(sortBy(activeOnly(db.classes, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, classeNode) },
   createDisciplina: ({ input }: { input: Args }) => startMutation(input, () => {
     needRight(159013, 'gerir disciplinas')
     if (db.disciplinas.some((d) => norm(d.nome) === norm(String(input.nome)))) throw new Error(`Já existe a disciplina ${String(input.nome)}.`)
@@ -1563,11 +1570,11 @@ export const rootValue = {
     COORDS.splice(i, 1)
   }),
   disciplinas: (args: Args) => {
-    requireRight(159001)
+    requireAnyRight(SCHOOL_READ)
     return connection(db.disciplinas.filter((d) => !args.nivel || d.nivel === args.nivel), args, disciplinaNode)
   },
   alunos: (args: Args) => {
-    requireRight(159001)
+    requireAnyRight(SCHOOL_READ)
     let list = db.alunos.filter((a) => !a.isDeleted)
     if (args.search) { const q = norm(String(args.search)); list = list.filter((a) => norm(alunoName(a)).includes(q) || norm(a.idDaCrianca ?? '').includes(q)) }
     if (args.nia) { const q = String(args.nia).toLowerCase(); list = list.filter((a) => (alunoNia(a) ?? '').toLowerCase() === q) }
@@ -1579,7 +1586,7 @@ export const rootValue = {
     list.sort((a, b) => alunoName(a).localeCompare(alunoName(b), 'pt'))
     return connection(list, args, alunoNode)
   },
-  aluno: ({ id }: Args) => { requireRight(159001); const a = db.alunos.find((x) => x.uuid === id && !x.isDeleted); return a ? alunoNode(a) : null },
+  aluno: ({ id }: Args) => { requireAnyRight(SCHOOL_READ); const a = db.alunos.find((x) => x.uuid === id && !x.isDeleted); return a ? alunoNode(a) : null },
   createAluno: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159061)) throw new Error('Sem permissão para gerir alunos.')
     let individualId = input.individualId ? String(input.individualId) : null
@@ -1628,7 +1635,7 @@ export const rootValue = {
     a.isDeleted = true
   }),
   modulosEducacionais: (args: Args) => {
-    requireRight(159001)
+    requireAnyRight(SCHOOL_READ)
     let list = db.modulosEducacionais.filter((m) => !m.isDeleted)
     if (args.search) { const q = norm(String(args.search)); list = list.filter((m) => norm(m.nome).includes(q)) }
     if (args.escolaId) list = list.filter((m) => m.escolaId === args.escolaId)
@@ -1637,7 +1644,7 @@ export const rootValue = {
     list.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
     return connection(list, args, moduloEducacionalNode)
   },
-  moduloEducacional: ({ id }: Args) => { requireRight(159001); const m = db.modulosEducacionais.find((x) => x.uuid === id && !x.isDeleted); return m ? moduloEducacionalNode(m) : null },
+  moduloEducacional: ({ id }: Args) => { requireAnyRight(SCHOOL_READ); const m = db.modulosEducacionais.find((x) => x.uuid === id && !x.isDeleted); return m ? moduloEducacionalNode(m) : null },
   createModuloEducacional: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159061)) throw new Error('Sem permissão para registar assiduidade.')
     const a = db.alunos.find((x) => x.uuid === input.alunoId && !x.isDeleted)
