@@ -65,7 +65,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const title = mode === 'new' ? t('school.students.new') : name || t('school.student')
   useBreadcrumbs([{ label: t('nav.section.programmes') }, { label: t('nav.schoolStudents'), to: '/school/students' }, { label: title }])
   const districts = useLocations('D')
-  const localities = useLocations('W', f.distrito || null, !!f.distrito)
+  const localities = useLocations('V', f.distrito || null, !!f.distrito)
   const district = districts.data?.find((d) => d.uuid === f.distrito)
   const schools = useSchools()
   const classes = (lookups.data?.classes?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
