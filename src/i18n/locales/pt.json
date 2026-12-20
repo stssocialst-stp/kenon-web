@@ -1438,7 +1438,8 @@
         "planoAcao": "Plano de ação",
         "proximaReuniao": "Agenda da próxima reunião"
       },
-      "unknownFamily": "Família desconhecida"
+      "unknownFamily": "Família desconhecida",
+      "autoFillHint": "Deixe em branco para o sistema preencher a partir das sessões do distrito."
     },
     "json": {
       "add": "Adicionar",

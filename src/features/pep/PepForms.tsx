@@ -163,25 +163,35 @@ export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onCl
     dadosTecnicos: JSON.stringify(tecs.filter((x) => x.tecnicoFormador.trim()).map((x) => ({ ...x, tecnicoFormador: x.tecnicoFormador.trim(), modulos: x.modulos.trim() }))),
     dadosEncaminhamentos: JSON.stringify(encs.filter((x) => x.quantidade > 0)),
   }
+  // On create the backend fills the coordinator and every count from the district's sessions: send only what the user typed, so blanks are auto-filled instead of saved as 0.
+  const filled = (k: string) => (f[k] ?? '').trim() !== ''
+  const both = (a: string, b: string) => filled(a) && filled(b)
+  const createMetrics = Object.fromEntries(Object.entries(metrics).filter(([k]) =>
+    (DIST_NUMS as readonly string[]).includes(k) ? filled(k)
+      : k === 'percentualSessoes' || k === 'mediaFamiliaEsperada' ? both('numeroSessoesConduzidas', 'numeroSessoesEsperadas') && (k === 'percentualSessoes' || filled('numeroFamiliasEsperadas'))
+      : k === 'percentualFamilias' ? both('numeroFamiliasPresentes', 'numeroFamiliasEsperadas')
+      : k === 'mediaFamiliaPresente' ? both('numeroFamiliasPresentes', 'numeroSessoesConduzidas')
+      : true))
   const label = t('pep.forms.districtTitle')
   return (
     <FormDialog wide title={row ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepDistrict']} onClose={onClose}
       validate={() => {
-        if (!row && (!f.district || !f.coordinator)) return t('pep.forms.required')
+        if (!row && !f.district) return t('pep.forms.required')
         if (n('numeroSessoesConduzidas') > n('numeroSessoesEsperadas') || n('numeroFamiliasPresentes') > n('numeroFamiliasEsperadas')) return t('pep.forms.overExpected')
       }}
       save={() => row
         ? runAsyncMutation(UpdateRelatorioDistritalMutation, { id: toUuid(row.id), ...metrics }, label)
-        : runAsyncMutation(CreateRelatorioDistritalMutation, { distritoId: f.district, periodo: f.period, ano: Number(f.year), coordenadorDistritalId: toUuid(f.coordinator), tecnicoAdministrativoId: f.admin ? toUuid(f.admin) : null, ...metrics }, label)}>
-      <Select label={t('fields.district')} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
+        : runAsyncMutation(CreateRelatorioDistritalMutation, { distritoId: f.district, periodo: f.period, ano: Number(f.year), ...(f.coordinator ? { coordenadorDistritalId: toUuid(f.coordinator) } : {}), ...(f.admin ? { tecnicoAdministrativoId: toUuid(f.admin) } : {}), ...createMetrics }, label)}>
+      <Select label={`${t('fields.district')} *`} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
       <div className="grid grid-cols-2 gap-3">
         <Select label={t('pep.reports.period')} value={f.period} onChange={set('period')} options={BIM.map((p) => ({ value: p, label: t(`pep.reports.periods.${p}`) }))} />
         <Select label={t('pep.reports.year')} value={f.year} onChange={set('year')} options={YEARS.map((y) => ({ value: String(y), label: String(y) }))} />
       </div>
       {row ? <p className="text-ink-2 sm:col-span-2">{t('pep.forms.fixedOnEdit')}</p> : (<>
-        <Select label={`${t('pep.reports.coordinator')} *`} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
+        <Select label={t('pep.reports.coordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
         <Select label={t('pep.forms.adminTech')} value={f.admin} onChange={set('admin')} empty="—" options={users.map((u) => ({ value: u.id, label: u.label }))} />
       </>)}
+      {!row && <p className="text-[13px] text-ink-3 sm:col-span-2">{t('pep.forms.autoFillHint')}</p>}
       {DIST_NUMS.map((k) => <Num key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} />)}
       <p className="text-ink-2 sm:col-span-2">{t('pep.forms.computed', { s: metrics.percentualSessoes, f: metrics.percentualFamilias })}</p>
       <TecnicosEditor rows={tecs} onChange={setTecs} />

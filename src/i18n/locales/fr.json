@@ -1438,7 +1438,8 @@
         "planoAcao": "Plan d'action",
         "proximaReuniao": "Ordre du jour suivant"
       },
-      "unknownFamily": "Famille inconnue"
+      "unknownFamily": "Famille inconnue",
+      "autoFillHint": "Laissez vide pour remplir à partir des sessions du district."
     },
     "json": {
       "add": "Ajouter",
