@@ -1448,7 +1448,7 @@
       "encaminhamentos": "Encaminhamentos por tipo",
       "avaliacoes": "Avaliação dos técnicos",
       "passos": "Passos da sessão PEP+ (nota de 0 a 10)",
-      "notaHint": "Deixe vazio os passos não observados.",
+      "notaHint": "Clique na nota; clique de novo para limpar (passo não observado).",
       "modulos": "Módulos com dificuldade",
       "supervisores": "Supervisores",
       "participantes": "Participantes (utilizadores)",
@@ -1476,7 +1476,10 @@
         "apreciacaoRelatorios": "Apreciação dos relatórios",
         "definicaoAcoesEncaminhamentos": "Definição de ações e encaminhamentos",
         "encerramentoProximaReuniao": "Encerramento e próxima reunião"
-      }
+      },
+      "addPerson": "Pesquisar e adicionar…",
+      "removePerson": "Remover {{name}}",
+      "average": "Média {{avg}} em {{count}} passos"
     },
     "sessionForm": {
       "date": "Data da sessão",

@@ -1448,7 +1448,7 @@
       "encaminhamentos": "Referrals by type",
       "avaliacoes": "Trainer assessment",
       "passos": "PEP+ session steps (score 0–10)",
-      "notaHint": "Leave unobserved steps empty.",
+      "notaHint": "Click a score; click again to clear it (step not observed).",
       "modulos": "Modules with difficulty",
       "supervisores": "Supervisors",
       "participantes": "Participants (users)",
@@ -1476,7 +1476,10 @@
         "apreciacaoRelatorios": "Report review",
         "definicaoAcoesEncaminhamentos": "Actions and referrals",
         "encerramentoProximaReuniao": "Closing and next meeting"
-      }
+      },
+      "addPerson": "Search and add…",
+      "removePerson": "Remove {{name}}",
+      "average": "Average {{avg}} over {{count}} steps"
     },
     "sessionForm": {
       "date": "Session date",

@@ -1,4 +1,4 @@
-import { Select } from '../../ui/Select'
+import { ComboBox, Select } from '../../ui/Select'
 import { useTranslation } from 'react-i18next'
 
 /** JSONString fields of the PEP+ bimonthly reports, in the shapes the backend seeds (pep_plus 0013_seed_test_data). */
@@ -77,16 +77,24 @@ export function EncaminhamentosEditor({ rows, types, onChange }: { rows: EncRow[
   )
 }
 
+/** Multi-select of users: a searchable picker adds people, chips show who is selected. */
 export function UserChecklist({ title, users, value, onChange }: { title: string; users: { uuid: string; label: string }[]; value: string[]; onChange(v: string[]): void }) {
+  const { t } = useTranslation()
+  const chosen = value.flatMap((id) => { const u = users.find((x) => x.uuid === id); return u ? [u] : [] })
+  const left = users.filter((u) => !value.includes(u.uuid)).map((u) => ({ value: u.uuid, label: u.label }))
   return (
-    <Section title={title}>
-      <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-2">
-        {users.map((u) => (
-          <label key={u.uuid} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={value.includes(u.uuid)} onChange={() => onChange(value.includes(u.uuid) ? value.filter((x) => x !== u.uuid) : [...value, u.uuid])} /> {u.label}
-          </label>
-        ))}
-      </div>
+    <Section title={`${title}${value.length ? ` (${value.length})` : ''}`}>
+      <ComboBox aria-label={title} value="" onChange={(v) => v && onChange([...value, v])} minChars={0} items={left} placeholder={t('pep.json.addPerson')} />
+      {chosen.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {chosen.map((u) => (
+            <li key={u.uuid} className="badge badge-neutral flex items-center gap-1 py-1 pl-3 pr-1 text-[13px]">
+              {u.label}
+              <button type="button" className="rounded-full px-1.5 leading-5 hover:bg-line" aria-label={t('pep.json.removePerson', { name: u.label })} onClick={() => onChange(value.filter((x) => x !== u.uuid))}>×</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   )
 }
@@ -114,19 +122,32 @@ export function AvaliacoesEditor({ rows, users, onChange }: { rows: AvaliacaoRow
   )
 }
 
+const SCORES = Array.from({ length: 11 }, (_, k) => k)
+/** Score each step from 0 to 10 with a row of buttons; clicking the chosen score again clears it (step not observed). */
 export function PassosEditor({ rows, onChange }: { rows: PassoRow[]; onChange(r: PassoRow[]): void }) {
   const { t } = useTranslation()
+  const scored = rows.filter((r) => r.nota != null)
+  const avg = scored.length ? Math.round((scored.reduce((a, r) => a + (r.nota ?? 0), 0) / scored.length) * 10) / 10 : null
   return (
     <Section title={t('pep.json.passos')}>
-      <div className="grid gap-1">
+      <p className="mb-2 text-[13px] text-ink-3">{t('pep.json.notaHint')}{avg != null && <> · <b className="text-ink">{t('pep.json.average', { avg, count: scored.length })}</b></>}</p>
+      <div className="grid divide-y divide-line-soft">
         {rows.map((r, i) => (
-          <label key={r.passo} className="grid grid-cols-[1fr_90px] items-center gap-2 text-sm">
-            <span>{r.passo}</span>
-            <input type="number" min={0} max={10} aria-label={r.passo} value={r.nota ?? ''} onChange={(e) => onChange(rows.map((x, k) => (k === i ? { ...x, nota: e.target.value === '' ? null : Math.min(10, n(e.target.value)) } : x)))} />
-          </label>
+          <div key={r.passo} role="radiogroup" aria-label={r.passo} className="grid items-center gap-2 py-2 lg:grid-cols-[1fr_auto]">
+            <span className="text-sm">{r.passo}</span>
+            <div className="flex flex-wrap gap-1">
+              {SCORES.map((v) => {
+                const on = r.nota === v
+                return (
+                  <button key={v} type="button" role="radio" aria-checked={on} aria-label={`${r.passo}: ${v}`}
+                    className={`h-8 w-8 rounded-md border text-[13px] font-semibold tabular-nums ${on ? 'border-primary bg-primary text-white' : 'border-line bg-surface text-ink-2 hover:border-primary'}`}
+                    onClick={() => onChange(rows.map((x, k) => (k === i ? { ...x, nota: on ? null : v } : x)))}>{v}</button>
+                )
+              })}
+            </div>
+          </div>
         ))}
       </div>
-      <p className="mt-1 text-[13px] text-ink-3">{t('pep.json.notaHint')}</p>
     </Section>
   )
 }

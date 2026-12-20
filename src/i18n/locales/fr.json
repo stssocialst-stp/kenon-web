@@ -1448,7 +1448,7 @@
       "encaminhamentos": "Orientations par type",
       "avaliacoes": "Évaluation des formateurs",
       "passos": "Étapes de la séance PEP+ (note 0–10)",
-      "notaHint": "Laissez vides les étapes non observées.",
+      "notaHint": "Cliquez sur une note ; cliquez à nouveau pour l’effacer (étape non observée).",
       "modulos": "Modules difficiles",
       "supervisores": "Superviseurs",
       "participantes": "Participants (utilisateurs)",
@@ -1476,7 +1476,10 @@
         "apreciacaoRelatorios": "Appréciation des rapports",
         "definicaoAcoesEncaminhamentos": "Actions et orientations",
         "encerramentoProximaReuniao": "Clôture et prochaine réunion"
-      }
+      },
+      "addPerson": "Rechercher et ajouter…",
+      "removePerson": "Retirer {{name}}",
+      "average": "Moyenne {{avg}} sur {{count}} étapes"
     },
     "sessionForm": {
       "date": "Date de la session",
