@@ -8,7 +8,7 @@ export const MODULE_PERMISSIONS: { moduleName: string; permissions: [string, num
   { moduleName: 'individual', permissions: [['gql_individual_search_perms', 159001], ['gql_individual_create_perms', 159002], ['gql_individual_update_perms', 159003], ['gql_individual_delete_perms', 159004],
     ['gql_group_search_perms', 180001], ['gql_group_create_perms', 180002], ['gql_group_update_perms', 180003], ['gql_group_delete_perms', 180004]] },
   { moduleName: 'social_protection', permissions: [['gql_benefit_plan_search_perms', 160001], ['gql_benefit_plan_create_perms', 160002], ['gql_benefit_plan_update_perms', 160003], ['gql_benefit_plan_delete_perms', 160004], ['gql_beneficiary_search_perms', 170001], ['gql_beneficiary_create_perms', 170002], ['gql_beneficiary_update_perms', 170003], ['gql_beneficiary_delete_perms', 170004]] },
-  { moduleName: 'pep_plus', permissions: [['gql_query_pep_perms', 159001], ['gql_mutation_create_sessao_perms', 159021], ['gql_mutation_update_sessao_perms', 159022], ['gql_mutation_presenca_perms', 159031],
+  { moduleName: 'pep_plus', permissions: [['gql_query_pep_perms', 159000], ['gql_mutation_create_sessao_perms', 159021], ['gql_mutation_update_sessao_perms', 159022], ['gql_mutation_presenca_perms', 159031],
     ['gql_mutation_execucao_perms', 159041], ['gql_mutation_supervisao_perms', 159051], ['gql_query_modulo_educacional_perms', 159060], ['gql_mutation_modulo_educacional_perms', 159061], ['gql_mutation_delete_modulo_educacional_perms', 159062],
     ['gql_mutation_faltas_perms', 159063], ['gql_mutation_grupo_familiar_perms', 159071], ['gql_mutation_relatorio_distrital_perms', 159081], ['gql_mutation_modulo_pep_perms', 159011], ['gql_mutation_escola_perms', 159012], ['gql_mutation_classe_disciplina_perms', 159013], ['gql_mutation_tipo_encaminhamento_perms', 159014], ['gql_mutation_coordenacao_distrital_perms', 159121], ['gql_mutation_delete_coordenacao_distrital_perms', 159122]] },
   { moduleName: 'grievance_social_protection', permissions: [['gql_query_tickets_perms', 127000], ['gql_mutation_create_tickets_perms', 127001], ['gql_mutation_update_tickets_perms', 127002], ['gql_mutation_delete_tickets_perms', 127003]] },
@@ -26,12 +26,12 @@ export function createRoles(): MockRole[] {
   return [
     r(1, 'Administrador', 'Administrator', 64, [...ALL, ...Array.from({ length: 70 }, (_, i) => 101001 + i)], 2), // > 100 rights: exercises paging
     r(2, 'Operador distrital', 'District operator', 0, [159001, 159002, 159003, 180001, 180002, 180003, 127000, 127001], 14),
-    r(3, 'Facilitador PEP+', 'PEP+ facilitator', 0, [159001, 159021, 159022, 159031, 159041, 159071], 38),
-    r(4, 'Supervisor PEP+', 'PEP+ supervisor', 0, [159001, 159021, 159022, 159031, 159041, 159051, 159071, 159081], 7),
-    r(5, 'Técnico de escola', 'School officer', 0, [159001, 159061, 159063], 21),
+    r(3, 'Facilitador PEP+', 'PEP+ facilitator', 0, [159000, 159021, 159022, 159031, 159041, 159071], 38),
+    r(4, 'Supervisor PEP+', 'PEP+ supervisor', 0, [159000, 159021, 159022, 159031, 159041, 159051, 159071, 159081], 7),
+    r(5, 'Técnico de escola', 'School officer', 0, [159001, 159060, 159061, 159063], 21),
     r(6, 'Gestor de pagamentos', 'Payment manager', 0, [160001, 202001, 202002, 200001, 155101, 131200], 4),
     r(7, 'Gestor de reclamações', 'Grievance officer', 0, [127000, 127001, 127002, 159001, 180001], 6),
-    r(8, 'Consulta', 'Read-only', 0, [159001, 180001, 160001, 127000, 202001, 131200], 9),
+    r(8, 'Consulta', 'Read-only', 0, [159000, 159001, 159060, 180001, 160001, 127000, 202001, 131200], 9),
     r(9, 'Antigo inquiridor', 'Former enumerator', 0, [159001, 159002], 0, true),
   ]
 }

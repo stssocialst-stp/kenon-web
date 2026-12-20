@@ -4,7 +4,7 @@
  * Confirmed with the backend: core, individual, grievance, payroll and
  * social_protection use the openIMIS 25.04 defaults. PEP+ codes come from
  * openimis-be-pep_plus_py (pep_plus/apps.py): every PEP+ query, including school
- * attendance until it got its own read right (159060), is gated by 159001. A right listed as an array is satisfied by any of its codes. Everything that checks a right goes through
+ * attendance until it got its own read right (159060), was gated by 159001 (PEP+ now 159000, school 159060). A right listed as an array is satisfied by any of its codes. Everything that checks a right goes through
  * this file, so a change here is enough.
  */
 export const RIGHTS = {
@@ -24,7 +24,7 @@ export const RIGHTS = {
   beneficiarySearch: 170001,
   beneficiaryCreate: 170002,
   beneficiaryUpdate: 170003,
-  pepSearch: 159001,
+  pepSearch: 159000,
   pepSessionCreate: 159021,
   pepSessionUpdate: 159022,
   pepAttendance: 159031,

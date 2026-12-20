@@ -1299,7 +1299,7 @@ export const rootValue = {
     const rows = db.invoices.filter((i) => !ids.length || ids.includes(i.uuid)).flatMap((i) => pays(i).map((p, n) => ({ ...p, id: `pi-${p.id}`, payerRef: 'BISTP', payerName: null, reconciliationStatus: n % 2 ? 'A_0' : 'A_1' })))
     return connection(rows, args, (x) => x)
   },
-  tiposEncaminhamento: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(TIPOS_ENC, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]).map((x) => ({ ...pepBase, ...x })), args, (x) => x) },
+  tiposEncaminhamento: (args: Args) => { requireRight(159000); return connection(sortBy(activeOnly(TIPOS_ENC, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]).map((x) => ({ ...pepBase, ...x })), args, (x) => x) },
   ticketInvolvedParties: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(TICKET_INVOLVED, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode as never) },
   ticketFlags: (args: Args) => { requireRight(127000); return connection(sortBy(activeOnly(TICKET_FLAGS, args), args.orderBy, (l, f) => (l as unknown as Record<string, unknown>)[f]), args, lookupNode as never) },
   createEncaminhamento: ({ input }: { input: Args }) => startMutation(input, () => {
@@ -1355,9 +1355,9 @@ export const rootValue = {
     if (!r) throw new Error('Roteiro não encontrado.')
     Object.assign(r, roteiroFields(input), input.coordenadorNacionalId ? { coordenador: pepUser(input.coordenadorNacionalId) } : {})
   }),
-  modulosPep: (args: Args) => { requireRight(159001); return connection(sortBy(activeOnly(db.modulosPep as unknown as CatRow[], args), args.orderBy, (l, f) => l[f]) as typeof db.modulosPep, args, moduloNode) },
+  modulosPep: (args: Args) => { requireRight(159000); return connection(sortBy(activeOnly(db.modulosPep as unknown as CatRow[], args), args.orderBy, (l, f) => l[f]) as typeof db.modulosPep, args, moduloNode) },
   presencasSessao: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     let list: Args[] = db.sessoesPep.flatMap((x) => { const n = sessaoNode(x); return (n.presencas as (a: Args) => { edges: { node: Record<string, unknown> }[] })({ first: 100 }).edges.map((e) => ({ ...e.node, sessao: n })) })
     if (args.estado) list = list.filter((p) => p.estado === args.estado)
     if (args.nomeFamilia_Icontains) { const q = norm(String(args.nomeFamilia_Icontains)); list = list.filter((p) => norm(String(p.nomeFamilia ?? '')).includes(q) || norm(String(p.familiaId)).includes(q)) }
@@ -1365,21 +1365,21 @@ export const rootValue = {
     return connection(list, args, (n) => n)
   },
   execucoesSessao: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     let list: Args[] = db.sessoesPep.flatMap((x) => { const n = sessaoNode(x); return n.execucao ? [{ ...(n.execucao as Args), sessao: n }] : [] })
     if (args.necessitaEncaminhamento != null) list = list.filter((e) => e.necessitaEncaminhamento === args.necessitaEncaminhamento)
     list.sort((a, b) => String(b.dataExecucao).localeCompare(String(a.dataExecucao)))
     return connection(list, args, (n) => n)
   },
   supervisoesSessao: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     let list: Args[] = db.sessoesPep.flatMap((x) => { const n = sessaoNode(x); return (n.supervisoes as (a: Args) => { edges: { node: Args }[] })({ first: 100 }).edges.map((e) => ({ ...e.node, sessao: n })) })
     if (args.necessitaEncaminhamento != null) list = list.filter((e) => e.necessitaEncaminhamento === args.necessitaEncaminhamento)
     list.sort((a, b) => String(b.dataSupervisao).localeCompare(String(a.dataSupervisao)))
     return connection(list, args, (n) => n)
   },
   sessoesPep: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     let list = [...db.sessoesPep]
     if (args.codigoSessao_Icontains) { const q = norm(String(args.codigoSessao_Icontains)); list = list.filter((x) => norm(x.codigoSessao).includes(q)) }
     if (args.distritoId) list = list.filter((x) => String(x.distritoId) === String(args.distritoId))
@@ -1443,9 +1443,9 @@ export const rootValue = {
     if (!currentUser()?.rights.includes(159022)) throw new Error('Sem permissão para eliminar sessões.')
     db.sessoesPep = db.sessoesPep.filter((s) => s.uuid !== input.id)
   }),
-  sessaoPep: ({ id }: Args) => { requireRight(159001); const x = db.sessoesPep.find((s) => s.uuid === relayUuid(String(id))); return x ? sessaoNode(x) : null },
+  sessaoPep: ({ id }: Args) => { requireRight(159000); const x = db.sessoesPep.find((s) => s.uuid === relayUuid(String(id))); return x ? sessaoNode(x) : null },
   gruposFamiliares: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     let list = [...db.gruposFamiliares]
     if (args.nome_Icontains) { const q = norm(String(args.nome_Icontains)); list = list.filter((g) => norm(g.nome).includes(q) || norm(g.codigo).includes(q)) }
     if (args.distritoId) list = list.filter((g) => g.distritoId === decodeLocationId(args.distritoId))
@@ -1471,7 +1471,7 @@ export const rootValue = {
     db.gruposFamiliares = db.gruposFamiliares.filter((x) => x.uuid !== input.id)
   }),
   encaminhamentosSessao: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     let list = [...db.encaminhamentos]
     if (args.nomeFamilia_Icontains) { const q = norm(String(args.nomeFamilia_Icontains)); list = list.filter((e) => norm(e.nomeFamilia).includes(q) || norm(e.codigoEncaminhamento).includes(q)) }
     if (args.status) list = list.filter((e) => e.status === args.status)
@@ -1481,13 +1481,13 @@ export const rootValue = {
     }))
   },
   relatoriosDistritais: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     const list = db.relatoriosDistritais.filter((r) => !args.ano || r.ano === args.ano)
     return connection(list, args, (r) => ({ ...pepBase, numeroLocalidadesAtendidas: 0, numeroFamiliasAtendidas: 0, numeroTecnicosFormadores: 0, numeroFamiliasMigraram: 0, numeroSessoesPerdidas: 0, observacoes: null, dadosTecnicos: '[]', dadosEncaminhamentos: '[]', ...r, id: r.uuid, distrito: locNodeById(r.distritoId), coordenadorDistrital: userNode(r.coordenador), tecnicoAdministrativo: (r as { tecnicoAdm?: string }).tecnicoAdm ? userNode((r as { tecnicoAdm?: string }).tecnicoAdm!) : null, percentualSessoes: ((r.numeroSessoesConduzidas / (r.numeroSessoesEsperadas || 1)) * 100).toFixed(1), percentualFamilias: ((r.numeroFamiliasPresentes / (r.numeroFamiliasEsperadas || 1)) * 100).toFixed(1) }))
   },
-  roteirosReuniaoBimestral: (args: Args) => { requireRight(159001); return connection(sortBy([...db.roteiros], ['-dataReuniao'], (x, f) => (x as unknown as Record<string, unknown>)[f]), args, (r) => ({ ...pepBase, oportunidadesMelhoria: null, apreciacaoRelatorios: null, planoAcao: null, proximaReuniao: null, participantes: '[]', participantesManuais: '[]', resumoDaAgenda: '[]', ...r, id: r.uuid, coordenadorNacional: userNode(r.coordenador) })) },
+  roteirosReuniaoBimestral: (args: Args) => { requireRight(159000); return connection(sortBy([...db.roteiros], ['-dataReuniao'], (x, f) => (x as unknown as Record<string, unknown>)[f]), args, (r) => ({ ...pepBase, oportunidadesMelhoria: null, apreciacaoRelatorios: null, planoAcao: null, proximaReuniao: null, participantes: '[]', participantesManuais: '[]', resumoDaAgenda: '[]', ...r, id: r.uuid, coordenadorNacional: userNode(r.coordenador) })) },
   relatoriosSupervisaoBimestral: (args: Args) => {
-    requireRight(159001)
+    requireRight(159000)
     const list = db.relatoriosSupervisao.filter((r) => !args.ano || r.ano === args.ano)
     return connection(list, args, (r) => ({ ...pepBase, supervisores: '[]', avaliacoesTecnicos: '[]', sessoesPep: '[]', modulosDificuldade: '[]', ...r, id: r.uuid, distrito: locNodeById(r.distritoId) }))
   },
@@ -1548,8 +1548,8 @@ export const rootValue = {
     if (i < 0) throw new Error('Classe não encontrada.')
     db.classes.splice(i, 1)
   }),
-  coordenacoesDistritais: (args: Args) => { requireRight(159001); return connection(activeOnly(COORDS, args), args, coordNode) },
-  coordenacaoDistrital: ({ id }: Args) => { requireRight(159001); const c = COORDS.find((x) => x.uuid === id); return c ? coordNode(c) : null },
+  coordenacoesDistritais: (args: Args) => { requireRight(159000); return connection(activeOnly(COORDS, args), args, coordNode) },
+  coordenacaoDistrital: ({ id }: Args) => { requireRight(159000); const c = COORDS.find((x) => x.uuid === id); return c ? coordNode(c) : null },
   createCoordenacaoDistrital: ({ input }: { input: Args }) => startMutation(input, () => {
     needRight(159121, 'gerir coordenações distritais')
     const distritoId = decodeLocationId(input.distritoId)!
