@@ -484,7 +484,8 @@ function alunoNode(a: Aluno) {
     nia: alunoNia(a),
   }
 }
-const alunoNia = (a: Aluno) => (parseInt(a.uuid.slice(0, 2), 16) % 5 === 0 ? null : `NIA${parseInt(a.uuid.slice(0, 6), 16).toString().padStart(8, '0').slice(0, 8)}`)
+const alunoNia = (a: Aluno) => { const m = memberships(a.individualId)[0]; const g = m && db.groups.find((x) => x.uuid === m.groupId); return g ? g.code : alunoNiaLegacy(a) }
+const alunoNiaLegacy = (a: Aluno) => (parseInt(a.uuid.slice(0, 2), 16) % 5 === 0 ? null : `NIA${parseInt(a.uuid.slice(0, 6), 16).toString().padStart(8, '0').slice(0, 8)}`)
 function readFaltas(input: Args) {
   const all = [...((input.disciplinasBasicas as Args[]) ?? []), ...((input.disciplinasAvancadas as Args[]) ?? [])]
   const seen = new Set<string>()
@@ -1608,6 +1609,16 @@ export const rootValue = {
     const map: Record<string, string> = { idMembroCrianca: 'idMembroCrianca', idDaCrianca: 'idDaCrianca', nomeEncarregado: 'nomeEncarregado', sexo: 'sexo', pontoReferencia: 'pontoReferencia', meioResidencia: 'meioResidencia', escolaId: 'escolaId', escolaridadeActual: 'escolaridadeActual', classeId: 'classeId', classeQueFrequentaId: 'classeQueFrequentaId', dadosEscolaresCorrectos: 'dadosEscolaresCorrectos', ativo: 'ativo' }
     for (const [k, f] of Object.entries(map)) if (k in input) (a as unknown as Record<string, unknown>)[f] = input[k]
     if ('distritoId' in input) a.distritoId = decodeLocationId(input.distritoId) ?? a.distritoId
+  }),
+  changeIndividualGroup: ({ input }: { input: Args }) => startMutation(input, () => {
+    const target = db.groups.find((g) => g.uuid === input.targetGroupId && !g.isDeleted)
+    if (!target) throw new Error('Agregado não encontrado.')
+    const current = memberships(String(input.individualId))
+    if (current.some((m) => m.role === 'HEAD')) throw new Error('individual_is_head')
+    // Mock: every household counts as having an active benefit plan, so the confirmation step always shows.
+    if (!input.allowBeneficiaryGroup) throw new Error('group_has_active_beneficiary')
+    current.forEach((m) => { m.isDeleted = true })
+    db.memberships.push({ uuid: crypto.randomUUID(), groupId: target.uuid, individualId: String(input.individualId), role: 'OTHER_RELATIVE', recipientType: null, jsonExt: {}, isDeleted: false } as (typeof db.memberships)[number])
   }),
   deleteAluno: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159062)) throw new Error('Sem permissão para eliminar alunos.')
