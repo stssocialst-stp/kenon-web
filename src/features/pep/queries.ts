@@ -223,6 +223,12 @@ export const CreatePresencaSessaoMutation = graphql(`
   }
 `)
 
+export const RegistrarPresencasBatchMutation = graphql(`
+  mutation RegistrarPresencasBatch($input: RegistrarPresencasBatchMutationInput!) {
+    registrarPresencasBatch(input: $input) { clientMutationId internalId }
+  }
+`)
+
 export const CreateExecucaoSessaoMutation = graphql(`
   mutation CreateExecucaoSessao($input: CreateExecucaoSessaoMutationInput!) {
     createExecucaoSessao(input: $input) { clientMutationId internalId }

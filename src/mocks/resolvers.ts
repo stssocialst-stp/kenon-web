@@ -1424,6 +1424,21 @@ export const rootValue = {
     supervisoes.set(sessao.uuid, [...(supervisoes.get(sessao.uuid) ?? []), { ...input, id: crypto.randomUUID(), supervisor }])
     sessao.hasSupervisao = true
   }),
+  registrarPresencasBatch: ({ input }: { input: Args }) => startMutation(input, () => {
+    if (!currentUser()?.rights.includes(159031)) throw new Error('Sem permissão para registar presenças.')
+    const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)
+    if (!sessao) throw new Error('Sessão não encontrada.')
+    const items = input.presencas as unknown as Args[]
+    for (const it of items) {
+      if (!['PRES', 'FALT', 'ENCA', 'MIGR'].includes(String(it.estado))) throw new Error(`Família ${it.nomeFamilia ?? it.familiaId}: estado inválido.`)
+      if (it.estado === 'ENCA' && !it.tipoEncaminhamentoId) throw new Error(`Família ${it.nomeFamilia ?? it.familiaId}: tipo de encaminhamento é obrigatório.`)
+    }
+    for (const it of items) {
+      db.presencas = db.presencas.filter((p) => !(p.sessaoId === sessao.uuid && p.familiaId === it.familiaId))
+      db.presencas.push({ uuid: crypto.randomUUID(), sessaoId: sessao.uuid, familiaId: String(it.familiaId), nomeFamilia: String(it.nomeFamilia ?? ''), estado: String(it.estado), codigoEncaminhamento: (it.codigoEncaminhamento as string) ?? null })
+    }
+    sessao.hasPresencas = true
+  }),
   createPresencaSessao: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159031)) throw new Error('Sem permissão para registar presenças.')
     const sessao = db.sessoesPep.find((x) => x.uuid === input.sessaoId)

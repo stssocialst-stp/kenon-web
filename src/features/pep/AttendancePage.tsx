@@ -15,7 +15,7 @@ import { Alert, BackLink, Page, PageHeader } from '../../ui/layout'
 import { SearchField } from '../common/ListParts'
 import { LOCATION_LEVEL } from '../common/locations'
 import { GroupListQuery } from '../groups/queries'
-import { CreatePresencaSessaoMutation, PepLookupsQuery, SessaoDetailQuery } from './queries'
+import { RegistrarPresencasBatchMutation, PepLookupsQuery, SessaoDetailQuery } from './queries'
 
 const ESTADOS = ['PRES', 'FALT', 'ENCA', 'MIGR'] as const
 type Estado = (typeof ESTADOS)[number]
@@ -72,27 +72,26 @@ export function AttendancePage() {
     setErrors(e)
     if (Object.keys(e).length || !s) return
     setSaving(true)
-    let saved = 0
     try {
-      for (const [fid, m] of selected) {
-        await runAsyncMutation(CreatePresencaSessaoMutation, {
-          sessaoId: s.id, familiaId: fid, nomeFamilia: m.name, grupoId: s.grupoFamilia?.id ?? null, estado: m.estado,
+      // One call for the whole list: the backend saves every family or none.
+      await runAsyncMutation(RegistrarPresencasBatchMutation, {
+        sessaoId: s.id,
+        presencas: selected.map(([fid, m]) => ({
+          familiaId: fid, nomeFamilia: m.name, estado: m.estado,
           tipoEncaminhamentoId: m.estado === 'ENCA' && m.tipo ? toUuid(m.tipo) : null,
           codigoEncaminhamento: m.estado === 'ENCA' ? m.codigo.trim() || null : null,
           observacoes: m.notes.trim() || null,
-        }, t('pep.attendance.label', { name: m.name, code: s.codigoSessao }))
-        saved++
-        setMarks((all) => { const n = { ...all }; delete n[fid]; return n })
-      }
+        })),
+      }, t('pep.attendance.batchLabel', { count: selected.length, code: s.codigoSessao }))
+      setMarks({})
       await queryClient.invalidateQueries({ queryKey: ['pepSession', id] })
       await queryClient.invalidateQueries({ queryKey: ['pepSessions'] })
-      toast(t('pep.attendance.saved', { count: saved }), 'ok')
+      toast(t('pep.attendance.saved', { count: selected.length }), 'ok')
       navigate(`/pep/sessions/${id}?tab=attendance`, { replace: true })
     } catch (err) {
-      const prefix = saved ? [t('pep.attendance.partial', { saved, total: selected.length })] : []
-      if (err instanceof MutationFailedError) setSubmitError([...prefix, ...(err.details.length ? err.details : [err.message])])
-      else if (err instanceof MutationTimeoutError) setSubmitError([...prefix, t('errors.stillProcessing')])
-      else setSubmitError([...prefix, (err as Error).message])
+      if (err instanceof MutationFailedError) setSubmitError(err.details.length ? err.details : [err.message])
+      else if (err instanceof MutationTimeoutError) setSubmitError([t('errors.stillProcessing')])
+      else setSubmitError([(err as Error).message])
       await queryClient.invalidateQueries({ queryKey: ['pepSession', id] })
       setSaving(false)
     }

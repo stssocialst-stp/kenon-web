@@ -1340,7 +1340,8 @@
       "saved_one": "Presença guardada.",
       "saved_other": "{{count}} presenças guardadas.",
       "partial": "{{saved}} de {{total}} presenças foram guardadas; as restantes continuam marcadas.",
-      "open": "Registar presenças"
+      "open": "Registar presenças",
+      "batchLabel": "Presenças de {{count}} famílias · {{code}}"
     },
     "tools": {
       "who": "Quem e onde",

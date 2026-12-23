@@ -1340,7 +1340,8 @@
       "saved_one": "Attendance saved.",
       "saved_other": "{{count}} attendance records saved.",
       "partial": "{{saved}} of {{total}} records were saved; the rest stay marked.",
-      "open": "Record attendance"
+      "open": "Record attendance",
+      "batchLabel": "Attendance for {{count}} families · {{code}}"
     },
     "tools": {
       "who": "Who and where",

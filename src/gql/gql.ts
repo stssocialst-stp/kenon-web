@@ -119,6 +119,7 @@ type Documents = {
     "\n  query PepUsers($first: Int, $offset: Int) {\n    users(first: $first, offset: $offset, orderBy: [\"iUser__last_name\"]) {\n      totalCount\n      edges { node { id username iUser { otherNames lastName } } }\n    }\n  }\n": typeof types.PepUsersDocument,
     "\n  mutation CreateSessaoPep($input: CreateSessaoPEPMutationInput!) {\n    createSessaoPep(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateSessaoPepDocument,
     "\n  mutation CreatePresencaSessao($input: CreatePresencaSessaoMutationInput!) {\n    createPresencaSessao(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreatePresencaSessaoDocument,
+    "\n  mutation RegistrarPresencasBatch($input: RegistrarPresencasBatchMutationInput!) {\n    registrarPresencasBatch(input: $input) { clientMutationId internalId }\n  }\n": typeof types.RegistrarPresencasBatchDocument,
     "\n  mutation CreateExecucaoSessao($input: CreateExecucaoSessaoMutationInput!) {\n    createExecucaoSessao(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateExecucaoSessaoDocument,
     "\n  mutation CreateSupervisaoSessao($input: CreateSupervisaoSessaoMutationInput!) {\n    createSupervisaoSessao(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateSupervisaoSessaoDocument,
     "\n  mutation CreateEncaminhamento($input: CreateEncaminhamentoMutationInput!) {\n    createEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": typeof types.CreateEncaminhamentoDocument,
@@ -366,6 +367,7 @@ const documents: Documents = {
     "\n  query PepUsers($first: Int, $offset: Int) {\n    users(first: $first, offset: $offset, orderBy: [\"iUser__last_name\"]) {\n      totalCount\n      edges { node { id username iUser { otherNames lastName } } }\n    }\n  }\n": types.PepUsersDocument,
     "\n  mutation CreateSessaoPep($input: CreateSessaoPEPMutationInput!) {\n    createSessaoPep(input: $input) { clientMutationId internalId }\n  }\n": types.CreateSessaoPepDocument,
     "\n  mutation CreatePresencaSessao($input: CreatePresencaSessaoMutationInput!) {\n    createPresencaSessao(input: $input) { clientMutationId internalId }\n  }\n": types.CreatePresencaSessaoDocument,
+    "\n  mutation RegistrarPresencasBatch($input: RegistrarPresencasBatchMutationInput!) {\n    registrarPresencasBatch(input: $input) { clientMutationId internalId }\n  }\n": types.RegistrarPresencasBatchDocument,
     "\n  mutation CreateExecucaoSessao($input: CreateExecucaoSessaoMutationInput!) {\n    createExecucaoSessao(input: $input) { clientMutationId internalId }\n  }\n": types.CreateExecucaoSessaoDocument,
     "\n  mutation CreateSupervisaoSessao($input: CreateSupervisaoSessaoMutationInput!) {\n    createSupervisaoSessao(input: $input) { clientMutationId internalId }\n  }\n": types.CreateSupervisaoSessaoDocument,
     "\n  mutation CreateEncaminhamento($input: CreateEncaminhamentoMutationInput!) {\n    createEncaminhamento(input: $input) { clientMutationId internalId }\n  }\n": types.CreateEncaminhamentoDocument,
@@ -925,6 +927,10 @@ export function graphql(source: "\n  mutation CreateSessaoPep($input: CreateSess
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation CreatePresencaSessao($input: CreatePresencaSessaoMutationInput!) {\n    createPresencaSessao(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').CreatePresencaSessaoDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RegistrarPresencasBatch($input: RegistrarPresencasBatchMutationInput!) {\n    registrarPresencasBatch(input: $input) { clientMutationId internalId }\n  }\n"): typeof import('./graphql').RegistrarPresencasBatchDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

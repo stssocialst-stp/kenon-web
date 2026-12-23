@@ -6674,23 +6674,26 @@ input RegistrarPresencasBatchMutationInput {
   clientMutationDetails: [String]
   mutationExtensions: ParsedJSONString
   sessaoId: String!
-  dataSessao: Date!
-  distritoId: String!
-  formadorId: String!
+  dataSessao: Date
+  distritoId: String
+  formadorId: String
   localidadeId: String
   moduloId: String
   mesModuloAnterior: String
-  codigoSessao: String!
-  grupoFamiliaId: String!
-  presencas: [TruncatedType]!
+  codigoSessao: String
+  grupoFamiliaId: String
+  criarExecucao: Boolean
+  presencas: [PresencaItemInput!]!
   clientMutationId: String
 }
 
 input PresencaItemInput {
   familiaId: String!
+  nomeFamilia: String
   estado: String!
   codigoEncaminhamento: String
   tipoEncaminhamentoId: String
+  observacoes: String
 }
 
 type CreateExecucaoSessaoMutationPayload {

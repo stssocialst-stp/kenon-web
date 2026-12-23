@@ -1282,6 +1282,15 @@ export type PayrollStatusEnum =
   | 'RECONCILED'
   | 'REJECTED';
 
+export type PresencaItemInput = {
+  codigoEncaminhamento?: string | null | undefined;
+  estado: string;
+  familiaId: string;
+  nomeFamilia?: string | null | undefined;
+  observacoes?: string | null | undefined;
+  tipoEncaminhamentoId?: string | null | undefined;
+};
+
 export type PresencaSessaoEstado =
   | 'ENCA'
   | 'FALT'
@@ -1291,6 +1300,24 @@ export type PresencaSessaoEstado =
 export type RecipientType =
   | 'PRIMARY'
   | 'SECONDARY';
+
+export type RegistrarPresencasBatchMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  codigoSessao?: string | null | undefined;
+  criarExecucao?: boolean | null | undefined;
+  dataSessao?: string | null | undefined;
+  distritoId?: string | null | undefined;
+  formadorId?: string | null | undefined;
+  grupoFamiliaId?: string | null | undefined;
+  localidadeId?: string | null | undefined;
+  mesModuloAnterior?: string | null | undefined;
+  moduloId?: string | null | undefined;
+  mutationExtensions?: string | null | undefined;
+  presencas: Array<PresencaItemInput>;
+  sessaoId: string;
+};
 
 export type RejectPayrollMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
@@ -2867,6 +2894,13 @@ export type CreatePresencaSessaoMutationVariables = Exact<{
 
 
 export type CreatePresencaSessaoMutation = { createPresencaSessao: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type RegistrarPresencasBatchMutationVariables = Exact<{
+  input: RegistrarPresencasBatchMutationInput;
+}>;
+
+
+export type RegistrarPresencasBatchMutation = { registrarPresencasBatch: { clientMutationId: string | null, internalId: string | null } | null };
 
 export type CreateExecucaoSessaoMutationVariables = Exact<{
   input: CreateExecucaoSessaoMutationInput;
@@ -5994,6 +6028,14 @@ export const CreatePresencaSessaoDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CreatePresencaSessaoMutation, CreatePresencaSessaoMutationVariables>;
+export const RegistrarPresencasBatchDocument = new TypedDocumentString(`
+    mutation RegistrarPresencasBatch($input: RegistrarPresencasBatchMutationInput!) {
+  registrarPresencasBatch(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<RegistrarPresencasBatchMutation, RegistrarPresencasBatchMutationVariables>;
 export const CreateExecucaoSessaoDocument = new TypedDocumentString(`
     mutation CreateExecucaoSessao($input: CreateExecucaoSessaoMutationInput!) {
   createExecucaoSessao(input: $input) {
