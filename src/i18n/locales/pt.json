@@ -1397,17 +1397,17 @@
         "open": "Registar supervisão"
       },
       "q": {
-        "practices": "Práticas positivas e estratégias relatadas pelos cuidadores",
-        "challenges": "Desafios na transmissão das mensagens-chave",
-        "strengths": "Auto-avaliação: pontos fortes (marcar 1 ou 2)",
-        "attention": "Auto-avaliação: pontos de atenção (marcar 1 ou 2)",
-        "method": "Avalie a execução dos passos da metodologia do álbum seriado",
-        "supStrengths": "Auto-avaliação: pontos fortes",
-        "supAttention": "Auto-avaliação: pontos de atenção",
-        "supMethod": "Avaliação da execução dos passos da metodologia",
-        "yesNoHint": "Responda sim ou não a cada afirmação",
-        "oneTwoHint": "Marque 1 ou 2",
-        "methodHint": "Avalie cada passo",
+        "practices": "Registar as práticas positivas e as estratégias relatadas pelos cuidadores durante a sessão",
+        "challenges": "Registar desafios na transmissão das mensagens chave",
+        "strengths": "Auto avaliação Pontos Fortes (marcar 1 ou 2)",
+        "attention": "Auto avaliação Pontos de Atenção (marcar 1 ou 2)",
+        "method": "Avalia a sua execução dos passos da metodologia do álbum seriado",
+        "supStrengths": "Auto avaliação Pontos Fortes",
+        "supAttention": "Auto avaliação Pontos de Atenção",
+        "supMethod": "Avaliação da Execução dos Passos da Metodologia",
+        "yesNoHint": "Responda sim ou não às afirmações abaixo",
+        "oneTwoHint": "Avalie os seus pontos na sessão",
+        "methodHint": "Avalie cada passo de acordo com o que realizou",
         "pickTwo": "Selecione até 2 itens"
       },
       "other": "Outro"
