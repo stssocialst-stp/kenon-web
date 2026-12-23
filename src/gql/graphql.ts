@@ -2797,7 +2797,7 @@ export type SessaoDetailQueryVariables = Exact<{
 }>;
 
 
-export type SessaoDetailQuery = { sessaoPep: { id: string, uuid: string, codigoSessao: string, dataPlanejamento: string, dataSessao: string, horaSessao: unknown, diaSemana: SessaoPepDiaSemana, zona: string, numeroFamilias: number, tempoDeslocamento: number | null, temSupervisao: boolean, status: SessaoPepStatus, feedbackDocumentacao: string, observacoes: string | null, mesModuloAnterior: string | null, distrito: { id: string, uuid: string, name: string | null } | null, modulo: { id: string, codigo: string, nome: string } | null, grupoFamilia: { id: string, codigo: string, nome: string, numeroFamilias: number, localidade: { id: string, name: string | null } | null } | null, coordenadorDistrital: { id: string, username: string } | null, tecnicoSocial: { id: string, username: string } | null, tecnicosFormadores: Array<{ id: string, username: string } | null> | null, presencas: { totalCount: number | null, edges: Array<{ node: { id: string, familiaId: string, nomeFamilia: string | null, estado: PresencaSessaoEstado, codigoEncaminhamento: string | null, observacoes: string | null, tipoEncaminhamento: { id: string, nome: string } | null } | null } | null> }, execucao: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, formador: { username: string } | null, localidade: { name: string | null } | null } | null, supervisoes: { edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, supervisor: { username: string } | null } | null } | null> } } | null };
+export type SessaoDetailQuery = { sessaoPep: { id: string, uuid: string, codigoSessao: string, dataPlanejamento: string, dataSessao: string, horaSessao: unknown, diaSemana: SessaoPepDiaSemana, zona: string, numeroFamilias: number, tempoDeslocamento: number | null, temSupervisao: boolean, status: SessaoPepStatus, feedbackDocumentacao: string, observacoes: string | null, mesModuloAnterior: string | null, distrito: { id: string, uuid: string, name: string | null } | null, modulo: { id: string, codigo: string, nome: string } | null, grupoFamilia: { id: string, codigo: string, nome: string, numeroFamilias: number, localidade: { id: string, name: string | null } | null } | null, coordenadorDistrital: { id: string, username: string } | null, tecnicoSocial: { id: string, username: string } | null, tecnicosFormadores: Array<{ id: string, username: string } | null> | null, presencas: { totalCount: number | null, edges: Array<{ node: { id: string, familiaId: string, nomeFamilia: string | null, estado: PresencaSessaoEstado, codigoEncaminhamento: string | null, observacoes: string | null, tipoEncaminhamento: { id: string, nome: string } | null } | null } | null> }, execucao: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, praticasPositivas: string, outrasPraticasPositivas: string | null, desafiosTransmissao: string, outrosDesafios: string | null, autoAvaliacaoPontosFortes: string, autoAvaliacaoPontosAtencao: string, avaliacaoMetodologia: string, formador: { username: string } | null, localidade: { name: string | null } | null, supervisor: { username: string } | null } | null, supervisoes: { edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, identificadorGrupo: string, dataModuloAnterior: string | null, observacoes: string | null, praticasPositivasEstrategias: string, desafiosTransmissao: string, autoAvaliacaoPontosFortes: string, autoAvaliacaoPontosAtencao: string, metodologiaPassos: string, supervisor: { username: string } | null, formador: { username: string } | null, localidade: { name: string | null } | null } | null } | null> } } | null };
 
 export type GrupoFamiliarListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2990,7 +2990,7 @@ export type ExecucoesListQueryVariables = Exact<{
 }>;
 
 
-export type ExecucoesListQuery = { execucoesSessao: { totalCount: number | null, edges: Array<{ node: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, formador: { username: string } | null, localidade: { name: string | null } | null, sessao: { id: string, codigoSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
+export type ExecucoesListQuery = { execucoesSessao: { totalCount: number | null, edges: Array<{ node: { id: string, dataExecucao: string, numeroCuidadores: ExecucaoSessaoNumeroCuidadores, necessitaEncaminhamento: boolean, observacoes: string | null, praticasPositivas: string, outrasPraticasPositivas: string | null, desafiosTransmissao: string, outrosDesafios: string | null, autoAvaliacaoPontosFortes: string, autoAvaliacaoPontosAtencao: string, avaliacaoMetodologia: string, formador: { username: string } | null, localidade: { name: string | null } | null, supervisor: { username: string } | null, sessao: { id: string, codigoSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
 
 export type SupervisoesListQueryVariables = Exact<{
   first?: number | null | undefined;
@@ -2999,7 +2999,7 @@ export type SupervisoesListQueryVariables = Exact<{
 }>;
 
 
-export type SupervisoesListQuery = { supervisoesSessao: { totalCount: number | null, edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, supervisor: { username: string } | null, sessao: { id: string, codigoSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
+export type SupervisoesListQuery = { supervisoesSessao: { totalCount: number | null, edges: Array<{ node: { id: string, dataSupervisao: string, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: boolean, feedbackPontosFortes: string | null, feedbackDesafios: string | null, compromissoFormador: string | null, identificadorGrupo: string, dataModuloAnterior: string | null, observacoes: string | null, praticasPositivasEstrategias: string, desafiosTransmissao: string, autoAvaliacaoPontosFortes: string, autoAvaliacaoPontosAtencao: string, metodologiaPassos: string, supervisor: { username: string } | null, formador: { username: string } | null, localidade: { name: string | null } | null, sessao: { id: string, codigoSessao: string, distrito: { name: string | null } | null } | null } | null } | null> } | null };
 
 export type PepFamilyHeadQueryVariables = Exact<{
   id?: string | number | null | undefined;
@@ -5734,6 +5734,16 @@ export const SessaoDetailDocument = new TypedDocumentString(`
       localidade {
         name
       }
+      supervisor {
+        username
+      }
+      praticasPositivas
+      outrasPraticasPositivas
+      desafiosTransmissao
+      outrosDesafios
+      autoAvaliacaoPontosFortes
+      autoAvaliacaoPontosAtencao
+      avaliacaoMetodologia
     }
     supervisoes(first: 20) {
       edges {
@@ -5748,6 +5758,20 @@ export const SessaoDetailDocument = new TypedDocumentString(`
           supervisor {
             username
           }
+          formador {
+            username
+          }
+          localidade {
+            name
+          }
+          identificadorGrupo
+          dataModuloAnterior
+          observacoes
+          praticasPositivasEstrategias
+          desafiosTransmissao
+          autoAvaliacaoPontosFortes
+          autoAvaliacaoPontosAtencao
+          metodologiaPassos
         }
       }
     }
@@ -6145,6 +6169,16 @@ export const ExecucoesListDocument = new TypedDocumentString(`
         localidade {
           name
         }
+        supervisor {
+          username
+        }
+        praticasPositivas
+        outrasPraticasPositivas
+        desafiosTransmissao
+        outrosDesafios
+        autoAvaliacaoPontosFortes
+        autoAvaliacaoPontosAtencao
+        avaliacaoMetodologia
         sessao {
           id
           codigoSessao
@@ -6178,6 +6212,20 @@ export const SupervisoesListDocument = new TypedDocumentString(`
         supervisor {
           username
         }
+        formador {
+          username
+        }
+        localidade {
+          name
+        }
+        identificadorGrupo
+        dataModuloAnterior
+        observacoes
+        praticasPositivasEstrategias
+        desafiosTransmissao
+        autoAvaliacaoPontosFortes
+        autoAvaliacaoPontosAtencao
+        metodologiaPassos
         sessao {
           id
           codigoSessao

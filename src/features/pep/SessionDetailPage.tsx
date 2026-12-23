@@ -21,6 +21,7 @@ import { DetailHeader, Tabs } from '../common/DetailParts'
 import { DeleteSessaoPepMutation, SessaoDetailQuery, UpdateSessaoPepMutation } from './queries'
 import { sessionProgress, STEP_KEYS } from './progress'
 import { useFamilyNames } from './familyNames'
+import { ExecutionAnswers, SupervisionAnswers } from './AnswerSections'
 
 const TABS = ['summary', 'attendance', 'execution', 'supervision'] as const
 type Tab = (typeof TABS)[number]
@@ -182,15 +183,17 @@ export function SessionDetailPage() {
           )}
           {tab === 'execution' && (
             s.execucao ? (
-              <Card title={t('pep.sessions.tabs.execution')} className="max-w-[640px]">
+              <Card title={t('pep.sessions.tabs.execution')} className="max-w-[860px]">
                 <dl className="kv">
                   <dt>{t('pep.sessions.executedOn')}</dt><dd>{formatDateTime(s.execucao.dataExecucao, lang)}</dd>
                   <dt>{t('pep.sessions.trainer')}</dt><dd>{s.execucao.formador?.username ?? '—'}</dd>
                   <dt>{t('pep.sessions.locality')}</dt><dd>{s.execucao.localidade?.name ?? '—'}</dd>
                   <dt>{t('pep.tools.caregivers')}</dt><dd>{rangeFromEnum(s.execucao.numeroCuidadores) ? t(`pep.tools.range.${rangeFromEnum(s.execucao.numeroCuidadores)}`) : '—'}</dd>
                   <dt>{t('pep.sessions.needsReferral')}</dt><dd>{s.execucao.necessitaEncaminhamento ? '✓' : '—'}</dd>
+                  <dt>{t('pep.toolLists.supervisor')}</dt><dd>{s.execucao.supervisor?.username ?? '—'}</dd>
                   <dt>{t('pep.sessions.notes')}</dt><dd>{s.execucao.observacoes || '—'}</dd>
                 </dl>
+                <ExecutionAnswers e={s.execucao} />
               </Card>
             ) : <Card><EmptyState icon="clock" title={t('pep.sessions.executionEmpty')}>{can('pepExecution') && s.status !== 'CANC' && <Link to={`/pep/sessions/${s.id}/execution`} className="btn btn-primary mt-2">{t('pep.tools.execution.open')}</Link>}</EmptyState></Card>
           )}
@@ -198,13 +201,19 @@ export function SessionDetailPage() {
             supervisoes.length === 0 ? <Card><EmptyState icon="check" title={t('pep.sessions.supervisionEmpty')}>{can('pepSupervision') && s.status !== 'CANC' && <Link to={`/pep/sessions/${s.id}/supervision`} className="btn btn-primary mt-2">{t('pep.tools.supervision.open')}</Link>}</EmptyState></Card> : (
               <div className="flex flex-col gap-4">
                 {supervisoes.map((v) => (
-                  <Card key={v.id} title={`${formatDate(v.dataSupervisao, lang)} · ${v.supervisor?.username ?? ''}`} className="max-w-[720px]">
+                  <Card key={v.id} title={`${formatDate(v.dataSupervisao, lang)} · ${v.supervisor?.username ?? ''}`} className="max-w-[860px]">
                     <dl className="kv">
                       <dt>{t('pep.sessions.strengths')}</dt><dd>{v.feedbackPontosFortes || '—'}</dd>
                       <dt>{t('pep.sessions.challenges')}</dt><dd>{v.feedbackDesafios || '—'}</dd>
                       <dt>{t('pep.sessions.commitment')}</dt><dd>{v.compromissoFormador || '—'}</dd>
                       <dt>{t('pep.sessions.needsReferral')}</dt><dd>{v.necessitaEncaminhamento ? '✓' : '—'}</dd>
+                      <dt>{t('pep.sessions.trainer')}</dt><dd>{v.formador?.username ?? '—'}</dd>
+                      <dt>{t('pep.sessions.locality')}</dt><dd>{v.localidade?.name ?? '—'}</dd>
+                      <dt>{t('pep.tools.groupId')}</dt><dd>{v.identificadorGrupo || '—'}</dd>
+                      <dt>{t('pep.tools.supervision.prevDate')}</dt><dd>{v.dataModuloAnterior ? formatDate(v.dataModuloAnterior, lang) : '—'}</dd>
+                      <dt>{t('pep.sessions.notes')}</dt><dd>{v.observacoes || '—'}</dd>
                     </dl>
+                    <SupervisionAnswers v={v} />
                   </Card>
                 ))}
               </div>

@@ -19,6 +19,7 @@ import { useListParams } from '../common/useListParams'
 import type { PresencaSessaoEstado } from '../../gql/graphql'
 import { SessaoListQuery, ExecucoesListQuery, PresencasListQuery, SupervisoesListQuery } from './queries'
 import { rangeFromEnum } from './ToolFormParts'
+import { ExecutionAnswers, SupervisionAnswers } from './AnswerSections'
 
 const ESTADOS: PresencaSessaoEstado[] = ['PRES', 'FALT', 'ENCA', 'MIGR']
 const ESTADO_BADGE: Record<string, string> = { PRES: 'badge-ok', FALT: 'badge-danger', ENCA: 'badge-warn', MIGR: 'badge-neutral' }
@@ -172,8 +173,8 @@ export function ExecutionListPage() {
           [t('pep.sessions.executedOn'), formatDate(view.dataExecucao, lang)], [t('fields.district'), view.sessao?.distrito?.name],
           [t('pep.sessions.trainer'), view.formador?.username], [t('pep.sessions.locality'), view.localidade?.name],
           [t('pep.tools.caregivers'), range(view.numeroCuidadores)], [t('pep.sessions.needsReferral'), yes(t, view.necessitaEncaminhamento)],
-          [t('pep.sessions.notes'), view.observacoes],
-        ]} />}
+          [t('pep.toolLists.supervisor'), view.supervisor?.username], [t('pep.sessions.notes'), view.observacoes],
+        ]} extra={<ExecutionAnswers e={view} />} />}
     </>
   )
 }
@@ -214,8 +215,10 @@ export function SupervisionListPage() {
           [t('pep.sessions.date'), formatDate(view.dataSupervisao, lang)], [t('pep.toolLists.supervisor'), view.supervisor?.username],
           [t('pep.toolLists.participants'), range(view.numeroParticipantes)], [t('pep.sessions.needsReferral'), yes(t, view.necessitaEncaminhamento)],
           [t('pep.sessions.strengths'), view.feedbackPontosFortes], [t('pep.sessions.challenges'), view.feedbackDesafios],
-          [t('pep.sessions.commitment'), view.compromissoFormador],
-        ]} />}
+          [t('pep.sessions.commitment'), view.compromissoFormador], [t('pep.sessions.trainer'), view.formador?.username],
+          [t('pep.sessions.locality'), view.localidade?.name], [t('pep.tools.groupId'), view.identificadorGrupo],
+          [t('pep.tools.supervision.prevDate'), view.dataModuloAnterior ? formatDate(view.dataModuloAnterior, lang) : null], [t('pep.sessions.notes'), view.observacoes],
+        ]} extra={<SupervisionAnswers v={view} />} />}
     </>
   )
 }

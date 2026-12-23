@@ -1395,7 +1395,22 @@
         "beforeSession": "Supervision cannot be before the session.",
         "notExecuted": "This session has no execution recorded yet.",
         "open": "Record supervision"
-      }
+      },
+      "q": {
+        "practices": "Positive practices and strategies reported by caregivers",
+        "challenges": "Challenges in conveying the key messages",
+        "strengths": "Self-assessment: strengths (mark 1 or 2)",
+        "attention": "Self-assessment: points of attention (mark 1 or 2)",
+        "method": "Rate how you carried out the flipchart methodology steps",
+        "supStrengths": "Self-assessment: strengths",
+        "supAttention": "Self-assessment: points of attention",
+        "supMethod": "Rating of the methodology steps",
+        "yesNoHint": "Answer yes or no to each statement",
+        "oneTwoHint": "Mark 1 or 2",
+        "methodHint": "Rate each step",
+        "pickTwo": "Select up to 2 items"
+      },
+      "other": "Other"
     },
     "forms": {
       "save": "Save",

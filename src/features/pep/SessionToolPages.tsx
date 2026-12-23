@@ -18,7 +18,8 @@ import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { cn } from '../../ui/cn'
 import { useLocalities } from '../common/locations'
 import { CreateExecucaoSessaoMutation, CreateSupervisaoSessaoMutation, PepUsersQuery, SessaoDetailQuery } from './queries'
-import { CAREGIVER_RANGES, CheckList, ScoreList, toCheckJson, toScoreJson, type CheckItem, type ScoreItem } from './ToolFormParts'
+import { CAREGIVER_RANGES, ChoiceTable, PickList, toAnswersJson, type Answers } from './ToolFormParts'
+import { CHALLENGES, EXEC_ATTENTION, EXEC_METHOD, EXEC_STRENGTHS, METHOD_SCALE, ONE_TWO, PRACTICES, SUP_ATTENTION, SUP_METHOD, SUP_STRENGTHS, YES_NO } from './legacyQuestions'
 
 type Kind = 'execution' | 'supervision'
 
@@ -110,10 +111,11 @@ export function ExecutionPage() {
   const { s } = base
   const sub = useSubmit(base.id, 'execution')
   const [f, setF] = useState<{ formador: string | null; supervisor: string; localidade: string; cuidadores: string; outras: string; outrosDesafios: string; encaminhamento: boolean; notes: string }>({ formador: null, supervisor: '', localidade: '', cuidadores: '', outras: '', outrosDesafios: '', encaminhamento: false, notes: '' })
-  const [praticas, setPraticas] = useState<CheckItem[]>([{ descricao: '', confirmacao: 'Sim' }])
-  const [desafios, setDesafios] = useState<CheckItem[]>([])
-  const [fortes, setFortes] = useState<ScoreItem[]>([])
-  const [atencao, setAtencao] = useState<ScoreItem[]>([])
+  const [praticas, setPraticas] = useState<Answers>({})
+  const [desafios, setDesafios] = useState<Answers>({})
+  const [fortes, setFortes] = useState<Answers>({})
+  const [atencao, setAtencao] = useState<Answers>({})
+  const [metodo, setMetodo] = useState<Answers>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const formador = f.formador ?? base.byUsername(s?.tecnicosFormadores?.[0]?.username ?? user?.username)
   const presentCount = (s?.presencas?.edges ?? []).filter((e) => e?.node?.estado === 'PRES').length
@@ -127,9 +129,10 @@ export function ExecutionPage() {
     if (Object.keys(errs).length || !s) return
     void sub.run(() => runAsyncMutation(CreateExecucaoSessaoMutation, {
       sessaoId: s.id, formadorId: formador, supervisorId: f.supervisor || null, localidadeId: f.localidade || null,
-      numeroCuidadores: f.cuidadores, praticasPositivas: toCheckJson(praticas), outrasPraticasPositivas: f.outras.trim() || null,
-      desafiosTransmissao: toCheckJson(desafios), outrosDesafios: f.outrosDesafios.trim() || null, necessitaEncaminhamento: f.encaminhamento,
-      autoAvaliacaoPontosFortes: toScoreJson(fortes), autoAvaliacaoPontosAtencao: toScoreJson(atencao), observacoes: f.notes.trim() || null,
+      numeroCuidadores: f.cuidadores, praticasPositivas: toAnswersJson(PRACTICES, praticas), outrasPraticasPositivas: f.outras.trim() || null,
+      desafiosTransmissao: toAnswersJson(CHALLENGES, desafios), outrosDesafios: f.outrosDesafios.trim() || null, necessitaEncaminhamento: f.encaminhamento,
+      autoAvaliacaoPontosFortes: toAnswersJson(EXEC_STRENGTHS, fortes), autoAvaliacaoPontosAtencao: toAnswersJson(EXEC_ATTENTION, atencao),
+      avaliacaoMetodologia: toAnswersJson(EXEC_METHOD, metodo), observacoes: f.notes.trim() || null,
     }, t('pep.tools.execution.label', { code: s.codigoSessao })))
   }
 
@@ -156,17 +159,18 @@ export function ExecutionPage() {
       </Card>
       <Card title={`2. ${t('pep.tools.practices')}`}>
         <div className="flex flex-col gap-5">
-          <CheckList label={t('pep.tools.positive')} items={praticas} onChange={setPraticas} />
+          <ChoiceTable title={t('pep.tools.q.practices')} hint={t('pep.tools.q.yesNoHint')} questions={PRACTICES} options={YES_NO} value={praticas} onChange={setPraticas} />
           <Field label={t('pep.tools.otherPositive')}><textarea rows={2} value={f.outras} onChange={(e) => setF({ ...f, outras: e.target.value })} /></Field>
-          <CheckList label={t('pep.tools.challenges')} items={desafios} onChange={setDesafios} />
+          <ChoiceTable title={t('pep.tools.q.challenges')} hint={t('pep.tools.q.yesNoHint')} questions={CHALLENGES} options={YES_NO} value={desafios} onChange={setDesafios} />
           <Field label={t('pep.tools.otherChallenges')}><textarea rows={2} value={f.outrosDesafios} onChange={(e) => setF({ ...f, outrosDesafios: e.target.value })} /></Field>
           <label className="check"><input type="checkbox" checked={f.encaminhamento} onChange={(e) => setF({ ...f, encaminhamento: e.target.checked })} />{t('pep.sessions.needsReferral')}</label>
         </div>
       </Card>
       <Card title={`3. ${t('pep.tools.selfAssessment')}`}>
         <div className="flex flex-col gap-5">
-          <ScoreList label={t('pep.tools.strengths')} items={fortes} onChange={setFortes} />
-          <ScoreList label={t('pep.tools.attention')} items={atencao} onChange={setAtencao} />
+          <ChoiceTable title={t('pep.tools.q.strengths')} hint={t('pep.tools.q.oneTwoHint')} questions={EXEC_STRENGTHS} options={ONE_TWO} value={fortes} onChange={setFortes} />
+          <ChoiceTable title={t('pep.tools.q.attention')} hint={t('pep.tools.q.oneTwoHint')} questions={EXEC_ATTENTION} options={ONE_TWO} value={atencao} onChange={setAtencao} />
+          <ChoiceTable title={t('pep.tools.q.method')} hint={t('pep.tools.q.methodHint')} questions={EXEC_METHOD} options={METHOD_SCALE} value={metodo} onChange={setMetodo} />
           <Field label={t('pep.sessions.notes')}><textarea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
         </div>
       </Card>
@@ -184,8 +188,11 @@ export function SupervisionPage() {
   const today = new Date().toISOString().slice(0, 10)
   const [f, setF] = useState<{ supervisor: string | null; formador: string | null; date: string; prevDate: string; groupId: string | null; participantes: string; encaminhamento: boolean; strengths: string; challenges: string; commitment: string; notes: string }>(
     { supervisor: null, formador: null, date: today, prevDate: '', groupId: null, participantes: '', encaminhamento: false, strengths: '', challenges: '', commitment: '', notes: '' })
-  const [estrategias, setEstrategias] = useState<CheckItem[]>([{ descricao: '', confirmacao: 'Sim' }])
-  const [desafios, setDesafios] = useState<CheckItem[]>([])
+  const [estrategias, setEstrategias] = useState<Answers>({})
+  const [desafios, setDesafios] = useState<Answers>({})
+  const [fortes, setFortes] = useState<Answers>({})
+  const [atencao, setAtencao] = useState<Answers>({})
+  const [passos, setPassos] = useState<Answers>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const supervisor = f.supervisor ?? base.byUsername(user?.username)
   const formador = f.formador ?? base.byUsername(s?.execucao?.formador?.username ?? s?.tecnicosFormadores?.[0]?.username)
@@ -205,7 +212,8 @@ export function SupervisionPage() {
     void sub.run(() => runAsyncMutation(CreateSupervisaoSessaoMutation, {
       sessaoId: s.id, supervisorId: supervisor, formadorId: formador, grupoId: s.grupoFamilia?.id ? toUuid(s.grupoFamilia.id) : null,
       dataSupervisao: f.date, dataModuloAnterior: f.prevDate || null, identificadorGrupo: groupCode.trim(),
-      numeroParticipantes: f.participantes || null, praticasPositivasEstrategias: toCheckJson(estrategias), desafiosTransmissao: toCheckJson(desafios),
+      numeroParticipantes: f.participantes || null, praticasPositivasEstrategias: toAnswersJson(PRACTICES, estrategias), desafiosTransmissao: toAnswersJson(CHALLENGES, desafios),
+      autoAvaliacaoPontosFortes: toAnswersJson(SUP_STRENGTHS, fortes), autoAvaliacaoPontosAtencao: toAnswersJson(SUP_ATTENTION, atencao), metodologiaPassos: toAnswersJson(SUP_METHOD, passos),
       necessitaEncaminhamento: f.encaminhamento, feedbackPontosFortes: f.strengths.trim(), feedbackDesafios: f.challenges.trim() || null,
       compromissoFormador: f.commitment.trim() || null, observacoes: f.notes.trim() || null,
     }, t('pep.tools.supervision.label', { code: s.codigoSessao })))
@@ -231,12 +239,19 @@ export function SupervisionPage() {
       </Card>
       <Card title={`2. ${t('pep.tools.observation')}`}>
         <div className="flex flex-col gap-5">
-          <CheckList label={t('pep.tools.strategies')} items={estrategias} onChange={setEstrategias} />
-          <CheckList label={t('pep.tools.challenges')} items={desafios} onChange={setDesafios} />
+          <ChoiceTable title={t('pep.tools.q.practices')} hint={t('pep.tools.q.yesNoHint')} questions={PRACTICES} options={YES_NO} value={estrategias} onChange={setEstrategias} />
+          <ChoiceTable title={t('pep.tools.q.challenges')} hint={t('pep.tools.q.yesNoHint')} questions={CHALLENGES} options={YES_NO} value={desafios} onChange={setDesafios} />
           <label className="check"><input type="checkbox" checked={f.encaminhamento} onChange={(e) => setF({ ...f, encaminhamento: e.target.checked })} />{t('pep.sessions.needsReferral')}</label>
         </div>
       </Card>
-      <Card title={`3. ${t('pep.tools.feedback')}`}>
+      <Card title={`3. ${t('pep.tools.selfAssessment')}`}>
+        <div className="flex flex-col gap-5">
+          <PickList title={t('pep.tools.q.supStrengths')} hint={t('pep.tools.q.pickTwo')} questions={SUP_STRENGTHS} max={2} value={fortes} onChange={setFortes} />
+          <PickList title={t('pep.tools.q.supAttention')} hint={t('pep.tools.q.pickTwo')} questions={SUP_ATTENTION} max={2} value={atencao} onChange={setAtencao} />
+          <ChoiceTable title={t('pep.tools.q.supMethod')} hint={t('pep.tools.q.methodHint')} questions={SUP_METHOD} options={METHOD_SCALE} value={passos} onChange={setPassos} />
+        </div>
+      </Card>
+      <Card title={`4. ${t('pep.tools.feedback')}`}>
         <div className="grid gap-4">
           <Field label={t('pep.sessions.strengths')} required error={errors.strengths}><textarea rows={3} value={f.strengths} onChange={(e) => setF({ ...f, strengths: e.target.value })} /></Field>
           <Field label={t('pep.sessions.challenges')}><textarea rows={3} value={f.challenges} onChange={(e) => setF({ ...f, challenges: e.target.value })} /></Field>

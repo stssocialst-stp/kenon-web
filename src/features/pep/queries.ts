@@ -67,9 +67,9 @@ export const SessaoDetailQuery = graphql(`
         totalCount
         edges { node { id familiaId nomeFamilia estado codigoEncaminhamento observacoes tipoEncaminhamento { id nome } } }
       }
-      execucao { id dataExecucao numeroCuidadores necessitaEncaminhamento observacoes formador { username } localidade { name } }
+      execucao { id dataExecucao numeroCuidadores necessitaEncaminhamento observacoes formador { username } localidade { name } supervisor { username } praticasPositivas outrasPraticasPositivas desafiosTransmissao outrosDesafios autoAvaliacaoPontosFortes autoAvaliacaoPontosAtencao avaliacaoMetodologia }
       supervisoes(first: 20) {
-        edges { node { id dataSupervisao numeroParticipantes necessitaEncaminhamento feedbackPontosFortes feedbackDesafios compromissoFormador supervisor { username } } }
+        edges { node { id dataSupervisao numeroParticipantes necessitaEncaminhamento feedbackPontosFortes feedbackDesafios compromissoFormador supervisor { username } formador { username } localidade { name } identificadorGrupo dataModuloAnterior observacoes praticasPositivasEstrategias desafiosTransmissao autoAvaliacaoPontosFortes autoAvaliacaoPontosAtencao metodologiaPassos } }
       }
     }
   }
@@ -316,7 +316,7 @@ export const ExecucoesListQuery = graphql(`
   query ExecucoesList($first: Int, $offset: Int, $encaminhamento: Boolean) {
     execucoesSessao(first: $first, offset: $offset, necessitaEncaminhamento: $encaminhamento, orderBy: ["-dataExecucao"]) {
       totalCount
-      edges { node { id dataExecucao numeroCuidadores necessitaEncaminhamento observacoes formador { username } localidade { name } sessao { id codigoSessao distrito { name } } } }
+      edges { node { id dataExecucao numeroCuidadores necessitaEncaminhamento observacoes formador { username } localidade { name } supervisor { username } praticasPositivas outrasPraticasPositivas desafiosTransmissao outrosDesafios autoAvaliacaoPontosFortes autoAvaliacaoPontosAtencao avaliacaoMetodologia sessao { id codigoSessao distrito { name } } } }
     }
   }
 `)
@@ -325,7 +325,7 @@ export const SupervisoesListQuery = graphql(`
   query SupervisoesList($first: Int, $offset: Int, $encaminhamento: Boolean) {
     supervisoesSessao(first: $first, offset: $offset, necessitaEncaminhamento: $encaminhamento, orderBy: ["-dataSupervisao"]) {
       totalCount
-      edges { node { id dataSupervisao numeroParticipantes necessitaEncaminhamento feedbackPontosFortes feedbackDesafios compromissoFormador supervisor { username } sessao { id codigoSessao distrito { name } } } }
+      edges { node { id dataSupervisao numeroParticipantes necessitaEncaminhamento feedbackPontosFortes feedbackDesafios compromissoFormador supervisor { username } formador { username } localidade { name } identificadorGrupo dataModuloAnterior observacoes praticasPositivasEstrategias desafiosTransmissao autoAvaliacaoPontosFortes autoAvaliacaoPontosAtencao metodologiaPassos sessao { id codigoSessao distrito { name } } } }
     }
   }
 `)

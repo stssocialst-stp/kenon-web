@@ -1395,7 +1395,22 @@
         "beforeSession": "La supervision ne peut pas précéder la session.",
         "notExecuted": "Cette session n'a pas encore d'exécution.",
         "open": "Enregistrer la supervision"
-      }
+      },
+      "q": {
+        "practices": "Pratiques positives et stratégies rapportées par les aidants",
+        "challenges": "Difficultés de transmission des messages clés",
+        "strengths": "Auto-évaluation : points forts (marquer 1 ou 2)",
+        "attention": "Auto-évaluation : points d'attention (marquer 1 ou 2)",
+        "method": "Évaluez l'exécution des étapes de la méthodologie de l'album",
+        "supStrengths": "Auto-évaluation : points forts",
+        "supAttention": "Auto-évaluation : points d'attention",
+        "supMethod": "Évaluation des étapes de la méthodologie",
+        "yesNoHint": "Répondez oui ou non à chaque affirmation",
+        "oneTwoHint": "Marquez 1 ou 2",
+        "methodHint": "Évaluez chaque étape",
+        "pickTwo": "Sélectionnez jusqu'à 2 éléments"
+      },
+      "other": "Autre"
     },
     "forms": {
       "save": "Enregistrer",
