@@ -76,8 +76,8 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
     mutationFn: async () => {
       const common = {
         sexo: orNull(f.sexo), idMembroCrianca: orNull(f.idMembroCrianca), nomeEncarregado: orNull(f.nomeEncarregado), distritoId: district?.id ?? null,
-        localidadeId: orNull(f.localidade), pontoReferencia: orNull(f.pontoReferencia), meioResidencia: orNull(f.meioResidencia), escolaId: orNull(f.escolaId),
-        escolaridadeActual: orNull(f.escolaridadeActual), classeId: orNull(f.classeId), classeQueFrequentaId: orNull(f.classeQueFrequentaId),
+        localidadeId: orNull(f.localidade), pontoReferencia: orNull(f.pontoReferencia), meioResidencia: orNull(f.meioResidencia), escolaId: f.escolaId ? toUuid(f.escolaId) : null,
+        escolaridadeActual: orNull(f.escolaridadeActual), classeId: f.classeId ? toUuid(f.classeId) : null, classeQueFrequentaId: f.classeQueFrequentaId ? toUuid(f.classeQueFrequentaId) : null,
         dadosEscolaresCorrectos: f.dadosEscolaresCorrectos, ativo: f.ativo,
       }
       if (mode === 'new') {

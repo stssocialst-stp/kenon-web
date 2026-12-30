@@ -19,6 +19,9 @@ type Aluno = NonNullable<NonNullable<NonNullable<AlunoListResult['alunos']>['edg
 const TRIMESTRES = [1, 2, 3] as const
 type Faltas = Record<string, Record<number, string>> // disciplinaId -> trimestre -> count
 
+/** The backend wants the database id ("1") for escola/classe, not the Relay id. */
+const idOrNull = (id: string | null | undefined) => (id ? toUuid(id) : null)
+
 export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const { t, i18n } = useTranslation()
   const { id } = useParams()
@@ -76,8 +79,8 @@ export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) 
         const a = aluno!
         return runAsyncMutation(CreateModuloEducacionalMutation, {
           ...common, alunoId: a.uuid, idMembroCrianca: a.idMembroCrianca ?? null, nomeEncarregado: a.nomeEncarregado ?? null, dataNascimento: a.dob ?? null,
-          idDaCrianca: a.idDaCrianca ?? null, sexo: a.sexo ?? null, escolaId: a.escola?.id ?? null, escolaActualId: a.escola?.id ?? null,
-          escolaridadeActual: a.escolaridadeActual ?? null, classeId: a.classe?.id ?? null, classeQueFrequentaId: a.classeQueFrequenta?.id ?? null,
+          idDaCrianca: a.idDaCrianca ?? null, sexo: a.sexo ?? null, escolaId: idOrNull(a.escola?.id), escolaActualId: idOrNull(a.escola?.id),
+          escolaridadeActual: a.escolaridadeActual ?? null, classeId: idOrNull(a.classe?.id), classeQueFrequentaId: idOrNull(a.classeQueFrequenta?.id),
           dadosEscolaresCorrectos: !!a.dadosEscolaresCorrectos, idade: ageFrom(a.dob) ?? null,
           informacoesLocalizacao: JSON.stringify({ distrito: a.distrito?.name ?? null, localidade: a.localidade?.name ?? null, pontoReferencia: a.pontoReferencia ?? null, meioResidencia: a.meioResidencia ?? null }),
         }, t('school.modules.createLabel', { name: common.nome }))
