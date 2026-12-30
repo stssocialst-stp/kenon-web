@@ -78,7 +78,7 @@ export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) 
       if (mode === 'new') {
         const a = aluno!
         return runAsyncMutation(CreateModuloEducacionalMutation, {
-          ...common, alunoId: a.uuid, idMembroCrianca: a.idMembroCrianca ?? null, nomeEncarregado: a.nomeEncarregado ?? null, dataNascimento: a.dob ?? null,
+          ...common, alunoId: a.id, idMembroCrianca: a.idMembroCrianca ?? null, nomeEncarregado: a.nomeEncarregado ?? null, dataNascimento: a.dob ?? null,
           idDaCrianca: a.idDaCrianca ?? null, sexo: a.sexo ?? null, escolaId: idOrNull(a.escola?.id), escolaActualId: idOrNull(a.escola?.id),
           escolaridadeActual: a.escolaridadeActual ?? null, classeId: idOrNull(a.classe?.id), classeQueFrequentaId: idOrNull(a.classeQueFrequenta?.id),
           dadosEscolaresCorrectos: !!a.dadosEscolaresCorrectos, idade: ageFrom(a.dob) ?? null,

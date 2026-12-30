@@ -1662,7 +1662,7 @@ export const rootValue = {
   moduloEducacional: ({ id }: Args) => { requireAnyRight(SCHOOL_READ); const m = db.modulosEducacionais.find((x) => x.uuid === id && !x.isDeleted); return m ? moduloEducacionalNode(m) : null },
   createModuloEducacional: ({ input }: { input: Args }) => startMutation(input, () => {
     if (!currentUser()?.rights.includes(159061)) throw new Error('Sem permissão para registar assiduidade.')
-    const a = db.alunos.find((x) => x.uuid === input.alunoId && !x.isDeleted)
+    const a = db.alunos.find((x) => (x.uuid === input.alunoId || x.uuid === relayUuid(String(input.alunoId))) && !x.isDeleted)
     if (!a) throw new Error('Escolha um aluno.')
     const ano = Number(input.anoRegisto ?? new Date().getFullYear())
     if (db.modulosEducacionais.some((m) => m.alunoId === a.uuid && m.anoRegisto === ano && !m.isDeleted)) throw new Error(`Este aluno já tem registo de assiduidade em ${ano}.`)
