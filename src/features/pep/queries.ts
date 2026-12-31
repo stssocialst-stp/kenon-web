@@ -351,21 +351,21 @@ export const FamilyGroupHeadQuery = graphql(`
 `)
 
 export const GrupoFamiliarDetailQuery = graphql(`
-  query GrupoFamiliarDetail($codigo: String) {
+  query GrupoFamiliarDetail($codigo: String, $sFirst: Int, $sOffset: Int) {
     gruposFamiliares(codigo: $codigo, first: 1) {
       edges { node {
         id uuid codigo nome numeroFamilias ativo
         distrito { id uuid name } localidade { id name }
-        sessaopepSet(first: 50) { totalCount edges { node { id uuid codigoSessao dataSessao status } } }
+        sessaopepSet(first: $sFirst, offset: $sOffset) { totalCount edges { node { id uuid codigoSessao dataSessao status } } }
       } }
     }
   }
 `)
 
 export const GrupoFamiliarMembrosQuery = graphql(`
-  query GrupoFamiliarMembros($codigo: String, $ativos: Boolean, $search: String) {
+  query GrupoFamiliarMembros($codigo: String, $ativos: Boolean, $search: String, $first: Int = 100, $offset: Int = 0) {
     gruposFamiliares(codigo: $codigo, first: 1) {
-      edges { node { id membros(first: 100, ativos: $ativos, search: $search) {
+      edges { node { id membros(first: $first, offset: $offset, ativos: $ativos, search: $search) {
         totalCount
         edges { node { id uuid dataEntrada dataSaida observacoes agregado { id uuid code head { id uuid firstName lastName } location { name } } } }
       } } }

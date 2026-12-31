@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toUuid } from '../common/relayId'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Pagination } from '../../ui/Pagination'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
@@ -30,11 +31,15 @@ export function FamilyGroupDetailPage() {
   const { can } = useAuth()
   const canEdit = can('pepFamilyGroup')
   const qc = useQueryClient()
-  const detail = useQuery({ queryKey: ['pepGroups', 'detail', codigo], queryFn: () => gqlRequest(GrupoFamiliarDetailQuery, { codigo }) })
+  const PAGE = 20
+  const [sPage, setSPage] = useState(1)
+  const [mPage, setMPage] = useState(1)
+  const detail = useQuery({ queryKey: ['pepGroups', 'detail', codigo, sPage], queryFn: () => gqlRequest(GrupoFamiliarDetailQuery, { codigo, sFirst: PAGE, sOffset: (sPage - 1) * PAGE }), placeholderData: keepPreviousData })
   const g = detail.data?.gruposFamiliares?.edges[0]?.node
   const [showOld, setShowOld] = useState(false)
   const [q, setQ] = useState('')
-  const members = useQuery({ queryKey: ['pepGroups', 'members', codigo, showOld, q], queryFn: () => gqlRequest(GrupoFamiliarMembrosQuery, { codigo, ativos: showOld ? false : true, search: q || undefined }) })
+  const members = useQuery({ queryKey: ['pepGroups', 'members', codigo, showOld, q, mPage], queryFn: () => gqlRequest(GrupoFamiliarMembrosQuery, { codigo, ativos: showOld ? false : true, search: q || undefined, first: PAGE, offset: (mPage - 1) * PAGE }), placeholderData: keepPreviousData })
+  const mTotal = members.data?.gruposFamiliares?.edges[0]?.node?.membros?.totalCount ?? 0
   const rows = (members.data?.gruposFamiliares?.edges[0]?.node?.membros?.edges ?? []).flatMap((e) => (e?.node ? [e.node as Membro] : []))
   useBreadcrumbs([{ label: t('nav.pep') }, { label: t('nav.pepFamilyGroups'), to: '/pep/family-groups' }, { label: g?.nome ?? codigo }])
   const [adding, setAdding] = useState(false)
@@ -67,8 +72,8 @@ export function FamilyGroupDetailPage() {
         {canEdit && <button type="button" className="btn btn-sm btn-primary" onClick={() => setAdding(true)}>+ {t('pep.groups.addFamilies')}</button>}
       </span>}>
         <div className="flex flex-wrap items-center gap-4 border-b border-line p-4">
-          <div className="max-w-sm flex-1"><SearchField value={q} onChange={setQ} placeholder={t('pep.groups.searchMember')} /></div>
-          <label className="check"><input type="checkbox" checked={showOld} onChange={(e) => setShowOld(e.target.checked)} /> {t('pep.groups.showLeft')}</label>
+          <div className="max-w-sm flex-1"><SearchField value={q} onChange={(v) => { setQ(v); setMPage(1) }} placeholder={t('pep.groups.searchMember')} /></div>
+          <label className="check"><input type="checkbox" checked={showOld} onChange={(e) => { setShowOld(e.target.checked); setMPage(1) }} /> {t('pep.groups.showLeft')}</label>
         </div>
         {members.isLoading ? <div className="p-6"><Spinner label={t('common.loading')} /></div> : rows.length === 0 ? (
           <EmptyState icon="people" title={showOld ? t('pep.groups.noLeft') : t('pep.groups.noMembers')}>{!showOld && canEdit && t('pep.groups.noMembersHint')}</EmptyState>
@@ -92,6 +97,7 @@ export function FamilyGroupDetailPage() {
             </table>
           </div>
         )}
+        {mTotal > PAGE && <Pagination page={mPage} pageSize={PAGE} total={mTotal} onPage={setMPage} />}
       </Card>
       <Card pad={false} title={`${t('pep.groups.sessions')} (${g.sessaopepSet?.totalCount ?? 0})`}>
         {sessions.length === 0 ? <EmptyState icon="calendar" title={t('pep.groups.noSessions')} /> : (
@@ -102,6 +108,7 @@ export function FamilyGroupDetailPage() {
             ))}</tbody>
           </table>
         )}
+        {(g.sessaopepSet?.totalCount ?? 0) > PAGE && <Pagination page={sPage} pageSize={PAGE} total={g.sessaopepSet?.totalCount ?? 0} onPage={setSPage} />}
       </Card>
       {adding && g.distrito && <AddFamiliesDialog grupoId={g.id} districtUuid={g.distrito.uuid} taken={rows.filter((m) => !m.dataSaida).map((m) => m.agregado.uuid)} onClose={() => setAdding(false)} onDone={async (n) => { setAdding(false); await refresh(); toast(t('pep.groups.added', { count: n }), 'ok') }} />}
       {removing && <RemoveDialog m={removing} onClose={() => setRemoving(null)} onDone={async () => { setRemoving(null); await refresh(); toast(t('pep.groups.removed'), 'ok') }} />}

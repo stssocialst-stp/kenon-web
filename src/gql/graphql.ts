@@ -3073,6 +3073,8 @@ export type PepFamilyGroupHeadQuery = { group: { edges: Array<{ node: { uuid: st
 
 export type GrupoFamiliarDetailQueryVariables = Exact<{
   codigo?: string | null | undefined;
+  sFirst?: number | null | undefined;
+  sOffset?: number | null | undefined;
 }>;
 
 
@@ -3082,6 +3084,8 @@ export type GrupoFamiliarMembrosQueryVariables = Exact<{
   codigo?: string | null | undefined;
   ativos?: boolean | null | undefined;
   search?: string | null | undefined;
+  first?: number | null | undefined;
+  offset?: number | null | undefined;
 }>;
 
 
@@ -6376,7 +6380,7 @@ export const PepFamilyGroupHeadDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<PepFamilyGroupHeadQuery, PepFamilyGroupHeadQueryVariables>;
 export const GrupoFamiliarDetailDocument = new TypedDocumentString(`
-    query GrupoFamiliarDetail($codigo: String) {
+    query GrupoFamiliarDetail($codigo: String, $sFirst: Int, $sOffset: Int) {
   gruposFamiliares(codigo: $codigo, first: 1) {
     edges {
       node {
@@ -6395,7 +6399,7 @@ export const GrupoFamiliarDetailDocument = new TypedDocumentString(`
           id
           name
         }
-        sessaopepSet(first: 50) {
+        sessaopepSet(first: $sFirst, offset: $sOffset) {
           totalCount
           edges {
             node {
@@ -6413,12 +6417,12 @@ export const GrupoFamiliarDetailDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<GrupoFamiliarDetailQuery, GrupoFamiliarDetailQueryVariables>;
 export const GrupoFamiliarMembrosDocument = new TypedDocumentString(`
-    query GrupoFamiliarMembros($codigo: String, $ativos: Boolean, $search: String) {
+    query GrupoFamiliarMembros($codigo: String, $ativos: Boolean, $search: String, $first: Int = 100, $offset: Int = 0) {
   gruposFamiliares(codigo: $codigo, first: 1) {
     edges {
       node {
         id
-        membros(first: 100, ativos: $ativos, search: $search) {
+        membros(first: $first, offset: $offset, ativos: $ativos, search: $search) {
           totalCount
           edges {
             node {
