@@ -1504,7 +1504,8 @@
         "proximaReuniao": "Agenda da próxima reunião"
       },
       "unknownFamily": "Família desconhecida",
-      "autoFillHint": "Deixe em branco para o sistema preencher a partir das sessões do distrito."
+      "autoFillHint": "Deixe em branco para o sistema preencher a partir das sessões do distrito.",
+      "autoFillCreate": "Ao guardar, o sistema preenche automaticamente os números (localidades, famílias, sessões), os técnicos formadores e os encaminhamentos a partir das sessões do distrito no período. Depois pode rever e ajustar em \"Editar\", e imprimir em \"Visualizar\"."
     },
     "json": {
       "add": "Adicionar",

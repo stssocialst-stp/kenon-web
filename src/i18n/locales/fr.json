@@ -1504,7 +1504,8 @@
         "proximaReuniao": "Ordre du jour suivant"
       },
       "unknownFamily": "Famille inconnue",
-      "autoFillHint": "Laissez vide pour remplir à partir des sessions du district."
+      "autoFillHint": "Laissez vide pour remplir à partir des sessions du district.",
+      "autoFillCreate": "À l'enregistrement, le système remplit les chiffres (localités, familles, sessions), les formateurs et les orientations à partir des sessions du district sur la période. Vous pourrez ensuite les ajuster dans « Modifier » et imprimer depuis « Visualiser »."
     },
     "json": {
       "add": "Ajouter",

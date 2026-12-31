@@ -1,3 +1,4 @@
+import { Alert } from '../../ui/layout'
 import { ComboBox, Select as SearchableSelect } from '../../ui/Select'
 import { useViewOnly } from '../../ui/viewOnly'
 import { useState, type ReactNode } from 'react'
@@ -191,11 +192,13 @@ export function DistrictReportDialog({ row, onClose, onSaved }: { row?: District
         <Select label={t('pep.reports.coordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
         <Select label={t('pep.forms.adminTech')} value={f.admin} onChange={set('admin')} empty="—" options={users.map((u) => ({ value: u.id, label: u.label }))} />
       </>)}
-      {!row && <p className="text-[13px] text-ink-3 sm:col-span-2">{t('pep.forms.autoFillHint')}</p>}
-      {DIST_NUMS.map((k) => <Num key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} />)}
-      <p className="text-ink-2 sm:col-span-2">{t('pep.forms.computed', { s: metrics.percentualSessoes, f: metrics.percentualFamilias })}</p>
-      <TecnicosEditor rows={tecs} onChange={setTecs} />
-      <EncaminhamentosEditor rows={encs} types={typeNames} onChange={setEncs} />
+      {/* On create the backend computes numbers, técnicos and referrals from the district's sessions; they are only reviewed/adjusted on edit. */}
+      {!row ? <div className="sm:col-span-2"><Alert kind="info" icon="chart">{t('pep.forms.autoFillCreate')}</Alert></div> : (<>
+        {DIST_NUMS.map((k) => <Num key={k} label={t(`pep.forms.f.${k}`)} value={f[k]} onChange={set(k)} />)}
+        <p className="text-ink-2 sm:col-span-2">{t('pep.forms.computed', { s: metrics.percentualSessoes, f: metrics.percentualFamilias })}</p>
+        <TecnicosEditor rows={tecs} onChange={setTecs} />
+        <EncaminhamentosEditor rows={encs} types={typeNames} onChange={setEncs} />
+      </>)}
       <Text label={t('pep.forms.notes')} value={f.notes} onChange={set('notes')} area />
     </FormDialog>
   )

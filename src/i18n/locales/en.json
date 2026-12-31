@@ -1504,7 +1504,8 @@
         "proximaReuniao": "Next meeting agenda"
       },
       "unknownFamily": "Unknown family",
-      "autoFillHint": "Leave blank to fill in from the district's sessions."
+      "autoFillHint": "Leave blank to fill in from the district's sessions.",
+      "autoFillCreate": "On save, the system fills the numbers (localities, families, sessions), trainers and referrals from the district sessions in the period. You can then review and adjust them in \"Edit\", and print from \"View\"."
     },
     "json": {
       "add": "Add",
