@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { useBreadcrumbs } from '../../layout/breadcrumbs'
 import { Dialog } from '../../ui/Dialog'
 import { Select } from '../../ui/Select'
+import { Pagination } from '../../ui/Pagination'
 import { EmptyState, ErrorState, Spinner } from '../../ui/states'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { toast } from '../../ui/toast'
@@ -40,6 +41,8 @@ export function CoordinationFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }
   const [f, setF] = useState({ district: '', coord: '', admin: '', notes: '', ativo: true })
   const [ops, setOps] = useState<string[]>([])
   const [picking, setPicking] = useState(false)
+  const [tPage, setTPage] = useState(1)
+  const TPAGE = 10
   const [error, setError] = useState<string>()
   useEffect(() => {
     if (!row) return
@@ -130,9 +133,9 @@ export function CoordinationFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }
           <div className="overflow-x-auto">
             <table className="table">
               <thead><tr><th>#</th><th>{t('users.name')}</th><th>{t('users.username')}</th><th><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
-              <tbody>{techs.map((u, i) => (
+              <tbody>{techs.slice((tPage - 1) * TPAGE, tPage * TPAGE).map((u, i) => (
                 <tr key={u.id}>
-                  <td className="text-muted">{i + 1}</td>
+                  <td className="text-muted">{(tPage - 1) * TPAGE + i + 1}</td>
                   <td className="font-semibold"><UserLink u={u} users={users} /></td>
                   <td className="text-ink-2">{u.username}</td>
                   <td className="whitespace-nowrap text-right">
@@ -144,6 +147,7 @@ export function CoordinationFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }
             </table>
           </div>
         )}
+        {techs.length > TPAGE && <Pagination page={Math.min(tPage, Math.ceil(techs.length / TPAGE))} pageSize={TPAGE} total={techs.length} onPage={setTPage} />}
       </Card>
       {error && <Alert kind="error">{error}</Alert>}
       {!readOnly && (
