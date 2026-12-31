@@ -349,3 +349,44 @@ export const FamilyGroupHeadQuery = graphql(`
     group(id: $id, first: 1) { edges { node { uuid code head { firstName lastName } } } }
   }
 `)
+
+export const GrupoFamiliarDetailQuery = graphql(`
+  query GrupoFamiliarDetail($codigo: String) {
+    gruposFamiliares(codigo: $codigo, first: 1) {
+      edges { node {
+        id uuid codigo nome numeroFamilias ativo
+        distrito { id uuid name } localidade { id name }
+        sessaopepSet(first: 50) { totalCount edges { node { id uuid codigoSessao dataSessao status } } }
+      } }
+    }
+  }
+`)
+
+export const GrupoFamiliarMembrosQuery = graphql(`
+  query GrupoFamiliarMembros($codigo: String, $ativos: Boolean, $search: String) {
+    gruposFamiliares(codigo: $codigo, first: 1) {
+      edges { node { id membros(first: 500, ativos: $ativos, search: $search) {
+        totalCount
+        edges { node { id uuid dataEntrada dataSaida observacoes agregado { id uuid code head { id uuid firstName lastName } location { name } } } }
+      } } }
+    }
+  }
+`)
+
+export const GruposDoAgregadoQuery = graphql(`
+  query GruposDoAgregado($agregadoId: String) {
+    gruposFamiliares(agregadoId: $agregadoId, first: 5) { edges { node { id codigo nome } } }
+  }
+`)
+
+export const AdicionarFamiliasGrupoMutation = graphql(`
+  mutation AdicionarFamiliasGrupo($input: AdicionarFamiliasGrupoMutationInput!) {
+    adicionarFamiliasGrupo(input: $input) { clientMutationId internalId }
+  }
+`)
+
+export const RemoverFamiliaGrupoMutation = graphql(`
+  mutation RemoverFamiliaGrupo($input: RemoverFamiliaGrupoMutationInput!) {
+    removerFamiliaGrupo(input: $input) { clientMutationId internalId }
+  }
+`)

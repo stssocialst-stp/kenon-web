@@ -3,7 +3,7 @@ import { toGlobalId } from '../common/relayId'
 import { Select } from '../../ui/Select'
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
@@ -13,9 +13,7 @@ import { formatDate } from '../../ui/format'
 import { EmptyState, ErrorState, SkeletonRows } from '../../ui/states'
 import { Alert, BackLink, Page, PageHeader } from '../../ui/layout'
 import { SearchField } from '../common/ListParts'
-import { LOCATION_LEVEL } from '../common/locations'
-import { GroupListQuery } from '../groups/queries'
-import { RegistrarPresencasBatchMutation, PepLookupsQuery, SessaoDetailQuery } from './queries'
+import { RegistrarPresencasBatchMutation, PepLookupsQuery, SessaoDetailQuery, GrupoFamiliarMembrosQuery } from './queries'
 
 const ESTADOS = ['PRES', 'FALT', 'ENCA', 'MIGR'] as const
 type Estado = (typeof ESTADOS)[number]
@@ -38,18 +36,12 @@ export function AttendancePage() {
   const lookups = useQuery({ queryKey: ['pepLookups'], queryFn: () => gqlRequest(PepLookupsQuery), staleTime: 300_000 })
   const tipos = (lookups.data?.tiposEncaminhamento?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const [q, setQ] = useState('')
+  // Families = active members (agregados) of the session's family group.
+  const groupCode = s?.grupoFamilia?.codigo
   const families = useQuery({
-    queryKey: ['groups', 'attendance', s?.distrito?.uuid, q],
-    // parentLocation + level D only matches households placed in a village of the district; many are placed on the
-    // district itself, which level V matches (location__uuid). Ask both and merge.
-    queryFn: async () => {
-      const ask = (level: number) => gqlRequest(GroupListQuery, { first: 50, offset: 0, search: q || undefined, parentLocation: s!.distrito!.uuid, parentLocationLevel: level, orderBy: ['code'] })
-      const [byVillage, byDistrict] = await Promise.all([ask(LOCATION_LEVEL.D), ask(LOCATION_LEVEL.V)])
-      const seen = new Set<string>()
-      const edges = [...(byDistrict.group?.edges ?? []), ...(byVillage.group?.edges ?? [])].filter((e) => !!e?.node && !seen.has(e.node.id) && !!seen.add(e.node.id))
-      return { group: { totalCount: edges.length, edges } }
-    },
-    enabled: !!s?.distrito?.uuid,
+    queryKey: ['pepGroups', 'members', groupCode, false, q],
+    queryFn: () => gqlRequest(GrupoFamiliarMembrosQuery, { codigo: groupCode, ativos: true, search: q || undefined }),
+    enabled: !!groupCode,
   })
   const [marks, setMarks] = useState<Record<string, Mark & { name: string }>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -57,7 +49,8 @@ export function AttendancePage() {
   const [saving, setSaving] = useState(false)
 
   const done = new Map((s?.presencas?.edges ?? []).flatMap((e) => (e?.node ? [[e.node.familiaId, e.node] as const] : [])))
-  const rows = (families.data?.group?.edges ?? []).flatMap((e) => (e?.node?.head ? [e.node] : []))
+  const rows = (families.data?.gruposFamiliares?.edges[0]?.node?.membros?.edges ?? []).flatMap((e) => (e?.node?.agregado ? [e.node.agregado] : []))
+  const memberCount = families.data?.gruposFamiliares?.edges[0]?.node?.membros?.totalCount ?? 0
   const selected = Object.entries(marks).filter(([, m]) => m.estado)
   const setMark = (familyId: string, name: string, patch: Partial<Mark>) => {
     setMarks((all) => ({ ...all, [familyId]: { ...EMPTY, ...all[familyId], name, ...patch } }))
@@ -103,7 +96,7 @@ export function AttendancePage() {
     <Page>
       <BackLink to={`/pep/sessions/${id}`}>{s?.codigoSessao ?? t('nav.pepSessions')}</BackLink>
       <PageHeader title={t('pep.attendance.title')}
-        subtitle={s ? t('pep.attendance.subtitle', { group: s.grupoFamilia?.nome ?? '—', date: formatDate(s.dataSessao, lang), expected: s.numeroFamilias, done: done.size }) : '…'} />
+        subtitle={s ? t('pep.attendance.subtitle', { group: s.grupoFamilia?.nome ?? '—', date: formatDate(s.dataSessao, lang), expected: memberCount || s.numeroFamilias, done: done.size }) : '…'} />
       <form onSubmit={submit} noValidate className="mt-5 flex flex-col gap-4 pb-24">
         <div className="max-w-md"><SearchField value={q} onChange={setQ} placeholder={t('pep.attendance.search')} /></div>
         <div className="card overflow-x-auto">
@@ -112,16 +105,17 @@ export function AttendancePage() {
             <tbody>
               {(families.isLoading || session.isLoading) && <SkeletonRows cols={4} />}
               {rows.map((g) => {
-                const head = g.head!
-                const fid = head.uuid ?? head.id
-                const name = t('pep.attendance.familyName', { name: head.lastName })
-                const prev = done.get(fid)
+                const head = g.head
+                // familiaId = the household uuid; older records used the head's uuid.
+                const fid = g.uuid ?? g.id
+                const name = t('pep.attendance.familyName', { name: head?.lastName ?? g.code })
+                const prev = done.get(fid) ?? (head?.uuid ? done.get(head.uuid) : undefined)
                 const m = marks[fid] ?? EMPTY
                 return (
                   <tr key={g.id}>
                     <td>
                       <span className="font-semibold">{name}</span>
-                      <div className="text-[12px] text-ink-3">{head.firstName} {head.lastName} · {g.location?.name ?? ''}</div>
+                      <div className="text-[12px] text-ink-3">{g.code} · {head?.firstName} {head?.lastName} · {g.location?.name ?? ''}</div>
                     </td>
                     <td>
                       {prev ? <span className="badge badge-neutral">{t('pep.attendance.already', { state: t(`pep.sessions.estado.${prev.estado}`) })}</span> : (
@@ -152,7 +146,10 @@ export function AttendancePage() {
               })}
             </tbody>
           </table>
-          {!families.isLoading && rows.length === 0 && s && <EmptyState icon="people" title={t('common.noResults')}>{t('pep.attendance.noFamilies')}</EmptyState>}
+          {!families.isLoading && rows.length === 0 && s && (q || memberCount > 0
+            ? <EmptyState icon="people" title={t('common.noResults')}>{t('pep.attendance.noFamilies')}</EmptyState>
+            : <div className="p-4"><Alert kind="warn" icon="alert" role="alert"><span>{t('pep.attendance.noGroupFamilies')}{' '}
+                {groupCode && <Link to={`/pep/family-groups/${encodeURIComponent(groupCode)}`} className="font-semibold underline">{t('pep.attendance.openGroup')}</Link>}</span></Alert></div>)}
         </div>
         {submitError && <Alert kind="error"><ul>{submitError.map((x) => <li key={x}>{x}</li>)}</ul></Alert>}
         <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white/95 py-3 backdrop-blur lg:left-sidebar">

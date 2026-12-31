@@ -1,5 +1,4 @@
 import { Select } from '../../ui/Select'
-import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -30,14 +29,13 @@ function GrupoDialog({ row, onClose }: { row: Grupo | null; onClose(): void }) {
   const [nome, setNome] = useState(row?.nome ?? '')
   const [distrito, setDistrito] = useState(row?.distrito?.id ?? '')
   const [localidade, setLocalidade] = useState(row?.localidade?.id ?? '')
-  const [familias, setFamilias] = useState(row?.numeroFamilias != null ? String(row.numeroFamilias) : '')
   const [ativo, setAtivo] = useState(row?.ativo ?? true)
   const dUuid = districts.data?.find((d) => d.id === distrito)?.uuid
   const locs = useLocalities(dUuid, !!dUuid)
-  const input = { nome: nome.trim(), distritoId: distrito, localidadeId: localidade || null, numeroFamilias: familias ? Number(familias) : null, ativo }
+  const input = { nome: nome.trim(), distritoId: distrito, localidadeId: localidade || null, ativo }
   return (
     <SaveDialog title={row ? row.codigo : t('pep.groups.new')} queryKey="pepGroups" name={input.nome} onClose={onClose}
-      validate={() => (!input.nome || !distrito ? t('pep.forms.required') : familias && !/^\d+$/.test(familias) ? t('benefitPlans.form.positive') : undefined)}
+      validate={() => (!input.nome || !distrito ? t('pep.forms.required') : undefined)}
       save={() => row ? runAsyncMutation(UpdateGrupoFamiliarMutation, { id: toUuid(row.id), ...input }, input.nome) : runAsyncMutation(CreateGrupoFamiliarMutation, input, input.nome)}>
       <label className="field sm:col-span-2"><span>{t('pep.groups.name')} *</span><input value={nome} onChange={(e) => setNome(e.target.value)} /></label>
       <label className="field"><span>{t('fields.district')} *</span>
@@ -52,7 +50,7 @@ function GrupoDialog({ row, onClose }: { row: Grupo | null; onClose(): void }) {
           {locs.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
         </Select>
       </label>
-      <label className="field"><span>{t('pep.groups.families')}</span><input inputMode="numeric" value={familias} onChange={(e) => setFamilias(e.target.value)} /></label>
+      {row && <div className="field"><span>{t('pep.groups.families')}</span><div className="flex h-10 items-center gap-2"><b>{row.numeroFamilias ?? 0}</b><span className="text-sm text-muted">{t('pep.groups.familiesAuto')}</span></div></div>}
       <label className="check h-10 self-end"><input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />{t('pep.groups.active')}</label>
     </SaveDialog>
   )
@@ -78,7 +76,6 @@ export function FamilyGroupsPage() {
   const qc = useQueryClient()
   const [editing, setEditing] = useState<Grupo | null | undefined>(undefined)
   const [removing, setRemoving] = useState<Grupo | null>(null)
-  const [viewing, setViewing] = useState<Grupo | null>(null)
   const del = useMutation({
     mutationFn: (g: Grupo) => runAsyncMutation(DeleteGrupoFamiliarMutation, { id: toUuid(g.id) }, g.nome),
     onSuccess: async () => { setRemoving(null); await qc.invalidateQueries({ queryKey: ['pepGroups'] }); toast(t('pep.groups.deleted'), 'ok') },
@@ -96,7 +93,6 @@ export function FamilyGroupsPage() {
       <PageHeader title={t('pep.groups.title')} subtitle={t('pep.groups.subtitle')}
         actions={canEdit ? <button type="button" className="btn btn-primary" onClick={() => setEditing(null)}>+ {t('pep.groups.new')}</button> : undefined} />
       {editing !== undefined && <GrupoDialog row={editing} onClose={() => setEditing(undefined)} />}
-      {viewing && <ViewOnly><GrupoDialog row={viewing} onClose={() => setViewing(null)} /></ViewOnly>}
       {removing && <ConfirmDialog danger title={t('pep.groups.deleteTitle', { name: removing.nome })} message={t('pep.groups.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(removing)} onCancel={() => setRemoving(null)} />}
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, district: null, active: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.groups.searchPlaceholder')} />
@@ -122,14 +118,14 @@ export function FamilyGroupsPage() {
             {rows.map((g) => (
               <tr key={g.id}>
                 <td className="font-mono text-[13px]">{g.codigo}</td>
-                <td className="font-semibold">{g.nome}</td>
+                <td className="font-semibold"><Link to={`/pep/family-groups/${encodeURIComponent(g.codigo)}`} className="text-ink hover:underline">{g.nome}</Link></td>
                 <td>{g.distrito?.name ?? '—'}</td>
                 <td>{g.localidade?.name ?? '—'}</td>
                 <td className="num">{formatNumber(g.numeroFamilias, lang)}</td>
                 <td className="num">{(g.sessaopepSet?.totalCount ?? 0) > 0 ? <Link to={`/pep/sessions?q=${encodeURIComponent(g.codigo.split('-')[0])}`}>{formatNumber(g.sessaopepSet?.totalCount, lang)}</Link> : '0'}</td>
                 <td><span className={`badge ${g.ativo ? 'badge-ok' : 'badge-neutral'}`}>{g.ativo ? t('pep.groups.active') : t('pep.groups.inactive')}</span></td>
                 <td className="text-right whitespace-nowrap">
-                  <button type="button" className="btn btn-sm mr-1.5" onClick={() => setViewing(g)}>{t('common.viewShort')}</button>
+                  <Link to={`/pep/family-groups/${encodeURIComponent(g.codigo)}`} className="btn btn-sm mr-1.5">{t('common.viewShort')}</Link>
                   {canEdit && <><button type="button" className="btn btn-sm mr-1.5" onClick={() => setEditing(g)}>{t('pep.forms.edit')}</button>
                   <button type="button" className="btn btn-sm btn-danger" onClick={() => setRemoving(g)}>{t('settings.cat.delete')}</button></>}
                 </td>

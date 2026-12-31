@@ -69,7 +69,7 @@ export const AlunoDetailQuery = graphql(`
       id uuid nia firstName lastName dob sexo idMembroCrianca idDaCrianca nomeEncarregado pontoReferencia meioResidencia
       escolaridadeActual dadosEscolaresCorrectos anoLectivo ativo
       distrito { id uuid name } localidade { id name }
-      escola { id nome } classe { id nome } classeQueFrequenta { id nome }
+      escola { id nome distrito { id name } } classe { id nome } classeQueFrequenta { id nome }
       individual { id uuid }
     }
   }
@@ -80,8 +80,8 @@ export const ModuloEducacionalDetailQuery = graphql(`
     moduloEducacional(id: $id) {
       id uuid nome idade sexo anoRegisto nomeEncarregado idMembroCrianca idDaCrianca dataNascimento escolaridadeActual
       dadosEscolaresCorrectos informacoesLocalizacao observacoes
-      aluno { id firstName lastName }
-      escola { id nome } escolaActual { id nome } classe { id nome } classeQueFrequenta { id nome }
+      aluno { id firstName lastName distrito { id name } }
+      escola { id nome distrito { id name } } escolaActual { id nome distrito { id name } } classe { id nome } classeQueFrequenta { id nome }
       disciplinas { disciplina { id nome nivel } tipo numeroDeFaltas trimestre }
     }
   }

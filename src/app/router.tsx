@@ -39,6 +39,7 @@ import { AttendancePage } from '../features/pep/AttendancePage'
 import { ExecutionPage, SupervisionPage } from '../features/pep/SessionToolPages'
 import { SessionDetailPage } from '../features/pep/SessionDetailPage'
 import { FamilyGroupsPage } from '../features/pep/FamilyGroupsPage'
+import { FamilyGroupDetailPage } from '../features/pep/FamilyGroupDetailPage'
 import { ReferralsPage } from '../features/pep/ReferralsPage'
 import { ReportsPage as PepReportsPage } from '../features/pep/ReportsPage'
 import { AttendanceListPage, ExecutionListPage, SupervisionListPage } from '../features/pep/PepToolLists'
@@ -122,6 +123,7 @@ export const routes = [
           { path: '/pep/sessions/:id/supervision', element: <Guard right="pepSupervision"><SupervisionPage /></Guard> },
           { path: '/pep/sessions/:id', element: <Guard right="pepSearch"><SessionDetailPage /></Guard> },
           { path: '/pep/family-groups', element: <Guard right="pepSearch"><FamilyGroupsPage /></Guard> },
+          { path: '/pep/family-groups/:codigo', element: <Guard right="pepSearch"><FamilyGroupDetailPage /></Guard> },
           { path: '/pep/referrals', element: <Guard right="pepSearch"><ReferralsPage /></Guard> },
           { path: '/pep/reports', element: <Guard right="pepSearch"><PepReportsPage /></Guard> },
           { path: '/pep/attendance', element: <Guard right="pepSearch"><AttendanceListPage /></Guard> },

@@ -111,9 +111,9 @@ export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) 
   if (mode !== 'new' && !m) return <Page><Alert kind="warn">{t('school.notFound')}</Alert></Page>
 
   const info = mode === 'new' ? aluno && {
-    escola: aluno.escola?.nome, classe: aluno.classeQueFrequenta?.nome ?? aluno.classe?.nome, encarregado: aluno.nomeEncarregado, dob: aluno.dob, idCrianca: aluno.idDaCrianca, distrito: aluno.distrito?.name,
+    escola: aluno.escola?.nome, classe: aluno.classeQueFrequenta?.nome ?? aluno.classe?.nome, encarregado: aluno.nomeEncarregado, dob: aluno.dob, idCrianca: aluno.idDaCrianca, distrito: aluno.distrito?.name, distritoEscola: aluno.escola?.distrito?.name,
   } : m && {
-    escola: (m.escolaActual ?? m.escola)?.nome, classe: (m.classeQueFrequenta ?? m.classe)?.nome, encarregado: m.nomeEncarregado, dob: m.dataNascimento, idCrianca: m.idDaCrianca, distrito: null,
+    escola: (m.escolaActual ?? m.escola)?.nome, classe: (m.classeQueFrequenta ?? m.classe)?.nome, encarregado: m.nomeEncarregado, dob: m.dataNascimento, idCrianca: m.idDaCrianca, distrito: m.aluno?.distrito?.name ?? null, distritoEscola: (m.escolaActual ?? m.escola)?.distrito?.name,
   }
   const options = (search.data?.alunos?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const setF = (d: string, tr: number, v: string) => setFaltas((p) => ({ ...p, [d]: { ...p[d], [tr]: v } }))
@@ -138,7 +138,7 @@ export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) 
                 <Field label={t('school.modules.year')} required error={errors.ano}><input inputMode="numeric" value={ano} onChange={(e) => setAno(e.target.value)} /></Field>
               </div>
               {info && <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-                {([['school.school', info.escola], ['school.grade', info.classe], ['school.students.guardian', info.encarregado], ['school.students.dob', info.dob ? formatDate(info.dob, i18n.language) : null], ['school.students.idCrianca', info.idCrianca], ['fields.district', info.distrito]] as const)
+                {([['school.school', info.escola], ['school.grade', info.classe], ['school.students.guardian', info.encarregado], ['school.students.dob', info.dob ? formatDate(info.dob, i18n.language) : null], ['school.students.idCrianca', info.idCrianca], ['school.studentDistrict', info.distrito], ['school.schoolDistrict', info.distritoEscola]] as const)
                   .filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-ink-3">{t(k)}</dt><dd className="font-medium">{v}</dd></div>)}
               </dl>}
             </div>

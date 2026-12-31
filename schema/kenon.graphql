@@ -26,7 +26,7 @@ type Query {
   moduloEducacional(id: ID!): ModuloEducacionalGQLType
   modulosEducacionais(alunoId: String, escolaId: String, escolaActualId: String, classeId: String, classeQueFrequentaId: String, distritoId: String, nia: String, localidadeId: String, search: String, orderBy: [String], offset: Int, before: String, after: String, first: Int, last: Int, idMembroCrianca: String, idMembroCrianca_Icontains: String, nome: String, nome_Icontains: String, nomeEncarregado: String, nomeEncarregado_Icontains: String, idDaCrianca: String, idDaCrianca_Icontains: String, sexo: ModuloEducacionalSexo, escolaridadeActual: ModuloEducacionalEscolaridadeActual, dadosEscolarCorrectos: Boolean, dadosEscolaresCorrectos: Boolean, anoRegisto: Int, anoRegisto_Lt: Int, anoRegisto_Lte: Int, anoRegisto_Gt: Int, anoRegisto_Gte: Int, idade: Int, idade_Lt: Int, idade_Lte: Int, idade_Gt: Int, idade_Gte: Int, aproveitamentoPrimeiroTrimestre: ModuloEducacionalAproveitamentoPrimeiroTrimestre, faixaDeFaltas: ModuloEducacionalFaixaDeFaltas): ModuloEducacionalGQLTypeConnection
   grupoFamiliar(id: ID!): GrupoFamiliarGQLType
-  gruposFamiliares(distritoId: String, orderBy: [String], offset: Int, before: String, after: String, first: Int, last: Int, codigo: String, codigo_Icontains: String, nome: String, nome_Icontains: String, localidadeId: ID, ativo: Boolean): GrupoFamiliarGQLTypeConnection
+  gruposFamiliares(distritoId: String, agregadoId: String, orderBy: [String], offset: Int, before: String, after: String, first: Int, last: Int, codigo: String, codigo_Icontains: String, nome: String, nome_Icontains: String, localidadeId: ID, ativo: Boolean): GrupoFamiliarGQLTypeConnection
   sessaoPep(id: ID!): SessaoPEPGQLType
   sessoesPep(orderBy: [String], offset: Int, before: String, after: String, first: Int, last: Int, codigoSessao: String, codigoSessao_Icontains: String, distritoId: ID, moduloId: ID, coordenadorDistritalId: ID, tecnicoSocialId: ID, grupoFamiliaId: ID, dataPlanejamento: Date, dataPlanejamento_Lt: Date, dataPlanejamento_Lte: Date, dataPlanejamento_Gt: Date, dataPlanejamento_Gte: Date, dataSessao: Date, dataSessao_Lt: Date, dataSessao_Lte: Date, dataSessao_Gt: Date, dataSessao_Gte: Date, status: SessaoPEPStatus, temSupervisao: Boolean, diaSemana: SessaoPEPDiaSemana): SessaoPEPGQLTypeConnection
   presencaSessao(id: ID!): PresencaSessaoGQLType
@@ -3707,19 +3707,55 @@ type GrupoFamiliarGQLTypeEdge {
   cursor: String!
 }
 
-type GrupoFamiliarGQLType {
+"""GraphQL Type for Family Group"""
+type GrupoFamiliarGQLType implements Node {
+  """"""
   validityFrom: DateTime!
+
+  """"""
   validityTo: DateTime
+
+  """"""
   legacyId: Int
+
+  """The ID of the object."""
   id: ID!
+
+  """"""
   uuid: String!
+
+  """"""
   codigo: String!
+
+  """"""
   nome: String!
   distrito: LocationGQLType
   localidade: LocationGQLType
+
+  """"""
   numeroFamilias: Int!
+
+  """"""
   ativo: Boolean!
+  membros(
+    """Pesquisa por código do agregado"""
+    search: String
+
+    """Apenas membros ativos (sem data de saída)"""
+    ativos: Boolean = true
+    offset: Int
+    before: String
+    after: String
+    first: Int
+    last: Int
+    grupoFamiliarId: ID
+    agregadoId: ID
+  ): GrupoFamiliarMembroGQLTypeConnection
+
+  """"""
   sessaopepSet(offset: Int, before: String, after: String, first: Int, last: Int, codigoSessao: String, codigoSessao_Icontains: String, distritoId: ID, moduloId: ID, coordenadorDistritalId: ID, tecnicoSocialId: ID, grupoFamiliaId: ID, dataPlanejamento: Date, dataPlanejamento_Lt: Date, dataPlanejamento_Lte: Date, dataPlanejamento_Gt: Date, dataPlanejamento_Gte: Date, dataSessao: Date, dataSessao_Lt: Date, dataSessao_Lte: Date, dataSessao_Gt: Date, dataSessao_Gte: Date, status: SessaoPEPStatus, temSupervisao: Boolean, diaSemana: SessaoPEPDiaSemana): SessaoPEPGQLTypeConnection!
+
+  """"""
   supervisoesGrupo(offset: Int, before: String, after: String, first: Int, last: Int, sessaoId: ID, supervisorId: ID, formadorId: ID, localidadeId: ID, grupoId: ID, numeroParticipantes: SupervisaoSessaoNumeroParticipantes, necessitaEncaminhamento: Boolean, dataSupervisao: Date, dataSupervisao_Lt: Date, dataSupervisao_Lte: Date, dataSupervisao_Gt: Date, dataSupervisao_Gte: Date, identificadorGrupo: String, identificadorGrupo_Icontains: String): SupervisaoSessaoGQLTypeConnection!
 }
 
@@ -5721,6 +5757,8 @@ type DjangoDebugSQL {
 }
 
 type Mutation {
+  adicionarFamiliasGrupo(input: AdicionarFamiliasGrupoMutationInput!): AdicionarFamiliasGrupoMutationPayload
+  removerFamiliaGrupo(input: RemoverFamiliaGrupoMutationInput!): RemoverFamiliaGrupoMutationPayload
   createModuloPep(input: CreateModuloPEPMutationInput!): CreateModuloPEPMutationPayload
   updateModuloPep(input: UpdateModuloPEPMutationInput!): UpdateModuloPEPMutationPayload
   deleteModuloPep(input: DeleteModuloPEPMutationInput!): DeleteModuloPEPMutationPayload
@@ -11773,5 +11811,97 @@ input ChangeIndividualGroupMutationInput {
   individualId: UUID!
   targetGroupId: UUID!
   allowBeneficiaryGroup: Boolean
+  clientMutationId: String
+}
+
+"""GraphQL Type for Family Group Member (linked individual.Group)."""
+type GrupoFamiliarMembroGQLType implements Node {
+  """"""
+  validityFrom: DateTime!
+
+  """"""
+  validityTo: DateTime
+
+  """"""
+  legacyId: Int
+
+  """The ID of the object."""
+  id: ID!
+
+  """"""
+  uuid: String!
+
+  """"""
+  grupoFamiliar: GrupoFamiliarGQLType!
+  agregado: GroupGQLType
+
+  """"""
+  dataEntrada: Date!
+
+  """"""
+  dataSaida: Date
+
+  """"""
+  observacoes: String
+}
+
+type GrupoFamiliarMembroGQLTypeConnection {
+  """Pagination data for this connection."""
+  pageInfo: PageInfo!
+
+  """Contains the nodes in this connection."""
+  edges: [GrupoFamiliarMembroGQLTypeEdge]!
+  totalCount: Int
+  edgeCount: Int
+}
+
+"""A Relay edge containing a `GrupoFamiliarMembroGQLType` and its cursor."""
+type GrupoFamiliarMembroGQLTypeEdge {
+  """The item at the end of the edge"""
+  node: GrupoFamiliarMembroGQLType
+
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+input AdicionarFamiliasGrupoMutationInput {
+  clientMutationLabel: String
+  clientMutationDetails: [String]
+
+  """
+  Extension data to be used by signals. Will not be pushed to mutation implementation.
+  """
+  mutationExtensions: ParsedJSONString
+  grupoFamiliarId: String!
+  agregadoIds: [String!]!
+  moverSeNoutroGrupo: Boolean = false
+  clientMutationId: String
+}
+
+"""
+Adiciona uma ou mais famílias (agregados) a um Grupo Familiar PEP+ em lote.
+"""
+type AdicionarFamiliasGrupoMutationPayload {
+  internalId: String
+  clientMutationId: String
+}
+
+input RemoverFamiliaGrupoMutationInput {
+  clientMutationLabel: String
+  clientMutationDetails: [String]
+
+  """
+  Extension data to be used by signals. Will not be pushed to mutation implementation.
+  """
+  mutationExtensions: ParsedJSONString
+  membroId: String!
+  dataSaida: Date
+  observacoes: String
+  clientMutationId: String
+}
+
+"""Remove logicamente (data_saida) uma família de um Grupo Familiar PEP+."""
+type RemoverFamiliaGrupoMutationPayload {
+  internalId: String
   clientMutationId: String
 }

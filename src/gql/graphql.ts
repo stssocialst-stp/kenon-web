@@ -4,6 +4,17 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type AdicionarFamiliasGrupoMutationInput = {
+  agregadoIds: Array<string>;
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  grupoFamiliarId: string;
+  moverSeNoutroGrupo?: boolean | null | undefined;
+  /** Extension data to be used by signals. Will not be pushed to mutation implementation. */
+  mutationExtensions?: string | null | undefined;
+};
+
 export type AdmitTicketMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
   clientMutationId?: string | null | undefined;
@@ -1351,6 +1362,17 @@ export type RelatorioSupervisaoBimestralPeriodo =
   | 'MAR_ABR'
   | 'NOV_DEZ'
   | 'SET_OUT';
+
+export type RemoverFamiliaGrupoMutationInput = {
+  clientMutationDetails?: Array<string | null | undefined> | null | undefined;
+  clientMutationId?: string | null | undefined;
+  clientMutationLabel?: string | null | undefined;
+  dataSaida?: string | null | undefined;
+  membroId: string;
+  /** Extension data to be used by signals. Will not be pushed to mutation implementation. */
+  mutationExtensions?: string | null | undefined;
+  observacoes?: string | null | undefined;
+};
 
 export type ReopenTicketMutationInput = {
   clientMutationDetails?: Array<string | null | undefined> | null | undefined;
@@ -3049,6 +3071,43 @@ export type PepFamilyGroupHeadQueryVariables = Exact<{
 
 export type PepFamilyGroupHeadQuery = { group: { edges: Array<{ node: { uuid: string | null, code: string, head: { firstName: string, lastName: string } | null } | null } | null> } | null };
 
+export type GrupoFamiliarDetailQueryVariables = Exact<{
+  codigo?: string | null | undefined;
+}>;
+
+
+export type GrupoFamiliarDetailQuery = { gruposFamiliares: { edges: Array<{ node: { id: string, uuid: string, codigo: string, nome: string, numeroFamilias: number, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, sessaopepSet: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, codigoSessao: string, dataSessao: string, status: SessaoPepStatus } | null } | null> } } | null } | null> } | null };
+
+export type GrupoFamiliarMembrosQueryVariables = Exact<{
+  codigo?: string | null | undefined;
+  ativos?: boolean | null | undefined;
+  search?: string | null | undefined;
+}>;
+
+
+export type GrupoFamiliarMembrosQuery = { gruposFamiliares: { edges: Array<{ node: { id: string, membros: { totalCount: number | null, edges: Array<{ node: { id: string, uuid: string, dataEntrada: string, dataSaida: string | null, observacoes: string | null, agregado: { id: string, uuid: string | null, code: string, head: { id: string, uuid: string | null, firstName: string, lastName: string } | null, location: { name: string | null } | null } | null } | null } | null> } | null } | null } | null> } | null };
+
+export type GruposDoAgregadoQueryVariables = Exact<{
+  agregadoId?: string | null | undefined;
+}>;
+
+
+export type GruposDoAgregadoQuery = { gruposFamiliares: { edges: Array<{ node: { id: string, codigo: string, nome: string } | null } | null> } | null };
+
+export type AdicionarFamiliasGrupoMutationVariables = Exact<{
+  input: AdicionarFamiliasGrupoMutationInput;
+}>;
+
+
+export type AdicionarFamiliasGrupoMutation = { adicionarFamiliasGrupo: { clientMutationId: string | null, internalId: string | null } | null };
+
+export type RemoverFamiliaGrupoMutationVariables = Exact<{
+  input: RemoverFamiliaGrupoMutationInput;
+}>;
+
+
+export type RemoverFamiliaGrupoMutation = { removerFamiliaGrupo: { clientMutationId: string | null, internalId: string | null } | null };
+
 export type ChangeMyPasswordMutationVariables = Exact<{
   input: ChangePasswordMutationInput;
 }>;
@@ -3215,14 +3274,14 @@ export type AlunoDetailQueryVariables = Exact<{
 }>;
 
 
-export type AlunoDetailQuery = { aluno: { id: string, uuid: string, nia: string | null, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null };
+export type AlunoDetailQuery = { aluno: { id: string, uuid: string, nia: string | null, firstName: string | null, lastName: string | null, dob: string | null, sexo: AlunoSexo | null, idMembroCrianca: string | null, idDaCrianca: string | null, nomeEncarregado: string | null, pontoReferencia: string | null, meioResidencia: string | null, escolaridadeActual: AlunoEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, anoLectivo: string | null, ativo: boolean, distrito: { id: string, uuid: string, name: string | null } | null, localidade: { id: string, name: string | null } | null, escola: { id: string, nome: string, distrito: { id: string, name: string | null } | null } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, individual: { id: string, uuid: string | null } } | null };
 
 export type ModuloEducacionalDetailQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type ModuloEducacionalDetailQuery = { moduloEducacional: { id: string, uuid: string, nome: string, idade: number | null, sexo: ModuloEducacionalSexo | null, anoRegisto: number | null, nomeEncarregado: string | null, idMembroCrianca: string | null, idDaCrianca: string | null, dataNascimento: string | null, escolaridadeActual: ModuloEducacionalEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, informacoesLocalizacao: string, observacoes: string | null, aluno: { id: string, firstName: string | null, lastName: string | null } | null, escola: { id: string, nome: string } | null, escolaActual: { id: string, nome: string } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, disciplinas: Array<{ tipo: ModuloEducacionalDisciplinaTipo, numeroDeFaltas: number | null, trimestre: number | null, disciplina: { id: string, nome: string, nivel: DisciplinaNivel } | null } | null> | null } | null };
+export type ModuloEducacionalDetailQuery = { moduloEducacional: { id: string, uuid: string, nome: string, idade: number | null, sexo: ModuloEducacionalSexo | null, anoRegisto: number | null, nomeEncarregado: string | null, idMembroCrianca: string | null, idDaCrianca: string | null, dataNascimento: string | null, escolaridadeActual: ModuloEducacionalEscolaridadeActual | null, dadosEscolaresCorrectos: boolean | null, informacoesLocalizacao: string, observacoes: string | null, aluno: { id: string, firstName: string | null, lastName: string | null, distrito: { id: string, name: string | null } | null } | null, escola: { id: string, nome: string, distrito: { id: string, name: string | null } | null } | null, escolaActual: { id: string, nome: string, distrito: { id: string, name: string | null } | null } | null, classe: { id: string, nome: string } | null, classeQueFrequenta: { id: string, nome: string } | null, disciplinas: Array<{ tipo: ModuloEducacionalDisciplinaTipo, numeroDeFaltas: number | null, trimestre: number | null, disciplina: { id: string, nome: string, nivel: DisciplinaNivel } | null } | null> | null } | null };
 
 export type CreateAlunoMutationVariables = Exact<{
   input: CreateAlunoMutationInput;
@@ -6316,6 +6375,109 @@ export const PepFamilyGroupHeadDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PepFamilyGroupHeadQuery, PepFamilyGroupHeadQueryVariables>;
+export const GrupoFamiliarDetailDocument = new TypedDocumentString(`
+    query GrupoFamiliarDetail($codigo: String) {
+  gruposFamiliares(codigo: $codigo, first: 1) {
+    edges {
+      node {
+        id
+        uuid
+        codigo
+        nome
+        numeroFamilias
+        ativo
+        distrito {
+          id
+          uuid
+          name
+        }
+        localidade {
+          id
+          name
+        }
+        sessaopepSet(first: 50) {
+          totalCount
+          edges {
+            node {
+              id
+              uuid
+              codigoSessao
+              dataSessao
+              status
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GrupoFamiliarDetailQuery, GrupoFamiliarDetailQueryVariables>;
+export const GrupoFamiliarMembrosDocument = new TypedDocumentString(`
+    query GrupoFamiliarMembros($codigo: String, $ativos: Boolean, $search: String) {
+  gruposFamiliares(codigo: $codigo, first: 1) {
+    edges {
+      node {
+        id
+        membros(first: 500, ativos: $ativos, search: $search) {
+          totalCount
+          edges {
+            node {
+              id
+              uuid
+              dataEntrada
+              dataSaida
+              observacoes
+              agregado {
+                id
+                uuid
+                code
+                head {
+                  id
+                  uuid
+                  firstName
+                  lastName
+                }
+                location {
+                  name
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GrupoFamiliarMembrosQuery, GrupoFamiliarMembrosQueryVariables>;
+export const GruposDoAgregadoDocument = new TypedDocumentString(`
+    query GruposDoAgregado($agregadoId: String) {
+  gruposFamiliares(agregadoId: $agregadoId, first: 5) {
+    edges {
+      node {
+        id
+        codigo
+        nome
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GruposDoAgregadoQuery, GruposDoAgregadoQueryVariables>;
+export const AdicionarFamiliasGrupoDocument = new TypedDocumentString(`
+    mutation AdicionarFamiliasGrupo($input: AdicionarFamiliasGrupoMutationInput!) {
+  adicionarFamiliasGrupo(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<AdicionarFamiliasGrupoMutation, AdicionarFamiliasGrupoMutationVariables>;
+export const RemoverFamiliaGrupoDocument = new TypedDocumentString(`
+    mutation RemoverFamiliaGrupo($input: RemoverFamiliaGrupoMutationInput!) {
+  removerFamiliaGrupo(input: $input) {
+    clientMutationId
+    internalId
+  }
+}
+    `) as unknown as TypedDocumentString<RemoverFamiliaGrupoMutation, RemoverFamiliaGrupoMutationVariables>;
 export const ChangeMyPasswordDocument = new TypedDocumentString(`
     mutation ChangeMyPassword($input: ChangePasswordMutationInput!) {
   changePassword(input: $input) {
@@ -6818,6 +6980,10 @@ export const AlunoDetailDocument = new TypedDocumentString(`
     escola {
       id
       nome
+      distrito {
+        id
+        name
+      }
     }
     classe {
       id
@@ -6855,14 +7021,26 @@ export const ModuloEducacionalDetailDocument = new TypedDocumentString(`
       id
       firstName
       lastName
+      distrito {
+        id
+        name
+      }
     }
     escola {
       id
       nome
+      distrito {
+        id
+        name
+      }
     }
     escolaActual {
       id
       nome
+      distrito {
+        id
+        name
+      }
     }
     classe {
       id
