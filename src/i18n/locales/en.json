@@ -1320,7 +1320,9 @@
       "partial": "{{done}} of {{total}} sessions were saved; the rest stay in the form.",
       "dateBeforePlanning": "The session cannot be before the planning date.",
       "new": "Plan sessions",
-      "groupEmpty": "This group has no families. Pick another or add families to the group."
+      "groupEmpty": "This group has no families. Pick another or add families to the group.",
+      "coordFromDistrict": "Filled from the district coordination",
+      "trainersFromDistrict": "Técnicos of the district coordination"
     },
     "attendance": {
       "title": "Record attendance",

@@ -13,6 +13,7 @@ import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { cn } from '../../ui/cn'
 import { decodeId, useLocations } from '../common/locations'
 import { CreateSessaoPepMutation, GrupoFamiliarListQuery, SessaoListQuery, PepLookupsQuery, PepUsersQuery } from './queries'
+import { CoordinationsQuery } from '../settings/eduQueries'
 import { MONTH_CODES, sessionCode, weekdayCode } from './sessionCode'
 
 type Planned = { key: number; date: string; time: string; zone: string; travel: string; groupId: string; supervised: boolean }
@@ -40,6 +41,18 @@ export function PlanSessionPage() {
   const modules = (lookups.data?.modulosPep?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const module = modules.find((m) => m.id === head.module)
   const userList = users.data?.nodes ?? []
+  // District coordinations: picking a district fills its coordinator and narrows trainers to its técnicos (as in the legacy form).
+  const coords = useQuery({ queryKey: ['coordinations'], queryFn: () => gqlRequest(CoordinationsQuery, {}), staleTime: 300_000 })
+  const coordOf = (uuid: string) => (coords.data?.coordenacoesDistritais?.edges ?? []).flatMap((e) => (e?.node && e.node.ativo !== false && e.node.distrito?.uuid === uuid ? [e.node] : []))[0]
+  const coord = head.district ? coordOf(head.district) : undefined
+  const tecnicoIds = new Set((coord?.tecnicosOperacionais ?? []).flatMap((x) => (x?.tecnico?.id ? [x.tecnico.id] : [])))
+  const trainerList = tecnicoIds.size ? userList.filter((u) => tecnicoIds.has(u.id) || u.id === head.trainer) : userList
+  const pickDistrict = (uuid: string) => {
+    const c = uuid ? coordOf(uuid) : undefined
+    const ids = new Set((c?.tecnicosOperacionais ?? []).flatMap((x) => (x?.tecnico?.id ? [x.tecnico.id] : [])))
+    setHead((h) => ({ ...h, district: uuid, coordinator: c?.coordenador?.id ?? h.coordinator, trainer: ids.size && !ids.has(h.trainer) ? (ids.size === 1 ? [...ids][0] : '') : h.trainer }))
+    setErrors((e) => ({ ...e, district: '', coordinator: c?.coordenador ? '' : e.coordinator }))
+  }
   const userName = (u: (typeof userList)[number]) => (u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username)
   const groupsQ = useQuery({
     queryKey: ['pepGroups', 'district', district?.id],
@@ -145,7 +158,7 @@ export function PlanSessionPage() {
               : <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className="font-mono" {...aria('code')} />,
               t('pep.plan.codeHint'), false, 'md:col-span-3')}
             {field('district', t('fields.district'), (
-              <Select value={head.district} onChange={(e) => { setH('district', e.target.value); setSessions((l) => l.map((s) => ({ ...s, groupId: '' }))) }} {...aria('district')}>
+              <Select value={head.district} onChange={(e) => { pickDistrict(e.target.value); setSessions((l) => l.map((s) => ({ ...s, groupId: '' }))) }} {...aria('district')}>
                 <option value="">{t('common.select')}</option>
                 {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
               </Select>), undefined, true)}
@@ -153,12 +166,12 @@ export function PlanSessionPage() {
               <Select value={head.coordinator} onChange={(e) => setH('coordinator', e.target.value)} {...aria('coordinator')}>
                 <option value="">{t('common.select')}</option>
                 {userList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
-              </Select>), undefined, true)}
+              </Select>), coord?.coordenador ? t('pep.plan.coordFromDistrict') : undefined, true)}
             {field('trainer', t('pep.plan.trainer'), (
               <Select value={head.trainer} onChange={(e) => setH('trainer', e.target.value)} {...aria('trainer')}>
                 <option value="">{t('common.select')}</option>
-                {userList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
-              </Select>), undefined, true)}
+                {trainerList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
+              </Select>), tecnicoIds.size ? t('pep.plan.trainersFromDistrict') : undefined, true)}
             {field('module', t('pep.plan.module'), (
               <Select value={head.module} onChange={(e) => setH('module', e.target.value)} {...aria('module')}>
                 <option value="">{t('common.select')}</option>

@@ -1320,7 +1320,9 @@
       "partial": "{{done}} de {{total}} sessões foram guardadas; as restantes ficaram no formulário.",
       "dateBeforePlanning": "A sessão não pode ser antes do planeamento.",
       "new": "Planear sessões",
-      "groupEmpty": "Este grupo não tem famílias. Escolha outro ou registe as famílias no grupo."
+      "groupEmpty": "Este grupo não tem famílias. Escolha outro ou registe as famílias no grupo.",
+      "coordFromDistrict": "Preenchido a partir da coordenação do distrito",
+      "trainersFromDistrict": "Técnicos da coordenação do distrito"
     },
     "attendance": {
       "title": "Registar presenças",
