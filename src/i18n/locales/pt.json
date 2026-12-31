@@ -2163,5 +2163,12 @@
         "failed_to_attach_document": "Não foi possível anexar o documento."
       }
     }
+  },
+  "fileInput": {
+    "pick": "Clique para escolher um ficheiro",
+    "drag": "ou arraste-o para aqui",
+    "change": "Trocar",
+    "remove": "Remover ficheiro",
+    "maxSize": "ou arraste-o para aqui · máx. {{mb}} MB"
   }
 }

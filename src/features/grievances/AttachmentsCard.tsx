@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { FileInput } from '../../ui/FileInput'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
@@ -93,7 +94,6 @@ function AddAttachmentDialog({ ticketUuid, code, onClose, onDone }: { ticketUuid
   const [type, setType] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const input = useRef<HTMLInputElement>(null)
   const tooBig = !!file && file.size > MAX_ATTACHMENT_BYTES
   const save = async () => {
     if (!file || !type || tooBig) return
@@ -114,10 +114,9 @@ function AddAttachmentDialog({ ticketUuid, code, onClose, onDone }: { ticketUuid
         <button className="btn btn-primary" disabled={busy || !file || !type || tooBig} onClick={() => void save()}>{busy && <span className="spinner size-4" aria-hidden="true" />}{t('grievances.attachments.upload')}</button>
       </>}>
       <div className="flex flex-col gap-3">
-        <label className="field">{t('grievances.attachments.file')} *
-          <input ref={input} type="file" onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, '')) }} />
-          {tooBig && <span className="text-sm text-danger">{t('grievances.attachments.tooBig', { mb: MAX_ATTACHMENT_BYTES / 1024 / 1024 })}</span>}
-        </label>
+        <FileInput label={t('grievances.attachments.file')} required file={file} hint={t('fileInput.maxSize', { mb: MAX_ATTACHMENT_BYTES / 1024 / 1024 })}
+          onChange={(f) => { setFile(f); if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, '')) }}
+          error={tooBig ? t('grievances.attachments.tooBig', { mb: MAX_ATTACHMENT_BYTES / 1024 / 1024 }) : undefined} />
         <label className="field">{t('grievances.attachments.type')} *
           <Select value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">{t('common.select')}</option>

@@ -2163,5 +2163,12 @@
         "failed_to_attach_document": "The document could not be attached."
       }
     }
+  },
+  "fileInput": {
+    "pick": "Click to choose a file",
+    "drag": "or drag it here",
+    "change": "Change",
+    "remove": "Remove file",
+    "maxSize": "or drag it here · max {{mb}} MB"
   }
 }

@@ -1,3 +1,4 @@
+import { FileInput } from '../../ui/FileInput'
 import { Fragment, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -157,8 +158,8 @@ export function PayrollListUploadPage() {
 
       <Card title={u('files')}>
         <fieldset disabled={locked} className="m-0 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2">
-          <label className="field"><span>{u('file')} *</span><input type="file" accept=".xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-          <label className="field"><span>{u('fixes')}</span><input type="file" accept=".csv" onChange={(e) => setFixes(e.target.files?.[0] ?? null)} /></label>
+          <FileInput label={u('file')} required accept=".xlsx" hint=".xlsx" file={file} onChange={setFile} />
+          <FileInput label={u('fixes')} accept=".csv" hint=".csv" file={fixes} onChange={setFixes} />
           <label className="field"><span>{u('plan')}{suspend && ' *'}</span>
             <Select value={plan} onChange={(e) => setPlan(e.target.value)}>
               <option value="">{t('common.select')}</option>

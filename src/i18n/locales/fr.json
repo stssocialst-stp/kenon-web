@@ -2163,5 +2163,12 @@
         "failed_to_attach_document": "Le document n’a pas pu être joint."
       }
     }
+  },
+  "fileInput": {
+    "pick": "Cliquez pour choisir un fichier",
+    "drag": "ou glissez-le ici",
+    "change": "Changer",
+    "remove": "Retirer le fichier",
+    "maxSize": "ou glissez-le ici · max {{mb}} Mo"
   }
 }

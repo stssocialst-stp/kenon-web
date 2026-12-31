@@ -1,3 +1,4 @@
+import { FileInput } from '../../ui/FileInput'
 import { Select } from '../../ui/Select'
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -81,10 +82,7 @@ export function ImportDialog({ kind, planId, onClose, onDone }: { kind: ImportKi
       <p className="text-sm text-ink-2">{t(kind === 'individual' ? 'imports.introIndividuals' : 'imports.introBeneficiaries')}{' '}
         <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-primary underline" onClick={() => void template()}>{t('imports.template')}</button>
       </p>
-      <label className="field"><span>{t('imports.file')} <span aria-hidden="true">*</span></span>
-        <input type="file" accept={ACCEPT} onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError(undefined) }} />
-        {file && <span className="field-hint">{file.name} · {(file.size / 1024).toFixed(0)} KB</span>}
-      </label>
+      <FileInput label={t('imports.file')} required accept={ACCEPT} hint={ACCEPT} file={file} onChange={(f) => { setFile(f); setError(undefined) }} />
       <label className="field"><span>{t('imports.workflow')}</span>
         <Select value={workflow} onChange={(e) => setWorkflow(e.target.value)} disabled={workflows.isLoading}>
           {list.map((w) => <option key={w.name} value={w.name}>{w.name}</option>)}
