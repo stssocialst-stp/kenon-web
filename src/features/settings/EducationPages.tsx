@@ -64,7 +64,7 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
   return (
     <Page>
       <PageHeader eyebrow={<Link to="/settings">{t('nav.settings')}</Link>} title={title} subtitle={canEdit ? t('settings.cat.subtitle') : t('settings.readOnly')}
-        actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>{t('settings.cat.new')}</button>} />
+        actions={canEdit && (page ? <Link to={`${page}/new`} className="btn btn-primary">{t('settings.cat.new')}</Link> : <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>{t('settings.cat.new')}</button>)} />
       <div className="mt-4 max-w-md"><SearchField value={q} onChange={setQ} placeholder={t('settings.listSearch')} /></div>
       {query.isError && <div className="mt-4"><ErrorState error={query.error} onRetry={() => void query.refetch()} /></div>}
       <div className="mt-4">
