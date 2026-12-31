@@ -11,7 +11,7 @@ import { useBreadcrumbs } from '../../layout/breadcrumbs'
 import { Alert, BackLink, Card, Page, PageHeader } from '../../ui/layout'
 import { ErrorState, Spinner } from '../../ui/states'
 import { toast } from '../../ui/toast'
-import { useLocations, useLocalities } from '../common/locations'
+import { fetchLocalities, useLocations, useLocalities } from '../common/locations'
 import { IndividualListQuery } from '../individuals/queries'
 import type { IndividualListQuery as IndividualListResult } from '../../gql/graphql'
 import { ESCOLARIDADES, Field, Picker, SEXOS, useDebounced, useDeleteSchoolRecord, useSchools } from './parts'
@@ -83,7 +83,22 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
     const d = districts.data?.find((x) => norm(x.name) === distName)
     const sexo = String(i.sexo ?? je.sexo ?? '')
     const school = schools.find((x) => norm(x.nome) === norm(r['F10-b']))
-    const grade = classes.find((x) => norm(x.nome) === norm(r.F11))
+    // "8", "8ª" and "8ª Classe" all match the same grade.
+    const gnorm = (x: unknown) => norm(x).replace(/ª|º/g, '').replace(/classe/g, '').replace(/\s+/g, ' ').trim()
+    const grade = r.F11 ? classes.find((x) => gnorm(x.nome) === gnorm(r.F11)) : undefined
+    const gradeNum = Number((gnorm(grade?.nome ?? r.F11).match(/\d+/) ?? [])[0])
+    const level = gradeNum >= 1 && gradeNum <= 4 ? 'EP1' : gradeNum <= 6 && gradeNum >= 5 ? 'EP2' : gradeNum >= 7 && gradeNum <= 9 ? 'ESG1' : gradeNum >= 10 && gradeNum <= 12 ? 'ESG2' : ''
+    // Household placed on the district itself: find the locality by name (from the individual or the household's CSU data).
+    let localidade = loc && loc.type !== 'D' && loc.type !== 'R' ? loc.uuid ?? '' : ''
+    if (loc && loc.type !== 'R' && d?.uuid) {
+      let gje: Record<string, unknown> = {}
+      try { gje = typeof g?.jsonExt === 'string' ? JSON.parse(g.jsonExt) : ((g?.jsonExt as Record<string, unknown>) ?? {}) } catch { /* ignore */ }
+      const locName = loc.type === 'D' ? norm(je.localidade ?? (gje.csu2026_agregado as { localidade?: unknown } | undefined)?.localidade) : norm(loc.name)
+      if (locName) {
+        const list = await queryClient.fetchQuery({ queryKey: ['locations', 'VW', d.uuid], queryFn: () => fetchLocalities(d.uuid), staleTime: 60 * 60 * 1000 }).catch(() => [])
+        localidade = list.find((l) => norm(l.name) === locName)?.id ?? (loc.type === 'D' ? '' : localidade)
+      }
+    }
     const head = g?.head ? `${g.head.firstName ?? ''} ${g.head.lastName ?? ''}`.trim() : ''
     // A new pick replaces every auto-filled field (also clearing what the previous person had).
     setF((p) => ({
@@ -91,7 +106,8 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       sexo: (SEXOS as readonly string[]).includes(sexo) ? sexo : '',
       nomeEncarregado: head,
       distrito: d?.uuid || '',
-      localidade: loc && loc.type !== 'D' && loc.type !== 'R' ? loc.uuid ?? '' : '',
+      localidade,
+      escolaridadeActual: p.escolaridadeActual || level,
       escolaId: school?.id || '',
       classeQueFrequentaId: grade?.id || '',
       classeId: grade?.id || '',

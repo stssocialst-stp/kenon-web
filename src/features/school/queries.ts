@@ -116,7 +116,7 @@ export const ChangeIndividualGroupMutation = graphql(`
 export const IndividualHouseholdQuery = graphql(`
   query IndividualHousehold($id: ID!) {
     individual(id: $id, first: 1) {
-      edges { node { groupindividuals { edges { node { role group { code location { uuid name type parent { uuid name type } } head { firstName lastName } } } } } } }
+      edges { node { groupindividuals { edges { node { role group { code jsonExt location { uuid name type parent { uuid name type } } head { firstName lastName } } } } } } }
     }
   }
 `)

@@ -3337,7 +3337,7 @@ export type IndividualHouseholdQueryVariables = Exact<{
 }>;
 
 
-export type IndividualHouseholdQuery = { individual: { edges: Array<{ node: { groupindividuals: { edges: Array<{ node: { role: GroupIndividualRole | null, group: { code: string, location: { uuid: string, name: string | null, type: string, parent: { uuid: string, name: string | null, type: string } | null } | null, head: { firstName: string, lastName: string } | null } } | null } | null> } } | null } | null> } | null };
+export type IndividualHouseholdQuery = { individual: { edges: Array<{ node: { groupindividuals: { edges: Array<{ node: { role: GroupIndividualRole | null, group: { code: string, jsonExt: string, location: { uuid: string, name: string | null, type: string, parent: { uuid: string, name: string | null, type: string } | null } | null, head: { firstName: string, lastName: string } | null } } | null } | null> } } | null } | null> } | null };
 
 export type ReferralTypesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -7130,6 +7130,7 @@ export const IndividualHouseholdDocument = new TypedDocumentString(`
               role
               group {
                 code
+                jsonExt
                 location {
                   uuid
                   name
