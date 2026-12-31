@@ -144,8 +144,8 @@ function AddFamiliesDialog({ grupoId, districtUuid, taken, onClose, onDone }: { 
       actions={<><button type="button" className="btn" onClick={onClose}>{t('school.cancelBtn')}</button>
         <button type="button" className="btn btn-primary" disabled={!n || save.isPending} onClick={() => { setError(undefined); save.mutate(false) }}>{save.isPending ? t('school.saving') : t('pep.groups.addN', { count: n })}</button></>}>
       <p className="mb-3 text-sm text-muted">{t('pep.groups.addHint')}</p>
-      <SearchField value={q} onChange={setQ} placeholder={t('pep.groups.searchHousehold')} />
-      <div className="mt-3 max-h-96 overflow-y-auto rounded-lg border border-line">
+      <div><SearchField value={q} onChange={setQ} placeholder={t('pep.groups.searchHousehold')} /></div>
+      <div className="max-h-[50vh] overflow-y-auto rounded-lg border border-line">
         {found.isLoading ? <div className="p-4"><Spinner label={t('common.loading')} /></div> : list.length === 0 ? <p className="p-4 text-muted">{t('common.noResults')}</p> : list.map((g) => {
           const name = g.head ? `${g.head.firstName} ${g.head.lastName}` : g.code
           return (
