@@ -37,7 +37,7 @@ export function AttachmentsCard({ ticketUuid, code }: { ticketUuid: string; code
 
   const download = async (id: string, fallback: string) => {
     try {
-      const n = (await gqlRequest(TicketAttachmentDocumentQuery, { ticket: ticketUuid, id })).tickets?.edges[0]?.node?.attachments.edges[0]?.node
+      const n = (await gqlRequest(TicketAttachmentDocumentQuery, { ticket: ticketUuid, id: toUuid(id) })).tickets?.edges[0]?.node?.attachments.edges[0]?.node
       if (!n?.document) { toast(t('grievances.attachments.noContent'), 'error'); return }
       const bin = Uint8Array.from(atob(n.document), (c) => c.charCodeAt(0))
       const url = URL.createObjectURL(new Blob([bin], { type: n.mime || 'application/octet-stream' }))
