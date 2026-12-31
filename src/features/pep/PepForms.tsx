@@ -10,6 +10,7 @@ import { MutationFailedError, runAsyncMutation } from '../../api/asyncMutation'
 import { Dialog } from '../../ui/Dialog'
 import { toast } from '../../ui/toast'
 import { useLocations } from '../common/locations'
+import { CoordinationsQuery } from '../settings/eduQueries'
 import { toUuid } from '../common/relayId'
 import {
   AGENDA_KEYS, AgendaEditor, AvaliacoesEditor, EncaminhamentosEditor, ModulosEditor, PASSOS, PassosEditor, TecnicosEditor, UserChecklist, emptyAgenda, parseList,
@@ -174,23 +175,34 @@ export function DistrictReportDialog({ row, onClose, onSaved }: { row?: District
       : k === 'mediaFamiliaPresente' ? both('numeroFamiliasPresentes', 'numeroSessoesConduzidas')
       : true))
   const label = t('pep.forms.districtTitle')
+  // Coordinator and admin technician come from the district coordination (read-only), as in session planning.
+  const coords = useQuery({ queryKey: ['coordinations'], queryFn: () => gqlRequest(CoordinationsQuery, {}), staleTime: 300_000, enabled: !row })
+  const coord = (coords.data?.coordenacoesDistritais?.edges ?? []).flatMap((e) => (e?.node && e.node.ativo !== false && e.node.distrito?.id === f.district ? [e.node] : []))[0]
+  const noCoord = !row && !!f.district && !coords.isLoading && !coord
+  const uname = (u?: { id: string; username: string } | null) => (u ? users.find((x) => x.id === u.id)?.label ?? u.username : '')
+  const distName = (districts.data ?? []).find((d) => d.id === f.district)?.name ?? ''
   return (
     <FormDialog wide title={row ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepDistrict']} onClose={onClose} onSaved={() => onSaved?.({ district: f.district, period: f.period, year: Number(f.year) })}
       validate={() => {
         if (!row && !f.district) return t('pep.forms.required')
+        if (noCoord) return t('pep.plan.noCoordTitle', { district: distName })
         if (n('numeroSessoesConduzidas') > n('numeroSessoesEsperadas') || n('numeroFamiliasPresentes') > n('numeroFamiliasEsperadas')) return t('pep.forms.overExpected')
       }}
       save={() => row
         ? runAsyncMutation(UpdateRelatorioDistritalMutation, { id: toUuid(row.id), ...metrics }, label)
-        : runAsyncMutation(CreateRelatorioDistritalMutation, { distritoId: f.district, periodo: f.period, ano: Number(f.year), ...(f.coordinator ? { coordenadorDistritalId: toUuid(f.coordinator) } : {}), ...(f.admin ? { tecnicoAdministrativoId: toUuid(f.admin) } : {}), ...createMetrics }, label)}>
+        : runAsyncMutation(CreateRelatorioDistritalMutation, { distritoId: f.district, periodo: f.period, ano: Number(f.year), ...(coord?.coordenador ? { coordenadorDistritalId: toUuid(coord.coordenador.id) } : {}), ...(coord?.tecnicoAdministrativo ? { tecnicoAdministrativoId: toUuid(coord.tecnicoAdministrativo.id) } : {}), ...createMetrics }, label)}>
       <Select label={`${t('fields.district')} *`} value={f.district} onChange={set('district')} empty={t('pep.forms.choose')} options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))} />
       <div className="grid grid-cols-2 gap-3">
         <Select label={t('pep.reports.period')} value={f.period} onChange={set('period')} options={BIM.map((p) => ({ value: p, label: t(`pep.reports.periods.${p}`) }))} />
         <Select label={t('pep.reports.year')} value={f.year} onChange={set('year')} options={YEARS.map((y) => ({ value: String(y), label: String(y) }))} />
       </div>
       {row ? <p className="text-ink-2 sm:col-span-2">{t('pep.forms.fixedOnEdit')}</p> : (<>
-        <Select label={t('pep.reports.coordinator')} value={f.coordinator} onChange={set('coordinator')} empty={t('pep.forms.choose')} options={users.map((u) => ({ value: u.id, label: u.label }))} />
-        <Select label={t('pep.forms.adminTech')} value={f.admin} onChange={set('admin')} empty="—" options={users.map((u) => ({ value: u.id, label: u.label }))} />
+        <label className="field"><span>{t('pep.reports.coordinator')}</span>
+          <input readOnly tabIndex={-1} className="cursor-default bg-surface-2" value={uname(coord?.coordenador)} placeholder={f.district ? '—' : t('pep.plan.pickDistrictFirst')} /></label>
+        <label className="field"><span>{t('pep.forms.adminTech')}</span>
+          <input readOnly tabIndex={-1} className="cursor-default bg-surface-2" value={uname(coord?.tecnicoAdministrativo)} placeholder={f.district ? '—' : t('pep.plan.pickDistrictFirst')} /></label>
+        {noCoord && <div className="sm:col-span-2"><Alert kind="warn" icon="alert" role="alert"><span><strong>{t('pep.plan.noCoordTitle', { district: distName })}</strong>{' '}{t('pep.forms.noCoordReport')}{' '}
+          <a href={`${import.meta.env.BASE_URL}settings/districtCoordinations/new`} className="font-semibold underline">{t('pep.plan.noCoordLink')}</a></span></Alert></div>}
       </>)}
       {/* On create the backend computes numbers, técnicos and referrals from the district's sessions; they are only reviewed/adjusted on edit. */}
       {!row ? <div className="sm:col-span-2"><Alert kind="info" icon="chart">{t('pep.forms.autoFillCreate')}</Alert></div> : (<>

@@ -1505,7 +1505,8 @@
       },
       "unknownFamily": "Família desconhecida",
       "autoFillHint": "Deixe em branco para o sistema preencher a partir das sessões do distrito.",
-      "autoFillCreate": "Ao guardar, o sistema preenche automaticamente os números (localidades, famílias, sessões), os técnicos formadores e os encaminhamentos a partir das sessões do distrito no período. Depois pode rever e ajustar em \"Editar\", e imprimir em \"Visualizar\"."
+      "autoFillCreate": "Ao guardar, o sistema preenche automaticamente os números (localidades, famílias, sessões), os técnicos formadores e os encaminhamentos a partir das sessões do distrito no período. Depois pode rever e ajustar em \"Editar\", e imprimir em \"Visualizar\".",
+      "noCoordReport": "O coordenador e o técnico administrativo do relatório vêm da coordenação distrital. Configure-a antes de criar o relatório."
     },
     "json": {
       "add": "Adicionar",

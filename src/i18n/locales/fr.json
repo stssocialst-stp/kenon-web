@@ -1505,7 +1505,8 @@
       },
       "unknownFamily": "Famille inconnue",
       "autoFillHint": "Laissez vide pour remplir à partir des sessions du district.",
-      "autoFillCreate": "À l'enregistrement, le système remplit les chiffres (localités, familles, sessions), les formateurs et les orientations à partir des sessions du district sur la période. Vous pourrez ensuite les ajuster dans « Modifier » et imprimer depuis « Visualiser »."
+      "autoFillCreate": "À l'enregistrement, le système remplit les chiffres (localités, familles, sessions), les formateurs et les orientations à partir des sessions du district sur la période. Vous pourrez ensuite les ajuster dans « Modifier » et imprimer depuis « Visualiser ».",
+      "noCoordReport": "Le coordinateur et le technicien administratif du rapport viennent de la coordination de district. Configurez-la avant de créer le rapport."
     },
     "json": {
       "add": "Ajouter",

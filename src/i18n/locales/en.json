@@ -1505,7 +1505,8 @@
       },
       "unknownFamily": "Unknown family",
       "autoFillHint": "Leave blank to fill in from the district's sessions.",
-      "autoFillCreate": "On save, the system fills the numbers (localities, families, sessions), trainers and referrals from the district sessions in the period. You can then review and adjust them in \"Edit\", and print from \"View\"."
+      "autoFillCreate": "On save, the system fills the numbers (localities, families, sessions), trainers and referrals from the district sessions in the period. You can then review and adjust them in \"Edit\", and print from \"View\".",
+      "noCoordReport": "The report coordinator and admin technician come from the district coordination. Set it up before creating the report."
     },
     "json": {
       "add": "Add",
