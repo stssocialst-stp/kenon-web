@@ -1872,7 +1872,10 @@
       "addN_one": "Add {{count}}",
       "addN_other": "Add {{count}}",
       "searchTech": "Name or username…",
-      "coordNotFound": "Coordination not found"
+      "coordNotFound": "Coordination not found",
+      "pickDistrictFirstHint": "Start by choosing the district. Then set the coordinator, admin technician and operational technicians.",
+      "districtHasCoord": "{{district}} already has an active coordination.",
+      "openExisting": "Open and edit that coordination"
     },
     "pay": {
       "location": "Location",

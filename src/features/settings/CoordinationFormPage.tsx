@@ -53,6 +53,8 @@ export function CoordinationFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }
   const district = districts.data?.find((d) => d.uuid === f.district)
   const name = row?.distrito?.name ?? district?.name ?? ''
   const taken = rows.filter((r) => r.ativo && r.id !== row?.id).map((r) => r.distrito?.uuid ?? '')
+  const existing = !row && f.district ? rows.find((r) => r.ativo && r.distrito?.uuid === f.district) : undefined
+  const locked = !row && (!f.district || !!existing)
   const save = useMutation({
     mutationFn: async () => {
       const common = { coordenadorId: toUuid(f.coord), tecnicoAdministrativoId: f.admin ? toUuid(f.admin) : null, tecnicosOperacionaisIds: ops.map(toUuid), ativo: f.ativo, observacoes: f.notes.trim() || null }
@@ -111,24 +113,27 @@ export function CoordinationFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }
               </Select>
             </label>
             <label className="field"><span>{t('pep.reports.coordinator')} *</span>
-              <Select value={f.coord} onChange={(e) => setF({ ...f, coord: e.target.value })}>
-                <option value="">{t('pep.forms.choose')}</option>
+              <Select value={f.coord} disabled={locked} onChange={(e) => setF({ ...f, coord: e.target.value })}>
+                <option value="">{locked && !f.district ? t('pep.plan.pickDistrictFirst') : t('pep.forms.choose')}</option>
                 {users.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
               </Select>
             </label>
             <label className="field"><span>{t('pep.forms.adminTech')}</span>
-              <Select value={f.admin} onChange={(e) => setF({ ...f, admin: e.target.value })}>
+              <Select value={f.admin} disabled={locked} onChange={(e) => setF({ ...f, admin: e.target.value })}>
                 <option value="">—</option>
                 {users.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
               </Select>
             </label>
+            {!row && !f.district && <div className="sm:col-span-2"><Alert kind="info" icon="alert">{t('settings.edu.pickDistrictFirstHint')}</Alert></div>}
+            {existing && <div className="sm:col-span-2"><Alert kind="warn" icon="alert" role="alert"><span><strong>{t('settings.edu.districtHasCoord', { district: existing.distrito?.name ?? '' })}</strong>{' '}
+              <Link to={`${BASE}/${encodeURIComponent(existing.uuid ?? toUuid(existing.id))}/edit`} className="font-semibold underline">{t('settings.edu.openExisting')}</Link></span></Alert></div>}
             <Active value={f.ativo} onChange={(v) => setF({ ...f, ativo: v })} />
             <label className="field sm:col-span-2"><span>{t('pep.forms.notes')}</span><textarea rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
           </div>
         )}
       </Card>
       <Card title={<span className="flex w-full items-center justify-between gap-3">{`${t('settings.edu.opTechs')} (${techs.length})`}
-        {!readOnly && <button type="button" className="btn btn-sm btn-primary" onClick={() => setPicking(true)}>+ {t('settings.edu.addTech')}</button>}</span>} pad={false}>
+        {!readOnly && <button type="button" className="btn btn-sm btn-primary" disabled={locked} title={locked ? t('pep.plan.pickDistrictFirst') : undefined} onClick={() => setPicking(true)}>+ {t('settings.edu.addTech')}</button>}</span>} pad={false}>
         {techs.length === 0 ? <EmptyState icon="people" title={t('settings.edu.noTechs')} /> : (
           <div className="overflow-x-auto">
             <table className="table">
@@ -153,7 +158,7 @@ export function CoordinationFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }
       {!readOnly && (
         <div className="flex justify-end gap-2">
           <Link to={mode === 'edit' ? `${BASE}/${rawId}` : BASE} className="btn">{t('school.cancelBtn')}</Link>
-          <button type="button" className="btn btn-primary" disabled={save.isPending} onClick={submit}>{save.isPending ? t('school.saving') : t('pep.forms.save')}</button>
+          <button type="button" className="btn btn-primary" disabled={save.isPending || locked} onClick={submit}>{save.isPending ? t('school.saving') : t('pep.forms.save')}</button>
         </div>
       )}
       {picking && <TechPicker users={users} taken={ops} onClose={() => setPicking(false)} onAdd={(ids) => { setOps((l) => [...l, ...ids]); setPicking(false) }} />}

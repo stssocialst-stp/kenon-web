@@ -1872,7 +1872,10 @@
       "addN_one": "Adicionar {{count}}",
       "addN_other": "Adicionar {{count}}",
       "searchTech": "Nome ou utilizador…",
-      "coordNotFound": "Coordenação não encontrada"
+      "coordNotFound": "Coordenação não encontrada",
+      "pickDistrictFirstHint": "Comece por escolher o distrito. Depois indique o coordenador, o técnico administrativo e os técnicos operacionais.",
+      "districtHasCoord": "{{district}} já tem uma coordenação ativa.",
+      "openExisting": "Abrir e editar essa coordenação"
     },
     "pay": {
       "location": "Localização",
