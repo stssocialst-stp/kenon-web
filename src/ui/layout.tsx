@@ -27,7 +27,7 @@ export function BackLink({ to, children }: { to: string; children: ReactNode }) 
 export function Card({ title, children, className, pad = true, as: Tag = 'section', ...rest }: { title?: ReactNode; children: ReactNode; className?: string; pad?: boolean; as?: 'section' | 'div' | 'aside' } & Record<`aria-${string}`, string | undefined>) {
   return (
     <Tag className={cn('card', pad && 'p-[18px]', className)} {...rest}>
-      {title && <h2 className="card-title">{title}</h2>}
+      {title && <h2 className={cn('card-title', !pad && 'flex items-center px-[18px] pt-[18px] pb-3 mb-0')}>{title}</h2>}
       {children}
     </Tag>
   )
