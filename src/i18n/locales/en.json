@@ -1329,7 +1329,12 @@
       "trainersFromDistrict": "Técnicos of the district coordination",
       "codeTaken": "Code {{code}} is already used by another session. Pick another code.",
       "zonePlaceholder": "e.g.: neighbourhood, community or session venue",
-      "noCoordination": "This district has no coordination set up (Settings › District coordinations)"
+      "noCoordination": "This district has no coordination set up (Settings › District coordinations)",
+      "noCoordTitle": "District {{district}} has no district coordination.",
+      "noTechsTitle": "The {{district}} coordination has no operational technicians.",
+      "noCoordBody": "Without it there is no coordinator or trainer to choose. Set it up to plan sessions in this district.",
+      "noCoordLink": "Set up coordination",
+      "noTrainers": "No trainers"
     },
     "attendance": {
       "title": "Record attendance",

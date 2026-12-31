@@ -1329,7 +1329,12 @@
       "trainersFromDistrict": "Techniciens de la coordination du district",
       "codeTaken": "Le code {{code}} est déjà utilisé par une autre session. Choisissez un autre code.",
       "zonePlaceholder": "ex. : quartier, communauté ou lieu de la session",
-      "noCoordination": "Ce district n'a pas de coordination configurée (Configuration › Coordinations de district)"
+      "noCoordination": "Ce district n'a pas de coordination configurée (Configuration › Coordinations de district)",
+      "noCoordTitle": "Le district {{district}} n'a pas de coordination.",
+      "noTechsTitle": "La coordination de {{district}} n'a pas de techniciens opérationnels.",
+      "noCoordBody": "Sans elle, il n'y a ni coordinateur ni formateur à choisir. Configurez-la pour planifier des sessions dans ce district.",
+      "noCoordLink": "Configurer la coordination",
+      "noTrainers": "Aucun formateur"
     },
     "attendance": {
       "title": "Enregistrer les présences",

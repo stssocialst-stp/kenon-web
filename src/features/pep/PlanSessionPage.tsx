@@ -2,7 +2,8 @@ import { Select } from '../../ui/Select'
 import { fetchAllNodes } from '../../api/fetchAll'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { toUuid } from '../common/relayId'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
 import { MutationFailedError, MutationTimeoutError, runAsyncMutation } from '../../api/asyncMutation'
@@ -46,7 +47,10 @@ export function PlanSessionPage() {
   const coordOf = (uuid: string) => (coords.data?.coordenacoesDistritais?.edges ?? []).flatMap((e) => (e?.node && e.node.ativo !== false && e.node.distrito?.uuid === uuid ? [e.node] : []))[0]
   const coord = head.district ? coordOf(head.district) : undefined
   const tecnicoIds = new Set((coord?.tecnicosOperacionais ?? []).flatMap((x) => (x?.tecnico?.id ? [x.tecnico.id] : [])))
-  const trainerList = tecnicoIds.size ? userList.filter((u) => tecnicoIds.has(u.id) || u.id === head.trainer) : userList
+  const noCoord = !!head.district && !coords.isLoading && !coord
+  const noTechs = !!coord && tecnicoIds.size === 0
+  // Trainers come only from the district coordination; without it there are none to choose.
+  const trainerList = head.district ? userList.filter((u) => tecnicoIds.has(u.id) || u.id === head.trainer) : []
   const pickDistrict = (uuid: string) => {
     const c = uuid ? coordOf(uuid) : undefined
     const ids = new Set((c?.tecnicosOperacionais ?? []).flatMap((x) => (x?.tecnico?.id ? [x.tecnico.id] : [])))
@@ -170,6 +174,14 @@ export function PlanSessionPage() {
               ? <div className="flex h-10 items-center gap-2 font-mono text-[15px]">{autoCode || <span className="font-sans text-sm text-muted">{t('pep.plan.codePending')}</span>}{autoCode && <button type="button" className="link-btn" onClick={() => setCode(autoCode)}>{t("pep.plan.editCode")}</button>}</div>
               : <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className="font-mono" {...aria('code')} />,
               t('pep.plan.codeHint'), false, 'md:col-span-3')}
+            {(noCoord || noTechs) && (
+              <div className="md:col-span-3">
+                <Alert kind="warn" icon="alert" role="alert">
+                  <span><strong>{noCoord ? t('pep.plan.noCoordTitle', { district: district?.name ?? '' }) : t('pep.plan.noTechsTitle', { district: district?.name ?? '' })}</strong>{' '}
+                    {t('pep.plan.noCoordBody')}{' '}
+                    <Link to={coord ? `/settings/districtCoordinations/${encodeURIComponent(coord.uuid ?? toUuid(coord.id))}/edit` : '/settings/districtCoordinations/new'} className="font-semibold underline">{t('pep.plan.noCoordLink')}</Link></span>
+                </Alert>
+              </div>)}
             {field('district', t('fields.district'), (
               <Select value={head.district} onChange={(e) => { pickDistrict(e.target.value); setSessions((l) => l.map((s) => ({ ...s, groupId: '' }))) }} {...aria('district')}>
                 <option value="">{t('common.select')}</option>
@@ -181,8 +193,8 @@ export function PlanSessionPage() {
                 placeholder={head.district ? t('pep.plan.noCoordination') : t('pep.plan.pickDistrictFirst')} />
             ), coord?.coordenador ? t('pep.plan.coordFromDistrict') : undefined, true)}
             {field('trainer', t('pep.plan.trainer'), (
-              <Select value={head.trainer} onChange={(e) => setH('trainer', e.target.value)} {...aria('trainer')}>
-                <option value="">{t('common.select')}</option>
+              <Select value={head.trainer} disabled={!trainerList.length} onChange={(e) => setH('trainer', e.target.value)} {...aria('trainer')}>
+                <option value="">{!head.district ? t('pep.plan.pickDistrictFirst') : trainerList.length ? t('common.select') : t('pep.plan.noTrainers')}</option>
                 {trainerList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
               </Select>), tecnicoIds.size ? t('pep.plan.trainersFromDistrict') : undefined, true)}
             {field('module', t('pep.plan.module'), (
