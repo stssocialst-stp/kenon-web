@@ -1361,7 +1361,7 @@
       "coordFromDistrict": "Preenchido a partir da coordenação do distrito",
       "trainersFromDistrict": "Técnicos da coordenação do distrito",
       "codeTaken": "O código {{code}} já existe noutra sessão. Escolha outro código.",
-      "zonePlaceholder": "ex.: Bairro, comunidade ou local da sessão",
+      "zonePlaceholder": "Ex: A, B, C, D",
       "noCoordination": "Este distrito não tem coordenação configurada (Configuração › Coordenações distritais)",
       "noCoordTitle": "O distrito {{district}} não tem coordenação distrital.",
       "noTechsTitle": "A coordenação de {{district}} não tem técnicos operacionais.",
