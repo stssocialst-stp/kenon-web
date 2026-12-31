@@ -1245,7 +1245,11 @@
         "CANC": "Cancelado"
       },
       "countLabel_one": "encaminhamento",
-      "countLabel_other": "encaminhamentos"
+      "countLabel_other": "encaminhamentos",
+      "cancel": "Cancelar",
+      "confirmCancel": "Cancelar o encaminhamento {{code}}? Fica com a situação \"Cancelado\".",
+      "cancelled": "Encaminhamento cancelado.",
+      "cancelLabel": "Cancelar encaminhamento {{code}}"
     },
     "reports": {
       "title": "Relatórios PEP+",
@@ -1323,7 +1327,8 @@
       "groupEmpty": "Este grupo não tem famílias. Escolha outro ou registe as famílias no grupo.",
       "coordFromDistrict": "Preenchido a partir da coordenação do distrito",
       "trainersFromDistrict": "Técnicos da coordenação do distrito",
-      "codeTaken": "O código {{code}} já existe noutra sessão. Escolha outro código."
+      "codeTaken": "O código {{code}} já existe noutra sessão. Escolha outro código.",
+      "zonePlaceholder": "ex.: Bairro, comunidade ou local da sessão"
     },
     "attendance": {
       "title": "Registar presenças",
@@ -1532,6 +1537,18 @@
         "hint": "O registo de {{what}} faz-se sempre dentro de uma sessão. Escolha a sessão para continuar.",
         "continue": "Continuar"
       }
+    },
+    "doc": {
+      "print": "Imprimir",
+      "org": "Ministério do Trabalho, Solidariedade, Família e Formação Profissional",
+      "printedOn": "Impresso em {{date}}",
+      "identification": "Identificação",
+      "dates": "Datas do período",
+      "indicators": "Indicadores",
+      "step": "Passo",
+      "score": "Nota",
+      "signPrepared": "Elaborado por",
+      "signApproved": "Visto / Aprovado"
     }
   },
   "school": {

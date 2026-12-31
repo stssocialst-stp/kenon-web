@@ -1,6 +1,12 @@
 import { Select } from '../../ui/Select'
 import { ViewOnly } from '../../ui/viewOnly'
 import { useState, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ConfirmDialog } from '../../ui/Dialog'
+import { runAsyncMutation, MutationFailedError } from '../../api/asyncMutation'
+import { toast } from '../../ui/toast'
+import { toUuid } from '../common/relayId'
+import { UpdateEncaminhamentoMutation } from './queries'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -32,6 +38,19 @@ export function ReferralsPage() {
   const list = useQuery({ queryKey: ['pepReferrals', vars], queryFn: () => gqlRequest(EncaminhamentoListQuery, vars), placeholderData: keepPreviousData })
   const rows = (list.data?.encaminhamentosSessao?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
   const famName = useFamilyNames(rows)
+  const queryClient = useQueryClient()
+  // As in the legacy list: a referral is cancelled (status CANC), never deleted.
+  const [cancelling, setCancelling] = useState<ReferralRow | null>(null)
+  const [busy, setBusy] = useState(false)
+  const cancel = async () => {
+    if (!cancelling) return
+    setBusy(true)
+    try {
+      await runAsyncMutation(UpdateEncaminhamentoMutation, { id: toUuid(cancelling.id), status: 'CANC', tipoEncaminhamentoId: cancelling.tipoEncaminhamento?.id ? toUuid(cancelling.tipoEncaminhamento.id) : null, tecnicoResponsavelId: cancelling.tecnicoResponsavel?.id ? toUuid(cancelling.tecnicoResponsavel.id) : null, observacoes: cancelling.observacoes ?? null }, t('pep.referrals.cancelLabel', { code: cancelling.codigoEncaminhamento }))
+      await queryClient.invalidateQueries({ queryKey: ['pepReferrals'] })
+      toast(t('pep.referrals.cancelled'), 'ok'); setCancelling(null)
+    } catch (e) { toast(e instanceof MutationFailedError && e.details.length ? e.details.join(' ') : (e as Error).message, 'error') } finally { setBusy(false) }
+  }
   const total = list.data?.encaminhamentosSessao?.totalCount ?? 0
   const { can } = useAuth()
   const canEdit = can('pepAttendance')
@@ -48,6 +67,7 @@ export function ReferralsPage() {
       <PageHeader title={t('pep.referrals.title')} subtitle={t('pep.referrals.subtitle')}
         actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>{t('pep.forms.referralNew')}</button>} />
       {editing && <ReferralDialog row={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {cancelling && <ConfirmDialog title={t('pep.referrals.cancel')} message={t('pep.referrals.confirmCancel', { code: cancelling.codigoEncaminhamento })} confirmLabel={t('pep.referrals.cancel')} danger busy={busy} onConfirm={() => void cancel()} onCancel={() => setCancelling(null)} />}
       {viewing && <ViewOnly><ReferralDialog row={viewing} onClose={() => setViewing(null)} /></ViewOnly>}
       <FilterBar onSubmit={submit} chips={chips} onClearAll={() => { setSearch(''); update({ q: null, status: null }) }}>
         <SearchField value={search} onChange={setSearch} placeholder={t('pep.referrals.searchPlaceholder')} />
@@ -78,7 +98,7 @@ export function ReferralsPage() {
                 <td>{r.sessao ? <Link to={`/pep/sessions/${r.sessao.id}`} className="font-mono text-[13px] text-primary">{r.sessao.codigoSessao}</Link> : '—'}</td>
                 <td className="whitespace-nowrap tabular-nums">{formatDate(r.dataEncaminhamento, lang)}</td>
                 <td><span className={`badge ${BADGE[r.status]}`}>{t(`pep.referrals.status.${r.status}`)}</span>{r.tecnicoResponsavel && <div className="text-[12px] text-ink-3">{r.tecnicoResponsavel.username}</div>}</td>
-                <td className="text-right whitespace-nowrap"><button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}{canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>}</td>
+                <td className="text-right whitespace-nowrap"><button type="button" className="btn btn-sm" onClick={() => setViewing(r)}>{t('common.viewShort')}</button>{' '}{canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing(r)}>{t('pep.forms.edit')}</button>}{canEdit && r.status !== 'CANC' && r.status !== 'CONC' && <>{' '}<button type="button" className="btn btn-sm text-danger" onClick={() => setCancelling(r)}>{t('pep.referrals.cancel')}</button></>}</td>
               </tr>
             ))}
           </tbody>

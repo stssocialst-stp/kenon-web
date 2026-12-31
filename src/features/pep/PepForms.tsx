@@ -41,15 +41,15 @@ function usePepUsers() {
 }
 
 /** Shared dialog shell: runs `save`, invalidates `queryKey`, toasts and closes. */
-function FormDialog({ title, queryKey, save, validate, onClose, children, wide }: {
-  title: string; queryKey: string[]; save(): Promise<unknown>; validate?(): string | undefined; onClose(): void; children: ReactNode; wide?: boolean
+function FormDialog({ title, queryKey, save, validate, onClose, onSaved, children, wide }: {
+  title: string; queryKey: string[]; save(): Promise<unknown>; validate?(): string | undefined; onClose(): void; onSaved?(): void; children: ReactNode; wide?: boolean
 }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const [error, setError] = useState<string>()
   const m = useMutation({
     mutationFn: save,
-    onSuccess: async () => { await Promise.all(queryKey.map((k) => qc.invalidateQueries({ queryKey: [k] }))); toast(t('pep.forms.saved'), 'ok'); onClose() },
+    onSuccess: async () => { await Promise.all(queryKey.map((k) => qc.invalidateQueries({ queryKey: [k] }))); toast(t('pep.forms.saved'), 'ok'); onClose(); onSaved?.() },
     onError: (e) => setError(errText(e)),
   })
   const submit = () => { const v = validate?.(); if (v) return setError(v); setError(undefined); m.mutate() }
@@ -137,7 +137,7 @@ export function ReferralDialog({ row, onClose }: { row?: ReferralRow; onClose():
 
 const DIST_NUMS = ['numeroLocalidadesAtendidas', 'numeroFamiliasAtendidas', 'numeroTecnicosFormadores', 'numeroSessoesConduzidas', 'numeroSessoesEsperadas', 'numeroFamiliasPresentes', 'numeroFamiliasEsperadas', 'numeroFamiliasMigraram', 'numeroSessoesPerdidas'] as const
 
-export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onClose(): void }) {
+export function DistrictReportDialog({ row, onClose, onSaved }: { row?: DistrictRow; onClose(): void; onSaved?(key: { district: string; period: string; year: number }): void }) {
   const { t } = useTranslation()
   const users = usePepUsers()
   const districts = useLocations('D')
@@ -174,7 +174,7 @@ export function DistrictReportDialog({ row, onClose }: { row?: DistrictRow; onCl
       : true))
   const label = t('pep.forms.districtTitle')
   return (
-    <FormDialog wide title={row ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepDistrict']} onClose={onClose}
+    <FormDialog wide title={row ? `${label} · ${row.distrito.name}` : label} queryKey={['pepRepDistrict']} onClose={onClose} onSaved={() => onSaved?.({ district: f.district, period: f.period, year: Number(f.year) })}
       validate={() => {
         if (!row && !f.district) return t('pep.forms.required')
         if (n('numeroSessoesConduzidas') > n('numeroSessoesEsperadas') || n('numeroFamiliasPresentes') > n('numeroFamiliasEsperadas')) return t('pep.forms.overExpected')

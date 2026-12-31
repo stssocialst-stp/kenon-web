@@ -1245,7 +1245,11 @@
         "CANC": "Annulée"
       },
       "countLabel_one": "orientation",
-      "countLabel_other": "orientations"
+      "countLabel_other": "orientations",
+      "cancel": "Annuler",
+      "confirmCancel": "Annuler l'orientation {{code}} ? Son statut devient « Annulé ».",
+      "cancelled": "Orientation annulée.",
+      "cancelLabel": "Annuler l'orientation {{code}}"
     },
     "reports": {
       "title": "Rapports PEP+",
@@ -1323,7 +1327,8 @@
       "groupEmpty": "Ce groupe n’a aucune famille. Choisissez-en un autre ou ajoutez des familles.",
       "coordFromDistrict": "Rempli depuis la coordination du district",
       "trainersFromDistrict": "Techniciens de la coordination du district",
-      "codeTaken": "Le code {{code}} est déjà utilisé par une autre session. Choisissez un autre code."
+      "codeTaken": "Le code {{code}} est déjà utilisé par une autre session. Choisissez un autre code.",
+      "zonePlaceholder": "ex. : quartier, communauté ou lieu de la session"
     },
     "attendance": {
       "title": "Enregistrer les présences",
@@ -1532,6 +1537,18 @@
         "hint": "L'enregistrement de {{what}} se fait toujours dans une session. Choisissez la session pour continuer.",
         "continue": "Continuer"
       }
+    },
+    "doc": {
+      "print": "Imprimer",
+      "org": "Ministère du Travail, de la Solidarité, de la Famille et de la Formation professionnelle",
+      "printedOn": "Imprimé le {{date}}",
+      "identification": "Identification",
+      "dates": "Dates de la période",
+      "indicators": "Indicateurs",
+      "step": "Étape",
+      "score": "Note",
+      "signPrepared": "Préparé par",
+      "signApproved": "Visé / Approuvé"
     }
   },
   "school": {

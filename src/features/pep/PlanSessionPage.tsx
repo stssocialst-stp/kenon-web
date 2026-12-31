@@ -213,7 +213,7 @@ export function PlanSessionPage() {
                   <div className="grid gap-4 md:grid-cols-4">
                     {field(k('date'), t('pep.plan.date'), <input type="date" value={s.date} min={head.planningDate || undefined} onChange={(e) => setS(s.key, { date: e.target.value })} {...aria(k('date'))} />, s.date ? weekday(s.date) : undefined, true)}
                     {field(k('time'), t('pep.plan.time'), <input type="time" value={s.time} onChange={(e) => setS(s.key, { time: e.target.value })} {...aria(k('time'))} />, undefined, true)}
-                    {field(k('zone'), t('pep.plan.zone'), <input value={s.zone} onChange={(e) => setS(s.key, { zone: e.target.value })} {...aria(k('zone'))} />, undefined, true)}
+                    {field(k('zone'), t('pep.plan.zone'), <input value={s.zone} placeholder={t('pep.plan.zonePlaceholder')} onChange={(e) => setS(s.key, { zone: e.target.value })} {...aria(k('zone'))} />, undefined, true)}
                     {field(k('travel'), t('pep.plan.travel'), <input type="number" min={0} inputMode="numeric" value={s.travel} onChange={(e) => setS(s.key, { travel: e.target.value })} {...aria(k('travel'))} />, undefined, true)}
                     {field(k('groupId'), t('pep.plan.group'), (
                       <Select value={s.groupId} disabled={!district} onChange={(e) => setS(s.key, { groupId: e.target.value })} {...aria(k('groupId'))}>

@@ -1,5 +1,4 @@
 import { Select } from '../../ui/Select'
-import { ViewOnly } from '../../ui/viewOnly'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { gqlRequest } from '../../api/client'
@@ -11,6 +10,7 @@ import { Page, PageHeader } from '../../ui/layout'
 import { FilterBar, ResultsCard } from '../common/ListParts'
 import { Tabs } from '../common/DetailParts'
 import { useListParams } from '../common/useListParams'
+import { ReportDocument } from './ReportDocument'
 import { useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import { DistrictReportDialog, MeetingDialog, SupervisionReportDialog, type DistrictRow, type MeetingRow, type SupervisionRow } from './PepForms'
@@ -49,20 +49,27 @@ export function ReportsPage({ fixed }: { fixed?: Tab } = {}) {
   const [editing, setEditing] = useState<{ tab: Tab; row?: unknown } | null>(null)
   const [viewing, setViewing] = useState<{ tab: Tab; row: unknown } | null>(null)
   const editBtn = (row: unknown) => <td className="text-right whitespace-nowrap"><button type="button" className="btn btn-sm" onClick={() => setViewing({ tab, row })}>{t('common.viewShort')}</button>{' '}{canEdit && <button type="button" className="btn btn-sm" onClick={() => setEditing({ tab, row })}>{t('pep.forms.edit')}</button>}</td>
+  // After creating a district report the backend fills the indicators: reload and open it ready to print.
+  const openCreated = async (k: { district: string; period: string; year: number }) => {
+    for (let i = 0; i < 4; i++) {
+      const r = await gqlRequest(RelatoriosDistritaisQuery, { first: 100, offset: 0, ano: k.year })
+      const row = (r.relatoriosDistritais?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : [])).find((x) => x.distrito.id === k.district && x.periodo === k.period)
+      if (row) { setViewing({ tab: 'district', row }); return }
+      await new Promise((res) => setTimeout(res, 1500))
+    }
+  }
   const period = (p: string, y: number) => `${t(`pep.reports.periods.${p}`, { defaultValue: p })} ${y}`
 
   return (
     <Page>
       <PageHeader title={t(fixed ? NAV_KEY[fixed] : 'pep.reports.title')} subtitle={t('pep.reports.subtitle')}
         actions={canEdit && <button type="button" className="btn btn-primary" onClick={() => setEditing({ tab })}>{t(`pep.forms.new.${tab}`)}</button>} />
-      {editing?.tab === 'district' && <DistrictReportDialog row={editing.row as DistrictRow | undefined} onClose={() => setEditing(null)} />}
+      {editing?.tab === 'district' && <DistrictReportDialog row={editing.row as DistrictRow | undefined} onClose={() => setEditing(null)} onSaved={editing.row ? undefined : (k) => void openCreated(k)} />}
       {editing?.tab === 'supervision' && <SupervisionReportDialog row={editing.row as SupervisionRow | undefined} onClose={() => setEditing(null)} />}
       {editing?.tab === 'meetings' && <MeetingDialog row={editing.row as MeetingRow | undefined} onClose={() => setEditing(null)} />}
-      {viewing && <ViewOnly>
-        {viewing.tab === 'district' && <DistrictReportDialog row={viewing.row as DistrictRow} onClose={() => setViewing(null)} />}
-        {viewing.tab === 'supervision' && <SupervisionReportDialog row={viewing.row as SupervisionRow} onClose={() => setViewing(null)} />}
-        {viewing.tab === 'meetings' && <MeetingDialog row={viewing.row as MeetingRow} onClose={() => setViewing(null)} />}
-      </ViewOnly>}
+      {viewing?.tab === 'district' && <ReportDocument kind="district" row={viewing.row as DistrictRow} onClose={() => setViewing(null)} />}
+      {viewing?.tab === 'supervision' && <ReportDocument kind="supervision" row={viewing.row as SupervisionRow} onClose={() => setViewing(null)} />}
+      {viewing?.tab === 'meetings' && <ReportDocument kind="meetings" row={viewing.row as MeetingRow} onClose={() => setViewing(null)} />}
       {!fixed && <div className="mb-4 border-b border-line">
         <Tabs label={t('pep.reports.title')} active={tab} onChange={(k) => update({ tab: k === 'district' ? null : k, page: null })}
           tabs={TABS.map((k) => ({ key: k, label: t(`pep.reports.tab.${k}`) }))} />

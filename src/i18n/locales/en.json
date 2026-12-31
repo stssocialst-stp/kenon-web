@@ -1245,7 +1245,11 @@
         "CANC": "Cancelled"
       },
       "countLabel_one": "referral",
-      "countLabel_other": "referrals"
+      "countLabel_other": "referrals",
+      "cancel": "Cancel",
+      "confirmCancel": "Cancel referral {{code}}? Its status becomes \"Cancelled\".",
+      "cancelled": "Referral cancelled.",
+      "cancelLabel": "Cancel referral {{code}}"
     },
     "reports": {
       "title": "PEP+ reports",
@@ -1323,7 +1327,8 @@
       "groupEmpty": "This group has no families. Pick another or add families to the group.",
       "coordFromDistrict": "Filled from the district coordination",
       "trainersFromDistrict": "Técnicos of the district coordination",
-      "codeTaken": "Code {{code}} is already used by another session. Pick another code."
+      "codeTaken": "Code {{code}} is already used by another session. Pick another code.",
+      "zonePlaceholder": "e.g.: neighbourhood, community or session venue"
     },
     "attendance": {
       "title": "Record attendance",
@@ -1532,6 +1537,18 @@
         "hint": "{{what}} is always recorded inside a session. Choose the session to continue.",
         "continue": "Continue"
       }
+    },
+    "doc": {
+      "print": "Print",
+      "org": "Ministry of Labour, Solidarity, Family and Vocational Training",
+      "printedOn": "Printed on {{date}}",
+      "identification": "Identification",
+      "dates": "Period dates",
+      "indicators": "Indicators",
+      "step": "Step",
+      "score": "Score",
+      "signPrepared": "Prepared by",
+      "signApproved": "Reviewed / Approved"
     }
   },
   "school": {

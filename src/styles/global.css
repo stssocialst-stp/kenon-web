@@ -122,3 +122,10 @@
   .spinner { @apply inline-block size-5 animate-spin rounded-full border-2 border-line border-t-primary; }
   .missing { @apply text-warn; }
 }
+
+/* Printable report documents (ReportDocument): print only the document. */
+@media print {
+  body.print-doc * { visibility: hidden; }
+  body.print-doc #report-doc, body.print-doc #report-doc * { visibility: visible; }
+  body.print-doc #report-doc { position: absolute; inset: 0 auto auto 0; width: 100%; }
+}

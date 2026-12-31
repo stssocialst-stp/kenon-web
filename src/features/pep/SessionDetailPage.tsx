@@ -51,7 +51,7 @@ function SessaoDialog({ s, onClose }: { s: Sessao; onClose(): void }) {
       save={() => runAsyncMutation(UpdateSessaoPepMutation, input, s.codigoSessao)}>
       <label className="field"><span>{t('pep.sessionForm.date')} *</span><input type="date" value={f.dataSessao} onChange={set('dataSessao')} /></label>
       <label className="field"><span>{t('pep.sessionForm.time')}</span><input type="time" value={f.horaSessao} onChange={set('horaSessao')} /></label>
-      <label className="field"><span>{t('pep.sessionForm.zone')}</span><input value={f.zona} onChange={set('zona')} /></label>
+      <label className="field"><span>{t('pep.sessionForm.zone')}</span><input value={f.zona} placeholder={t('pep.plan.zonePlaceholder')} onChange={set('zona')} /></label>
       <label className="field"><span>{t('fields.status')}</span>
         <Select value={f.status} onChange={set('status')}>{['PLAN', 'EXEC', 'CANC'].map((k) => <option key={k} value={k}>{t(`pep.sessions.status.${k}`)}</option>)}</Select>
       </label>
