@@ -7,6 +7,7 @@ import { Spinner } from '../ui/states'
 import { LoginPage } from '../features/auth/LoginPage'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { SetPasswordPage } from '../features/auth/SetPasswordPage'
+import { CoordinationFormPage } from '../features/settings/CoordinationFormPage'
 import { TaskGroupFormPage } from '../features/settings/TaskGroupFormPage'
 import { TaskDetailPage } from '../features/tasks/TaskDetailPage'
 import { useListUploadAccess } from '../features/payrolls/useListUploadAccess'
@@ -150,6 +151,9 @@ export const routes = [
           { path: '/settings/taskGroups/new', element: <Guard right="taskGroupManage"><TaskGroupFormPage key="new" mode="new" /></Guard> },
           { path: '/settings/taskGroups/:id', element: <Guard right="settings"><TaskGroupFormPage key="view" mode="view" /></Guard> },
           { path: '/settings/taskGroups/:id/edit', element: <Guard right="taskGroupManage"><TaskGroupFormPage key="edit" mode="edit" /></Guard> },
+          { path: '/settings/districtCoordinations/new', element: <Guard right="districtCoordination"><CoordinationFormPage key="new" mode="new" /></Guard> },
+          { path: '/settings/districtCoordinations/:id', element: <Guard right="settings"><CoordinationFormPage key="view" mode="view" /></Guard> },
+          { path: '/settings/districtCoordinations/:id/edit', element: <Guard right="districtCoordination"><CoordinationFormPage key="edit" mode="edit" /></Guard> },
           { path: '/settings/:kind', element: <Guard right="settings"><SettingsListPage /></Guard> },
           { path: '/tasks', element: <Guard right="tasksSearch"><TasksPage /></Guard> },
           { path: '/tasks/:id', element: <Guard right="tasksSearch"><TaskDetailPage /></Guard> },

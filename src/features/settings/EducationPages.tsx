@@ -223,16 +223,16 @@ function GradeDialog({ row, nextOrder, onClose }: { row?: Grade; nextOrder: numb
 
 /* ---------------- District coordinations ---------------- */
 
-type Coord = { id: string; ativo: boolean; observacoes?: string | null; distrito?: { id: string; uuid: string; name: string } | null
+export type Coord = { id: string; uuid?: string | null; ativo: boolean; observacoes?: string | null; distrito?: { id: string; uuid: string; name: string } | null
   coordenador?: { id: string; username: string } | null; tecnicoAdministrativo?: { id: string; username: string } | null
   tecnicosOperacionais?: ({ id: string; tecnico?: { id: string; username: string } | null } | null)[] | null }
 
-function usePepUsers() {
+export function usePepUsers() {
   const q = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
   return (q.data?.nodes ?? []).map((u) => ({ id: u.id, username: u.username, label: u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username }))
 }
 
-function UserLink({ u, users }: { u?: { id: string; username: string } | null; users: { id: string; label: string }[] }) {
+export function UserLink({ u, users }: { u?: { id: string; username: string } | null; users: { id: string; label: string }[] }) {
   if (!u) return <>—</>
   const label = users.find((x) => x.id === u.id)?.label ?? u.username
   return <Link to={`/settings/users/${encodeURIComponent(u.id)}`} className="font-semibold text-primary hover:underline">{label}</Link>
@@ -244,7 +244,7 @@ export function CoordinationsPage() {
   const users = usePepUsers()
   const rows = nodes<Coord>(q.data?.coordenacoesDistritais as never)
   return (
-    <Shell<Coord> kind="districtCoordinations" right="districtCoordination" deleteRight="districtCoordinationDelete" queryKey="setCoords" rows={rows} query={q}
+    <Shell<Coord> page="/settings/districtCoordinations" kind="districtCoordinations" right="districtCoordination" deleteRight="districtCoordinationDelete" queryKey="setCoords" rows={rows} query={q}
       name={(r) => r.distrito?.name ?? ''} search={(r) => `${r.distrito?.name} ${r.coordenador?.username} ${r.tecnicoAdministrativo?.username}`}
       head={[t('fields.district'), t('pep.reports.coordinator'), t('pep.forms.adminTech'), t('settings.edu.opTechs'), t('fields.status')]}
       cells={(r) => [r.distrito?.name ?? '—', <UserLink u={r.coordenador} users={users} />, <UserLink u={r.tecnicoAdministrativo} users={users} />,

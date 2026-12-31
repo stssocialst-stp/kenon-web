@@ -1825,7 +1825,12 @@
       "districtTaken": "Ce district a déjà une coordination active.",
       "techCount_one": "{{count}} technicien",
       "techCount_other": "{{count}} techniciens",
-      "noTechs": "Aucun technicien opérationnel associé"
+      "noTechs": "Aucun technicien opérationnel associé",
+      "addTech": "Ajouter un technicien",
+      "addN_one": "Ajouter {{count}}",
+      "addN_other": "Ajouter {{count}}",
+      "searchTech": "Nom ou utilisateur…",
+      "coordNotFound": "Coordination introuvable"
     },
     "pay": {
       "location": "Localisation",

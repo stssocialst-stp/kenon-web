@@ -1825,7 +1825,12 @@
       "districtTaken": "Este distrito já tem uma coordenação ativa.",
       "techCount_one": "{{count}} técnico",
       "techCount_other": "{{count}} técnicos",
-      "noTechs": "Sem técnicos operacionais associados"
+      "noTechs": "Sem técnicos operacionais associados",
+      "addTech": "Adicionar técnico",
+      "addN_one": "Adicionar {{count}}",
+      "addN_other": "Adicionar {{count}}",
+      "searchTech": "Nome ou utilizador…",
+      "coordNotFound": "Coordenação não encontrada"
     },
     "pay": {
       "location": "Localização",
