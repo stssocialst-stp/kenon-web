@@ -85,15 +85,16 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
     const school = schools.find((x) => norm(x.nome) === norm(r['F10-b']))
     const grade = classes.find((x) => norm(x.nome) === norm(r.F11))
     const head = g?.head ? `${g.head.firstName ?? ''} ${g.head.lastName ?? ''}`.trim() : ''
+    // A new pick replaces every auto-filled field (also clearing what the previous person had).
     setF((p) => ({
       ...p,
-      sexo: p.sexo || ((SEXOS as readonly string[]).includes(sexo) ? sexo : ''),
-      nomeEncarregado: p.nomeEncarregado || head,
-      distrito: p.distrito || d?.uuid || '',
-      localidade: p.distrito ? p.localidade : (loc && loc.type !== 'D' && loc.type !== 'R' ? loc.uuid ?? '' : ''),
-      escolaId: p.escolaId || school?.id || '',
-      classeQueFrequentaId: p.classeQueFrequentaId || grade?.id || '',
-      classeId: p.classeId || grade?.id || '',
+      sexo: (SEXOS as readonly string[]).includes(sexo) ? sexo : '',
+      nomeEncarregado: head,
+      distrito: d?.uuid || '',
+      localidade: loc && loc.type !== 'D' && loc.type !== 'R' ? loc.uuid ?? '' : '',
+      escolaId: school?.id || '',
+      classeQueFrequentaId: grade?.id || '',
+      classeId: grade?.id || '',
     }))
   }
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setF((p) => ({ ...p, [k]: v })); setErrors((p) => ({ ...p, [k]: undefined })) }
