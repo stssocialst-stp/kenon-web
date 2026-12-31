@@ -6418,7 +6418,7 @@ export const GrupoFamiliarMembrosDocument = new TypedDocumentString(`
     edges {
       node {
         id
-        membros(first: 500, ativos: $ativos, search: $search) {
+        membros(first: 100, ativos: $ativos, search: $search) {
           totalCount
           edges {
             node {
