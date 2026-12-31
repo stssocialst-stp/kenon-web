@@ -19,7 +19,7 @@ import {
 import type { EncaminhamentoListQuery as RefQ, RelatoriosDistritaisQuery as DistQ, RelatoriosSupervisaoQuery as SupQ, RoteirosQuery as RoterosQueryAlias } from '../../gql/graphql'
 import {
   CreateEncaminhamentoMutation, CreateRelatorioDistritalMutation, CreateRelatorioSupervisaoMutation, CreateRoteiroReuniaoMutation,
-  PepLookupsQuery, PepUsersQuery, SessaoDetailQuery, SessaoListQuery,
+  PepLookupsQuery, PepUsersQuery, RelatoriosDistritaisQuery, SessaoDetailQuery, SessaoListQuery,
   UpdateEncaminhamentoMutation, UpdateRelatorioDistritalMutation, UpdateRelatorioSupervisaoMutation, UpdateRoteiroReuniaoMutation,
 } from './queries'
 import { useFamilyNames } from './familyNames'
@@ -179,6 +179,9 @@ export function DistrictReportDialog({ row, onClose, onSaved }: { row?: District
   const coords = useQuery({ queryKey: ['coordinations'], queryFn: () => gqlRequest(CoordinationsQuery, {}), staleTime: 300_000, enabled: !row })
   const coord = (coords.data?.coordenacoesDistritais?.edges ?? []).flatMap((e) => (e?.node && e.node.ativo !== false && e.node.distrito?.id === f.district ? [e.node] : []))[0]
   const noCoord = !row && !!f.district && !coords.isLoading && !coord
+  // One report per district + period + year: catch it before the backend's unique constraint.
+  const sameYear = useQuery({ queryKey: ['pepRepDistrict', 'dup', f.year], queryFn: () => gqlRequest(RelatoriosDistritaisQuery, { first: 100, offset: 0, ano: Number(f.year) }), enabled: !row && !!f.district })
+  const dup = !row && !!f.district && (sameYear.data?.relatoriosDistritais?.edges ?? []).some((e) => e?.node?.distrito?.id === f.district && e.node.periodo === f.period)
   const uname = (u?: { id: string; username: string } | null) => (u ? users.find((x) => x.id === u.id)?.label ?? u.username : '')
   const distName = (districts.data ?? []).find((d) => d.id === f.district)?.name ?? ''
   return (
@@ -186,6 +189,7 @@ export function DistrictReportDialog({ row, onClose, onSaved }: { row?: District
       validate={() => {
         if (!row && !f.district) return t('pep.forms.required')
         if (noCoord) return t('pep.plan.noCoordTitle', { district: distName })
+        if (dup) return t('pep.forms.reportExists')
         if (n('numeroSessoesConduzidas') > n('numeroSessoesEsperadas') || n('numeroFamiliasPresentes') > n('numeroFamiliasEsperadas')) return t('pep.forms.overExpected')
       }}
       save={() => row
@@ -201,6 +205,8 @@ export function DistrictReportDialog({ row, onClose, onSaved }: { row?: District
           <input readOnly tabIndex={-1} className="cursor-default bg-surface-2" value={uname(coord?.coordenador)} placeholder={f.district ? '—' : t('pep.plan.pickDistrictFirst')} /></label>
         <label className="field"><span>{t('pep.forms.adminTech')}</span>
           <input readOnly tabIndex={-1} className="cursor-default bg-surface-2" value={uname(coord?.tecnicoAdministrativo)} placeholder={f.district ? '—' : t('pep.plan.pickDistrictFirst')} /></label>
+        {dup && <div className="sm:col-span-2"><Alert kind="warn" icon="alert" role="alert"><span><strong>{t('pep.forms.reportExistsTitle', { district: distName, period: t(`pep.reports.periods.${f.period}`), year: f.year })}</strong>{' '}{t('pep.forms.reportExistsBody')}{' '}
+          {onSaved && <button type="button" className="link-btn font-semibold underline" onClick={() => { onSaved({ district: f.district, period: f.period, year: Number(f.year) }); onClose() }}>{t('pep.forms.openReport')}</button>}</span></Alert></div>}
         {noCoord && <div className="sm:col-span-2"><Alert kind="warn" icon="alert" role="alert"><span><strong>{t('pep.plan.noCoordTitle', { district: distName })}</strong>{' '}{t('pep.forms.noCoordReport')}{' '}
           <a href={`${import.meta.env.BASE_URL}settings/districtCoordinations/new`} className="font-semibold underline">{t('pep.plan.noCoordLink')}</a></span></Alert></div>}
       </>)}

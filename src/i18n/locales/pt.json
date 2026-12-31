@@ -1506,7 +1506,11 @@
       "unknownFamily": "Família desconhecida",
       "autoFillHint": "Deixe em branco para o sistema preencher a partir das sessões do distrito.",
       "autoFillCreate": "Ao guardar, o sistema preenche automaticamente os números (localidades, famílias, sessões), os técnicos formadores e os encaminhamentos a partir das sessões do distrito no período. Depois pode rever e ajustar em \"Editar\", e imprimir em \"Visualizar\".",
-      "noCoordReport": "O coordenador e o técnico administrativo do relatório vêm da coordenação distrital. Configure-a antes de criar o relatório."
+      "noCoordReport": "O coordenador e o técnico administrativo do relatório vêm da coordenação distrital. Configure-a antes de criar o relatório.",
+      "reportExists": "Já existe um relatório para este distrito, período e ano.",
+      "reportExistsTitle": "Já existe o relatório de {{district}} para {{period}} {{year}}.",
+      "reportExistsBody": "Só pode haver um por distrito e período. Escolha outro período ou abra o existente para o editar.",
+      "openReport": "Abrir o relatório existente"
     },
     "json": {
       "add": "Adicionar",

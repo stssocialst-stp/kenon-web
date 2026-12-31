@@ -1506,7 +1506,11 @@
       "unknownFamily": "Unknown family",
       "autoFillHint": "Leave blank to fill in from the district's sessions.",
       "autoFillCreate": "On save, the system fills the numbers (localities, families, sessions), trainers and referrals from the district sessions in the period. You can then review and adjust them in \"Edit\", and print from \"View\".",
-      "noCoordReport": "The report coordinator and admin technician come from the district coordination. Set it up before creating the report."
+      "noCoordReport": "The report coordinator and admin technician come from the district coordination. Set it up before creating the report.",
+      "reportExists": "A report for this district, period and year already exists.",
+      "reportExistsTitle": "The {{district}} report for {{period}} {{year}} already exists.",
+      "reportExistsBody": "There can be only one per district and period. Pick another period or open the existing one to edit it.",
+      "openReport": "Open the existing report"
     },
     "json": {
       "add": "Add",
