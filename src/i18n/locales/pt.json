@@ -1328,7 +1328,8 @@
       "coordFromDistrict": "Preenchido a partir da coordenação do distrito",
       "trainersFromDistrict": "Técnicos da coordenação do distrito",
       "codeTaken": "O código {{code}} já existe noutra sessão. Escolha outro código.",
-      "zonePlaceholder": "ex.: Bairro, comunidade ou local da sessão"
+      "zonePlaceholder": "ex.: Bairro, comunidade ou local da sessão",
+      "noCoordination": "Este distrito não tem coordenação configurada (Configuração › Coordenações distritais)"
     },
     "attendance": {
       "title": "Registar presenças",

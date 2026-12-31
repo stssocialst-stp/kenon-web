@@ -1328,7 +1328,8 @@
       "coordFromDistrict": "Rempli depuis la coordination du district",
       "trainersFromDistrict": "Techniciens de la coordination du district",
       "codeTaken": "Le code {{code}} est déjà utilisé par une autre session. Choisissez un autre code.",
-      "zonePlaceholder": "ex. : quartier, communauté ou lieu de la session"
+      "zonePlaceholder": "ex. : quartier, communauté ou lieu de la session",
+      "noCoordination": "Ce district n'a pas de coordination configurée (Configuration › Coordinations de district)"
     },
     "attendance": {
       "title": "Enregistrer les présences",

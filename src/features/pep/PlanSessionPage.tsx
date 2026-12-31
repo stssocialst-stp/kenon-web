@@ -50,7 +50,7 @@ export function PlanSessionPage() {
   const pickDistrict = (uuid: string) => {
     const c = uuid ? coordOf(uuid) : undefined
     const ids = new Set((c?.tecnicosOperacionais ?? []).flatMap((x) => (x?.tecnico?.id ? [x.tecnico.id] : [])))
-    setHead((h) => ({ ...h, district: uuid, coordinator: c?.coordenador?.id ?? h.coordinator, trainer: ids.size && !ids.has(h.trainer) ? (ids.size === 1 ? [...ids][0] : '') : h.trainer }))
+    setHead((h) => ({ ...h, district: uuid, coordinator: c?.coordenador?.id ?? '', trainer: ids.size && !ids.has(h.trainer) ? (ids.size === 1 ? [...ids][0] : '') : h.trainer }))
     setErrors((e) => ({ ...e, district: '', coordinator: c?.coordenador ? '' : e.coordinator }))
   }
   const userName = (u: (typeof userList)[number]) => (u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username)
@@ -176,10 +176,10 @@ export function PlanSessionPage() {
                 {districts.data?.map((d) => <option key={d.uuid} value={d.uuid}>{d.name}</option>)}
               </Select>), undefined, true)}
             {field('coordinator', t('pep.plan.coordinator'), (
-              <Select value={head.coordinator} onChange={(e) => setH('coordinator', e.target.value)} {...aria('coordinator')}>
-                <option value="">{t('common.select')}</option>
-                {userList.map((u) => <option key={u.id} value={u.id}>{userName(u)}</option>)}
-              </Select>), coord?.coordenador ? t('pep.plan.coordFromDistrict') : undefined, true)}
+              <input readOnly tabIndex={-1} className="cursor-default bg-surface-2" {...aria('coordinator')}
+                value={head.coordinator ? (userList.find((u) => u.id === head.coordinator) ? userName(userList.find((u) => u.id === head.coordinator)!) : coord?.coordenador?.username ?? '') : ''}
+                placeholder={head.district ? t('pep.plan.noCoordination') : t('pep.plan.pickDistrictFirst')} />
+            ), coord?.coordenador ? t('pep.plan.coordFromDistrict') : undefined, true)}
             {field('trainer', t('pep.plan.trainer'), (
               <Select value={head.trainer} onChange={(e) => setH('trainer', e.target.value)} {...aria('trainer')}>
                 <option value="">{t('common.select')}</option>

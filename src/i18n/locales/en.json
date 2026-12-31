@@ -1328,7 +1328,8 @@
       "coordFromDistrict": "Filled from the district coordination",
       "trainersFromDistrict": "Técnicos of the district coordination",
       "codeTaken": "Code {{code}} is already used by another session. Pick another code.",
-      "zonePlaceholder": "e.g.: neighbourhood, community or session venue"
+      "zonePlaceholder": "e.g.: neighbourhood, community or session venue",
+      "noCoordination": "This district has no coordination set up (Settings › District coordinations)"
     },
     "attendance": {
       "title": "Record attendance",
