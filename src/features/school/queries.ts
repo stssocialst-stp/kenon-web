@@ -111,3 +111,12 @@ export const ChangeIndividualGroupMutation = graphql(`
     changeIndividualGroup(input: $input) { clientMutationId internalId }
   }
 `)
+
+/** Household of an individual: used to pre-fill a new student (guardian = household head). */
+export const IndividualHouseholdQuery = graphql(`
+  query IndividualHousehold($id: ID!) {
+    individual(id: $id, first: 1) {
+      edges { node { groupindividuals { edges { node { role group { code location { uuid name type parent { uuid name type } } head { firstName lastName } } } } } } }
+    }
+  }
+`)

@@ -1322,7 +1322,8 @@
       "new": "Plan sessions",
       "groupEmpty": "This group has no families. Pick another or add families to the group.",
       "coordFromDistrict": "Filled from the district coordination",
-      "trainersFromDistrict": "Técnicos of the district coordination"
+      "trainersFromDistrict": "Técnicos of the district coordination",
+      "codeTaken": "Code {{code}} is already used by another session. Pick another code."
     },
     "attendance": {
       "title": "Record attendance",
@@ -1656,7 +1657,9 @@
       "target": "New household",
       "search": "Search by NIA or name",
       "beneficiaryWarn": "One of the households has an active benefit plan. The change may affect eligibility and payments. Confirm to continue."
-    }
+    },
+    "studentDistrict": "Student's district",
+    "schoolDistrict": "School district"
   },
   "reports": {
     "subtitle": "Indicators by programme, district and status.",

@@ -173,7 +173,7 @@ export function GradesPage() {
   return (
     <Shell<Grade> kind="grades" right="gradesManage" queryKey="setGrades" rows={rows} query={q} name={(r) => r.nome} search={(r) => `${r.codigo} ${r.nome}`}
       head={[t('settings.col.name'), t('settings.col.code'), t('settings.edu.level'), t('settings.cat.f.ordem'), t('settings.item.subjects'), t('fields.status')]}
-      cells={(r) => [r.nome, r.codigo, r.nivel ?? '—', r.ordem ?? '—', nodes(r.disciplinasAssociadas).map((x) => x.disciplina?.nome).filter(Boolean).join(', ') || '—', activeBadge(r.ativo, t)]} cols={[0, 2, 3, 5]}
+      cells={(r) => [r.nome, r.codigo, r.nivel ?? '—', r.ordem ?? '—', nodes(r.disciplinasAssociadas).map((x) => x.disciplina?.nome).filter(Boolean).join(', ') || '—', activeBadge(r.ativo, t)]} cols={[0, 1, 2, 3, 5]}
       remove={(r) => runAsyncMutation(DeleteClasseMutation, { id: toUuid(r.id) }, r.nome)}
       form={(row, close) => <GradeDialog row={row} nextOrder={rows.reduce((m, r) => Math.max(m, r.ordem ?? 0), 0) + 1} onClose={close} />} />
   )

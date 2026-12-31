@@ -1322,7 +1322,8 @@
       "new": "Planear sessões",
       "groupEmpty": "Este grupo não tem famílias. Escolha outro ou registe as famílias no grupo.",
       "coordFromDistrict": "Preenchido a partir da coordenação do distrito",
-      "trainersFromDistrict": "Técnicos da coordenação do distrito"
+      "trainersFromDistrict": "Técnicos da coordenação do distrito",
+      "codeTaken": "O código {{code}} já existe noutra sessão. Escolha outro código."
     },
     "attendance": {
       "title": "Registar presenças",
@@ -1656,7 +1657,9 @@
       "target": "Novo agregado",
       "search": "Pesquisar por NIA ou nome",
       "beneficiaryWarn": "Um dos agregados tem um plano de benefícios ativo. A mudança pode afetar a elegibilidade e os pagamentos. Confirme para continuar."
-    }
+    },
+    "studentDistrict": "Distrito do aluno",
+    "schoolDistrict": "Distrito da escola"
   },
   "reports": {
     "subtitle": "Indicadores por Plano de Beneficiários, distrito e estado.",

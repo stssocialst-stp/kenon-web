@@ -98,7 +98,11 @@ export function PlanSessionPage() {
       for (let n = 0; codes.length < sessions.length; n++) { const c = n === 0 ? baseCode.trim() : `${baseCode.trim()}-${n + 1}`; if (!taken.has(c)) codes.push(c) }
       for (const [i, s] of sessions.entries()) {
         const g = groups.find((x) => x.id === s.groupId)!
-        const codigo = codes[i]
+        // A code can still be taken by a record the list does not show (e.g. a deleted session): on a duplicate, take the next free -n and retry.
+        let codigo = codes[i]
+        const isDup = (e: unknown) => e instanceof MutationFailedError && /CodigoSessao|codigo_sessao/i.test([e.message, ...e.details].join(' ')) && /duplicate|unique/i.test([e.message, ...e.details].join(' '))
+        for (let attempt = 0; ; attempt++) {
+          try {
         await runAsyncMutation(CreateSessaoPepMutation, {
           codigoSessao: codigo,
           dataPlanejamento: head.planningDate,
@@ -120,6 +124,15 @@ export function PlanSessionPage() {
           observacoes: head.notes.trim() || null,
           status: 'PLAN',
         }, t('pep.plan.createLabel', { code: codigo }))
+            break
+          } catch (e) {
+            if (!isDup(e) || attempt >= 20) throw isDup(e) ? new Error(t('pep.plan.codeTaken', { code: codigo })) : e
+            taken.add(codigo)
+            let n = 1; let next = codigo
+            while (taken.has(next) || codes.includes(next)) next = `${baseCode.trim()}-${++n}`
+            codes[i] = next; codigo = next
+          }
+        }
         done++
       }
       await queryClient.invalidateQueries({ queryKey: ['pepSessions'] })

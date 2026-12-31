@@ -92,9 +92,9 @@ export function StudentsPage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('school.student')}</th><th>NIA</th><th>{t('fields.sex')}</th><th>{t('school.students.dob')}</th><th>{t('fields.district')}</th><th>{t('school.school')}</th><th>{t('school.grade')}</th><th>{t('fields.status')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
+          <thead><tr><th>{t('school.student')}</th><th>NIA</th><th>{t('fields.sex')}</th><th>{t('school.students.dob')}</th><th>{t('school.studentDistrict')}</th><th>{t('school.school')}</th><th>{t('school.schoolDistrict')}</th><th>{t('school.grade')}</th><th>{t('fields.status')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={9} />}
+            {list.isLoading && <SkeletonRows cols={10} />}
             {rows.map((a) => {
               const name = `${a.firstName ?? ''} ${a.lastName ?? ''}`.trim() || '—'
               return (
@@ -103,8 +103,9 @@ export function StudentsPage() {
                   <td className="font-mono text-[13px]">{a.nia ?? '—'}</td>
                   <td>{a.sexo ? t(`school.sexo.${a.sexo}`) : '—'}</td>
                   <td className="whitespace-nowrap tabular-nums">{a.dob ? formatDate(a.dob, lang) : '—'}</td>
-                  <td>{a.distrito?.name ?? a.escola?.distrito?.name ?? '—'}</td>
+                  <td>{a.distrito?.name ?? '—'}</td>
                   <td>{a.escola?.nome ?? '—'}</td>
+                  <td>{a.escola?.distrito?.name ?? '—'}</td>
                   <td>{(a.classeQueFrequenta ?? a.classe)?.nome ?? (a.escolaridadeActual ? t(`school.levels.${a.escolaridadeActual}`) : '—')}</td>
                   <td><span className={`badge ${a.ativo ? 'badge-ok' : 'badge-neutral'}`}>{a.ativo ? t('pep.groups.active') : t('pep.groups.inactive')}</span></td>
                   <td>

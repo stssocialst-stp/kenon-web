@@ -87,9 +87,9 @@ export function SchoolAttendancePage() {
           {total > pageSize && <Pagination page={page} pageSize={pageSize} total={total} onPage={(p) => update({ page: p })} />}
         </>}>
         <table className="table">
-          <thead><tr><th>{t('school.student')}</th><th>NIA</th><th className="text-right">{t('school.age')}</th><th>{t('school.school')}</th><th>{t('school.grade')}</th><th>{t('school.absences')}</th><th className="hidden 2xl:table-cell">{t('school.performance')}</th><th>{t('school.dataOk')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
+          <thead><tr><th>{t('school.student')}</th><th>NIA</th><th className="text-right">{t('school.age')}</th><th>{t('school.school')}</th><th>{t('school.schoolDistrict')}</th><th>{t('school.grade')}</th><th>{t('school.absences')}</th><th className="hidden 2xl:table-cell">{t('school.performance')}</th><th>{t('school.dataOk')}</th><th className="w-1"><span className="sr-only">{t('common.actions')}</span></th></tr></thead>
           <tbody>
-            {list.isLoading && <SkeletonRows cols={9} />}
+            {list.isLoading && <SkeletonRows cols={10} />}
             {rows.map((m) => {
               return (
                 <tr key={m.id}>
@@ -100,6 +100,7 @@ export function SchoolAttendancePage() {
                   <td className="font-mono text-[13px]">{m.aluno?.nia ?? '—'}</td>
                   <td className="num">{m.idade ?? '—'}</td>
                   <td>{(m.escolaActual ?? m.escola)?.nome ?? '—'}</td>
+                  <td>{(m.escolaActual ?? m.escola)?.distrito?.name ?? '—'}</td>
                   <td>{(m.classeQueFrequenta ?? m.classe)?.nome ?? '—'}</td>
                   <td className="whitespace-nowrap">
                     {/* faixaDeFaltas is not filled by the backend yet: always show the total absences from the subjects. */}

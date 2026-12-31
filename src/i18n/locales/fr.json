@@ -1322,7 +1322,8 @@
       "new": "Planifier des sessions",
       "groupEmpty": "Ce groupe n’a aucune famille. Choisissez-en un autre ou ajoutez des familles.",
       "coordFromDistrict": "Rempli depuis la coordination du district",
-      "trainersFromDistrict": "Techniciens de la coordination du district"
+      "trainersFromDistrict": "Techniciens de la coordination du district",
+      "codeTaken": "Le code {{code}} est déjà utilisé par une autre session. Choisissez un autre code."
     },
     "attendance": {
       "title": "Enregistrer les présences",
@@ -1656,7 +1657,9 @@
       "target": "Nouveau ménage",
       "search": "Rechercher par NIA ou nom",
       "beneficiaryWarn": "Un des ménages a un plan de prestations actif. Le changement peut affecter l'éligibilité et les paiements. Confirmez pour continuer."
-    }
+    },
+    "studentDistrict": "District de l'élève",
+    "schoolDistrict": "District de l'école"
   },
   "reports": {
     "subtitle": "Indicateurs par programme, district et statut.",

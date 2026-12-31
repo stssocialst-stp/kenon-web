@@ -18,6 +18,7 @@ import { ESCOLARIDADES, Field, Picker, SEXOS, useDebounced, useDeleteSchoolRecor
 import { ComboBox } from '../../ui/Select'
 import { Dialog } from '../../ui/Dialog'
 import { GroupListQuery } from '../groups/queries'
+import { IndividualHouseholdQuery } from './queries'
 import { AlunoDetailQuery, ChangeIndividualGroupMutation, CreateAlunoMutation, SchoolFormLookupsQuery, UpdateAlunoMutation } from './queries'
 
 type Form = {
@@ -69,6 +70,32 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
   const district = districts.data?.find((d) => d.uuid === f.distrito)
   const schools = useSchools()
   const classes = (lookups.data?.classes?.edges ?? []).flatMap((e) => (e?.node ? [e.node] : []))
+  /** Fill what the registry already knows about the picked individual; fields the user typed are kept. */
+  const prefill = async (i: Ind) => {
+    let je: Record<string, unknown> = {}
+    try { je = typeof i.jsonExt === 'string' ? JSON.parse(i.jsonExt) : ((i.jsonExt as Record<string, unknown>) ?? {}) } catch { /* ignore */ }
+    const r = ((je.csu2026 as { respostas?: Record<string, unknown> } | undefined)?.respostas ?? {}) as Record<string, unknown>
+    const norm = (x: unknown) => String(x ?? '').trim().toLowerCase()
+    const hh = await gqlRequest(IndividualHouseholdQuery, { id: i.uuid ?? i.id }).catch(() => null)
+    const g = hh?.individual?.edges?.[0]?.node?.groupindividuals?.edges?.[0]?.node?.group
+    const loc = g?.location
+    const distName = norm(loc?.type === 'D' ? loc.name : loc?.parent?.type === 'D' ? loc.parent.name : (i.distrito ?? je.distrito))
+    const d = districts.data?.find((x) => norm(x.name) === distName)
+    const sexo = String(i.sexo ?? je.sexo ?? '')
+    const school = schools.find((x) => norm(x.nome) === norm(r['F10-b']))
+    const grade = classes.find((x) => norm(x.nome) === norm(r.F11))
+    const head = g?.head ? `${g.head.firstName ?? ''} ${g.head.lastName ?? ''}`.trim() : ''
+    setF((p) => ({
+      ...p,
+      sexo: p.sexo || ((SEXOS as readonly string[]).includes(sexo) ? sexo : ''),
+      nomeEncarregado: p.nomeEncarregado || head,
+      distrito: p.distrito || d?.uuid || '',
+      localidade: p.distrito ? p.localidade : (loc && loc.type !== 'D' && loc.type !== 'R' ? loc.uuid ?? '' : ''),
+      escolaId: p.escolaId || school?.id || '',
+      classeQueFrequentaId: p.classeQueFrequentaId || grade?.id || '',
+      classeId: p.classeId || grade?.id || '',
+    }))
+  }
   const set = <K extends keyof Form>(k: K, v: Form[K]) => { setF((p) => ({ ...p, [k]: v })); setErrors((p) => ({ ...p, [k]: undefined })) }
   const del = useDeleteSchoolRecord('aluno', () => navigate('/school/students'))
 
@@ -130,7 +157,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
                 <label className="check"><input type="radio" checked={source === 'new'} onChange={() => { setSource('new'); setInd(null) }} />{t('school.students.createNew')}</label>
               </div>
               {source === 'existing' && <Picker<Ind> label={t('school.students.individual')} required loading={indSearch.isFetching} picked={ind} term={term} setTerm={setTerm} options={indOptions} error={errors.individual}
-                onPick={(i) => { setInd(i); setErrors((p) => ({ ...p, individual: undefined })); if (i?.sexo && !f.sexo && (SEXOS as readonly string[]).includes(i.sexo)) set('sexo', i.sexo) }}
+                onPick={(i) => { setInd(i); setErrors((p) => ({ ...p, individual: undefined })); if (i) void prefill(i) }}
                 render={(i) => <><b>{i.firstName} {i.lastName}</b> <span className="text-ink-3">· {i.dob ?? ''} · {i.location?.name ?? ''}</span></>}
                 describe={(i) => <><b>{i.firstName} {i.lastName}</b><div className="text-ink-3">{i.dob ?? ''}</div></>} />}
             </div>}

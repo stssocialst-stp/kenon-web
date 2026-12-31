@@ -3273,6 +3273,13 @@ export type ChangeIndividualGroupMutationVariables = Exact<{
 
 export type ChangeIndividualGroupMutation = { changeIndividualGroup: { clientMutationId: string | null, internalId: string | null } | null };
 
+export type IndividualHouseholdQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type IndividualHouseholdQuery = { individual: { edges: Array<{ node: { groupindividuals: { edges: Array<{ node: { role: GroupIndividualRole | null, group: { code: string, location: { uuid: string, name: string | null, type: string, parent: { uuid: string, name: string | null, type: string } | null } | null, head: { firstName: string, lastName: string } | null } } | null } | null> } } | null } | null> } | null };
+
 export type ReferralTypesCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -6934,6 +6941,40 @@ export const ChangeIndividualGroupDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ChangeIndividualGroupMutation, ChangeIndividualGroupMutationVariables>;
+export const IndividualHouseholdDocument = new TypedDocumentString(`
+    query IndividualHousehold($id: ID!) {
+  individual(id: $id, first: 1) {
+    edges {
+      node {
+        groupindividuals {
+          edges {
+            node {
+              role
+              group {
+                code
+                location {
+                  uuid
+                  name
+                  type
+                  parent {
+                    uuid
+                    name
+                    type
+                  }
+                }
+                head {
+                  firstName
+                  lastName
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IndividualHouseholdQuery, IndividualHouseholdQueryVariables>;
 export const ReferralTypesCatalogDocument = new TypedDocumentString(`
     query ReferralTypesCatalog {
   tiposEncaminhamento(first: 100, orderBy: ["codigo"]) {
