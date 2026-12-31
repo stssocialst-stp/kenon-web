@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { toUuid } from '../common/relayId'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pagination } from '../../ui/Pagination'
 import { Link, useParams } from 'react-router'
@@ -104,7 +103,7 @@ export function FamilyGroupDetailPage() {
           <table className="table">
             <thead><tr><th>{t('pep.groups.code')}</th><th>{t('pep.sessions.date')}</th><th>{t('pep.sessions.phase')}</th></tr></thead>
             <tbody>{sessions.map((s) => (
-              <tr key={s.id}><td><Link to={`/pep/sessions/${toUuid(s.id)}`} className="font-mono text-[13px]">{s.codigoSessao}</Link></td><td>{s.dataSessao ? formatDate(s.dataSessao, lang) : '—'}</td><td>{t(`pep.sessions.status.${s.status}`)}</td></tr>
+              <tr key={s.id}><td><Link to={`/pep/sessions/${s.id}`} className="font-mono text-[13px]">{s.codigoSessao}</Link></td><td>{s.dataSessao ? formatDate(s.dataSessao, lang) : '—'}</td><td>{t(`pep.sessions.status.${s.status}`)}</td></tr>
             ))}</tbody>
           </table>
         )}
