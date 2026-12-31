@@ -138,7 +138,7 @@ export function AttendanceFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) 
                 <Field label={t('school.modules.year')} required error={errors.ano}><input inputMode="numeric" value={ano} onChange={(e) => setAno(e.target.value)} /></Field>
               </div>
               {info && <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-                {([['school.school', info.escola], ['school.grade', info.classe], ['school.students.guardian', info.encarregado], ['school.students.dob', info.dob ? formatDate(info.dob, i18n.language) : null], ['school.students.idCrianca', info.idCrianca], ['school.studentDistrict', info.distrito], ['school.schoolDistrict', info.distritoEscola]] as const)
+                {([['school.school', info.escola], ['school.schoolDistrict', info.distritoEscola], ['school.grade', info.classe], ['school.students.guardian', info.encarregado], ['school.students.dob', info.dob ? formatDate(info.dob, i18n.language) : null], ['school.studentDistrict', info.distrito], ['school.students.idCrianca', info.idCrianca]] as const)
                   .filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-ink-3">{t(k)}</dt><dd className="font-medium">{v}</dd></div>)}
               </dl>}
             </div>
