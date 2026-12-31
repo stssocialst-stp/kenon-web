@@ -2170,7 +2170,15 @@
       "mutation": {
         "failed_to_attach_document": "Le document n’a pas pu être joint."
       }
-    }
+    },
+    "mutation": {
+      "individual_group_location_mismatch": "Cette personne appartient à un district/une localité différent(e) de ce ménage."
+    },
+    "duplicate": "Un enregistrement avec ces données existe déjà ({{values}}). Ouvrez l'existant au lieu d'en créer un autre.",
+    "badId": "Le système a reçu une référence invalide. Rechargez la page et réessayez ; si cela persiste, prévenez l'équipe technique.",
+    "permission": "Vous n'avez pas la permission pour cette action. Demandez l'accès à l'administrateur.",
+    "generic": "Impossible d'enregistrer ({{reason}}). Vérifiez les données et réessayez.",
+    "crash": "Une erreur interne du serveur s'est produite lors de l'enregistrement. Réessayez ; si cela persiste, prévenez l'équipe technique."
   },
   "fileInput": {
     "pick": "Cliquez pour choisir un fichier",

@@ -116,7 +116,8 @@ export function MemberDialog({ groupId, member, onClose }: {
   const name = member?.name ?? (ind ? `${ind.firstName} ${ind.lastName}` : '')
   const { m, error, setError } = useSave(
     () => {
-      const common = { groupId, role, recipientType: recipient || null }
+      // Backend crashes (TypeError) on recipientType: null — leave it out when empty.
+      const common = { groupId, role, ...(recipient ? { recipientType: recipient } : {}) }
       return member
         ? runAsyncMutation(EditIndividualInGroupMutation, { ...common, id: member.uuid, individualId: member.individualUuid }, t('groups.members.editLabel', { name }))
         : runAsyncMutation(AddIndividualToGroupMutation, { ...common, individualId: toUuid(ind!.uuid ?? ind!.id) }, t('groups.members.addLabel', { name }))

@@ -55,7 +55,27 @@ function tidy(x: string): string {
   const text = m ? m[2] : x
   // Backend i18n keys (e.g. ['tasks_management.validation.another_task_pending']): show our wording when we have one.
   const key = /([a-z_]+\.[a-z_.]+)/.exec(text)?.[1]
-  return key && i18n.exists(`backendErrors.${key}`) ? i18n.t(`backendErrors.${key}`) : text
+  if (key && i18n.exists(`backendErrors.${key}`)) return i18n.t(`backendErrors.${key}`)
+  return formatMutationError(text)
+}
+
+/** Technical backend text → a sentence a user can act on (the raw text stays in the activity journal). */
+export function formatMutationError(text: string): string {
+  // "Failed to process CreateXMutation mutation — ['code']" → keep only what is inside.
+  const stripped = text.replace(/^Failed to process \w+ mutation\s*[—-]?\s*/i, '').trim()
+  const inner = /^\[\s*'(.+)'\s*\]$/s.exec(stripped)?.[1] ?? stripped
+  const key = /^([a-z_]+\.[a-z_.]+)$/.exec(inner)?.[1]
+  if (key && i18n.exists(`backendErrors.${key}`)) return i18n.t(`backendErrors.${key}`)
+  if (/duplicate key value violates unique constraint/i.test(inner)) {
+    const vals = /Key \((.+?)\)=\((.+?)\)/.exec(inner)
+    return i18n.t('backendErrors.duplicate', { values: vals ? vals[2] : '' })
+  }
+  if (/Introduza um UUID válido|is not a valid UUID|expected a number but got/i.test(inner)) return i18n.t('backendErrors.badId')
+  if (/The mutation threw a <class '\w+'>/i.test(inner)) return i18n.t('backendErrors.crash')
+  if (/permission|PermissionDenied|not have permission/i.test(inner)) return i18n.t('backendErrors.permission')
+  // Unknown code like "mutation.some_thing_wrong": readable words instead of the raw code.
+  if (key) return i18n.t('backendErrors.generic', { reason: key.split('.').pop()!.replace(/_/g, ' ') })
+  return inner || text
 }
 
 export function parseMutationError(raw: string | null | undefined): string[] {

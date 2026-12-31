@@ -2170,7 +2170,15 @@
       "mutation": {
         "failed_to_attach_document": "The document could not be attached."
       }
-    }
+    },
+    "mutation": {
+      "individual_group_location_mismatch": "This person belongs to a different district/locality than this household."
+    },
+    "duplicate": "A record with these data already exists ({{values}}). Open the existing record instead of creating another.",
+    "badId": "The system received an invalid reference. Reload the page and try again; if it persists, tell the technical team.",
+    "permission": "You do not have permission for this action. Ask the administrator if you need access.",
+    "generic": "Could not save ({{reason}}). Check the data and try again.",
+    "crash": "An internal server error occurred while saving. Try again; if it persists, tell the technical team."
   },
   "fileInput": {
     "pick": "Click to choose a file",

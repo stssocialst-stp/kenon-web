@@ -2170,7 +2170,15 @@
       "mutation": {
         "failed_to_attach_document": "Não foi possível anexar o documento."
       }
-    }
+    },
+    "mutation": {
+      "individual_group_location_mismatch": "Esta pessoa pertence a um distrito/localidade diferente deste agregado familiar."
+    },
+    "duplicate": "Já existe um registo com estes dados ({{values}}). Abra o registo existente em vez de criar outro.",
+    "badId": "O sistema recebeu uma referência inválida. Recarregue a página e tente novamente; se continuar, avise a equipa técnica.",
+    "permission": "Não tem permissão para esta ação. Fale com o administrador se precisar de acesso.",
+    "generic": "Não foi possível guardar ({{reason}}). Verifique os dados e tente novamente.",
+    "crash": "Ocorreu um erro interno no servidor ao guardar. Tente novamente; se continuar, avise a equipa técnica."
   },
   "fileInput": {
     "pick": "Clique para escolher um ficheiro",
