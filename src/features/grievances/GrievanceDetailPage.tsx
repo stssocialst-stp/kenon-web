@@ -207,7 +207,7 @@ export function GrievanceDetailPage() {
                 <dt>{t('grievances.priority')}</dt><dd>{tk.priority?.nome ?? '—'}</dd>
                 <dt>{t('grievances.category')}</dt><dd>{tk.category ? (tk.category.parent ? `${tk.category.parent.nome} › ${tk.category.nome}` : tk.category.nome) : '—'}</dd>
                 <dt>{t('grievances.channel')}</dt><dd>{tk.channel?.nome ?? '—'}</dd>
-                {tk.flags && <><dt>{t('grievances.flags')}</dt><dd><span className="badge badge-warn">{tk.flags.nome}</span></dd></>}
+                {tk.flags && <><dt>{t('grievances.flags')}</dt><dd><span className="badge badge-warn whitespace-normal">{tk.flags.nome}</span></dd></>}
                 <dt>{t('grievances.assignee')}</dt><dd className={tk.attendingStaff ? undefined : 'missing'}>{tk.attendingStaff?.username ?? t('grievances.unassigned')}</dd>
                 <dt>{t('grievances.received')}</dt><dd>{formatDate(tk.dateCreated, lang)}</dd>
                 {tk.dateOfIncident && <><dt>{t('grievances.incidentDate')}</dt><dd>{formatDate(tk.dateOfIncident, lang)}</dd></>}
