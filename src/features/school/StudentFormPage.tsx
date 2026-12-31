@@ -75,7 +75,7 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
     let je: Record<string, unknown> = {}
     try { je = typeof i.jsonExt === 'string' ? JSON.parse(i.jsonExt) : ((i.jsonExt as Record<string, unknown>) ?? {}) } catch { /* ignore */ }
     const r = ((je.csu2026 as { respostas?: Record<string, unknown> } | undefined)?.respostas ?? {}) as Record<string, unknown>
-    const norm = (x: unknown) => String(x ?? '').trim().toLowerCase()
+    const norm = (x: unknown) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
     const hh = await gqlRequest(IndividualHouseholdQuery, { id: i.uuid ?? i.id }).catch(() => null)
     const g = hh?.individual?.edges?.[0]?.node?.groupindividuals?.edges?.[0]?.node?.group
     const loc = g?.location
@@ -85,18 +85,22 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
     const school = schools.find((x) => norm(x.nome) === norm(r['F10-b']))
     // "8", "8ª" and "8ª Classe" all match the same grade.
     const gnorm = (x: unknown) => norm(x).replace(/ª|º/g, '').replace(/classe/g, '').replace(/\s+/g, ' ').trim()
-    const grade = r.F11 ? classes.find((x) => gnorm(x.nome) === gnorm(r.F11)) : undefined
+    // CSU stores e.g. "8ªclasse": compare by the grade number.
+    const f11 = String(r.F11 ?? '').match(/\d+/)?.[0]
+    const grade = f11 ? classes.find((x) => String(x.nome).match(/\d+/)?.[0] === f11) ?? classes.find((x) => gnorm(x.nome) === gnorm(r.F11)) : r.F11 ? classes.find((x) => gnorm(x.nome) === gnorm(r.F11)) : undefined
     const gradeNum = Number((gnorm(grade?.nome ?? r.F11).match(/\d+/) ?? [])[0])
     const level = gradeNum >= 1 && gradeNum <= 4 ? 'EP1' : gradeNum <= 6 && gradeNum >= 5 ? 'EP2' : gradeNum >= 7 && gradeNum <= 9 ? 'ESG1' : gradeNum >= 10 && gradeNum <= 12 ? 'ESG2' : ''
     // Household placed on the district itself: find the locality by name (from the individual or the household's CSU data).
-    let localidade = loc && loc.type !== 'D' && loc.type !== 'R' ? loc.uuid ?? '' : ''
+    let gje: Record<string, unknown> = {}
+    try { gje = typeof g?.jsonExt === 'string' ? JSON.parse(g.jsonExt) : ((g?.jsonExt as unknown as Record<string, unknown>) ?? {}) } catch { /* ignore */ }
+    const agg = (gje.csu2026_agregado ?? {}) as { localidade?: unknown; respostas?: Record<string, unknown> }
+    const pontoReferencia = String(agg.respostas?.['A8-a'] ?? '').trim()
+    let localidade = ''
     if (loc && loc.type !== 'R' && d?.uuid) {
-      let gje: Record<string, unknown> = {}
-      try { gje = typeof g?.jsonExt === 'string' ? JSON.parse(g.jsonExt) : ((g?.jsonExt as Record<string, unknown>) ?? {}) } catch { /* ignore */ }
-      const locName = loc.type === 'D' ? norm(je.localidade ?? (gje.csu2026_agregado as { localidade?: unknown } | undefined)?.localidade) : norm(loc.name)
+      const locName = loc.type === 'D' ? norm(agg.localidade ?? je.localidade) : norm(loc.name)
       if (locName) {
         const list = await queryClient.fetchQuery({ queryKey: ['locations', 'VW', d.uuid], queryFn: () => fetchLocalities(d.uuid), staleTime: 60 * 60 * 1000 }).catch(() => [])
-        localidade = list.find((l) => norm(l.name) === locName)?.id ?? (loc.type === 'D' ? '' : localidade)
+        localidade = list.find((l) => norm(l.name) === locName)?.id ?? ''
       }
     }
     const head = g?.head ? `${g.head.firstName ?? ''} ${g.head.lastName ?? ''}`.trim() : ''
@@ -107,7 +111,8 @@ export function StudentFormPage({ mode }: { mode: 'new' | 'view' | 'edit' }) {
       nomeEncarregado: head,
       distrito: d?.uuid || '',
       localidade,
-      escolaridadeActual: p.escolaridadeActual || level,
+      pontoReferencia: pontoReferencia || p.pontoReferencia,
+      escolaridadeActual: level || p.escolaridadeActual,
       escolaId: school?.id || '',
       classeQueFrequentaId: grade?.id || '',
       classeId: grade?.id || '',
