@@ -1822,7 +1822,10 @@
       "limitFor": "Limite de faltas de {{name}}",
       "limitHint": "Deixe o limite vazio para usar o valor da disciplina.",
       "opTechs": "Técnicos operacionais",
-      "districtTaken": "Este distrito já tem uma coordenação ativa."
+      "districtTaken": "Este distrito já tem uma coordenação ativa.",
+      "techCount_one": "{{count}} técnico",
+      "techCount_other": "{{count}} técnicos",
+      "noTechs": "Sem técnicos operacionais associados"
     },
     "pay": {
       "location": "Localização",

@@ -30,13 +30,15 @@ const SUBJECT_LEVELS = ['BASICA', 'AVANCADA'] as const
 const GRADE_LEVELS = ['EP1', 'EP2', 'ESG1', 'ESG2', 'OUTRO'] as const
 
 /** Page shell shared by the three settings screens: header, search, table, edit + delete dialogs. */
-export function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, cols, extra, search, form, remove, name, page }: {
+export function Shell<R extends { id: string }>({ kind, right, deleteRight, queryKey, rows, query, head, cells, cols, extra, viewExtra, search, form, remove, name, page }: {
   kind: string; right: RightName; deleteRight?: RightName; queryKey: string; rows: R[]; query: { isLoading: boolean; isError: boolean; error: unknown; isFetching: boolean; refetch(): unknown }
   head: ReactNode[]; cells(r: R): ReactNode[]; search(r: R): string; name(r: R): string
   /** Columns (indexes into head/cells) shown in the table; every column is shown in Visualizar. */
   cols?: number[]
   /** More label/value pairs shown only in Visualizar. */
   extra?(r: R): [string, ReactNode][]
+  /** Block shown below the details in Visualizar (e.g. a table). */
+  viewExtra?(r: R): ReactNode
   form?(row: R | undefined, close: () => void): ReactNode; remove(r: R): Promise<unknown>
   /** When set, view/edit/new are pages at `${page}/new`, `${page}/:id`, `${page}/:id/edit`. */
   page?: string
@@ -87,7 +89,7 @@ export function Shell<R extends { id: string }>({ kind, right, deleteRight, quer
         </ResultsCard>
       </div>
       {editing && form?.(editing === 'new' ? undefined : editing, () => setEditing(null))}
-      {viewing && <ViewDialog title={name(viewing)} onClose={() => setViewing(null)} items={[...head.map((h, i): [string, ReactNode] => [String(h), cells(viewing)[i]]), ...(extra?.(viewing) ?? [])]} />}
+      {viewing && <ViewDialog title={name(viewing)} onClose={() => setViewing(null)} items={[...head.map((h, i): [string, ReactNode] => [String(h), cells(viewing)[i]]), ...(extra?.(viewing) ?? [])]} extra={viewExtra?.(viewing)} />}
       {deleting && <ConfirmDialog danger title={t('settings.cat.deleteTitle', { name: name(deleting) })} message={t('settings.cat.deleteMsg')} confirmLabel={t('settings.cat.delete')} busy={del.isPending} onConfirm={() => del.mutate(deleting)} onCancel={() => setDeleting(null)} />}
     </Page>
   )
@@ -227,20 +229,50 @@ type Coord = { id: string; ativo: boolean; observacoes?: string | null; distrito
 
 function usePepUsers() {
   const q = useQuery({ queryKey: ['pepUsers'], queryFn: () => fetchAllNodes(PepUsersQuery, {}, (r) => r.users), staleTime: 300_000 })
-  return (q.data?.nodes ?? []).map((u) => ({ id: u.id, label: u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username }))
+  return (q.data?.nodes ?? []).map((u) => ({ id: u.id, username: u.username, label: u.iUser ? `${u.iUser.otherNames} ${u.iUser.lastName}` : u.username }))
+}
+
+function UserLink({ u, users }: { u?: { id: string; username: string } | null; users: { id: string; label: string }[] }) {
+  if (!u) return <>—</>
+  const label = users.find((x) => x.id === u.id)?.label ?? u.username
+  return <Link to={`/settings/users/${encodeURIComponent(u.id)}`} className="font-semibold text-primary hover:underline">{label}</Link>
 }
 
 export function CoordinationsPage() {
   const { t } = useTranslation()
   const q = useQuery({ queryKey: ['setCoords'], queryFn: () => gqlRequest(CoordinationsQuery) })
+  const users = usePepUsers()
   const rows = nodes<Coord>(q.data?.coordenacoesDistritais as never)
   return (
     <Shell<Coord> kind="districtCoordinations" right="districtCoordination" deleteRight="districtCoordinationDelete" queryKey="setCoords" rows={rows} query={q}
       name={(r) => r.distrito?.name ?? ''} search={(r) => `${r.distrito?.name} ${r.coordenador?.username} ${r.tecnicoAdministrativo?.username}`}
       head={[t('fields.district'), t('pep.reports.coordinator'), t('pep.forms.adminTech'), t('settings.edu.opTechs'), t('fields.status')]}
-      cells={(r) => [r.distrito?.name ?? '—', r.coordenador?.username ?? '—', r.tecnicoAdministrativo?.username ?? '—',
-        (r.tecnicosOperacionais ?? []).map((x) => x?.tecnico?.username).filter(Boolean).join(', ') || '—', activeBadge(r.ativo, t)]} cols={[0, 1, 4]}
+      cells={(r) => [r.distrito?.name ?? '—', <UserLink u={r.coordenador} users={users} />, <UserLink u={r.tecnicoAdministrativo} users={users} />,
+        t('settings.edu.techCount', { count: (r.tecnicosOperacionais ?? []).filter((x) => x?.tecnico).length }), activeBadge(r.ativo, t)]} cols={[0, 1, 4]}
       extra={(r) => [[t('pep.sessions.notes'), r.observacoes]]}
+      viewExtra={(r) => {
+        const techs = (r.tecnicosOperacionais ?? []).map((x) => x?.tecnico).filter((x): x is { id: string; username: string } => !!x)
+        return (
+          <div className="mt-6">
+            <h3 className="mb-2 text-[13px] font-semibold tracking-wide text-muted uppercase">{t('settings.edu.opTechs')} ({techs.length})</h3>
+            {techs.length === 0 ? <p className="text-muted">{t('settings.edu.noTechs')}</p> : (
+              <div className="overflow-hidden rounded-lg border border-line">
+                <table className="w-full text-[15px]">
+                  <thead className="bg-surface-2 text-left text-[13px] text-muted"><tr><th className="px-4 py-2">#</th><th className="px-4 py-2">{t('fields.name')}</th><th className="px-4 py-2">{t('users.username')}</th><th className="px-4 py-2 text-right" /></tr></thead>
+                  <tbody>{techs.map((u, i) => {
+                    const full = users.find((x) => x.id === u.id)
+                    return (
+                      <tr key={u.id} className="border-t border-line">
+                        <td className="px-4 py-2 text-muted">{i + 1}</td>
+                        <td className="px-4 py-2"><UserLink u={u} users={users} /></td>
+                        <td className="px-4 py-2 text-muted">{full?.username ?? u.username}</td>
+                        <td className="px-4 py-2 text-right"><Link to={`/settings/users/${encodeURIComponent(u.id)}`} className="btn btn-sm">{t('common.viewShort')}</Link></td>
+                      </tr>)
+                  })}</tbody>
+                </table>
+              </div>)}
+          </div>)
+      }}
       remove={(r) => runAsyncMutation(DeleteCoordenacaoDistritalMutation, { id: toUuid(r.id) }, r.distrito?.name ?? '')}
       form={(row, close) => <CoordinationDialog row={row} taken={rows.filter((r) => r.ativo && r.id !== row?.id).map((r) => r.distrito?.uuid ?? '')} onClose={close} />} />
   )

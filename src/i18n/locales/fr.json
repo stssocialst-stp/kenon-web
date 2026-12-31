@@ -1822,7 +1822,10 @@
       "limitFor": "Limite d’absences pour {{name}}",
       "limitHint": "Laissez vide pour utiliser la valeur de la matière.",
       "opTechs": "Techniciens opérationnels",
-      "districtTaken": "Ce district a déjà une coordination active."
+      "districtTaken": "Ce district a déjà une coordination active.",
+      "techCount_one": "{{count}} technicien",
+      "techCount_other": "{{count}} techniciens",
+      "noTechs": "Aucun technicien opérationnel associé"
     },
     "pay": {
       "location": "Localisation",
